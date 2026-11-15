@@ -1,0 +1,333 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"' ],
+        totalCount: 1
+      }
+    },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"team_sub"',
+          'team_core#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"team_core"',
+          'team_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"team_archived"',
+          'team_blank#0 DESC:0 | ASC:"2026-06-06T10:00:00.000Z" | ASC:"team_blank"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:00:00.000Z" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"team_core"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"Sub squad\\nsecond line" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"Old team" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"Core team" | ASC:"team_core"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | ASC:"Sub squad\\nsecond line" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | ASC:"" | ASC:"team_blank"',
+          'team_core#0 DESC:0 | ASC:"Core team" | ASC:"team_core"',
+          'team_archived#0 DESC:0 | ASC:"Old team" | ASC:"team_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"Sub squad\\nsecond line" | ASC:"team_sub"',
+          'team_archived#0 DESC:0 | DESC:"Old team" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"Core team" | ASC:"team_core"',
+          'team_blank#0 DESC:0 | DESC:"" | ASC:"team_blank"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_core#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"',
+          'team_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"',
+          'team_blank#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"'
+        ],
+        totalCount: 4
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"' ],
+        totalCount: 4
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_core#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"',
+          'team_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"',
+          'team_blank#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"'
+        ],
+        totalCount: 4
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'team_sub#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"team_sub"',
+          'team_blank#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"team_blank"',
+          'team_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"team_archived"',
+          'team_core#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"team_core"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    team_archived: [
+      {
+        archived: true,
+        bodyLength: 0,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        excerpt: '',
+        fields: {
+          archived: 1,
+          body_length: '0',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          excerpt: '',
+          id: 'team_archived',
+          name: 'Old team',
+          path: 'team/team_archived.toml',
+          pinned: 0,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'team_archived',
+        kind: 'team',
+        leads: [],
+        members: [],
+        name: 'Old team',
+        path: 'team/team_archived.toml',
+        pinned: false,
+        subteams: [],
+        title: 'Old team',
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    team_blank: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-06T10:00:00.000Z',
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-06T10:00:00.000Z',
+          excerpt: '',
+          id: 'team_blank',
+          name: '',
+          path: 'team/team_blank.toml',
+          pinned: 0,
+          updatedAt: '2026-06-06T10:30:00.000Z'
+        },
+        id: 'team_blank',
+        kind: 'team',
+        leads: [],
+        members: [],
+        name: '',
+        path: 'team/team_blank.toml',
+        pinned: false,
+        subteams: [],
+        title: 'team_blank',
+        updatedAt: '2026-06-06T10:30:00.000Z'
+      }
+    ],
+    team_core: [
+      {
+        archived: false,
+        bodyLength: 14,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        excerpt: 'Roadmap owners',
+        fields: {
+          archived: 0,
+          body_length: '14',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          excerpt: 'Roadmap owners',
+          id: 'team_core',
+          name: 'Core team',
+          path: 'team/team_core.toml',
+          pinned: 0,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'team_core',
+        kind: 'team',
+        leads: [],
+        members: [],
+        name: 'Core team',
+        path: 'team/team_core.toml',
+        pinned: false,
+        subteams: [],
+        title: 'Core team',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    team_sub: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          excerpt: '',
+          id: 'team_sub',
+          name: 'Sub squad\nsecond line',
+          path: 'team/team_sub.toml',
+          pinned: 1,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'team_sub',
+        kind: 'team',
+        leads: [],
+        members: [],
+        name: 'Sub squad\nsecond line',
+        path: 'team/team_sub.toml',
+        pinned: true,
+        subteams: [],
+        title: 'Sub squad',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ]
+  }
+}

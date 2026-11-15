@@ -1,0 +1,2316 @@
+{
+  "https://a16z.com/emerging-architectures-for-llm-applications/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.571Z"
+  },
+  "https://academy.langchain.com/courses/foundation-introduction-to-langchain-python": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.255Z"
+  },
+  "https://academy.langchain.com/courses/intro-to-langgraph": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.310Z"
+  },
+  "https://adamkarvonen.github.io/machine_learning/2024/06/11/sae-intuitions.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.265Z"
+  },
+  "https://ai.meta.com/blog/audiocraft-musicgen-audiogen-encodec-generative-ai-audio/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:49.341Z"
+  },
+  "https://ai.meta.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:49.307Z"
+  },
+  "https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:49.123Z"
+  },
+  "https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:49.387Z"
+  },
+  "https://ai.stanford.edu/blog/understanding-incontext/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.682Z"
+  },
+  "https://aleksandarpetrov.github.io/tokenization-fairness/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.354Z"
+  },
+  "https://allenai.org/blog/critical-batch-size": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.955Z"
+  },
+  "https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.998Z"
+  },
+  "https://andrewkchan.dev/posts/diff-render.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.611Z"
+  },
+  "https://arcprize.org/arc-agi": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.797Z"
+  },
+  "https://arxiv.org/abs/1906.02629": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.455Z"
+  },
+  "https://arxiv.org/abs/2111.06377": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.290Z"
+  },
+  "https://arxiv.org/abs/2211.00593": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.330Z"
+  },
+  "https://arxiv.org/abs/2404.15255": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.099Z"
+  },
+  "https://arxiv.org/abs/2405.14860": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.328Z"
+  },
+  "https://arxiv.org/abs/2406.04244": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.032Z"
+  },
+  "https://aws.amazon.com/blogs/aws/introducing-amazon-bedrock-agentcore-securely-deploy-and-operate-ai-agents-at-any-scale": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.642Z"
+  },
+  "https://aws.amazon.com/blogs/machine-learning/bring-your-own-model-with-amazon-sagemaker-ai-script-mode-in-sdk-v3/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.557Z"
+  },
+  "https://aws.amazon.com/blogs/opensource/introducing-strands-agents-an-open-source-ai-agents-sdk/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.393Z"
+  },
+  "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium2.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.474Z"
+  },
+  "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.411Z"
+  },
+  "https://bbycroft.net/llm": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.180Z"
+  },
+  "https://blog.eleuther.ai/mutransfer/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.040Z"
+  },
+  "https://blog.eleuther.ai/rotary-embeddings/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.224Z"
+  },
+  "https://blog.eleuther.ai/yarn/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.860Z"
+  },
+  "https://blog.google/products-and-platforms/products/search/introducing-knowledge-graph-things-not/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.503Z"
+  },
+  "https://blog.vllm.ai/2023/06/20/vllm.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.874Z"
+  },
+  "https://bmild.github.io/fourfeat/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.894Z"
+  },
+  "https://ciechanow.ski/alpha-compositing/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.756Z"
+  },
+  "https://ciechanow.ski/cameras-and-lenses/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.652Z"
+  },
+  "https://cloud.google.com/blog/products/ai-machine-learning/an-in-depth-look-at-googles-first-tensor-processing-unit-tpu": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.427Z"
+  },
+  "https://colah.github.io/posts/2015-08-Backprop/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.275Z"
+  },
+  "https://colah.github.io/posts/2015-08-Understanding-LSTMs/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.467Z"
+  },
+  "https://colah.github.io/posts/2015-09-Visual-Information/#calculating-entropy": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.268Z"
+  },
+  "https://colah.github.io/posts/2015-09-Visual-Information/#cross-entropy": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.161Z"
+  },
+  "https://courses.cs.washington.edu/courses/cse599m/23sp/notes/flashattn.pdf": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.633Z"
+  },
+  "https://cs231n.github.io/convolutional-networks/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.401Z"
+  },
+  "https://d2l.ai/chapter_convolutional-modern/batch-norm.html": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.267Z"
+  },
+  "https://d2l.ai/chapter_linear-regression/weight-decay.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.383Z"
+  },
+  "https://d2l.ai/chapter_multilayer-perceptrons/dropout.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.370Z"
+  },
+  "https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.332Z"
+  },
+  "https://d2l.ai/chapter_optimization/lr-scheduler.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.332Z"
+  },
+  "https://d2l.ai/chapter_preliminaries/ndarray.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.784Z"
+  },
+  "https://d2l.ai/chapter_recurrent-modern/beam-search.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.535Z"
+  },
+  "https://d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html#gradient-clipping": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.238Z"
+  },
+  "https://deepmind.google/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.642Z"
+  },
+  "https://deepmind.google/blog/an-early-warning-system-for-novel-ai-risks/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.740Z"
+  },
+  "https://deepmind.google/blog/an-empirical-analysis-of-compute-optimal-large-language-model-training/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.262Z"
+  },
+  "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.312Z"
+  },
+  "https://deepmind.google/blog/how-undesired-goals-can-arise-with-correct-rewards/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.214Z"
+  },
+  "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.022Z"
+  },
+  "https://deepmind.google/discover/blog/enabling-continual-learning-in-neural-networks/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.916Z"
+  },
+  "https://deepmind.google/discover/blog/rt-2-new-model-translates-vision-and-language-into-action/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.729Z"
+  },
+  "https://desfontain.es/blog/friendly-intro-to-differential-privacy.html": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.349Z"
+  },
+  "https://developer.apple.com/videos/play/wwdc2025/315/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.780Z"
+  },
+  "https://developer.nvidia.com/blog/accelerating-inference-with-sparsity-using-ampere-and-tensorrt/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.641Z"
+  },
+  "https://developer.nvidia.com/blog/even-easier-introduction-cuda/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.866Z"
+  },
+  "https://developer.nvidia.com/blog/how-access-global-memory-efficiently-cuda-c-kernels/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.511Z"
+  },
+  "https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.941Z"
+  },
+  "https://developer.nvidia.com/blog/inside-nvidia-groq-3-lpx-the-low-latency-inference-accelerator-for-the-nvidia-vera-rubin-platform/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:04.850Z"
+  },
+  "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.430Z"
+  },
+  "https://developer.nvidia.com/blog/nvidia-gb200-nvl72-delivers-trillion-parameter-llm-training-and-real-time-inference/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.057Z"
+  },
+  "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.311Z"
+  },
+  "https://developer.nvidia.com/blog/nvidia-nvlink-and-nvidia-nvswitch-supercharge-large-language-model-inference/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.739Z"
+  },
+  "https://developer.nvidia.com/blog/programming-tensor-cores-cuda-9/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.800Z"
+  },
+  "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.633Z"
+  },
+  "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.531Z"
+  },
+  "https://developers.google.com/machine-learning/crash-course/overfitting/regularization": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:16.346Z"
+  },
+  "https://developers.google.com/machine-learning/gan": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:16.320Z"
+  },
+  "https://developers.openai.com/api/docs/guides/streaming-responses": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.704Z"
+  },
+  "https://developers.openai.com/api/docs/guides/structured-outputs": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.727Z"
+  },
+  "https://diffusionflow.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.861Z"
+  },
+  "https://distill.pub/2017/momentum/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.813Z"
+  },
+  "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.681Z"
+  },
+  "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.678Z"
+  },
+  "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.620Z"
+  },
+  "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.561Z"
+  },
+  "https://docs.jax.dev/en/latest/jit-compilation.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.627Z"
+  },
+  "https://docs.lancedb.com/search/filtering": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.840Z"
+  },
+  "https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.176Z"
+  },
+  "https://docs.langchain.com/oss/python/langchain/knowledge-base": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.231Z"
+  },
+  "https://docs.langchain.com/oss/python/langchain/models": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.145Z"
+  },
+  "https://docs.langchain.com/oss/python/langchain/quickstart": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.159Z"
+  },
+  "https://docs.langchain.com/oss/python/langgraph/graph-api": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.283Z"
+  },
+  "https://docs.langchain.com/oss/python/langgraph/interrupts": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.266Z"
+  },
+  "https://docs.litellm.ai/docs/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.804Z"
+  },
+  "https://docs.litellm.ai/docs/proxy/virtual_keys": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.858Z"
+  },
+  "https://docs.litellm.ai/docs/routing": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.797Z"
+  },
+  "https://docs.litellm.ai/docs/simple_proxy": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.851Z"
+  },
+  "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.005Z"
+  },
+  "https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.555Z"
+  },
+  "https://docs.ollama.com/api/streaming": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.741Z"
+  },
+  "https://docs.ollama.com/quickstart": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.742Z"
+  },
+  "https://docs.pytorch.org/docs/stable/checkpoint.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.848Z"
+  },
+  "https://docs.pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.518Z"
+  },
+  "https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_get_started.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.505Z"
+  },
+  "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html#optimization-loop": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.462Z"
+  },
+  "https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.691Z"
+  },
+  "https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.160Z"
+  },
+  "https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.185Z"
+  },
+  "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.118Z"
+  },
+  "https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.458Z"
+  },
+  "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:29.027Z"
+  },
+  "https://eli.thegreenplace.net/2016/the-softmax-function-and-its-derivative/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.316Z"
+  },
+  "https://en.wikipedia.org/wiki/Bitter_lesson": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.577Z"
+  },
+  "https://en.wikipedia.org/wiki/Catastrophic_interference": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.882Z"
+  },
+  "https://en.wikipedia.org/wiki/Cohen%27s_kappa": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.917Z"
+  },
+  "https://en.wikipedia.org/wiki/Curse_of_dimensionality": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.977Z"
+  },
+  "https://en.wikipedia.org/wiki/Lottery_ticket_hypothesis": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.928Z"
+  },
+  "https://en.wikipedia.org/wiki/Model_collapse": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.128Z"
+  },
+  "https://en.wikipedia.org/wiki/Moravec%27s_paradox": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.366Z"
+  },
+  "https://en.wikipedia.org/wiki/P_versus_NP_problem": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.102Z"
+  },
+  "https://en.wikipedia.org/wiki/Perceptron": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.613Z"
+  },
+  "https://en.wikipedia.org/wiki/Stochastic_parrot": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.352Z"
+  },
+  "https://en.wikipedia.org/wiki/Universal_approximation_theorem": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.535Z"
+  },
+  "https://epoch.ai/benchmarks": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.795Z"
+  },
+  "https://eugeneyan.com/writing/llm-evaluators/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.624Z"
+  },
+  "https://eugeneyan.com/writing/llm-patterns/#collect-user-feedback-to-build-our-data-flywheel": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:29.045Z"
+  },
+  "https://eugeneyan.com/writing/llm-patterns/#retrieval-augmented-generation-to-add-knowledge": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.743Z"
+  },
+  "https://evanw.github.io/float-toy/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.479Z"
+  },
+  "https://gamengen.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.196Z"
+  },
+  "https://geoffpleiss.com/blog/nn_calibration.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.839Z"
+  },
+  "https://github.com/BerriAI/litellm": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.068Z"
+  },
+  "https://github.com/Experience-Monks/math-as-code/blob/master/PYTHON-README.md": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.183Z"
+  },
+  "https://github.com/aangelopoulos/conformal-prediction": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.199Z"
+  },
+  "https://github.com/awslabs/agentcore-samples": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.873Z"
+  },
+  "https://github.com/cybertronai/gradient-checkpointing": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:16.042Z"
+  },
+  "https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN.md": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.294Z"
+  },
+  "https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.659Z"
+  },
+  "https://github.com/google/sentencepiece": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.598Z"
+  },
+  "https://github.com/karpathy/nanoGPT/blob/master/model.py": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.392Z"
+  },
+  "https://github.com/karpathy/nanoGPT/blob/master/model.py#L306": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.551Z"
+  },
+  "https://github.com/karpathy/nanoGPT/blob/master/model.py#L314": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.599Z"
+  },
+  "https://github.com/karpathy/nanoGPT/blob/master/train.py#L255": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.669Z"
+  },
+  "https://github.com/kyutai-labs/moshi": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.166Z"
+  },
+  "https://github.com/locuslab/wanda": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.344Z"
+  },
+  "https://github.com/microsoft/mup": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.182Z"
+  },
+  "https://github.com/mit-han-lab/streaming-llm": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.829Z"
+  },
+  "https://github.com/ml-explore/mlx-lm": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.485Z"
+  },
+  "https://github.com/pgvector/pgvector": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:04.333Z"
+  },
+  "https://github.com/princeton-nlp/tree-of-thought-llm": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.629Z"
+  },
+  "https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/01_main-chapter-code/ch06.ipynb": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.975Z"
+  },
+  "https://github.com/stas00/ml-engineering/blob/master/training/instabilities/README.md": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.189Z"
+  },
+  "https://github.com/tomgoldstein/loss-landscape": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.226Z"
+  },
+  "https://hai.stanford.edu/news/ais-ostensible-emergent-abilities-are-mirage": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.058Z"
+  },
+  "https://hamel.dev/blog/posts/evals/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.462Z"
+  },
+  "https://hamel.dev/blog/posts/llm-judge/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.656Z"
+  },
+  "https://horace.io/brrr_intro.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.373Z"
+  },
+  "https://huggingface.co/blog/assisted-generation": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.402Z"
+  },
+  "https://huggingface.co/blog/bert-101": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.524Z"
+  },
+  "https://huggingface.co/blog/chat-templates": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.771Z"
+  },
+  "https://huggingface.co/blog/constitutional_ai": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.605Z"
+  },
+  "https://huggingface.co/blog/continuous_batching": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.747Z"
+  },
+  "https://huggingface.co/blog/cosmopedia": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.287Z"
+  },
+  "https://huggingface.co/blog/dedup": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.643Z"
+  },
+  "https://huggingface.co/blog/designing-positional-encoding": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.873Z"
+  },
+  "https://huggingface.co/blog/dpo-trl": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.150Z"
+  },
+  "https://huggingface.co/blog/gaussian-splatting": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.707Z"
+  },
+  "https://huggingface.co/blog/hf-bitsandbytes-integration": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.266Z"
+  },
+  "https://huggingface.co/blog/how-to-generate#beam-search": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.519Z"
+  },
+  "https://huggingface.co/blog/how-to-generate#sampling": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.517Z"
+  },
+  "https://huggingface.co/blog/llama4-release": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.482Z"
+  },
+  "https://huggingface.co/blog/matryoshka": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.495Z"
+  },
+  "https://huggingface.co/blog/mlabonne/merge-models": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.297Z"
+  },
+  "https://huggingface.co/blog/moe": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.276Z"
+  },
+  "https://huggingface.co/blog/not-lain/kv-caching": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.696Z"
+  },
+  "https://huggingface.co/blog/rlhf#rlhf-lets-take-it-step-by-step": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.050Z"
+  },
+  "https://huggingface.co/blog/synthid-text": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.457Z"
+  },
+  "https://huggingface.co/blog/tomaarsen/attention-sinks": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.529Z"
+  },
+  "https://huggingface.co/blog/vlms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.834Z"
+  },
+  "https://huggingface.co/docs/peft/developer_guides/model_merging": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.297Z"
+  },
+  "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.002Z"
+  },
+  "https://huggingface.co/docs/text-generation-inference/conceptual/flash_attention": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.550Z"
+  },
+  "https://huggingface.co/docs/transformers/en/chat_templating": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.921Z"
+  },
+  "https://huggingface.co/docs/trl/en/sft_trainer#train-on-assistant-messages-only": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.930Z"
+  },
+  "https://huggingface.co/docs/trl/main/en/best_of_n": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.587Z"
+  },
+  "https://huggingface.co/learn/agents-course/unit1/agent-steps-and-structure": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.916Z"
+  },
+  "https://huggingface.co/learn/audio-course/chapter1/audio_data": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.991Z"
+  },
+  "https://huggingface.co/learn/audio-course/chapter3/seq2seq": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.095Z"
+  },
+  "https://huggingface.co/learn/audio-course/chapter6/pre-trained_models": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.231Z"
+  },
+  "https://huggingface.co/learn/audio-course/en/chapter5/asr_models": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.152Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter1/6": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.584Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter12/3a": {
+    "status": 422,
+    "checkedAt": "2026-09-26T18:28:41.179Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter12/3b": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:48.890Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter2/2": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.928Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter6/5": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.792Z"
+  },
+  "https://huggingface.co/learn/llm-course/chapter6/7": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.310Z"
+  },
+  "https://huggingface.co/learn/mcp-course/unit0/introduction": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.019Z"
+  },
+  "https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.588Z"
+  },
+  "https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.629Z"
+  },
+  "https://huggingface.co/spaces/OpenEvals/evaluation-guidebook": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.391Z"
+  },
+  "https://huggingface.co/spaces/evaluate-metric/bleu": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.580Z"
+  },
+  "https://huggingface.co/spaces/evaluate-metric/rouge": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.583Z"
+  },
+  "https://huggingface.co/spaces/nanotron/ultrascale-playbook": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.036Z"
+  },
+  "https://huggingface.co/spaces/tomg-group-umd/lm-watermarking": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.383Z"
+  },
+  "https://huyenchip.com/2023/05/02/rlhf.html#3_1_reward_model": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.972Z"
+  },
+  "https://huyenchip.com/2024/01/16/sampling.html#sampling": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.612Z"
+  },
+  "https://huyenchip.com/2024/01/16/sampling.html#temperature": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.686Z"
+  },
+  "https://huyenchip.com/2024/07/25/genai-platform.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.564Z"
+  },
+  "https://huyenchip.com/2024/07/25/genai-platform.html#gateway": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.794Z"
+  },
+  "https://jalammar.github.io/a-visual-guide-to-using-bert-for-the-first-time/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.743Z"
+  },
+  "https://jalammar.github.io/illustrated-bert/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.244Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.532Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/#a-journey-up-the-stack": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.024Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/#gpt-2-self-attention-15--splitting-into-attention-heads": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.007Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/#input-encoding": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.840Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/#part-1-gpt2-and-language-modeling-": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.554Z"
+  },
+  "https://jalammar.github.io/illustrated-gpt2/#the-illustrated-masked-self-attention": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.966Z"
+  },
+  "https://jalammar.github.io/illustrated-stable-diffusion/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.794Z"
+  },
+  "https://jalammar.github.io/illustrated-transformer/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.903Z"
+  },
+  "https://jalammar.github.io/illustrated-transformer/#self-attention-in-detail": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.956Z"
+  },
+  "https://jalammar.github.io/illustrated-transformer/#the-beast-with-many-heads": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.974Z"
+  },
+  "https://jalammar.github.io/illustrated-word2vec/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.786Z"
+  },
+  "https://jalammar.github.io/illustrated-word2vec/#skipgram": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.310Z"
+  },
+  "https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.924Z"
+  },
+  "https://jax-ml.github.io/scaling-book/roofline/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.380Z"
+  },
+  "https://jax-ml.github.io/scaling-book/tpus/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.335Z"
+  },
+  "https://jax-ml.github.io/scaling-book/training/#data-parallelism": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.071Z"
+  },
+  "https://jax-ml.github.io/scaling-book/training/#fully-sharded-data-parallelism-fsdp": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.156Z"
+  },
+  "https://jax-ml.github.io/scaling-book/training/#tensor-parallelism": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.207Z"
+  },
+  "https://jaykmody.com/blog/speculative-sampling/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.410Z"
+  },
+  "https://jeremybernste.in/writing/deriving-muon": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.541Z"
+  },
+  "https://kaiokendev.github.io/til#extending-context-to-8k": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.802Z"
+  },
+  "https://karpathy.github.io/2015/05/21/rnn-effectiveness/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.471Z"
+  },
+  "https://karpathy.github.io/2016/05/31/rl/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.009Z"
+  },
+  "https://karpathy.github.io/2019/04/25/recipe/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.504Z"
+  },
+  "https://karpathy.medium.com/software-2-0-a64152b37c35": {
+    "status": 403,
+    "checkedAt": "2026-10-04T14:49:01.836Z"
+  },
+  "https://kellerjordan.github.io/posts/muon/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.416Z"
+  },
+  "https://kgbook.org/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.662Z"
+  },
+  "https://ksimek.github.io/2013/08/13/intrinsic/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.541Z"
+  },
+  "https://kuleshov-group.github.io/blog/blog/2026/how-to-build-a-diffusion-language-model/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.539Z"
+  },
+  "https://kyutai.org/codec-explainer/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.007Z"
+  },
+  "https://kyutai.org/codec-explainer/#conclusion": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.878Z"
+  },
+  "https://langfuse.com/docs/observability/data-model": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.492Z"
+  },
+  "https://langfuse.com/docs/observability/overview": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.500Z"
+  },
+  "https://lilianweng.github.io/posts/2018-02-19-rl-overview/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.659Z"
+  },
+  "https://lilianweng.github.io/posts/2018-08-12-vae/#autoencoder": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.540Z"
+  },
+  "https://lilianweng.github.io/posts/2018-08-12-vae/#vq-vae-and-vq-vae-2": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.577Z"
+  },
+  "https://lilianweng.github.io/posts/2021-05-31-contrastive/#byol": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.355Z"
+  },
+  "https://lilianweng.github.io/posts/2021-05-31-contrastive/#infonce": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.617Z"
+  },
+  "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.735Z"
+  },
+  "https://lilianweng.github.io/posts/2021-09-25-train-large/#data-parallelism": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.056Z"
+  },
+  "https://lilianweng.github.io/posts/2021-09-25-train-large/#pipeline-parallelism": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.197Z"
+  },
+  "https://lilianweng.github.io/posts/2023-01-10-inference-optimization/#distillation": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.141Z"
+  },
+  "https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/#chain-of-thought-cot": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.204Z"
+  },
+  "https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/#few-shot": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.201Z"
+  },
+  "https://lilianweng.github.io/posts/2023-06-23-agent/#component-two-memory": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.303Z"
+  },
+  "https://lilianweng.github.io/posts/2024-04-12-diffusion-video/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.860Z"
+  },
+  "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.021Z"
+  },
+  "https://lilianweng.github.io/posts/2025-05-01-thinking/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.623Z"
+  },
+  "https://lilianweng.github.io/posts/2025-05-01-thinking/#computation-as-a-resource": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.108Z"
+  },
+  "https://livecodebench.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.155Z"
+  },
+  "https://llava-vl.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.686Z"
+  },
+  "https://lmsys.org/blog/2024-01-17-sglang/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.766Z"
+  },
+  "https://machinelearning.apple.com/research/core-ml-on-device-llama": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.519Z"
+  },
+  "https://machinelearning.apple.com/research/exploring-llms-mlx-m5": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.536Z"
+  },
+  "https://machinelearning.apple.com/research/neural-engine-transformers": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.106Z"
+  },
+  "https://magazine.sebastianraschka.com/p/beyond-standard-llms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.300Z"
+  },
+  "https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.725Z"
+  },
+  "https://magazine.sebastianraschka.com/p/finetuning-large-language-models": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.815Z"
+  },
+  "https://magazine.sebastianraschka.com/p/new-llm-pre-training-and-post-training": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.747Z"
+  },
+  "https://magazine.sebastianraschka.com/p/understanding-multimodal-llms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.650Z"
+  },
+  "https://magazine.sebastianraschka.com/p/visual-attention-variants": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.272Z"
+  },
+  "https://mccormickml.com/2016/04/19/word2vec-tutorial-the-skip-gram-model/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.338Z"
+  },
+  "https://microsoft.github.io/graphrag/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.687Z"
+  },
+  "https://ml-explore.github.io/mlx/build/html/usage/lazy_evaluation.html": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.366Z"
+  },
+  "https://ml-gsai.github.io/LLaDA-demo/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.596Z"
+  },
+  "https://mlberkeley.substack.com/p/vq-vae": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.600Z"
+  },
+  "https://mlg.eng.cam.ac.uk/blog/2024/01/20/flow-matching.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.883Z"
+  },
+  "https://mlu-explain.github.io/bias-variance/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.469Z"
+  },
+  "https://mlu-explain.github.io/decision-tree/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.887Z"
+  },
+  "https://mlu-explain.github.io/double-descent/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.516Z"
+  },
+  "https://mlu-explain.github.io/double-descent2/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.519Z"
+  },
+  "https://mlu-explain.github.io/logistic-regression/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.853Z"
+  },
+  "https://mlu-explain.github.io/train-test-validation/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.399Z"
+  },
+  "https://modal.com/gpu-glossary": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.287Z"
+  },
+  "https://modal.com/gpu-glossary/device-hardware/streaming-multiprocessor": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.324Z"
+  },
+  "https://modal.com/gpu-glossary/device-hardware/tensor-core": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.420Z"
+  },
+  "https://modal.com/gpu-glossary/device-software/memory-hierarchy": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.334Z"
+  },
+  "https://modal.com/gpu-glossary/device-software/thread-hierarchy": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.302Z"
+  },
+  "https://modal.com/gpu-glossary/perf/warp-divergence": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.308Z"
+  },
+  "https://modelcontextprotocol.io/docs/learn/architecture": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.270Z"
+  },
+  "https://modelcontextprotocol.io/specification/2026-07-28": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.149Z"
+  },
+  "https://musiclab.chromeexperiments.com/spectrogram/": {
+    "status": 202,
+    "checkedAt": "2026-10-04T14:49:01.453Z"
+  },
+  "https://news.mit.edu/2019/smarter-training-neural-networks-0506": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.912Z"
+  },
+  "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mamba-and-state": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.419Z"
+  },
+  "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.212Z"
+  },
+  "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.232Z"
+  },
+  "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-reasoning-llms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.135Z"
+  },
+  "https://nlp.seas.harvard.edu/annotated-transformer/#label-smoothing": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.728Z"
+  },
+  "https://nlp.stanford.edu/IR-book/html/htmledition/a-first-take-at-building-an-inverted-index-1.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.338Z"
+  },
+  "https://openai.com/index/clip/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T22:29:24.438Z"
+  },
+  "https://openai.com/index/debate/": {
+    "status": 403,
+    "checkedAt": "2026-10-04T14:49:01.730Z"
+  },
+  "https://openai.com/index/improving-mathematical-reasoning-with-process-supervision/": {
+    "status": 403,
+    "checkedAt": "2026-10-04T14:49:01.751Z"
+  },
+  "https://openai.com/index/introducing-swe-bench-verified/": {
+    "status": 403,
+    "checkedAt": "2026-10-04T14:49:01.783Z"
+  },
+  "https://openai.com/index/weak-to-strong-generalization/": {
+    "status": 403,
+    "checkedAt": "2026-10-04T14:49:01.753Z"
+  },
+  "https://openai.com/index/whisper/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:29:49.225Z"
+  },
+  "https://opentelemetry.io/docs/concepts/signals/traces/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.588Z"
+  },
+  "https://openvla.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.747Z"
+  },
+  "https://ourworldindata.org/grapher/test-scores-ai-capabilities-relative-human-performance": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.904Z"
+  },
+  "https://pair.withgoogle.com/explorables/grokking/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.518Z"
+  },
+  "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.931Z"
+  },
+  "https://platform.claude.com/docs/en/build-with-claude/context-windows": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.971Z"
+  },
+  "https://platform.claude.com/docs/en/build-with-claude/prompt-caching": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.035Z"
+  },
+  "https://platform.claude.com/docs/en/build-with-claude/working-with-messages": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.859Z"
+  },
+  "https://poloclub.github.io/cnn-explainer/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.370Z"
+  },
+  "https://poloclub.github.io/diffusion-explainer/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.716Z"
+  },
+  "https://poloclub.github.io/ganlab/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.599Z"
+  },
+  "https://poloclub.github.io/transformer-explainer/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.558Z"
+  },
+  "https://programming-dp.com/chapter12/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.355Z"
+  },
+  "https://projector.tensorflow.org/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.897Z"
+  },
+  "https://pydantic.dev/docs/ai/core-concepts/agent/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.431Z"
+  },
+  "https://pydantic.dev/docs/ai/examples/conversational-agents/bank-support/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.317Z"
+  },
+  "https://pydantic.dev/docs/ai/overview/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.319Z"
+  },
+  "https://pydantic.dev/docs/validation/latest/concepts/conversion_table/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.698Z"
+  },
+  "https://pydantic.dev/docs/validation/latest/concepts/models/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.695Z"
+  },
+  "https://python.useinstructor.com/concepts/reask_validation/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.763Z"
+  },
+  "https://pytorch.org/blog/what-every-user-should-know-about-mixed-precision-training-in-pytorch/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.334Z"
+  },
+  "https://pytorch3d.org/tutorials/fit_textured_mesh": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.676Z"
+  },
+  "https://qdrant.tech/articles/filterable-hnsw/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.922Z"
+  },
+  "https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.031Z"
+  },
+  "https://research.google/blog/advancing-self-supervised-and-semi-supervised-learning-with-simclr/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.710Z"
+  },
+  "https://research.google/blog/audiolm-a-language-modeling-approach-to-audio-generation/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.054Z"
+  },
+  "https://research.google/blog/characterizing-emergent-phenomena-in-large-language-models/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.345Z"
+  },
+  "https://research.google/blog/introducing-dreamer-scalable-reinforcement-learning-using-world-models/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.585Z"
+  },
+  "https://research.google/blog/language-models-perform-reasoning-via-chain-of-thought/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.250Z"
+  },
+  "https://research.google/blog/looking-back-at-speculative-decoding/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.504Z"
+  },
+  "https://research.google/blog/react-synergizing-reasoning-and-acting-in-language-models/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.209Z"
+  },
+  "https://research.google/blog/soundstream-an-end-to-end-neural-audio-codec/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.050Z"
+  },
+  "https://research.google/blog/transformers-for-image-recognition-at-scale/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.501Z"
+  },
+  "https://rlhfbook.com/c/03-training-overview#canonical-training-recipes": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.819Z"
+  },
+  "https://rlhfbook.com/c/04-instruction-tuning": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.898Z"
+  },
+  "https://rlhfbook.com/c/04-instruction-tuning#chat-templates-and-the-structure-of-instructions": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.856Z"
+  },
+  "https://rlhfbook.com/c/05-reward-models#process-reward-models": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.172Z"
+  },
+  "https://rlhfbook.com/c/05-reward-models#training-a-bradley-terry-reward-model": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.969Z"
+  },
+  "https://rlhfbook.com/c/06-policy-gradients#group-relative-policy-optimization-grpo": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.158Z"
+  },
+  "https://rlhfbook.com/c/06-policy-gradients#vanilla-policy-gradient": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.023Z"
+  },
+  "https://rlhfbook.com/c/08-direct-alignment#how-dpo-works": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.046Z"
+  },
+  "https://rlhfbook.com/c/09-rejection-sampling": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.676Z"
+  },
+  "https://rlhfbook.com/c/12-synthetic-data#constitutional-ai": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.702Z"
+  },
+  "https://rlhfbook.com/c/15-regularization#kl-divergence-in-rl-optimization": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.058Z"
+  },
+  "https://rodneybrooks.com/a-better-lesson/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.258Z"
+  },
+  "https://rome.baulab.info/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.439Z"
+  },
+  "https://sander.ai/2022/05/26/guidance.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.798Z"
+  },
+  "https://sander.ai/2025/04/15/latents.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.713Z"
+  },
+  "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.361Z"
+  },
+  "https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.070Z"
+  },
+  "https://scikit-learn.org/stable/modules/calibration.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.835Z"
+  },
+  "https://sebastianraschka.com/blog/2023/llm-finetuning-lora.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.992Z"
+  },
+  "https://sebastianraschka.com/llm-architecture-gallery/deepseek-sparse-attention/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.357Z"
+  },
+  "https://sebastianraschka.com/llm-architecture-gallery/mtp/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.609Z"
+  },
+  "https://sebastianraschka.com/llm-architecture-gallery/nope/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.011Z"
+  },
+  "https://setosa.io/ev/principal-component-analysis/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.054Z"
+  },
+  "https://siboehm.com/articles/22/CUDA-MMM#kernel-3-shared-memory-cache-blocking": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.397Z"
+  },
+  "https://sierra.ai/blog/benchmarking-ai-agents": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.905Z"
+  },
+  "https://simonwillison.net/2023/Oct/23/embeddings/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.043Z"
+  },
+  "https://sites.google.com/view/genie-2024/home": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.295Z"
+  },
+  "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html#bellman-equations": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.585Z"
+  },
+  "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html#baselines-in-policy-gradients": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.047Z"
+  },
+  "https://strandsagents.com/docs/user-guide/sdk/agents/agent-loop/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.423Z"
+  },
+  "https://supabase.com/blog/matryoshka-embeddings": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.731Z"
+  },
+  "https://suragnair.github.io/posts/alphazero.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.729Z"
+  },
+  "https://sustcsonglin.github.io/blog/2024/deltanet-1/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.341Z"
+  },
+  "https://thegradient.pub/mamba-explained/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.776Z"
+  },
+  "https://thegradient.pub/othello/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.198Z"
+  },
+  "https://tiktokenizer.vercel.app/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.718Z"
+  },
+  "https://towardsdatascience.com/a-visual-explanation-of-gradient-descent-methods-momentum-adagrad-rmsprop-adam-f898b102325c/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.343Z"
+  },
+  "https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.043Z"
+  },
+  "https://transformer-circuits.pub/2021/framework/index.html#residual-comms": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.368Z"
+  },
+  "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.237Z"
+  },
+  "https://transformer-circuits.pub/2022/toy_model/index.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.299Z"
+  },
+  "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.445Z"
+  },
+  "https://transformer-circuits.pub/2025/attribution-graphs/biology.html": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.757Z"
+  },
+  "https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.596Z"
+  },
+  "https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.450Z"
+  },
+  "https://tuned-lens.readthedocs.io/en/latest/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.087Z"
+  },
+  "https://typesafe.ai/blog/introducing-system-one-models-and-jev": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.934Z"
+  },
+  "https://vllm.ai/blog/2023-06-20-vllm": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.805Z"
+  },
+  "https://worldmodels.github.io/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.119Z"
+  },
+  "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/#its-just-adding-one-word-at-a-time": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.763Z"
+  },
+  "https://www.3blue1brown.com/lessons/mlp#superposition": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.212Z"
+  },
+  "https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.434Z"
+  },
+  "https://www.aidancooper.co.uk/constrained-decoding/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.188Z"
+  },
+  "https://www.alignmentforum.org/posts/N6WM6hs7RQMKDhYjB/a-mechanistic-interpretability-analysis-of-grokking": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.173Z"
+  },
+  "https://www.alignmentforum.org/posts/vhfATmAoJcN8RqGg6/a-guide-to-iterated-amplification-and-debate": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.204Z"
+  },
+  "https://www.anthropic.com/engineering/building-effective-agents": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.884Z"
+  },
+  "https://www.anthropic.com/engineering/contextual-retrieval": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.539Z"
+  },
+  "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.831Z"
+  },
+  "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:27.351Z"
+  },
+  "https://www.anthropic.com/news/golden-gate-claude": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.689Z"
+  },
+  "https://www.anthropic.com/news/model-context-protocol": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.969Z"
+  },
+  "https://www.anthropic.com/research/open-source-circuit-tracing": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.544Z"
+  },
+  "https://www.anthropic.com/research/persona-vectors": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.789Z"
+  },
+  "https://www.anthropic.com/research/statistical-approach-to-model-evals": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.377Z"
+  },
+  "https://www.anthropic.com/research/tracing-thoughts-language-model": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:12.220Z"
+  },
+  "https://www.anthropic.com/responsible-scaling-policy": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.905Z"
+  },
+  "https://www.anyscale.com/blog/continuous-batching-llm-inference": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.776Z"
+  },
+  "https://www.cerebras.ai/blog/introducing-cerebras-inference-ai-at-instant-speed": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.801Z"
+  },
+  "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote03.html": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.994Z"
+  },
+  "https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.930Z"
+  },
+  "https://www.deeplearning.ai/ai-notes/initialization/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.415Z"
+  },
+  "https://www.deeplearning.ai/courses/ai-agents-in-langgraph": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.327Z"
+  },
+  "https://www.deeplearning.ai/courses/langchain-chat-with-your-data": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.292Z"
+  },
+  "https://www.deepspeed.ai/tutorials/zero/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:14.373Z"
+  },
+  "https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.498Z"
+  },
+  "https://www.evanmiller.org/attention-is-off-by-one.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:11.528Z"
+  },
+  "https://www.evanmiller.org/how-not-to-run-an-ab-test.html": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:29.239Z"
+  },
+  "https://www.fast.ai/posts/2018-07-02-adam-weight-decay.html": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.559Z"
+  },
+  "https://www.honeycomb.io/blog/what-are-traces": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:15.482Z"
+  },
+  "https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.086Z"
+  },
+  "https://www.jeremyjordan.me/autoencoders/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.552Z"
+  },
+  "https://www.jeremyjordan.me/variational-autoencoders/": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:15.464Z"
+  },
+  "https://www.lesswrong.com/posts/5spBue2z2tw4JuDCx/steering-gpt-2-xl-by-adding-an-activation-vector": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.123Z"
+  },
+  "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.206Z"
+  },
+  "https://www.lesswrong.com/posts/TvrfY4c9eaGLeyDkE/induction-heads-illustrated": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.992Z"
+  },
+  "https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.754Z"
+  },
+  "https://www.lesswrong.com/posts/jGuXSZgv6qfdhMCuJ/refusal-in-llms-is-mediated-by-a-single-direction": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.599Z"
+  },
+  "https://www.lmsys.org/blog/2023-12-07-leaderboard/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.600Z"
+  },
+  "https://www.lmsys.org/blog/2024-02-05-compressed-fsm/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.937Z"
+  },
+  "https://www.lmsys.org/blog/2024-08-28-style-control/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.628Z"
+  },
+  "https://www.mathsisfun.com/algebra/vectors-dot-product.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.906Z"
+  },
+  "https://www.matthewtancik.com/nerf": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.649Z"
+  },
+  "https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:45.045Z"
+  },
+  "https://www.naftaliharris.com/blog/visualizing-k-means-clustering/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.163Z"
+  },
+  "https://www.neelnanda.io/mechanistic-interpretability/attribution-patching": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:01.681Z"
+  },
+  "https://www.neuronpedia.org/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.435Z"
+  },
+  "https://www.nowozin.net/sebastian/blog/how-good-are-your-beliefs-part-1-scoring-rules.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.226Z"
+  },
+  "https://www.nvidia.com/en-us/data-center/nvlink/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T20:04:13.974Z"
+  },
+  "https://www.pinecone.io/learn/batch-layer-normalization/": {
+    "status": 200,
+    "checkedAt": "2026-09-29T22:06:28.134Z"
+  },
+  "https://www.pinecone.io/learn/batch-layer-normalization/#What-is-Layer-Normalization": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:39.925Z"
+  },
+  "https://www.pinecone.io/learn/offline-evaluation/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:29.499Z"
+  },
+  "https://www.pinecone.io/learn/series/faiss/hnsw/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.276Z"
+  },
+  "https://www.pinecone.io/learn/series/faiss/vector-indexes/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.415Z"
+  },
+  "https://www.pinecone.io/learn/series/image-search/clip/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.984Z"
+  },
+  "https://www.pinecone.io/learn/series/image-search/vision-transformers/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:42.017Z"
+  },
+  "https://www.pinecone.io/learn/series/rag/rerankers/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:44.600Z"
+  },
+  "https://www.promptfoo.dev/docs/configuration/expected-outputs/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.778Z"
+  },
+  "https://www.promptfoo.dev/docs/getting-started/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.633Z"
+  },
+  "https://www.promptfoo.dev/docs/integrations/ci-cd/": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:03.654Z"
+  },
+  "https://www.promptingguide.ai/techniques/cot": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.240Z"
+  },
+  "https://www.promptingguide.ai/techniques/tot": {
+    "status": 200,
+    "checkedAt": "2026-09-28T21:48:14.278Z"
+  },
+  "https://www.ruder.io/optimizing-gradient-descent/#adam": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:40.466Z"
+  },
+  "https://www.salesforce.com/blog/fully-parallel-text-generation-for-neural-machine-translation/": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:43.238Z"
+  },
+  "https://www.scratchapixel.com/lessons/3d-basic-rendering/computing-pixel-coordinates-of-3d-point/mathematics-computing-2d-coordinates-of-3d-points.html": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:45.048Z"
+  },
+  "https://www.wpeebles.com/DiT": {
+    "status": 200,
+    "checkedAt": "2026-09-26T18:28:41.834Z"
+  },
+  "https://www.youtube.com/watch?v=0QczhVg5HaI": {
+    "status": 200,
+    "title": "Why Neural Networks can learn (almost) anything",
+    "channel": "Emergent Garden",
+    "checkedAt": "2026-09-28T21:48:14.480Z"
+  },
+  "https://www.youtube.com/watch?v=0VLAoVGf_74": {
+    "status": 200,
+    "title": "How DeepSeek Rewrote the Transformer [MLA]",
+    "channel": "Welch Labs",
+    "checkedAt": "2026-09-26T18:28:41.257Z"
+  },
+  "https://www.youtube.com/watch?v=1bt11sLo5Pw": {
+    "status": 200,
+    "title": "Introduction to SageMaker AI | Amazon Web Services",
+    "channel": "Amazon Web Services",
+    "checkedAt": "2026-09-26T20:04:15.516Z"
+  },
+  "https://www.youtube.com/watch?v=3CC4N4z3GJc": {
+    "status": 200,
+    "title": "Gradient Boost Part 1 (of 4): Regression Main Ideas",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-04T14:49:02.763Z"
+  },
+  "https://www.youtube.com/watch?v=4b5d3muPQmA": {
+    "status": 200,
+    "title": "StatQuest: K-means clustering",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-04T14:49:02.891Z"
+  },
+  "https://www.youtube.com/watch?v=5ZlavKF_98U": {
+    "status": 200,
+    "title": "Fast LLM Serving with vLLM and PagedAttention",
+    "channel": "Anyscale",
+    "checkedAt": "2026-09-26T20:04:11.782Z"
+  },
+  "https://www.youtube.com/watch?v=5eqRuVp65eY": {
+    "status": 200,
+    "title": "AI can't cross this line and we don't know why.",
+    "channel": "Welch Labs",
+    "checkedAt": "2026-09-26T18:28:41.171Z"
+  },
+  "https://www.youtube.com/watch?v=6ArSys5qHAU": {
+    "status": 200,
+    "title": "Neural Networks Part 6: Cross Entropy",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-09-26T18:28:40.198Z"
+  },
+  "https://www.youtube.com/watch?v=7xTGNNLPyMI": {
+    "status": 200,
+    "title": "Deep Dive into LLMs like ChatGPT",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.705Z"
+  },
+  "https://www.youtube.com/watch?v=7xTGNNLPyMI&t=60s": {
+    "status": 200,
+    "title": "Deep Dive into LLMs like ChatGPT",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T20:04:11.640Z"
+  },
+  "https://www.youtube.com/watch?v=7xTGNNLPyMI&t=6416s": {
+    "status": 200,
+    "title": "Deep Dive into LLMs like ChatGPT",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:41.081Z"
+  },
+  "https://www.youtube.com/watch?v=7xTGNNLPyMI&t=8082s": {
+    "status": 200,
+    "title": "Deep Dive into LLMs like ChatGPT",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:41.111Z"
+  },
+  "https://www.youtube.com/watch?v=9-Jl0dxWQs8&t=367s": {
+    "status": 200,
+    "title": "How might LLMs store facts | Deep Learning Chapter 7",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:40.037Z"
+  },
+  "https://www.youtube.com/watch?v=9zKuYvjFFS8": {
+    "status": 200,
+    "title": "Variational Autoencoders",
+    "channel": "Arxiv Insights",
+    "checkedAt": "2026-09-28T21:48:15.501Z"
+  },
+  "https://www.youtube.com/watch?v=ARq74QuavAo": {
+    "status": 200,
+    "title": "Understanding Dropout (C2W1L07)",
+    "channel": "DeepLearningAI",
+    "checkedAt": "2026-09-28T21:48:14.385Z"
+  },
+  "https://www.youtube.com/watch?v=CRlN-cYFxTk": {
+    "status": 200,
+    "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis (ML Research Paper Explained)",
+    "channel": "Yannic Kilcher",
+    "checkedAt": "2026-09-26T18:28:42.654Z"
+  },
+  "https://www.youtube.com/watch?v=D8PJAL-MZv8": {
+    "status": 200,
+    "title": "Dropout Regularization (C2W1L06)",
+    "channel": "DeepLearningAI",
+    "checkedAt": "2026-09-28T21:48:14.401Z"
+  },
+  "https://www.youtube.com/watch?v=ErfnhcEV1O8": {
+    "status": 200,
+    "title": "A Short Introduction to Entropy, Cross-Entropy and KL-Divergence",
+    "channel": "Aurélien Géron",
+    "checkedAt": "2026-09-28T21:48:15.181Z"
+  },
+  "https://www.youtube.com/watch?v=EuBBz3bI-aA": {
+    "status": 200,
+    "title": "Machine Learning Fundamentals: Bias and Variance",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-09-29T22:06:27.340Z"
+  },
+  "https://www.youtube.com/watch?v=FgakZw6K1QQ": {
+    "status": 200,
+    "title": "StatQuest: Principal Component Analysis (PCA), Step-by-Step",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-04T14:49:02.925Z"
+  },
+  "https://www.youtube.com/watch?v=HDCOUXE3HMM": {
+    "status": 200,
+    "title": "p-hacking: What it is and how to avoid it!",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-03T16:43:28.671Z"
+  },
+  "https://www.youtube.com/watch?v=HZGCoVF3YvM": {
+    "status": 200,
+    "title": "Bayes theorem, the geometry of changing beliefs",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-10-04T14:49:03.018Z"
+  },
+  "https://www.youtube.com/watch?v=IHZwWFHWa-w": {
+    "status": 200,
+    "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.787Z"
+  },
+  "https://www.youtube.com/watch?v=Ilg3gGewQ5U": {
+    "status": 200,
+    "title": "Backpropagation, intuitively | Deep Learning Chapter 3",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:40.284Z"
+  },
+  "https://www.youtube.com/watch?v=JXQT_vxqwIs": {
+    "status": 200,
+    "title": "Adam Optimization Algorithm (C2W2L08)",
+    "channel": "DeepLearningAI",
+    "checkedAt": "2026-09-26T18:28:40.356Z"
+  },
+  "https://www.youtube.com/watch?v=KpKog-L9veg&t=261s": {
+    "status": 200,
+    "title": "Neural Networks Part 5: ArgMax and SoftMax",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-09-26T18:28:39.942Z"
+  },
+  "https://www.youtube.com/watch?v=KuXjwB4LzSA": {
+    "status": 200,
+    "title": "But what is a convolution?",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-28T21:48:15.355Z"
+  },
+  "https://www.youtube.com/watch?v=LCEmiRjPEtQ": {
+    "status": 200,
+    "title": "Andrej Karpathy: Software Is Changing (Again)",
+    "channel": "Y Combinator",
+    "checkedAt": "2026-09-29T22:06:28.334Z"
+  },
+  "https://www.youtube.com/watch?v=LyGKycYT2v0": {
+    "status": 200,
+    "title": "Dot products and duality | Chapter 9, Essence of linear algebra",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.879Z"
+  },
+  "https://www.youtube.com/watch?v=Nd1-UUMVfz4": {
+    "status": 200,
+    "title": "RL Course by David Silver - Lecture 3: Planning by Dynamic Programming",
+    "channel": "Google DeepMind",
+    "checkedAt": "2026-09-28T21:48:15.552Z"
+  },
+  "https://www.youtube.com/watch?v=P6sfmUTpUmc": {
+    "status": 200,
+    "title": "Building makemore Part 3: Activations & Gradients, BatchNorm",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-28T21:48:14.313Z"
+  },
+  "https://www.youtube.com/watch?v=P6sfmUTpUmc&t=2440s": {
+    "status": 200,
+    "title": "Building makemore Part 3: Activations & Gradients, BatchNorm",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-29T22:06:27.307Z"
+  },
+  "https://www.youtube.com/watch?v=PFDu9oVAE-g": {
+    "status": 200,
+    "title": "Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-10-04T14:49:01.828Z"
+  },
+  "https://www.youtube.com/watch?v=PaCmpygFfXo": {
+    "status": 200,
+    "title": "The spelled-out intro to language modeling: building makemore",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.663Z"
+  },
+  "https://www.youtube.com/watch?v=Q3NreEAdKMc": {
+    "status": 200,
+    "title": "Introducing Strands Agents, an Open Source AI Agents SDK — Suman Debnath, AWS",
+    "channel": "AI Engineer",
+    "checkedAt": "2026-09-26T20:04:15.350Z"
+  },
+  "https://www.youtube.com/watch?v=RLWuzLLSIgw": {
+    "status": 200,
+    "title": "C5W3L03 Beam Search",
+    "channel": "DeepLearningAI",
+    "checkedAt": "2026-09-26T20:04:11.488Z"
+  },
+  "https://www.youtube.com/watch?v=THfB4p2xCFY": {
+    "status": 200,
+    "title": "Langfuse Walkthrough - Full Demo of Agent Tracing, Evals, Experiments and Prompt Management",
+    "channel": "Langfuse",
+    "checkedAt": "2026-09-26T20:04:15.385Z"
+  },
+  "https://www.youtube.com/watch?v=VMj-3S1tku0": {
+    "status": 200,
+    "title": "The spelled-out intro to neural networks and backpropagation: building micrograd",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.234Z"
+  },
+  "https://www.youtube.com/watch?v=WXuK6gekU1Y": {
+    "status": 200,
+    "title": "AlphaGo - The Movie | Full award-winning documentary",
+    "channel": "Google DeepMind",
+    "checkedAt": "2026-09-28T21:48:15.619Z"
+  },
+  "https://www.youtube.com/watch?v=XIdQ6gO3Anc": {
+    "status": 200,
+    "title": "Pydantic Tutorial • Solving Python's Biggest Problem",
+    "channel": "pixegami",
+    "checkedAt": "2026-09-26T20:04:14.603Z"
+  },
+  "https://www.youtube.com/watch?v=Xz0x-8-cgaQ": {
+    "status": 200,
+    "title": "Bootstrapping Main Ideas!!!",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-03T16:43:28.648Z"
+  },
+  "https://www.youtube.com/watch?v=YG15m2VwSjA": {
+    "status": 200,
+    "title": "Visualizing the chain rule and product rule | Chapter 4, Essence of calculus",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:40.249Z"
+  },
+  "https://www.youtube.com/watch?v=_vdK5PgcNvc": {
+    "status": 200,
+    "title": "Introducing Amazon Bedrock | Amazon Web Services",
+    "channel": "Amazon Web Services",
+    "checkedAt": "2026-09-26T20:04:15.472Z"
+  },
+  "https://www.youtube.com/watch?v=aircAruvnKk&t=694s": {
+    "status": 200,
+    "title": "But what is a neural network? | Deep learning chapter 1",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.734Z"
+  },
+  "https://www.youtube.com/watch?v=aircAruvnKk&t=806s": {
+    "status": 200,
+    "title": "But what is a neural network? | Deep learning chapter 1",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.902Z"
+  },
+  "https://www.youtube.com/watch?v=bJLcIBixGj8": {
+    "status": 200,
+    "title": "The OTHER AI Alignment Problem: Mesa-Optimizers and Inner Alignment",
+    "channel": "Robert Miles AI Safety ",
+    "checkedAt": "2026-09-29T22:06:28.197Z"
+  },
+  "https://www.youtube.com/watch?v=eMlx5fFNoYc": {
+    "status": 200,
+    "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.966Z"
+  },
+  "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=1159s": {
+    "status": 200,
+    "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:40.004Z"
+  },
+  "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=668s": {
+    "status": 200,
+    "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.978Z"
+  },
+  "https://www.youtube.com/watch?v=fSytzGwwBVw": {
+    "status": 200,
+    "title": "Machine Learning Fundamentals: Cross Validation",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-09-29T22:06:27.359Z"
+  },
+  "https://www.youtube.com/watch?v=gXbThCXjZFM": {
+    "status": 200,
+    "title": "Singular Value Decomposition (SVD): Overview",
+    "channel": "Steve Brunton",
+    "checkedAt": "2026-09-29T22:06:27.193Z"
+  },
+  "https://www.youtube.com/watch?v=h9Z4oGN89MU": {
+    "status": 200,
+    "title": "How do Graphics Cards Work?  Exploring GPU Architecture",
+    "channel": "Branch Education",
+    "checkedAt": "2026-09-26T20:04:12.150Z"
+  },
+  "https://www.youtube.com/watch?v=hvGa5Mba4c8": {
+    "status": 200,
+    "title": "Direct Preference Optimization (DPO) explained: Bradley-Terry model, log probabilities, math",
+    "channel": "Umar Jamil",
+    "checkedAt": "2026-09-26T18:28:41.077Z"
+  },
+  "https://www.youtube.com/watch?v=iv-5mZ_9CPY&t=1802s": {
+    "status": 200,
+    "title": "But how do AI images and videos actually work? | Guest video by Welch Labs",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:41.749Z"
+  },
+  "https://www.youtube.com/watch?v=iv-5mZ_9CPY&t=217s": {
+    "status": 200,
+    "title": "But how do AI images and videos actually work? | Guest video by Welch Labs",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:41.622Z"
+  },
+  "https://www.youtube.com/watch?v=iv-5mZ_9CPY&t=496s": {
+    "status": 200,
+    "title": "But how do AI images and videos actually work? | Guest video by Welch Labs",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:41.681Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=2831s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.976Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=3618s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.822Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=4616s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.958Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=5065s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.042Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=5208s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.009Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=5571s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.828Z"
+  },
+  "https://www.youtube.com/watch?v=kCc8FmEb1nY&t=867s": {
+    "status": 200,
+    "title": "Let's build GPT: from scratch, in code, spelled out.",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.697Z"
+  },
+  "https://www.youtube.com/watch?v=kYB8IZa5AuE": {
+    "status": 200,
+    "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.927Z"
+  },
+  "https://www.youtube.com/watch?v=l8pRSuU81PU": {
+    "status": 200,
+    "title": "Let's reproduce GPT-2 (124M)",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-28T21:48:14.339Z"
+  },
+  "https://www.youtube.com/watch?v=l8pRSuU81PU&t=2750s": {
+    "status": 200,
+    "title": "Let's reproduce GPT-2 (124M)",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.739Z"
+  },
+  "https://www.youtube.com/watch?v=l8pRSuU81PU&t=8095s": {
+    "status": 200,
+    "title": "Let's reproduce GPT-2 (124M)",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-29T22:06:27.236Z"
+  },
+  "https://www.youtube.com/watch?v=l8pRSuU81PU&t=827s": {
+    "status": 200,
+    "title": "Let's reproduce GPT-2 (124M)",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.075Z"
+  },
+  "https://www.youtube.com/watch?v=lG4VkPoG3ko": {
+    "status": 200,
+    "title": "The medical test paradox, and redesigning Bayes' rule",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-10-04T14:49:03.045Z"
+  },
+  "https://www.youtube.com/watch?v=nVA6K6Sn2S4": {
+    "status": 200,
+    "title": "Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains",
+    "channel": "Matthew Tancik",
+    "checkedAt": "2026-09-26T20:04:11.905Z"
+  },
+  "https://www.youtube.com/watch?v=nql000Lu_iE": {
+    "status": 200,
+    "title": "A Tutorial on Conformal Prediction",
+    "channel": "Anastasios Nikolas Angelopoulos",
+    "checkedAt": "2026-09-26T20:04:11.946Z"
+  },
+  "https://www.youtube.com/watch?v=q8SA3rM6ckI": {
+    "status": 200,
+    "title": "Building makemore Part 4: Becoming a Backprop Ninja",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:40.304Z"
+  },
+  "https://www.youtube.com/watch?v=spUNpyF58BY": {
+    "status": 200,
+    "title": "But what is the Fourier Transform?  A visual introduction.",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:41.889Z"
+  },
+  "https://www.youtube.com/watch?v=usFIb9aEd1U": {
+    "status": 200,
+    "title": "Amazon Bedrock AgentCore: Deploy & Operate AI Agents in Minutes | Amazon Web Services",
+    "channel": "Amazon Web Services",
+    "checkedAt": "2026-09-26T20:04:15.600Z"
+  },
+  "https://www.youtube.com/watch?v=v68zYyaEmEA": {
+    "status": 200,
+    "title": "Solving Wordle using information theory",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-28T21:48:15.212Z"
+  },
+  "https://www.youtube.com/watch?v=vSczTbgc8Rc": {
+    "status": 200,
+    "title": "SVD Visualized, Singular Value Decomposition explained | SEE Matrix , Chapter 3 #SoME2",
+    "channel": "Visual Kernel",
+    "checkedAt": "2026-09-29T22:06:27.193Z"
+  },
+  "https://www.youtube.com/watch?v=wjZofJX0v4M": {
+    "status": 200,
+    "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.605Z"
+  },
+  "https://www.youtube.com/watch?v=wjZofJX0v4M&t=1222s": {
+    "status": 200,
+    "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:40.056Z"
+  },
+  "https://www.youtube.com/watch?v=wjZofJX0v4M&t=1342s": {
+    "status": 200,
+    "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.937Z"
+  },
+  "https://www.youtube.com/watch?v=wjZofJX0v4M&t=747s": {
+    "status": 200,
+    "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-09-26T18:28:39.770Z"
+  },
+  "https://www.youtube.com/watch?v=yIYKR4sgzI8": {
+    "status": 200,
+    "title": "StatQuest: Logistic Regression",
+    "channel": "StatQuest with Josh Starmer",
+    "checkedAt": "2026-10-04T14:49:02.651Z"
+  },
+  "https://www.youtube.com/watch?v=yj-wSRJwrrc": {
+    "status": 200,
+    "title": "Pydantic is all you need: Jason Liu",
+    "channel": "AI Engineer",
+    "checkedAt": "2026-09-26T20:04:14.663Z"
+  },
+  "https://www.youtube.com/watch?v=zduSFxRajkE&t=1430s": {
+    "status": 200,
+    "title": "Let's build the GPT Tokenizer",
+    "channel": "Andrej Karpathy",
+    "checkedAt": "2026-09-26T18:28:39.600Z"
+  },
+  "https://www.youtube.com/watch?v=zwAD6dRSVyI": {
+    "status": 200,
+    "title": "Thinking outside the 10-dimensional box",
+    "channel": "3Blue1Brown",
+    "checkedAt": "2026-10-04T14:49:02.961Z"
+  },
+  "https://www.youtube.com/watch?v=zy8ChVd_oTM": {
+    "status": 200,
+    "title": "Flash Attention derived and coded from first principles with Triton (Python)",
+    "channel": "Umar Jamil",
+    "checkedAt": "2026-09-26T18:28:43.505Z"
+  },
+  "https://xgboost.readthedocs.io/en/stable/tutorials/model.html": {
+    "status": 200,
+    "checkedAt": "2026-10-04T14:49:02.926Z"
+  },
+  "https://xkcd.com/882/": {
+    "status": 200,
+    "checkedAt": "2026-10-03T16:43:28.700Z"
+  }
+}

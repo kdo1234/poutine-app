@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>app.poutine.lan-sync-helper</string>
+  <key>CFBundleName</key>
+  <string>Poutine LAN Sync Helper</string>
+  <key>CFBundleExecutable</key>
+  <string>PoutineLanSyncHelper</string>
+  <!-- macOS Local Network privacy: without these keys the OS silently denies the
+       helper's outbound LAN connections (and never lists it under Privacy ▸ Local
+       Network). The connection to a paired peer fails as "Timed out reaching the
+       sync peer". Mirrors the iOS app's Info.plist declarations. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Poutine syncs your vault with your other devices on the local network.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_poutine-sync._tcp</string>
+  </array>
+</dict>
+</plist>

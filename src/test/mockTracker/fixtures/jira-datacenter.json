@@ -1,0 +1,66 @@
+{
+  "about": "Jira Data Center 9 REST v2 exchanges in the documented response shapes (docs.atlassian.com/software/jira/docs/api/REST/9.12.0), trimmed to one project. Replayed through the Jira connector by jiraFixtures.test.ts; never recorded against a real server from tests.",
+  "site": "https://jira.example.internal",
+  "exchanges": [
+    {
+      "request": { "method": "GET", "path": "/rest/api/2/serverInfo" },
+      "response": { "status": 200, "body": { "baseUrl": "https://jira.example.internal", "version": "9.12.4", "versionNumbers": [9, 12, 4], "deploymentType": "Server", "buildNumber": 9120004, "buildDate": "2026-06-10T00:00:00.000+0000", "databaseBuildNumber": 9120004, "serverTime": "2026-09-27T12:00:00.000+0200", "scmInfo": "0c3d8a2f", "serverTitle": "Example Jira" } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/2/project/OPS" },
+      "response": { "status": 200, "body": { "expand": "description,lead,url,projectKeys", "self": "https://jira.example.internal/rest/api/2/project/10100", "id": "10100", "key": "OPS", "name": "Operations", "description": "", "lead": { "name": "jdoe", "displayName": "Jane Doe" }, "projectTypeKey": "business", "archived": false } }
+    },
+    {
+      "request": { "method": "POST", "path": "/rest/api/2/search", "bodyIncludes": { "startAt": 0 } },
+      "response": { "status": 200, "body": {
+        "expand": "schema,names",
+        "startAt": 0,
+        "maxResults": 100,
+        "total": 2,
+        "issues": [
+          {
+            "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+            "id": "20417",
+            "self": "https://jira.example.internal/rest/api/2/issue/20417",
+            "key": "OPS-7",
+            "fields": {
+              "summary": "Patch the build agents",
+              "description": "h2. Steps\n# drain *agent-1*\n# run {{apt upgrade}}\n\nSee [runbook|https://wiki.example.internal/runbook]",
+              "status": { "self": "https://jira.example.internal/rest/api/2/status/1", "description": "", "iconUrl": "https://jira.example.internal/images/icons/statuses/open.png", "name": "Open", "id": "1", "statusCategory": { "self": "https://jira.example.internal/rest/api/2/statuscategory/2", "id": 2, "key": "new", "colorName": "blue-gray", "name": "To Do" } },
+              "assignee": { "self": "https://jira.example.internal/rest/api/2/user?username=jdoe", "name": "jdoe", "key": "JIRAUSER10100", "emailAddress": "Jane.Doe@Example.com", "avatarUrls": { "48x48": "https://jira.example.internal/secure/useravatar?avatarId=10122" }, "displayName": "Jane Doe", "active": true, "timeZone": "Europe/Berlin" },
+              "duedate": "2026-10-15",
+              "priority": { "self": "https://jira.example.internal/rest/api/2/priority/1", "iconUrl": "https://jira.example.internal/images/icons/priorities/blocker.svg", "name": "Blocker", "id": "1" },
+              "labels": [],
+              "updated": "2026-09-26T16:45:02.000+0200"
+            },
+            "properties": { "poutine": { "taskId": "task_p0" } }
+          },
+          {
+            "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+            "id": "20418",
+            "self": "https://jira.example.internal/rest/api/2/issue/20418",
+            "key": "OPS-8",
+            "fields": {
+              "summary": "Decommission old runner",
+              "description": null,
+              "status": { "self": "https://jira.example.internal/rest/api/2/status/10001", "description": "", "iconUrl": "https://jira.example.internal/", "name": "Waiting for vendor", "id": "10001", "statusCategory": { "self": "https://jira.example.internal/rest/api/2/statuscategory/4", "id": 4, "key": "indeterminate", "colorName": "yellow", "name": "In Progress" } },
+              "assignee": null,
+              "duedate": null,
+              "priority": { "self": "https://jira.example.internal/rest/api/2/priority/3", "iconUrl": "https://jira.example.internal/images/icons/priorities/major.svg", "name": "Major", "id": "3" },
+              "labels": ["infra"],
+              "updated": "2026-09-27T09:00:00.000+0200"
+            }
+          }
+        ]
+      } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/2/user/search", "query": { "username": "jane.doe@example.com" } },
+      "response": { "status": 200, "body": [ { "self": "https://jira.example.internal/rest/api/2/user?username=jdoe", "key": "JIRAUSER10100", "name": "jdoe", "emailAddress": "Jane.Doe@Example.com", "avatarUrls": { "48x48": "https://jira.example.internal/secure/useravatar?avatarId=10122" }, "displayName": "Jane Doe", "active": true, "deleted": false, "timeZone": "Europe/Berlin", "locale": "en_US" } ] }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/2/project/OPS", "note": "an expired personal access token" },
+      "response": { "status": 401, "body": "<html><body>Unauthorized (401)</body></html>" }
+    }
+  ]
+}

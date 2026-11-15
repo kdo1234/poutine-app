@@ -1,0 +1,919 @@
+.panel-body-list::-webkit-scrollbar,
+.main-dock-list::-webkit-scrollbar {
+  width: 14px;
+}
+
+.panel-body-list::-webkit-scrollbar-track,
+.main-dock-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 64%, transparent);
+}
+
+.panel-body-list::-webkit-scrollbar-thumb,
+.main-dock-list::-webkit-scrollbar-thumb {
+  border: 3px solid color-mix(in srgb, var(--border) 64%, transparent);
+  border-radius: 999px;
+  background: var(--button-text);
+  background-clip: content-box;
+}
+
+@media (hover: hover) {
+  .panel-body-list::-webkit-scrollbar-thumb:hover,
+  .main-dock-list::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--button-text) 72%, transparent);
+    background-clip: content-box;
+  }
+}
+
+.dock-row {
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: var(--list-header-pill-gap);
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-1-5) var(--space-2) var(--space-2) calc(var(--space-2) + (var(--level, 0) * var(--space-3)));
+  border: 0;
+  border-radius: 7px;
+  background: var(--chat-row-bg);
+  color: var(--type-color-primary);
+  text-align: start;
+}
+
+/* The row positions its drag grip (a reorderable row, X8). */
+.dock-row {
+  position: relative;
+}
+
+/* The drag grip of a reorderable row (the keyboard moves the row with Option-arrows), drawn at
+   the row's trailing edge while the row is hovered or focused. */
+.dock-row-move-handle {
+  position: absolute;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  inset-block-start: 50%;
+  inset-inline-end: var(--density-field-gap);
+  color: var(--type-color-secondary);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dock-row:focus-within > .dock-row-move-handle {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .dock-row:hover > .dock-row-move-handle {
+    opacity: 1;
+  }
+}
+
+.dock-row-swipe-shell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.dock-row-swipe-shell > .dock-row,
+.dock-row-swipe-shell > .dock-row-action-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* A row with its one action (A2 Fix parent): the row's button and the action's button side by side (N26). */
+.dock-row-action-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.dock-row-action-shell > .dock-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dock-row-action-shell > .dock-row-action {
+  flex: 0 0 auto;
+}
+
+.dock-row-swipe-actions {
+  position: absolute;
+  inset-block: 0;
+  z-index: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-width: calc(var(--dock-row-swipe-action-count, 1) * 62px);
+  pointer-events: none;
+}
+
+.dock-row-swipe-actions-end {
+  inset-inline-end: 0;
+}
+
+.dock-row-swipe-actions-start {
+  inset-inline-start: 0;
+  justify-content: flex-start;
+}
+
+.dock-row-swipe-action {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 62px;
+  min-height: 100%;
+  padding: var(--space-1-5) var(--space-1);
+  border: 0;
+  border-radius: 0;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-compact);
+}
+
+.dock-row-swipe-action.is-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.dock-row-swipe-action.is-urgent {
+  background: var(--urgent-bg);
+  color: var(--urgent);
+}
+
+.dock-row-swipe-shell[data-swipe-open="left"] .dock-row-swipe-actions-end,
+.dock-row-swipe-shell[data-swipe-open="right"] .dock-row-swipe-actions-start {
+  pointer-events: auto;
+}
+
+.app-shell[data-device-class="ipad"] .dock-row.dock-row-swipe-enabled,
+.app-shell[data-device-class="iphone"] .dock-row.dock-row-swipe-enabled {
+  touch-action: pan-y;
+  transform: translateX(var(--dock-row-swipe-offset, 0px));
+  transition: transform var(--motion-standard) var(--motion-ease-out);
+}
+
+.app-shell[data-device-class="ipad"] .dock-row.dock-row-swipe-enabled[data-swipe-active="true"],
+.app-shell[data-device-class="iphone"] .dock-row.dock-row-swipe-enabled[data-swipe-active="true"] {
+  transition: none;
+}
+
+.app-shell[data-device-class="ipad"] .dock-row-swipe-shell[data-swipe-open="left"] .dock-row.dock-row-swipe-enabled,
+.app-shell[data-device-class="iphone"] .dock-row-swipe-shell[data-swipe-open="left"] .dock-row.dock-row-swipe-enabled {
+  box-shadow: -8px 0 18px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.app-shell[data-device-class="ipad"] .dock-row-swipe-shell[data-swipe-open="right"] .dock-row.dock-row-swipe-enabled,
+.app-shell[data-device-class="iphone"] .dock-row-swipe-shell[data-swipe-open="right"] .dock-row.dock-row-swipe-enabled {
+  box-shadow: 8px 0 18px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.virtualized-dock-row {
+  min-width: 0;
+}
+
+/* No size containment: a phone list grows with its rows inside the screen scroller (PF10). */
+.dock-list[data-virtualized="true"] {
+  contain: content;
+}
+
+.lazy-panel-placeholder {
+  display: grid;
+  min-height: 88px;
+  place-items: center;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.progress-indicator {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+  gap: calc(var(--density-field-gap) * .75);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+.progress-indicator-mark {
+  box-sizing: border-box;
+  width: 1.15em;
+  height: 1.15em;
+  border: 2px solid color-mix(in srgb, var(--muted) 28%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 999px;
+  animation: poutine-progress-spin var(--motion-progress-spin) var(--motion-ease-linear) infinite;
+}
+
+.progress-indicator-label {
+  min-width: 0;
+  color: var(--type-color-primary);
+}
+
+.lazy-panel-placeholder.progress-indicator {
+  display: grid;
+  grid-auto-flow: row;
+  gap: var(--density-field-gap);
+}
+
+.app-loading-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  pointer-events: none;
+}
+
+.app-loading-indicator .progress-indicator,
+.app-quit-screen .progress-indicator {
+  min-width: min(260px, calc(100vw - 32px));
+  padding: 14px 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+@keyframes poutine-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dock-row.dock-row-selection-mode {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.dock-row.dock-row-bulk-selected {
+  outline: 1px solid color-mix(in srgb, var(--accent) 56%, transparent);
+  outline-offset: -1px;
+}
+
+/* `.dock-row > .dock-row-select-box` outranks `.dock-row > span { display: block }`, which otherwise turns the box
+   into a block and its mark into a bare inline span whose 16px size is ignored (a thin line, not a box). */
+.dock-row > .dock-row-select-box,
+.dock-row-select-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  margin: 0;
+  min-width: var(--button-inline-size);
+  min-height: var(--button-inline-size);
+  padding: 0;
+}
+
+.dock-row-select-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.dock-row-select-box[data-selected="true"] .dock-row-select-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--type-color-on-accent);
+}
+
+.dock-row > span,
+.dock-row > strong,
+.dock-row > span > strong {
+  display: block;
+  min-width: 0;
+}
+
+.dock-row > strong,
+.dock-row > span > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-row small {
+  display: block;
+  margin-top: 1px;
+  margin-inline-start: var(--space-1-5);
+}
+
+.dock-row.dock-row-multiline {
+  align-items: start;
+  align-content: start;
+  min-height: var(--density-input-height);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2-5);
+  overflow: hidden;
+}
+
+.form-field-grid > .page-linked-task-field {
+  flex: 1 1 260px;
+  min-width: min(260px, 100%);
+}
+
+.object-list-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: var(--space-1-5);
+  padding: 0 0 var(--space-2);
+}
+
+.object-list-controls .object-list-filter {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-heading);
+}
+
+.object-list-controls select {
+  width: 100%;
+  min-height: var(--button-menu-row-height);
+  padding: var(--space-1-5) 24px var(--space-1-5) var(--space-2);
+  border: 1px solid transparent;
+  border-color: transparent;
+  border-radius: var(--field-radius);
+  appearance: none;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 8px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  color: var(--type-color-field);
+  font: inherit;
+  font-size: var(--type-meta-size);
+}
+
+.list-filter-popover {
+  z-index: 1800;
+  display: grid;
+  gap: 9px;
+  width: max-content;
+  padding: var(--space-2-5);
+  border-radius: 9px;
+  color: var(--type-color-primary);
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.list-filter-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.list-filter-popover-header strong {
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.list-filter-popover .object-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+  padding: 0;
+}
+
+.list-filter-popover .object-list-filter {
+  display: grid;
+  flex: 0 1 auto;
+  gap: var(--space-1);
+  min-width: min(150px, 100%);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-compact);
+}
+
+.list-filter-popover .object-list-filter select,
+.list-filter-popover .object-list-filter .list-filter-date-control {
+  width: auto;
+  min-width: 112px;
+  max-width: 100%;
+  min-height: var(--button-menu-row-height);
+  border-color: var(--border);
+  background-color: var(--button-bg);
+  color: var(--type-color-primary);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+}
+
+/* DateInput's field chrome (.field-control.date-picker-control) owns the date border and padding. */
+.list-filter-popover .object-list-filter .list-filter-date-control input[type='date'] {
+  min-height: 0;
+}
+
+.list-filter-popover-header .button-base,
+.list-filter-clear {
+  padding: 0 9px;
+  font: inherit;
+}
+
+.list-filter-popover-header .button-base {
+  width: var(--button-inline-size);
+  padding: 0;
+}
+
+.list-filter-clear {
+  justify-self: stretch;
+  width: 100%;
+}
+
+.list-filter-clear:disabled {
+  opacity: 0.45;
+}
+
+.list-filter-empty {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.dock-row-content {
+  display: grid;
+  box-sizing: border-box;
+  gap: 0;
+  align-self: start;
+  min-width: 0;
+  width: 100%;
+}
+
+.dock-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+
+.dock-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-row-title-weight);
+}
+
+.dock-row-title,
+.dock-row-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A9: where the row sits (a project's ancestor path); PF2: the row's stored excerpt. Muted, one line, ellipsis when it runs out of room. */
+.dock-row .dock-row-context,
+.dock-row .dock-row-excerpt {
+  display: block;
+  margin-inline-start: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--type-color-muted);
+}
+
+.dock-row-meta,
+.preview-meta-pills {
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1-5);
+  min-width: 0;
+  padding-bottom: 0;
+  flex-wrap: wrap;
+  margin-top: var(--list-header-pill-gap);
+}
+
+.dock-row-chip,
+.preview-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: 20px;
+  padding: var(--space-0-5) var(--space-1-5);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-line-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-row-chip.is-muted {
+  background: var(--panel);
+  color: var(--type-color-secondary);
+}
+
+.dock-row-chip.is-default,
+.preview-meta-pill.is-default,
+.preview-pill-date,
+.preview-pill-muted-date,
+.preview-pill-reference {
+  background: var(--panel);
+}
+
+.dock-row-chip.is-urgent {
+  background: var(--urgent-bg);
+  color: var(--urgent);
+}
+
+.dock-row .dock-row-chip,
+.dock-row .preview-meta-pill {
+  display: inline-flex;
+}
+
+.person-pill-wrapper {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The pill opens a person on a click anywhere on it (PersonNamePill.tsx). It sits inside
+   the dock row beside the row's title button, so it is a span, not a nested button (FR66);
+   this keeps the plain-text pill look. */
+/* A11-8: on desktop the 20 px pill gets a 24 px hit area from its block padding; the negative
+   margin keeps the row's layout as it was. On iPhone and iPad the row around it is the 44 pt
+   target. */
+.person-pill-button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  padding-block: var(--space-0-5);
+  margin-block: var(--space-neg-0-5);
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* Placed by .hover-action-overlay-end (hover-actions.css): over the pill's own trailing edge,
+   which is the same open-person button. */
+.person-pill-open-button {
+  width: 24px;
+  min-width: 0;
+  border-radius: 999px;
+}
+
+/* iPhone and iPad (touch): the whole pill is the open-person button, so the hover arrow
+   (always visible on touch) is not drawn. */
+.app-shell[data-device-class="ipad"] .person-pill-open-button,
+.app-shell[data-device-class="iphone"] .person-pill-open-button {
+  display: none;
+}
+
+.dock-row-chip svg,
+.preview-meta-pill svg {
+  flex: 0 0 auto;
+}
+
+.preview-pill-reference {
+  gap: var(--space-1-5);
+  margin-inline-end: var(--space-0-5);
+}
+
+.preview-pill-status {
+  min-width: 54px;
+  justify-content: center;
+  background: var(--panel);
+  color: var(--type-color-secondary);
+}
+
+.preview-pill-status.is-open {
+  background: var(--task-progress-bg);
+  color: var(--task-progress);
+}
+
+.dock-row-chip.is-info,
+.preview-pill-status.is-done {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.preview-pill-status.is-overdue,
+.preview-pill-date.is-overdue {
+  background: var(--overdue-bg);
+  color: var(--overdue);
+}
+
+.dock-row-chip.is-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.preview-pill-date {
+  color: var(--info);
+}
+
+.preview-pill-date.is-missing {
+  color: var(--type-color-secondary);
+}
+
+.preview-pill-overdue {
+  flex: 0 0 auto;
+  background: var(--overdue-bg);
+  color: var(--overdue);
+}
+
+.preview-pill-urgent {
+  flex: 0 0 auto;
+  background: var(--urgent-bg);
+  color: var(--urgent);
+}
+
+.preview-pill-urgent span {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--urgent);
+}
+
+.preview-pill-muted-date {
+  color: var(--type-color-secondary);
+}
+
+.dock-row.dock-row-muted-surface {
+  min-height: 0;
+  background: var(--chat-row-bg);
+  color: var(--type-color-primary);
+}
+
+.dock-row.dock-row-muted-surface strong {
+  overflow: hidden;
+  font-weight: var(--type-body-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-row.dock-row-muted-surface small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+/* A5: an archived ancestor kept on the active list, so its children are not fake roots. */
+.dock-row.is-archived-ancestor,
+.dock-row.is-archived-ancestor .dock-row-title {
+  color: var(--type-color-secondary);
+}
+
+.dock-row.dock-row-reorderable[draggable="true"],
+.dock-row.dock-row-hierarchical[draggable="true"] {
+  cursor: grab;
+}
+
+.dock-row.dock-row-drag-source {
+  opacity: 0.62;
+}
+
+.dock-row.dock-row-drop-target:not(.dock-row-disabled) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--chat-row-hover-bg);
+}
+
+.dock-row.dock-row-drop-before:not(.dock-row-disabled),
+.dock-row.dock-row-drop-after:not(.dock-row-disabled) {
+  position: relative;
+  background: var(--chat-row-hover-bg);
+}
+
+.dock-row.dock-row-drop-before:not(.dock-row-disabled)::before,
+.dock-row.dock-row-drop-after:not(.dock-row-disabled)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  height: 1px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.dock-row.dock-row-drop-before:not(.dock-row-disabled)::before {
+  top: 0;
+}
+
+.dock-row.dock-row-drop-after:not(.dock-row-disabled)::after {
+  bottom: 0;
+}
+
+.dock-row.dock-row-multiline small {
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-prose);
+}
+
+.dock-empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-0-5);
+  color: var(--field-placeholder);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+.dock-empty-text {
+  margin: 0;
+}
+
+.dock-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.related-list .dock-list {
+  gap: var(--dock-list-row-gap, 6px);
+}
+
+.object-form .dock-error {
+  color: var(--type-color-danger);
+}
+
+/* An error message holds a path or id with no break point: wrap it inside a narrow panel
+   instead of cutting it off (walk seed 3, step 27: a 373 px message in a 245 px panel). */
+.dock-error {
+  overflow-wrap: anywhere;
+}
+
+/* Doubled .panel-list-content qualifier is load-bearing: the base
+   .panel-list-content { display: grid; align-content: stretch } lives in
+   calendar.css, which @imports AFTER this file. At equal (0,1,0) specificity the
+   later rule wins, so a plain .panel-list-content-calendar selector loses — the
+   calendar renders as a stretch grid that spreads extra height as gaps between
+   every row (controls included) instead of letting the calendar grid absorb it,
+   so the day cells never extend. Boosting to (0,2,0) makes flex win, and also
+   beats .panel-body > :only-child { min-height: 0 } (panels.css) so the content
+   actually fills the scroll container and the grid can stretch its rows. */
+.panel-list-content.panel-list-content-calendar {
+  --calendar-panel-content-gap: 8px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--calendar-panel-content-gap);
+  min-width: 0;
+  min-height: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.app-shell[data-device-class="windows"] .panel-list-content-calendar,
+.app-shell[data-device-class="mac"] .panel-list-content-calendar {
+  --calendar-panel-content-gap: 4px;
+}
+
+/* Give the calendar a bottom inset that matches its inline (left/right) inset, on
+   every platform, so the space under the last week row equals the gap between the
+   panel edge and the first day box. The scroll container's default end inset
+   (--screen-scroll-end-padding) is 0 on Mac and ~20px on iPad/iPhone, which left
+   Mac with no bottom space and the others asymmetric; pin it to the inline inset
+   instead. Specificity (0,2,0) via :has() beats the base .screen-scroll-list. */
+.screen-scroll-list:has(> .panel-list-content-calendar) {
+  padding-bottom: var(--screen-scroll-inset-inline);
+  scroll-padding-bottom: var(--screen-scroll-inset-inline);
+}
+
+/* Multi-vault M2: the merged list's vault filter and "New" across vaults sit in the toolbar row. */
+.dock-list-controls > .list-vault-filter {
+  flex: 0 1 9rem;
+  min-width: 0;
+}
+.dock-list-controls > .list-create-in-vault {
+  display: inline-flex;
+  flex: none;
+}
+
+.add-task-row-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--dock-list-row-gap, 6px);
+}
+
+.add-task-row {
+  width: 100%;
+}
+
+/* The quick "Add note…" textarea fills its frame (the shared .textarea-control rule) and grows
+   with its text (field-sizing), so rows only matters where field-sizing is unsupported. */
+.textarea-control.add-note-row > textarea {
+  field-sizing: content;
+}
+
+/* The quick-add popovers (`@`/`^` rows, `*` date) on the shared picker surface (reference-picker-popover). */
+.quick-add-popover {
+  /* The shared surface's minimum is this anchor width (default: the whole viewport); a token's
+     popup sizes to its rows from here. */
+  --reference-picker-anchor-width: 240px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.quick-add-date-popover {
+  padding: var(--space-2);
+}
+
+/* iPhone and iPad: the quick-add trigger keys under a focused field (^ is on the keyboard's
+   second symbols page). Each key is an inline chip button, at least a 44 pt tap target. */
+.quick-add-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.quick-add-key {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  font-weight: var(--type-strong-weight);
+}
+
+/* A row pill that acts (a tag filter, Pick project): a span inside the row button (A11-2). */
+.preview-meta-pill-action {
+  cursor: pointer;
+}
+
+/* iPhone and iPad: a quick-add popup's rows as a tray above the keyboard (QuickAddPopupLayer).
+   Not modal: the field keeps focus while the rows answer what is typed. */
+.quick-add-tray {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--mobile-scroll-end-inset, 0px);
+  z-index: var(--z-context-menu, 2000);
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
+  padding: var(--space-1-5) max(var(--space-1-5), var(--mobile-safe-area-left, 0px)) var(--space-1-5) max(var(--space-1-5), var(--mobile-safe-area-right, 0px));
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px var(--shadow);
+}
+
+/* A panel's tags (TagSetInput): the chips, then the field that adds one. */
+.tag-set-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.quick-add-tag-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* The quick-add field's chips (QuickAddChips): what the save will store, under the field. */
+.quick-add-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

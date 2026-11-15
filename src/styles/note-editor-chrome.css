@@ -1,0 +1,358 @@
+/*
+ * iPhone/iPad note editor chrome (N1; docs/ui-component-strategy.md "Mobile Note
+ * Editor Chrome"): Notes-style typography, margins and readable column, the
+ * keyboard pill, the not-typing bottom toolbar, round checklist circles,
+ * section toggles and the details line under the title. Everything is scoped
+ * to `.markdown-body-editor[data-chrome="notes"]` or the chrome's own classes;
+ * the Mac editor is unchanged.
+ */
+
+.app-shell {
+  --z-note-editor-chrome: 1300;
+  --note-title-size: calc(28px * var(--app-font-scale, 1));
+  --note-heading-size: calc(22px * var(--app-font-scale, 1));
+  --note-subheading-size: calc(18px * var(--app-font-scale, 1));
+  --note-body-size: calc(17px * var(--app-font-scale, 1));
+  --note-body-line-height: var(--type-line-body);
+  --note-editor-inline-margin: 8px;
+  --note-editor-readable-width: 680px;
+  --note-chrome-surface: color-mix(in srgb, var(--panel) 88%, transparent);
+  --note-chrome-border: color-mix(in srgb, var(--border) 70%, transparent);
+  --note-checkbox-ring: color-mix(in srgb, var(--type-color-muted) 70%, transparent);
+}
+
+.app-shell[data-device-class="ipad"] {
+  --note-title-size: calc(30px * var(--app-font-scale, 1));
+  --note-heading-size: calc(23px * var(--app-font-scale, 1));
+  --note-editor-inline-margin: 12px;
+}
+
+.app-shell[data-theme="dark"] {
+  --note-chrome-surface: color-mix(in srgb, var(--panel) 80%, transparent);
+  --note-checkbox-ring: color-mix(in srgb, var(--type-color-muted) 85%, transparent);
+}
+
+/* With the keyboard pill (iPhone, a narrow iPad window) there is no top toolbar: content first.
+   A full-width iPad keeps the Mac's top toolbar. Readable column on iPad either way. */
+.markdown-body-editor[data-chrome="notes"][data-note-toolbar="pill"] .mdxeditor-toolbar {
+  display: none;
+}
+
+.app-shell[data-device-class="ipad"] .markdown-body-editor[data-chrome="notes"] {
+  max-width: var(--note-editor-readable-width);
+  margin-inline: auto;
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content {
+  padding: var(--space-1) var(--note-editor-inline-margin) calc(112px + var(--note-keyboard-toolbar-height, 0px));
+  font-size: var(--note-body-size);
+  line-height: var(--note-body-line-height);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* With the top toolbar there is no bottom bar or pill to keep the last lines clear of. */
+.markdown-body-editor[data-chrome="notes"][data-note-toolbar="bar"] .markdown-body-content {
+  padding-bottom: 24px;
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content p {
+  margin: 0 0 0.55em;
+}
+
+/* Typography: the first line is the Title; H1/H2/H3 are Title/Heading/Subheading. */
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--type-color-primary);
+  line-height: var(--type-line-tight);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content h1 {
+  margin: 0.9em 0 0.35em;
+  font-size: var(--note-title-size);
+  font-weight: var(--type-emphasis-weight);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content h2 {
+  margin: 0.9em 0 0.3em;
+  font-size: var(--note-heading-size);
+  font-weight: var(--type-emphasis-weight);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content :is(h3, h4, h5, h6) {
+  margin: 0.8em 0 0.25em;
+  font-size: var(--note-subheading-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content > :first-child:nth-child(1) {
+  margin: 0 0 calc(var(--space-1-5) + var(--note-title-accessory-space, 0px));
+  font-size: var(--note-title-size);
+  font-weight: var(--type-emphasis-weight);
+  line-height: var(--type-line-tight);
+}
+
+/* iPad: the floating ••• button sits at the top right of the panel, beside the title. */
+.app-shell[data-device-class="ipad"] .markdown-body-editor[data-chrome="notes"] .markdown-body-content > :first-child:nth-child(1) {
+  padding-inline-end: 48px;
+}
+
+/* Details line under the title (project, task, people…): tap opens the Details sheet. */
+.note-title-accessory {
+  position: absolute;
+  inset-inline: var(--note-editor-inline-margin);
+  z-index: 1;
+  min-width: 0;
+}
+
+.note-title-accessory .note-summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1-5);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note-summary-line svg {
+  flex: none;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.note-summary-line-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsible sections: a disclosure toggle at the end of each heading row. */
+.note-section-toggle {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  color: var(--type-color-muted);
+}
+
+.note-section-toggle svg {
+  transition: transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.note-section-toggle[data-collapsed] svg {
+  transform: rotate(-90deg);
+}
+
+/* Desktop (toolbar chrome): a small toggle in a gutter before the heading, shown while the
+   pointer is over the editor, and always for a collapsed section. */
+.markdown-body-editor[data-chrome="toolbar"] .markdown-body-content {
+  padding-inline-start: calc(var(--button-inline-size) + var(--space-1-5));
+}
+
+.markdown-body-editor[data-chrome="toolbar"] .note-section-toggle {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  /* The row sets `top` to the heading's middle; the toggle centres on it at any density. */
+  transform: translateY(-50%);
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  .markdown-body-editor[data-chrome="toolbar"] .note-section-toggle:not([data-collapsed], :focus-visible) {
+    opacity: 0;
+  }
+
+  .markdown-body-editor[data-chrome="toolbar"]:hover .note-section-toggle {
+    opacity: 1;
+  }
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  padding-inline-end: 40px;
+}
+
+/* Checklists sit on the text margin like Notes (nested lists still indent). */
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content ul:has(> li[role="checkbox"]) {
+  padding-inline-start: var(--space-3);
+}
+
+/* Checklists: round Notes-style circles with a 44 pt hit area; checked items dimmed. */
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content :is([class*="_listItemChecked_"], [class*="_listItemUnchecked_"]) {
+  margin-inline-start: 0;
+  padding-inline-start: 34px;
+  padding-inline-end: 0;
+  min-height: calc(var(--note-body-line-height) * 1em + 8px);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content :is([class*="_listItemChecked_"], [class*="_listItemUnchecked_"])::before {
+  top: calc(var(--note-body-line-height) * 0.5em - 22px);
+  inset-inline-start: -10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 10px, var(--note-checkbox-ring) 10.5px 11.75px, transparent 12.25px);
+  box-shadow: none;
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content [class*="_listItemChecked_"]::before {
+  background: radial-gradient(circle closest-side, var(--accent) 11.5px, transparent 12.25px);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content [class*="_listItemChecked_"]::after {
+  top: calc(var(--note-body-line-height) * 0.5em - 7px);
+  inset-inline-start: 9px;
+  inset-inline-end: auto;
+  width: 5px;
+  height: 10px;
+  border-color: var(--type-color-on-accent, #fff);
+  border-width: 0 2px 2px 0;
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content [class*="_listItemChecked_"] {
+  color: var(--type-color-muted);
+  text-decoration: none;
+}
+
+/* A linked task row uses a square status box. Plain checklist circles stay round. */
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content li[data-task-row="live"]::before {
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--note-checkbox-ring);
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content li[data-task-row="live"][data-task-status="done"]::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content li[data-task-row="live"][data-task-status="done"]::after {
+  content: '';
+  top: calc(var(--note-body-line-height) * 0.5em - 7px);
+  inset-inline-start: 9px;
+  inset-inline-end: auto;
+  width: 5px;
+  height: 10px;
+  border-color: var(--type-color-on-accent, #fff);
+  border-style: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Tables: GFM tables edited in place; wide tables scroll sideways in their own wrapper. */
+.markdown-body-editor[data-chrome="notes"] .markdown-body-content :has(> table[class*="_tableEditor_"]) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.markdown-body-editor[data-chrome="notes"] table[class*="_tableEditor_"] :is(thead, tfoot, [data-tool-cell]) {
+  display: none;
+}
+
+.markdown-body-editor[data-chrome="notes"] table[class*="_tableEditor_"] :is(td, th) {
+  min-width: 96px;
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+/* A table cell ignores its own min-width, and the cell editor's inline word-break lets a
+   column shrink below its words, so short words broke letter by letter in a narrow iPad
+   column ('Ow/ner', 'Frid/ay'). The cell's editor keeps a word-sized minimum width; wider
+   tables scroll sideways in their wrapper. */
+.markdown-body-editor[data-chrome="notes"] table[class*="_tableEditor_"] :is(td, th) > [data-lexical-editor] {
+  min-width: 6em;
+}
+
+/* One floating layer at a time: the not-typing bottom bar steps aside while a menu,
+   popover or sheet is open (it sat on the ••• menu's Updated/Created block). */
+body:has(:is([role="menu"], [role="dialog"], .bottom-sheet-frame)) .note-bottom-toolbar {
+  display: none;
+}
+
+/* Keyboard pill: pinned above the keyboard (transform only, no layout jump). */
+.note-keyboard-toolbar,
+.note-bottom-toolbar {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: 0;
+  z-index: var(--z-note-editor-chrome);
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  max-width: calc(100vw - 16px - var(--mobile-safe-area-left, 0px) - var(--mobile-safe-area-right, 0px));
+  padding: var(--space-1) var(--space-1-5);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--note-chrome-border);
+  border-radius: 999px;
+  background: var(--reduced-transparency-surface, var(--note-chrome-surface));
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+  -webkit-backdrop-filter: var(--reduced-transparency-filter, saturate(160%) blur(18px));
+  backdrop-filter: var(--reduced-transparency-filter, saturate(160%) blur(18px));
+  scrollbar-width: none;
+}
+
+.note-keyboard-toolbar {
+  transform: translate(-50%, calc(-1 * (max(var(--note-keyboard-offset, 0px), var(--mobile-safe-area-bottom, 0px)) + 8px)));
+  transition: transform var(--mobile-keyboard-transition-duration) var(--motion-ease-out);
+}
+
+.note-bottom-toolbar {
+  gap: var(--space-2-5);
+  padding-inline: var(--space-2-5);
+  transform: translate(-50%, calc(-1 * (var(--mobile-safe-area-bottom, 0px) + 12px)));
+}
+
+.note-keyboard-toolbar::-webkit-scrollbar,
+.note-bottom-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.note-chrome-button {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+}
+
+.note-chrome-group,
+.note-chrome-item,
+.note-chrome-dictation {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The pill and bottom bar keep the top toolbar's groups, with narrower dividers. */
+:is(.note-keyboard-toolbar, .note-bottom-toolbar) .markdown-toolbar-separator {
+  margin-inline: var(--space-1);
+}
+
+/* The Attach sheet. */
+.note-styles-list {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.note-style-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.note-style-row-icon {
+  display: inline-flex;
+  color: var(--type-color-secondary);
+}

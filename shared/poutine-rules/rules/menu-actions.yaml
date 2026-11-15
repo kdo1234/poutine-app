@@ -1,0 +1,342 @@
+# The menu-actions registry (M1, item 77; shape from HUB4, item 80).
+#
+# One entry per workspace action id, with its one label. A surface lists the ids it shows, in order;
+# `npm run rules:generate` writes one module per surface (src/menu/<surface>.gen.ts) and each menu
+# imports only its own. An object action id (raw, done, ...) is listed by its object-actions.yaml id
+# and keeps that file's label and icon: an id is defined in exactly one of the two files.
+#
+# Fields: label (sentence case), activeLabel (the label while the action's state is on, e.g. an
+# expanded panel), icon (a lucide icon name the menu runtime maps), group (a separator goes between
+# groups), command (the app command id in src/app/commandDefinitions.ts that runs the same action; the
+# menu row's shortcut hint is that command's key in `shortcuts` below), platform (all | desktop | phone).
+actions:
+  expand:
+    label: Expand panel
+    activeLabel: Restore panel size
+    icon: maximize-2
+    activeIcon: minimize-2
+    group: view
+    platform: desktop
+  rename:
+    label: Rename
+    icon: pencil
+    group: edit
+    platform: all
+  moveToNewGroup:
+    label: Move to new group
+    icon: move
+    group: place
+    platform: desktop
+  close:
+    label: Close Tab
+    icon: x
+    group: close
+    command: navigate.closeTab
+    platform: all
+  closeRight:
+    label: Close tabs to right
+    icon: panel-right-close
+    group: close
+    platform: desktop
+  closeLeft:
+    label: Close tabs to left
+    icon: panel-left-close
+    group: close
+    platform: desktop
+  closeOthers:
+    label: Close other tabs
+    icon: list-x
+    group: close
+    platform: desktop
+  closeGroup:
+    label: Close tabs in group
+    icon: panel-top-close
+    group: close
+    platform: desktop
+  closeAll:
+    label: Close all tabs
+    icon: x
+    group: close
+    platform: desktop
+  # The object panel's "..." overflow rows that are not object-actions.yaml ids (the panel icons stay in code).
+  note-extract-flashcards:
+    label: Extract flashcards
+    group: note
+    platform: all
+  discardDraftAndReload:
+    label: Discard Changes
+    group: draft
+    platform: all
+  saveDraftOverLatestBase:
+    label: Save Draft Over Latest Base
+    group: draft
+    platform: all
+  # Where an object opens (R26d, plan addendum 4): a plain click is Open (a new group). Each row's hint
+  # is its pointer row in `shortcuts` below; src/app/openModeForClick.ts maps a click to the same ids.
+  # The iPhone has one column, so it shows Open and Replace only.
+  open.newGroup:
+    label: Open
+    group: open
+    platform: all
+  open.sameGroup:
+    label: Open in Same Group
+    group: open
+    platform: desktop
+  open.replace:
+    label: Replace Current Tab
+    group: open
+    platform: all
+
+surfaces:
+  # The workspace tab's right-click menu.
+  tab: [expand, rename, done, raw, moveToNewGroup, close, closeRight, closeLeft, closeOthers, closeGroup, closeAll]
+  # A panel's "..." menu beside its header (list panels, and object panels whose header has no action bar).
+  panel: [expand, rename, close]
+  # The object panel's action overflow (ObjectDetailPanel): the rows that are registry ids; its other rows are object-actions.yaml ids.
+  objectOverflow: [rename, note-extract-flashcards, discardDraftAndReload, saveDraftOverLatestBase]
+  # An object's open placements in its context menu (rows, linked objects), in place of a single Open.
+  objectOpen: [open.newGroup, open.sameGroup, open.replace]
+
+# The shortcuts registry (S1, item 80): every keyboard shortcut of the app, once. `npm run rules:generate`
+# writes one module per scope family (src/menu/{app,editor,browser,system}Shortcuts.gen.ts); the menu
+# bar, the window key path, the palette, menu rows, editor tooltips and the guide's table all read them,
+# and src/menu/shortcutRegistry.test.ts reads this file for the cross-scope checks (HUB4).
+#
+# The map is the approved one (addendum 5, shortcuts-audit section 4.1; KF13). An id is an app command id
+# (src/platform/appCommandTypes.ts) in the app, global and menu scopes, and a scope-local id elsewhere.
+# Fields:
+#   keys      Electron accelerators; the first is the one menus and hints show.
+#   scope     app (the window key path, and main's for a focused browser panel), global (also registered
+#             system-wide by main), menu (a main-only menu item registers it), editor:note, editor:code,
+#             panel:browser, panel:flashcards, panel:chat (that surface's own key path, ahead of app), system (keys the
+#             OS, a menu role or a Services item owns), reserved (held for a later item; nothing runs it).
+#   overrides a scope-local key that shadows an app key names that app id and why (the app path yields).
+#   owner     system only: role (an Electron menu role), os (macOS), services (a macOS Services item;
+#             it runs only when the window leaves the key unhandled, KF16), developer (unpackaged builds).
+#   handler   editor:note only: editor when the editor library runs it (the tooltip only shows it).
+#   whileModal  system only: the key still works while a modal holds app keys (KF1).
+#
+# Layout policy (WN24, decided here with KF5): a letter is matched by the layout's letter (`event.key`),
+# so ⌘W is the key labelled W on AZERTY and Dvorak, as in Safari and Chrome; a digit, punctuation or
+# a named key is matched by its physical key (`event.code`), so ⇧ and ⌥ chords and AZERTY ⌘1 work.
+# src/app/keyboardMatch.ts (physicalKey) owns the rule.
+shortcuts:
+  # Tabs and windows
+  navigate.newTab: { keys: ['CommandOrControl+T'], scope: app }
+  navigate.closeTab: { keys: ['CommandOrControl+W'], scope: app }
+  window.close: { keys: ['CommandOrControl+Shift+W'], scope: menu }
+  navigate.closeOtherTabs: { keys: ['CommandOrControl+Alt+W'], scope: app }
+  navigate.reopenClosedTab: { keys: ['CommandOrControl+Shift+T'], scope: app }
+  navigate.back: { keys: ['CommandOrControl+['], scope: app }
+  navigate.forward: { keys: ['CommandOrControl+]'], scope: app }
+  navigate.nextTab: { keys: ['CommandOrControl+Shift+]', 'Control+Tab', 'CommandOrControl+Alt+Right'], scope: app }
+  navigate.previousTab: { keys: ['CommandOrControl+Shift+[', 'Control+Shift+Tab', 'CommandOrControl+Alt+Left'], scope: app }
+  navigate.moveTabNextGroup: { keys: ['Control+CommandOrControl+Shift+Right'], scope: app }
+  navigate.moveTabPreviousGroup: { keys: ['Control+CommandOrControl+Shift+Left'], scope: app }
+  navigate.tab1: { keys: ['CommandOrControl+1'], scope: app }
+  navigate.tab2: { keys: ['CommandOrControl+2'], scope: app }
+  navigate.tab3: { keys: ['CommandOrControl+3'], scope: app }
+  navigate.tab4: { keys: ['CommandOrControl+4'], scope: app }
+  navigate.tab5: { keys: ['CommandOrControl+5'], scope: app }
+  navigate.tab6: { keys: ['CommandOrControl+6'], scope: app }
+  navigate.tab7: { keys: ['CommandOrControl+7'], scope: app }
+  navigate.tab8: { keys: ['CommandOrControl+8'], scope: app }
+  navigate.lastTab: { keys: ['CommandOrControl+9'], scope: app }
+  navigate.allTabs: { keys: ['CommandOrControl+Shift+\'], scope: app }
+  view.toggleSidebar: { keys: ['Control+CommandOrControl+S'], scope: app }
+  file.newWindow: { keys: ['CommandOrControl+Alt+N'], scope: app }
+  # Sidebar sections
+  navigate.chats: { keys: ['Control+CommandOrControl+1'], scope: app }
+  navigate.tasks: { keys: ['Control+CommandOrControl+2'], scope: app }
+  navigate.notes: { keys: ['Control+CommandOrControl+3'], scope: app }
+  navigate.projects: { keys: ['Control+CommandOrControl+4'], scope: app }
+  navigate.people: { keys: ['Control+CommandOrControl+5'], scope: app }
+  navigate.transcripts: { keys: ['Control+CommandOrControl+6'], scope: app }
+  navigate.papers: { keys: ['Control+CommandOrControl+7'], scope: app }
+  navigate.sources: { keys: ['Control+CommandOrControl+8'], scope: app }
+  navigate.calendar: { keys: ['Control+CommandOrControl+9'], scope: app }
+  # Creating things
+  new.task: { keys: ['CommandOrControl+N'], scope: app }
+  new.note: { keys: ['CommandOrControl+Shift+N'], scope: app }
+  new.chat: { keys: ['CommandOrControl+Shift+C'], scope: app }
+  new.project: { keys: ['CommandOrControl+Shift+P'], scope: app }
+  new.person: { keys: ['CommandOrControl+Shift+U'], scope: app }
+  new.source: { keys: ['CommandOrControl+Shift+D'], scope: app }
+  new.transcript: { keys: ['CommandOrControl+Shift+M'], scope: app }
+  new.paper: { keys: ['CommandOrControl+Shift+E'], scope: app }
+  quickEntry.open: { keys: ['CommandOrControl+Shift+Space'], scope: global }
+  inbox.captureSelection: { keys: ['CommandOrControl+Alt+Shift+Space'], scope: global }
+  learn.makeCard: { keys: ['CommandOrControl+Shift+K'], scope: app }
+  # Chat composer: Attach Files… (Mail's chord). A Services item (services.manPageIndex) shares the key; the window key path takes it first (KF16).
+  chat.attachFiles: { keys: ['CommandOrControl+Shift+A'], scope: app }
+  # Finding and going places
+  navigate.search: { keys: ['CommandOrControl+Shift+F', 'CommandOrControl+L'], scope: app }
+  commandPalette.open: { keys: ['CommandOrControl+K'], scope: app }
+  find.open: { keys: ['CommandOrControl+F'], scope: app }
+  find.next: { keys: ['CommandOrControl+G'], scope: app }
+  find.previous: { keys: ['CommandOrControl+Shift+G'], scope: app }
+  find.useSelection: { keys: ['CommandOrControl+E'], scope: app }
+  # Object actions
+  object.pin: { keys: ['CommandOrControl+D'], scope: app }
+  object.raw: { keys: ['CommandOrControl+Alt+U'], scope: app }
+  object.id: { keys: ['CommandOrControl+Shift+I'], scope: app }
+  # Option-Command-Y, not Shift-Command-Y: that chord is the Make New Sticky Note Service and still fires when the app binds it (KF16).
+  object.history: { keys: ['CommandOrControl+Alt+Y'], scope: app }
+  # App level
+  file.save: { keys: ['CommandOrControl+S'], scope: app }
+  file.openSettings: { keys: ['CommandOrControl+,'], scope: app }
+  file.chooseVault: { keys: ['CommandOrControl+O'], scope: app }
+  edit.undo: { keys: ['CommandOrControl+Z'], scope: app }
+  edit.redo: { keys: ['CommandOrControl+Shift+Z'], scope: app }
+
+  # The note editor (MarkdownBodyEditor): its toolbar tooltips show these.
+  note.bold: { keys: ['CommandOrControl+B'], scope: 'editor:note', handler: editor }
+  note.italic: { keys: ['CommandOrControl+I'], scope: 'editor:note', handler: editor }
+  note.heading: { keys: ['CommandOrControl+Alt+2'], scope: 'editor:note' }
+  note.code: { keys: ['CommandOrControl+E'], scope: 'editor:note', overrides: { find.useSelection: 'A focused note body makes the selection code; Use Selection for Find yields.' } }
+  # TIN10: not in the approved map, so free chords by convention (Docs' checklist is Shift-Cmd-9; Apple's Shift-Cmd-L is Pin and Shift-Cmd-U is New Person). Mark as checked is a click on the circle until the editor has a handler.
+  note.check-list: { keys: ['CommandOrControl+Shift+9'], scope: 'editor:note' }
+  note.promote-task: { keys: ['CommandOrControl+Alt+Enter'], scope: 'editor:note' }
+  note.link: { keys: ['CommandOrControl+K'], scope: 'editor:note', overrides: { commandPalette.open: 'Only with a selection or a caret in a link (KF6); otherwise the palette opens.' } }
+  note.undo: { keys: ['CommandOrControl+Z'], scope: 'editor:note', handler: editor, overrides: { edit.undo: 'A text field keeps its own undo (SM12).' } }
+  note.redo: { keys: ['CommandOrControl+Shift+Z'], scope: 'editor:note', handler: editor, overrides: { edit.redo: 'A text field keeps its own redo (SM12).' } }
+  # A focused code editor (CodeMirror's search keymap).
+  code.find: { keys: ['CommandOrControl+F'], scope: 'editor:code', overrides: { find.open: 'The code editor opens its own search; the panel find bar yields.' } }
+  code.findNext: { keys: ['CommandOrControl+G'], scope: 'editor:code', overrides: { find.next: 'The code editor steps its own search.' } }
+  code.findPrevious: { keys: ['CommandOrControl+Shift+G'], scope: 'editor:code', overrides: { find.previous: 'The code editor steps its own search.' } }
+  code.selectMatches: { keys: ['CommandOrControl+Shift+L'], scope: 'editor:code' }
+  # A focused browser panel (electron/browserViewKeys.ts): its own keys act on the page first.
+  browser.back: { keys: ['CommandOrControl+['], scope: 'panel:browser', overrides: { navigate.back: 'A browser panel goes back in its own page history.' } }
+  browser.forward: { keys: ['CommandOrControl+]'], scope: 'panel:browser', overrides: { navigate.forward: 'A browser panel goes forward in its own page history.' } }
+  browser.reload: { keys: ['CommandOrControl+R'], scope: 'panel:browser', overrides: { system.reload: 'A focused browser panel reloads its page; the developer build reload yields.' } }
+  browser.focusAddress: { keys: ['CommandOrControl+L'], scope: 'panel:browser', overrides: { navigate.search: 'In a browser panel ⌘L is its address bar, as in Safari and Chrome.' } }
+  # Flashcard review (FlashcardReviewPanel): ⌘Z undoes the last grade while reviewing (L5).
+  flashcards.undoGrade: { keys: ['CommandOrControl+Z'], scope: 'panel:flashcards', overrides: { edit.undo: 'While reviewing, ⌘Z undoes the last grade.' } }
+
+  # A focused chat attachment chip (ChatAttachmentControls): ⌘Y previews it, as Quick Look does in Finder. Space previews and Delete or Backspace removes it; those are in-widget keys, not shortcuts.
+  chat.previewAttachment: { keys: ['CommandOrControl+Y'], scope: 'panel:chat' }
+
+  # Keys the system owns. No app key may take a role, os or developer key. A Services key the app
+  # also binds is prevented on the window key path (KF16), except Shift-Command-Y: Make New Sticky
+  # Note still fires, so no app command uses it. Services keys are the system's NSServices equivalents.
+  system.quit: { keys: ['CommandOrControl+Q'], scope: system, owner: role, whileModal: true }
+  system.hide: { keys: ['CommandOrControl+H'], scope: system, owner: role, whileModal: true }
+  system.hideOthers: { keys: ['CommandOrControl+Alt+H'], scope: system, owner: role }
+  system.minimize: { keys: ['CommandOrControl+M'], scope: system, owner: role, whileModal: true }
+  system.cut: { keys: ['CommandOrControl+X'], scope: system, owner: role }
+  system.copy: { keys: ['CommandOrControl+C'], scope: system, owner: role }
+  system.paste: { keys: ['CommandOrControl+V'], scope: system, owner: role }
+  system.pasteAndMatchStyle: { keys: ['CommandOrControl+Alt+Shift+V'], scope: system, owner: role }
+  system.selectAll: { keys: ['CommandOrControl+A'], scope: system, owner: role }
+  system.fullScreen: { keys: ['Control+CommandOrControl+F'], scope: system, owner: role }
+  system.actualSize: { keys: ['CommandOrControl+0'], scope: system, owner: role }
+  system.zoomIn: { keys: ['CommandOrControl+Plus'], scope: system, owner: role }
+  system.zoomOut: { keys: ['CommandOrControl+-'], scope: system, owner: role }
+  system.reload: { keys: ['CommandOrControl+R'], scope: system, owner: developer }
+  system.forceReload: { keys: ['CommandOrControl+Shift+R'], scope: system, owner: developer }
+  system.devTools: { keys: ['CommandOrControl+Alt+I'], scope: system, owner: developer }
+  system.spotlight: { keys: ['CommandOrControl+Space'], scope: system, owner: os }
+  system.finderSearch: { keys: ['CommandOrControl+Alt+Space'], scope: system, owner: os }
+  system.inputSource: { keys: ['Control+Space'], scope: system, owner: os }
+  system.nextInputSource: { keys: ['Control+Alt+Space'], scope: system, owner: os }
+  system.appSwitcher: { keys: ['CommandOrControl+Tab'], scope: system, owner: os }
+  system.lockScreen: { keys: ['Control+CommandOrControl+Q'], scope: system, owner: os }
+  system.emojiViewer: { keys: ['Control+CommandOrControl+Space'], scope: system, owner: os }
+  services.makeSticky: { keys: ['CommandOrControl+Shift+Y'], scope: system, owner: services }
+  services.manPage: { keys: ['CommandOrControl+Shift+M'], scope: system, owner: services }
+  services.manPageIndex: { keys: ['CommandOrControl+Shift+A'], scope: system, owner: services }
+  services.bluetoothFile: { keys: ['CommandOrControl+Shift+B'], scope: system, owner: services }
+  services.spotlightSearch: { keys: ['CommandOrControl+Shift+F'], scope: system, owner: services }
+  services.webSearch: { keys: ['CommandOrControl+Shift+L'], scope: system, owner: services }
+  # Clicks (scope pointer): the open placements' modifier-clicks, shown as their menu rows' hints.
+  # Cmd+Shift-click opens in the same group brought forward; Cmd-click and middle-click open there in
+  # the background, a mode with no menu row (src/app/openModeForClick.ts).
+  open.sameGroup: { keys: ['CommandOrControl+Shift+Click'], scope: pointer }
+  open.replace: { keys: ['Alt+Click'], scope: pointer }
+
+# The iPadOS menu bar and hardware keyboard commands (SM14, KF15; item 80c). `npm run rules:generate` writes
+# ios/App/App/App/HardwareKeyCommands.generated.swift: one UIKeyCommand per row, grouped in these menus. Each
+# id is an app command id in `shortcuts` above (scope app) whose first key is a single character; the page
+# runs that command (src/platform/iosKeyCommands.ts), and the title is the command's label in
+# src/app/commandDefinitions.ts (src/platform/iosKeyCommands.test.ts holds them equal).
+iosMenus:
+  - title: File
+    items:
+      - { id: navigate.newTab, title: New Tab }
+      - { id: navigate.closeTab, title: Close Tab }
+      - { id: navigate.closeOtherTabs, title: Close Other Tabs }
+      - { id: file.openSettings, title: Settings… }
+  - title: New
+    items:
+      - { id: new.task, title: New Task }
+      - { id: new.note, title: New Note }
+      - { id: new.chat, title: New Chat }
+      - { id: new.project, title: New Project }
+      - { id: new.person, title: New Person }
+      - { id: new.transcript, title: New Transcript }
+      - { id: new.paper, title: New Paper }
+      - { id: new.source, title: New Source }
+      - { id: learn.makeCard, title: Make card }
+  - title: Edit
+    items:
+      - { id: edit.undo, title: Undo }
+      - { id: edit.redo, title: Redo }
+      - { id: find.open, title: Find… }
+      - { id: find.next, title: Find Next }
+      - { id: find.previous, title: Find Previous }
+      - { id: find.useSelection, title: Use Selection for Find }
+  - title: Go
+    items:
+      - { id: navigate.search, title: Open Search }
+      - { id: commandPalette.open, title: Command Palette }
+      - { id: navigate.chats, title: Open Chats }
+      - { id: navigate.tasks, title: Open Tasks }
+      - { id: navigate.notes, title: Open Notes }
+      - { id: navigate.projects, title: Open Projects }
+      - { id: navigate.people, title: Open People }
+      - { id: navigate.transcripts, title: Open Transcripts }
+      - { id: navigate.papers, title: Open Papers }
+      - { id: navigate.sources, title: Open Sources }
+      - { id: navigate.calendar, title: Open Calendar }
+      - { id: navigate.nextTab, title: Next Tab }
+      - { id: navigate.previousTab, title: Previous Tab }
+      - { id: navigate.reopenClosedTab, title: Reopen Closed Tab }
+      - { id: navigate.back, title: Back }
+      - { id: navigate.forward, title: Forward }
+  - title: Object
+    items:
+      - { id: object.raw, title: Raw file }
+      - { id: object.id, title: Copy ID }
+      - { id: object.history, title: History }
+      - { id: object.pin, title: Pin }
+  - title: View
+    items:
+      - { id: view.toggleSidebar, title: Show/Hide Sidebar }
+      - { id: navigate.allTabs, title: Show All Tabs }
+
+# Desktop menu commands (electron/applicationMenu.ts) with no iPadOS menu entry, and why. The parity guard
+# (src/tests/ios-key-commands-guard.test.ts) requires every command in the desktop menu to be in iosMenus
+# above or here. Roles (cut, copy, paste, select all, speech, window, help) are system menus on iPadOS.
+iosMenusExcluded:
+  file.newWindow: iPadOS scenes are made by the system, not by an app command
+  file.save: every edit autosaves, and Save is not advertised on iPad
+  file.exportDiagnostics: no registry shortcut, and the diagnostics folder is a desktop file path; the command palette has it
+  file.restart: no registry shortcut, and an iOS app cannot relaunch itself
+  quickEntry.open: a global (system-wide) hotkey, which iOS has no equivalent for
+  edit.undoGrade: no registry shortcut; the flashcards panel has its own undo
+  help.open: no registry shortcut; Help search is the system Help menu role on iPadOS
+  chat.attachFiles: the iPad composer attaches from its own sheet (Take Photo, Photo Library, Choose File), not a menu command
+  chat.chooseModel: no registry shortcut; the chat composer's model pill opens the picker on iPad
+  sync.reindex: no registry shortcut; reached from the command palette
+  sync.restartOllama: Ollama is a desktop process
+  navigate.moveTabNextGroup: the chord ends in an arrow key, and the iPad hardware key commands are generated from one-character keys; the command palette has it
+  navigate.moveTabPreviousGroup: see navigate.moveTabNextGroup
+  navigate.tab1: Go to Tab uses the number keys, which a hardware keyboard on iPad leaves to text input
+  navigate.tab2: see navigate.tab1
+  navigate.tab3: see navigate.tab1
+  navigate.tab4: see navigate.tab1
+  navigate.tab5: see navigate.tab1
+  navigate.tab6: see navigate.tab1
+  navigate.tab7: see navigate.tab1
+  navigate.tab8: see navigate.tab1
+  navigate.lastTab: see navigate.tab1

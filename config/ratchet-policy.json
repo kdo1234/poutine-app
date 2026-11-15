@@ -1,0 +1,11 @@
+{
+  "$comment": "The two ratchet classes for config/principle-ratchets.json (scripts/lib/ratchetPins.mjs, docs/testing-strategy.md \"Ratchet classes\"). A name in `size` (lines per file, source-line counts, duplication totals, and style and consolidation counts that Tier 2 of the gate-speedups plan removes: #87 ratchet ladders, #88 strings catalog, #89 every ratchet at 0) only warns when it rises, and `npm run ratchets:measure` sets it to its measured value, up or down. Every other ratchet is strict: a count of principle violations, whose rise fails src/tests/principleRatchets.test.ts and whose raised pin fails principles:check against HEAD; ratchets:measure only lowers it. A fall never fails. When a Tier 2 item lands, delete its ratchet from `size` to make it strict. Item 89 left the magnitudes (`app-tsx-lines`, `swift-plugin-source-lines`, `snapshot-bytes`, `jscpd-measured-percentage`, `jscpd-clone-count`; `duplication-baseline` is its own size file) and `void-calls`. `raw-debounce-ms` is a strict cap. Moving a strict name into `size` fails principles:check unless the same diff adds sizeMoveReasons for that name. `jscpd-clone-percentage` is not a size pin: it is the `.jscpd.json` threshold.",
+  "size": [
+    "snapshot-bytes",
+    "app-tsx-lines",
+    "jscpd-measured-percentage",
+    "jscpd-clone-count",
+    "swift-plugin-source-lines",
+    "void-calls"
+  ]
+}

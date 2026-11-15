@@ -1,0 +1,41 @@
+# Local OSV-Scanner configuration for dependency/SCA checks.
+#
+# The commit gate scans each changed lockfile, and a full gate and scripts/ci.mjs scan the whole
+# tree (`npm run security:sca`). Ignore only an advisory that cannot reach Poutine, with a reason
+# and a date; anything with an installable fix is upgraded (docs/security-scanning.md "Supply Chain").
+
+# Vendored libgit2 deps (swift/PoutineGitCore/Sources/Clibgit2/deps, scripts/vendor-libgit2.mjs).
+[[IgnoredVulns]]
+id = "OSV-2026-343"
+ignoreUntil = 2027-01-31
+reason = "pcre2_compile_32 overflow: PoutineGitCore builds the bundled PCRE2 only for Windows and only as 8-bit (PCRE2_CODE_UNIT_WIDTH=8, swift/PoutineGitCore/Package.swift); the Apple builds exclude deps/pcre2."
+
+[[IgnoredVulns]]
+id = "CVE-2026-76844"
+ignoreUntil = 2027-01-31
+reason = "zlib gzwrite overflow: the vendored zlib subset has no gz*.c (zlibSubset in scripts/vendor-libgit2.mjs), so the gzFile API is not compiled."
+
+[[IgnoredVulns]]
+id = "CVE-2026-85091"
+ignoreUntil = 2027-01-31
+reason = "zlib gz_vacate overflow: the vendored zlib subset has no gz*.c (zlibSubset in scripts/vendor-libgit2.mjs), so the gzFile API is not compiled."
+
+# minimatch pattern DoS (GHSA-g3hv-75wg-m249) is fixed only in 11.0.1. Every 9.x/10.x copy is
+# overridden to it (package.json overrides). The 3.x and 5.x copies stay: their dev-only build-tool
+# consumers (@electron/asar, dir-compare, filelist, glob 7/8) call the module as a function, which
+# minimatch 9+ no longer exports.
+[[PackageOverrides]]
+name = "minimatch"
+version = "3.1.5"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-01-31
+reason = "Dev-only packaging tools (@electron/asar, dir-compare via @electron/universal, glob 7): patterns come from the electron-builder config, never from a user. No 3.x fix exists."
+
+[[PackageOverrides]]
+name = "minimatch"
+version = "5.1.9"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-01-31
+reason = "Dev-only build tools (filelist for jake, glob 8 for unified-engine): patterns come from repo config, never from a user. No 5.x fix exists."

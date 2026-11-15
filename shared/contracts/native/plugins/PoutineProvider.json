@@ -1,0 +1,39 @@
+{
+  "plugin": "PoutineProvider",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineProviderPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "methods": {
+    "providerKeyStatus": {
+      "response": { "saved": "Record<string, boolean>", "unreadable": "string[]" }
+    },
+    "setProviderKey": {
+      "request": { "provider": "string", "value": "string", "destination?": "string" },
+      "response": { "saved": "true" }
+    },
+    "deleteProviderKey": {
+      "request": { "provider": "string" },
+      "response": { "deleted": "true" }
+    },
+    "reinstallProviderKeys": {
+      "request": { "removing?": "string[]" },
+      "requestOptional": true,
+      "response": { "prompt": "boolean", "accounts": "string[]" }
+    },
+    "send": {
+      "request": {
+        "provider": "string",
+        "path": "string",
+        "body?": "string",
+        "method?": "string",
+        "contentType?": "string",
+        "accept?": "string",
+        "anthropicVersion?": "string",
+        "anthropicBeta?": "string"
+      },
+      "response": { "status": "integer", "body": "string" }
+    }
+  }
+}

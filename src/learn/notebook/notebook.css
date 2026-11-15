@@ -1,0 +1,345 @@
+/* Learn module — notebook UI. Uses the app's theme tokens (see
+   src/styles/theme.css) so it works in light and dark themes. */
+
+.notebook-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.notebook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* Four actions don't fit one phone-width row: keep each label on one line and wrap the row instead. */
+.notebook-toolbar > .button-base {
+  white-space: nowrap;
+}
+
+.notebook-restart-notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--field-radius, 7px);
+  background: var(--danger-bg, #f8e6e2);
+  color: var(--danger-text, #8a2f1f);
+  font-size: var(--type-body-size, 13px);
+}
+
+.notebook-section-label {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted, #6f665a);
+  font-size: var(--type-label-size, 11px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.notebook-cell {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.notebook-cell-gutter {
+  flex: 0 0 auto;
+  padding-top: var(--space-2-5);
+  min-width: 2.5em;
+  text-align: end;
+}
+
+.notebook-cell-prompt {
+  color: var(--text-muted, #6f665a);
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.notebook-cell-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notebook-cell-reference .notebook-cell-prompt {
+  color: var(--accent, #7a5230);
+}
+
+.notebook-cell-outputs {
+  margin-top: var(--space-1-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.notebook-cell-output-stream,
+.notebook-cell-output-result,
+.notebook-cell-output-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--field-radius, 7px);
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notebook-cell-output-stdout,
+.notebook-cell-output-result {
+  background: var(--field-bg, #f4efe6);
+  color: var(--text, #1f1a14);
+}
+
+.notebook-cell-output-stderr {
+  background: var(--danger-bg, #f8e6e2);
+  color: var(--danger-text, #8a2f1f);
+}
+
+.notebook-cell-output-error {
+  background: var(--danger-bg, #f8e6e2);
+  color: var(--danger-text, #8a2f1f);
+}
+
+.notebook-cell-add {
+  align-self: flex-start;
+}
+
+/* Notebook cells are often one or two lines (a reference excerpt, a quick experiment). The shared
+   auto-grow editor reserves five lines, which leaves most of a cell blank; two is enough here and
+   the editor still grows with the content. */
+.notebook-cell .code-text-editor.code-text-editor-autogrow .cm-editor {
+  min-height: calc(var(--code-editor-line-height) * 2 + var(--code-editor-chrome-height));
+}
+
+/* ── v9 sandbox (PLAN §14.3) ─────────────────────────────────────────── */
+
+/* S2: `# @slider` controls above a cell */
+.notebook-cell-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5) var(--space-4);
+  margin-bottom: var(--space-1-5);
+}
+
+.notebook-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 160px;
+  flex: 1 1 160px;
+  max-width: 320px;
+}
+
+.notebook-slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--type-label-size, 11px);
+  color: var(--text-muted, #6f665a);
+}
+
+.notebook-slider-name,
+.notebook-slider-value {
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.notebook-slider-value {
+  color: var(--text, #1f1a14);
+  font-variant-numeric: tabular-nums;
+}
+
+.notebook-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent, #7a5230);
+}
+
+/* S4: tensor shape badge + heatmap */
+.notebook-cell-output-tensor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.notebook-tensor-badge-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.notebook-tensor-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+span.notebook-tensor-badge {
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--border-soft, #d8cdbd);
+  border-radius: 999px;
+  margin-inline-end: var(--space-1-5);
+  white-space: nowrap;
+}
+
+.notebook-tensor-badge-shape {
+  color: var(--accent, #7a5230);
+  font-weight: 600;
+}
+
+.notebook-tensor-badge-dims,
+.notebook-tensor-badge-dtype {
+  color: var(--text-muted, #6f665a);
+  font-size: 11px;
+}
+
+.notebook-tensor-heatmap {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* S5: plain-English errors */
+.notebook-error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  white-space: normal;
+  font: var(--type-body-size, 13px) / 1.45 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.notebook-error p {
+  margin: 0;
+}
+
+.notebook-error code,
+.learn-break-it code {
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.notebook-error-fix-label {
+  font-weight: 600;
+}
+
+.notebook-error-shapes {
+  padding: var(--space-1-5);
+  border-radius: var(--field-radius, 7px);
+  background: var(--field-bg, #f4efe6);
+  color: var(--text, #1f1a14);
+}
+
+.notebook-error-toggle {
+  align-self: flex-start;
+}
+
+.notebook-error-traceback,
+.notebook-error-supported-list {
+  margin: 0;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* S3: step-through trace */
+.notebook-trace {
+  margin-top: var(--space-1-5);
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--border-soft, #d8cdbd);
+  border-radius: var(--field-radius, 7px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.notebook-trace-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  flex-wrap: wrap;
+}
+
+.notebook-trace-step-label {
+  font-size: var(--type-label-size, 11px);
+  color: var(--text-muted, #6f665a);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.notebook-trace-slider {
+  flex: 1 1 120px;
+  min-width: 80px;
+  accent-color: var(--accent, #7a5230);
+}
+
+.notebook-trace-status,
+.notebook-trace-note,
+.notebook-trace-empty {
+  margin: 0;
+  font-size: var(--type-label-size, 11px);
+  color: var(--text-muted, #6f665a);
+}
+
+.notebook-trace-vars {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.notebook-trace-caption {
+  text-align: start;
+  padding-bottom: var(--space-1);
+  font: var(--type-label-size, 11px) / 1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-muted, #6f665a);
+}
+
+.notebook-trace-var > * {
+  padding: var(--space-0-5) var(--space-1-5);
+  vertical-align: top;
+  text-align: start;
+  border-top: 1px solid var(--border-soft, #d8cdbd);
+}
+
+.notebook-trace-var-name {
+  font-weight: 600;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.notebook-trace-var-value {
+  word-break: break-word;
+}
+
+.notebook-trace-var[data-change='changed'],
+.notebook-trace-var[data-change='new'] {
+  background: color-mix(in srgb, var(--accent, #7a5230) 14%, transparent);
+  transition: background-color var(--motion-standard, 180ms) ease-out;
+}
+
+.notebook-trace-var-change {
+  margin-inline-start: var(--space-2);
+  font: 10px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent, #7a5230);
+}
+
+/* S6: "Break it" prompts under the notebook */
+.learn-break-it-list {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.learn-break-it-list p {
+  margin: 0;
+}
+
+/* iPhone (PLAN.md §15.8): read-only reference excerpts use a smaller monospace size, so a 6-line
+   excerpt stays ~6 lines instead of wrapping at every argument. Editable cells keep the body size:
+   iOS zooms into any field under 16px when it's focused. */
+.app-shell[data-device-class='iphone'] .notebook-cell-reference .cm-editor,
+.app-shell[data-device-class='iphone'] .notebook-cell-reference .cm-content[contenteditable='false'] {
+  /* The content element needs its own rule: the app sizes every [contenteditable] on iPhone, and
+     CodeMirror keeps the attribute (as "false") on read-only editors. */
+  font-size: 13px;
+}

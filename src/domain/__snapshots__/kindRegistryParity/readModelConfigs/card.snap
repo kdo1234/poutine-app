@@ -1,0 +1,40 @@
+{
+  alias: 'ca',
+  fields: [
+    { key: 'id', list: true },
+    { fts: true, key: 'front', list: true, sort: true },
+    { fts: true, key: 'back', list: true },
+    { filter: true, key: 'sourceId', list: true, row: 'optional' },
+    { key: 'intervalDays', list: true },
+    { key: 'repetitions', list: true },
+    { dateKind: 'date-only', filter: true, key: 'dueDate', list: true, sort: true },
+    { key: 'lastReviewedAt', list: true },
+    { filter: true, key: 'suspended', list: true },
+    { filter: true, key: 'cardType', list: true, row: 'optional' },
+    { filter: true, key: 'learnRef', list: true, row: 'optional' },
+    { key: 'lapses', list: true },
+    { key: 'fsrsStability', list: true },
+    { key: 'fsrsDifficulty', list: true },
+    { key: 'fsrsState', list: true, row: 'optional' },
+    { key: 'fsrsLastReview', list: true, row: 'optional' },
+    {
+      key: 'reviewLog',
+      reason: 'append-only review-history log; only needed on the full object (edit), not lists or search',
+      storage: 'excluded'
+    },
+    { key: 'tags', reason: 'tag list represented by card_tags', storage: 'excluded' },
+    { filter: true, key: 'buriedUntil', list: true, row: 'optional' },
+    { key: 'sourceAnchor', list: true, row: 'optional' },
+    { key: 'lastWrongAnswer', list: true, row: 'optional' },
+    { key: 'lastWrongAt', list: true, row: 'optional' },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [ { columns: [ 'dueDate', 'suspended' ] } ],
+  joins: [ 'tags' ],
+  kind: 'card',
+  listRow: { relatedPreviewRows: [] },
+  title: { firstLine: true }
+}

@@ -1,0 +1,274 @@
+/* ── Density custom properties by device class ───────────────────────── */
+
+/* Mac (dense) — unchanged from existing defaults */
+.app-shell[data-device-class="mac"],
+.app-shell[data-device-class="windows"],
+.app-shell:not([data-device-class]) {
+  --density-input-height: 28px;
+  --density-field-gap: 8px;
+  --density-field-min-width: 140px;
+  --density-section-gap: 16px;
+  --density-touch-target: 28px;
+  --type-page-title-size: calc(16px * var(--app-font-scale));
+  --type-panel-title-size: calc(14px * var(--app-font-scale));
+  --type-section-title-size: calc(13px * var(--app-font-scale));
+  --type-row-title-size: calc(13px * var(--app-font-scale));
+  --type-body-size: calc(13px * var(--app-font-scale));
+  --type-meta-size: calc(12px * var(--app-font-scale));
+  --type-caption-size: calc(11px * var(--app-font-scale));
+  --type-control-size: calc(13px * var(--app-font-scale));
+  --type-prose-size: calc(14px * var(--app-font-scale));
+  --type-display-size: calc(22px * var(--app-font-scale));
+  --type-hero-size: calc(48px * var(--app-font-scale));
+  --type-code-size: calc(13px * var(--app-font-scale));
+  --type-badge-size: calc(9px * var(--app-font-scale));
+  --button-inline-size: 24px;
+  --button-action-size: 28px;
+  --button-toolbar-size: 28px;
+  --button-nav-size: 28px;
+  --button-menu-row-height: 28px;
+  --icon-inline-size: 12px;
+  --icon-action-size: 14px;
+  --icon-x-size: 18px;
+  --icon-toolbar-size: 14px;
+  --icon-nav-size: 14px;
+  --icon-meta-size: 12px;
+  --field-radius: 6px;
+  --field-padding-inline: 8px;
+  --field-padding-block: 0px;
+  --textarea-min-height: 88px;
+}
+
+/* iPad default (medium) */
+.app-shell[data-device-class="ipad"] {
+  --density-input-height: 38px;
+  --density-field-gap: 10px;
+  --density-field-min-width: 180px;
+  --density-section-gap: 20px;
+  --density-touch-target: 40px;
+  --type-page-title-size: calc(17px * var(--app-font-scale));
+  --type-panel-title-size: calc(16px * var(--app-font-scale));
+  --type-section-title-size: calc(14px * var(--app-font-scale));
+  --type-row-title-size: calc(14px * var(--app-font-scale));
+  --type-body-size: calc(14px * var(--app-font-scale));
+  --type-meta-size: calc(13px * var(--app-font-scale));
+  --type-caption-size: calc(12px * var(--app-font-scale));
+  --type-control-size: calc(16px * var(--app-font-scale));
+  --type-prose-size: calc(15px * var(--app-font-scale));
+  --type-display-size: calc(23px * var(--app-font-scale));
+  --type-hero-size: calc(48px * var(--app-font-scale));
+  --type-code-size: calc(13px * var(--app-font-scale));
+  --type-badge-size: calc(10px * var(--app-font-scale));
+  --button-inline-size: 32px;
+  --button-action-size: 40px;
+  --button-toolbar-size: 40px;
+  --button-nav-size: 40px;
+  --button-menu-row-height: 40px;
+  --icon-inline-size: 16px;
+  --icon-action-size: 18px;
+  --icon-x-size: 22px;
+  --icon-toolbar-size: 18px;
+  --icon-nav-size: 20px;
+  --icon-meta-size: 14px;
+  --field-radius: 9px;
+  --field-padding-inline: 12px;
+  --field-padding-block: 1px;
+  --textarea-min-height: 112px;
+}
+
+/* iPhone default (comfy) */
+.app-shell[data-device-class="iphone"] {
+  --density-input-height: 44px;
+  --density-field-gap: 12px;
+  --density-field-min-width: 100%;
+  --density-section-gap: 24px;
+  --density-touch-target: 44px;
+  --type-page-title-size: calc(18px * var(--app-font-scale));
+  --type-panel-title-size: calc(17px * var(--app-font-scale));
+  --type-section-title-size: calc(15px * var(--app-font-scale));
+  --type-row-title-size: calc(16px * var(--app-font-scale));
+  --type-body-size: calc(16px * var(--app-font-scale));
+  --type-meta-size: calc(14px * var(--app-font-scale));
+  --type-caption-size: calc(12px * var(--app-font-scale));
+  --type-control-size: calc(16px * var(--app-font-scale));
+  --type-prose-size: calc(16px * var(--app-font-scale));
+  --type-display-size: calc(24px * var(--app-font-scale));
+  --type-hero-size: calc(48px * var(--app-font-scale));
+  --type-code-size: calc(13px * var(--app-font-scale));
+  --type-badge-size: calc(10px * var(--app-font-scale));
+  --button-inline-size: 36px;
+  --button-action-size: 44px;
+  --button-toolbar-size: 44px;
+  --button-nav-size: 44px;
+  --button-menu-row-height: 44px;
+  --icon-inline-size: 18px;
+  --icon-action-size: 20px;
+  --icon-x-size: 24px;
+  --icon-toolbar-size: 20px;
+  --icon-nav-size: 22px;
+  --icon-meta-size: 14px;
+  --field-radius: 11px;
+  --field-padding-inline: 12px;
+  --field-padding-block: 2px;
+  --textarea-min-height: 120px;
+}
+
+/* Mobile keeps the shell flush to the viewport while the text-size setting
+   changes inherited font size and the left menu width. */
+.app-shell[data-device-class="ipad"],
+.app-shell[data-device-class="iphone"] {
+  width: 100%;
+}
+
+/* Explicit density settings override the device defaults. */
+.app-shell[data-layout-density="dense"] {
+  --density-input-height: 28px;
+  --density-field-gap: 8px;
+  --density-field-min-width: 140px;
+  --density-section-gap: 16px;
+  --density-touch-target: 28px;
+  --button-inline-size: 24px;
+  --button-action-size: 28px;
+  --button-toolbar-size: 28px;
+  --button-nav-size: 28px;
+  --button-menu-row-height: 28px;
+  --icon-inline-size: 12px;
+  --icon-action-size: 14px;
+  --icon-x-size: 18px;
+  --icon-toolbar-size: 14px;
+  --icon-nav-size: 14px;
+  --icon-meta-size: 12px;
+}
+
+.app-shell[data-layout-density="medium"] {
+  --density-input-height: 38px;
+  --density-field-gap: 10px;
+  --density-field-min-width: 180px;
+  --density-section-gap: 20px;
+  --density-touch-target: 40px;
+  --button-inline-size: 32px;
+  --button-action-size: 40px;
+  --button-toolbar-size: 40px;
+  --button-nav-size: 40px;
+  --button-menu-row-height: 40px;
+  --icon-inline-size: 16px;
+  --icon-action-size: 18px;
+  --icon-x-size: 22px;
+  --icon-toolbar-size: 18px;
+  --icon-nav-size: 20px;
+  --icon-meta-size: 14px;
+}
+
+/* iPad at its default (medium) density keeps iPad type sizes and spacing but touch-sized
+   controls: 44 pt (Apple HIG, as on the iPhone). The Mac-like medium 38–40 pt controls were
+   under the touch target on every sidebar row, + button, toolbar, field and menu row. Inline
+   icon buttons stay 36 pt and take taps across 44 pt through the buttons.css hit-slop. */
+.app-shell[data-device-class="ipad"][data-layout-density="medium"] {
+  --density-input-height: 44px;
+  --density-touch-target: 44px;
+  --button-inline-size: 36px;
+  --button-action-size: 44px;
+  --button-toolbar-size: 44px;
+  --button-nav-size: 44px;
+  --button-menu-row-height: 44px;
+}
+
+.app-shell[data-layout-density="comfy"] {
+  --density-input-height: 44px;
+  --density-field-gap: 12px;
+  --density-field-min-width: 100%;
+  --density-section-gap: 24px;
+  --density-touch-target: 44px;
+  --button-inline-size: 36px;
+  --button-action-size: 44px;
+  --button-toolbar-size: 44px;
+  --button-nav-size: 44px;
+  --button-menu-row-height: 44px;
+  --icon-inline-size: 18px;
+  --icon-action-size: 20px;
+  --icon-x-size: 24px;
+  --icon-toolbar-size: 20px;
+  --icon-nav-size: 22px;
+  --icon-meta-size: 14px;
+}
+
+/* Apply density tokens to form inputs */
+.app-shell :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: var(--density-input-height);
+}
+
+.app-shell .field-control :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: calc(var(--density-input-height) - (var(--field-padding-block) * 2) - 2px);
+}
+
+.app-shell[data-device-class="ipad"] :is(input:not([type="checkbox"]):not([type="radio"]), select),
+.app-shell[data-device-class="iphone"] :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  font-size: var(--type-control-size); /* iPad/iPhone keep this at 16px+ to prevent iOS auto-zoom on focus */
+}
+
+.app-shell[data-device-class="ipad"] .search-input,
+.app-shell[data-device-class="iphone"] .search-input {
+  height: var(--density-touch-target);
+  min-height: var(--density-touch-target);
+  align-items: center;
+  font-size: var(--type-control-size);
+  line-height: var(--type-line-single);
+}
+
+.app-shell[data-device-class="iphone"] .field-control {
+  min-height: max(44px, var(--density-input-height));
+}
+
+.app-shell[data-device-class="ipad"] .search-input > svg,
+.app-shell[data-device-class="iphone"] .search-input > svg {
+  align-self: center;
+  width: 1em;
+  height: 1em;
+}
+
+/* iPhone: the icon uses the inline icon role (not 1em) and its grid column matches it, so a
+   large Text Size cannot push the magnifier over the text (it was 1em in a 16 px column). */
+.app-shell[data-device-class="iphone"] .search-input {
+  grid-template-columns: var(--icon-inline-size) minmax(0, 1fr);
+}
+
+.app-shell[data-device-class="iphone"] .search-input > svg {
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.app-shell[data-device-class="ipad"] .search-input-control,
+.app-shell[data-device-class="iphone"] .search-input-control {
+  align-items: center;
+  height: 100%;
+}
+
+.app-shell[data-device-class="ipad"] .search-input input,
+.app-shell[data-device-class="iphone"] .search-input input {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  /* Browser control alignment: inherit the mobile search role size from .search-input. */
+  font-size: inherit;
+  line-height: normal;
+}
+
+.app-shell[data-device-class="ipad"] textarea,
+.app-shell[data-device-class="iphone"] textarea {
+  font-size: var(--type-control-size);
+}
+
+.app-shell[data-device-class="iphone"] [contenteditable] {
+  font-size: var(--type-control-size);
+}
+
+/* The smallest hit target any control may have (A11-8): 24×24 CSS px on desktop (WCAG 2.2
+   2.5.8) and 44×44 pt on iPhone and iPad, whatever the density. */
+.app-shell {
+  --touch-target-min: 24px;
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) {
+  --touch-target-min: 44px;
+}

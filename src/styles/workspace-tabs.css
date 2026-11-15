@@ -1,0 +1,657 @@
+.git-repo-backup-dialog .popup-actions .button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--space-3);
+  border-radius: 7px;
+  font-size: var(--type-control-size);
+  line-height: var(--type-line-tight);
+}
+
+.workspace-tabs.is-dragging-tabs::before,
+.workspace-tabs.is-dragging-tabs::after {
+  position: absolute;
+  z-index: 12;
+  top: 48px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed color-mix(in srgb, var(--accent) 72%, var(--text));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-bg) 74%, transparent);
+  color: var(--accent-strong);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-emphasis-weight);
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--motion-ease-out), transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.workspace-tabs.is-dragging-tabs::before {
+  inset-inline-start: var(--space-3);
+  inset-inline-end: calc(50% + var(--space-1-5));
+  content: "Keep left";
+}
+
+.workspace-tabs.is-dragging-tabs::after {
+  inset-inline-start: calc(50% + var(--space-1-5));
+  inset-inline-end: var(--space-3);
+  content: "Drop to split right";
+}
+
+.workspace-tabs.is-dragging-tabs.drop-preview-left::before,
+.workspace-tabs.is-dragging-tabs.drop-preview-right::after {
+  opacity: 1;
+  transform: scale(0.995);
+}
+
+.workspace-tabs.has-right-group.is-dragging-tabs::before,
+.workspace-tabs.has-right-group.is-dragging-tabs::after {
+  content: none;
+}
+
+.workspace-tab-groups {
+  --workspace-group-resizer-width: 8px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--workspace-group-columns, minmax(0, 1fr));
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-tabs.has-right-group .workspace-tab-group {
+  border-inline-end: 0;
+}
+
+.workspace-tabs.is-panel-expanded .workspace-tab-groups {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-tabs.is-panel-expanded .workspace-group-resizer,
+.workspace-tabs.is-panel-expanded .workspace-tab-group:not(.is-expanded-group) {
+  display: none;
+}
+
+.workspace-tabs.is-panel-expanded .workspace-tab-group.is-expanded-group {
+  grid-template-rows: minmax(0, 1fr);
+  border-inline-end: 0;
+  animation: workspace-expanded-panel-settle var(--motion-panel) var(--motion-ease-out) both;
+}
+
+.workspace-tabs.is-panel-expanded .workspace-tab-scroll-host {
+  display: none;
+}
+
+.workspace-tab-group {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--border-soft);
+}
+
+.workspace-tab-group:last-child {
+  border-inline-end: 0;
+}
+
+.workspace-group-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: var(--workspace-group-resizer-position, 50%);
+  z-index: 16;
+  width: var(--workspace-group-resizer-width);
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+  transform: translateX(-50%);
+}
+
+.workspace-group-resizer::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 50%;
+  width: 1px;
+  background: var(--border-soft);
+  content: '';
+  transform: translateX(-50%);
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.workspace-group-resizer:active::after {
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .workspace-group-resizer:hover::after {
+    background: var(--accent);
+  }
+}
+
+.workspace-tab-scroll-host {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+.workspace-tab-group.drop-insert-edge-left .workspace-tab-scroll-host::before,
+.workspace-tab-group.drop-insert-edge-right .workspace-tab-scroll-host::after {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-bg) 85%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.workspace-tab-group.drop-insert-edge-left .workspace-tab-scroll-host::before {
+  inset-inline-start: var(--space-2-5);
+}
+
+.workspace-tab-group.drop-insert-edge-right .workspace-tab-scroll-host::after {
+  inset-inline-end: var(--space-2-5);
+}
+
+.workspace-tab-list {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-2) var(--space-2-5) 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+/* Windows draws its caption buttons over the top-right (titleBarOverlay, about 138 px): the rightmost
+   group's tab strip keeps clear of them. The Mac has the traffic lights at the left instead (.sidebar::before). */
+.app-shell[data-device-class="windows"] {
+  --window-controls-inset-end: 138px;
+}
+
+.app-shell[data-device-class="windows"] .workspace-tab-group:last-child .workspace-tab-list {
+  padding-inline-end: calc(var(--space-2-5) + var(--window-controls-inset-end));
+}
+
+.workspace-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.workspace-tab-scrollbar {
+  position: absolute;
+  inset-inline-end: var(--space-2-5);
+  bottom: 0;
+  inset-inline-start: var(--space-2-5);
+  z-index: 3;
+  height: 10px;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity var(--motion-fast) var(--motion-ease-out);
+}
+
+.workspace-tab-scrollbar:focus-within {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .workspace-tab-scrollbar:hover {
+    opacity: 1;
+  }
+}
+
+.workspace-tab-scrollbar-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 58%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+
+.workspace-tab-scrollbar-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.workspace-tab-scrollbar-thumb {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  inset-inline-start: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 72%, var(--border));
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+
+.workspace-tab-scrollbar-track:focus-visible .workspace-tab-scrollbar-thumb {
+  background: var(--muted);
+}
+
+@media (hover: hover) {
+  .workspace-tab-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
+.workspace-tab-scrollbar-thumb:active {
+  cursor: grabbing;
+}
+
+.workspace-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 112px;
+  max-width: 240px;
+  min-height: 34px;
+  border: 1px solid var(--border-soft);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  cursor: grab;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes workspace-expanded-panel-settle {
+  from {
+    opacity: 0.98;
+    transform: translateY(var(--motion-distance-sm)) scale(0.998);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel {
+  animation: tablet-panel-replace var(--motion-panel-emphasis) var(--motion-ease-out) both;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-panel-swipe-active="true"] {
+  animation: none;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-panel-swipe-active="true"] .panel-swipe-current {
+  transform: translateX(var(--panel-swipe-offset, 0px));
+  transition: none;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-panel-swipe-active="true"] .panel-swipe-current::before {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--border) 30%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-panel-swipe-direction="back"] .panel-swipe-current::before {
+  inset-inline-start: 0;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-panel-swipe-direction="forward"] .panel-swipe-current::before {
+  inset-inline-end: 0;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-tablet-panel-motion="forward"] {
+  animation-name: tablet-panel-forward;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel.motion-tablet-panel[data-tablet-panel-motion="back"] {
+  animation-name: tablet-panel-back;
+}
+
+@keyframes tablet-panel-forward {
+  from {
+    opacity: 0;
+    transform: translateX(var(--motion-panel-slide-distance-emphasis));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tablet-panel-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--motion-panel-slide-distance-emphasis)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tablet-panel-replace {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.workspace-tab.drop-insert-before::before,
+.workspace-tab.drop-insert-after::after {
+  position: absolute;
+  z-index: 4;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-bg) 85%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.workspace-tab.drop-insert-before::before {
+  inset-inline-start: -4px;
+}
+
+.workspace-tab.drop-insert-after::after {
+  inset-inline-end: -4px;
+}
+
+.workspace-tab.active {
+  min-width: 156px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+}
+
+.workspace-tab.touch-drag-armed,
+.workspace-tab.dragging {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--border));
+  background: color-mix(in srgb, var(--accent-bg) 68%, var(--panel));
+  color: var(--type-color-primary);
+}
+
+.workspace-tab:active {
+  cursor: grabbing;
+}
+
+.workspace-tab[data-single-tab='true'] {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.workspace-tab-scroll-host[data-fit-tabs='true'] .workspace-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+}
+
+.workspace-tab button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--button-nav-size);
+  padding: 0 var(--space-2);
+  touch-action: pan-x;
+}
+
+.workspace-tab .button-tab,
+.workspace-tab .button-tab:focus-visible:not(:disabled),
+.workspace-tab .button-tab.button-selected,
+.workspace-tab .button-tab.active {
+  border-bottom-color: transparent;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .workspace-tab .button-tab:hover:not(:disabled) {
+    border-bottom-color: transparent;
+    color: inherit;
+  }
+}
+
+.workspace-tab button:first-child {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  padding-inline-end: calc(var(--density-field-gap) / 2);
+}
+
+.workspace-tab-icon {
+  display: inline-grid;
+  flex: 0 0 var(--icon-inline-size);
+  place-items: center;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.workspace-tab-icon :is(svg, .lucide) {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+/* A11-11: a title that does not fit ends in an ellipsis (large type, a narrow group), not mid-letter. */
+.workspace-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A11-1: the close buttons are not inside the tablist. The tab keeps room for its close
+   button, and the close layer (a sibling at the list's origin, never clipping) draws each
+   button at its tab's trailing edge; a tab scrolled past either end hides its button. */
+.workspace-tab {
+  --workspace-tab-close-size: var(--button-inline-size);
+  padding-inline-end: var(--workspace-tab-close-size);
+}
+
+.workspace-tab-close-layer {
+  --workspace-tab-close-size: var(--button-inline-size);
+  position: absolute;
+  pointer-events: none;
+}
+
+.workspace-tab-close-layer .workspace-tab-close {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--workspace-tab-close-size);
+  padding-inline: 0;
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+
+.workspace-tab-group:not([data-primary-workspace-group='true']) .workspace-tab-list {
+  padding-inline-start: var(--space-3);
+}
+
+.app-shell[data-device-class='ipad'] .workspace-tab-groups {
+  --workspace-group-resizer-width: 16px;
+}
+
+.app-shell[data-device-class='ipad'] .workspace-tab-list {
+  padding-bottom: 0;
+}
+
+.app-shell[data-device-class='ipad'] .workspace-tab-scrollbar {
+  bottom: 0;
+  height: 14px;
+}
+
+.app-shell[data-device-class='ipad'] .workspace-tab-scrollbar-track {
+  height: 12px;
+}
+
+/* A11-8: the iPad close-tab target is 44×44 pt (it was 36×44). */
+.app-shell[data-device-class='ipad'] :is(.workspace-tab, .workspace-tab-close-layer) {
+  --workspace-tab-close-size: var(--touch-target-min);
+}
+
+.app-shell[data-device-class='ipad'] .workspace-tab-close-layer .workspace-tab-close {
+  min-height: var(--touch-target-min);
+}
+
+.app-shell[data-device-class='ipad'] .panel-raw-button {
+  min-width: var(--button-action-size);
+  min-height: var(--button-action-size);
+  touch-action: manipulation;
+}
+
+.workspace-tab-context-menu {
+  position: fixed;
+  z-index: var(--z-context-menu, 2000);
+  display: grid;
+  min-width: 190px;
+  padding: var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.workspace-tab-context-menu .button-menu-row {
+  display: grid;
+  grid-template-columns: var(--button-inline-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-1-5);
+}
+
+.workspace-tab-context-menu .menu-item-icon {
+  display: grid;
+  place-items: center;
+  width: var(--button-inline-size);
+  min-width: var(--button-inline-size);
+  color: var(--button-icon);
+}
+
+.workspace-tab-context-menu .menu-item-icon :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.workspace-tab-context-menu .menu-item-label {
+  min-width: 0;
+}
+
+.open-panel-menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+}
+
+.open-panel-menu {
+  position: fixed;
+  /* Portalled to .app-shell, outside its click-catching layer: it must sit above that
+     layer (z 45) and the sidebar's sticky footer, like every other context menu. */
+  z-index: var(--z-context-menu, 2000);
+  display: grid;
+  min-width: 210px;
+  padding: var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.workspace-tab-panel {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-swipe-current,
+.panel-swipe-preview {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  overflow: hidden;
+}
+
+.panel-swipe-preview {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.panel-swipe-current {
+  z-index: 1;
+}
+
+.workspace-tab-panel > .workspace-panel-card,
+.panel-swipe-current > .workspace-panel-card,
+.panel-swipe-preview > .workspace-panel-card {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow-x: clip;
+}
+
+.workspace-tab-panel > .workspace-panel-card-no-header > .panel-body {
+  grid-row: 1 / -1;
+}
+
+/* WorkspaceErrorBoundary: the recoverable state that replaces a workspace region
+   whose render threw (docs/ui-component-strategy.md, Workspace Error Boundary). */
+.workspace-error-boundary {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 24px var(--space-4);
+  text-align: center;
+}
+
+.workspace-error-boundary[data-variant="panel"] {
+  align-content: start;
+  justify-items: stretch;
+  text-align: start;
+}
+
+.workspace-error-boundary-title {
+  margin: 0;
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.workspace-error-boundary-message {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--field-placeholder);
+  font-size: var(--type-meta-size);
+  overflow-wrap: anywhere;
+}

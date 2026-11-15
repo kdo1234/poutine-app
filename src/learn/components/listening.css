@@ -1,0 +1,105 @@
+/* Learn listening mode (ListeningScreen). Sizes come from the density and type tokens, so the big
+   buttons are at least 44 pt on iPhone (--density-touch-target) and stay compact on the Mac. */
+
+.learn-listening {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+  min-width: 0;
+}
+
+.learn-listening-title {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  margin: 0;
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-primary);
+}
+
+.learn-listening-lede,
+.learn-listening-meta,
+.learn-listening-notice {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.learn-listening-lede {
+  font-size: var(--type-body-size);
+  color: var(--type-color-secondary);
+}
+
+.learn-listening-meta {
+  font-size: var(--type-meta-size);
+  color: var(--type-color-muted);
+}
+
+.learn-listening-notice {
+  font-size: var(--type-meta-size);
+  color: var(--type-color-secondary);
+}
+
+.learn-listening-lengths,
+.learn-listening-start,
+.learn-listening-quiz,
+.learn-listening-transport,
+.learn-listening-actions,
+.learn-listening-read-later-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+/* Big, easy targets: one and a half touch targets tall, never under the platform minimum. */
+.learn-listening .learn-listening-big {
+  min-height: calc(var(--density-touch-target) * 1.5);
+  min-width: calc(var(--density-touch-target) * 2);
+  justify-content: center;
+}
+
+.learn-listening-quiz .learn-listening-big,
+.learn-listening-transport .learn-listening-big {
+  flex: 1 1 0;
+}
+
+.learn-listening-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  min-width: 0;
+}
+
+.learn-listening-chapter {
+  margin: 0;
+  font-size: var(--type-page-title-size);
+  font-weight: var(--type-page-title-weight);
+  color: var(--type-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.learn-listening-section {
+  margin: 0;
+  font-size: var(--type-body-size);
+  color: var(--type-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.learn-listening-progress {
+  position: relative;
+  height: var(--density-field-gap);
+  border-radius: var(--density-field-gap);
+  background: var(--border);
+  overflow: clip;
+}
+
+.learn-listening-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  transition: width var(--motion-fast) var(--motion-ease-out);
+}
+
+.learn-listening-end {
+  align-self: flex-start;
+}

@@ -1,0 +1,148 @@
+{
+  "$comment": "PencilKit paper editor (PoutinePaperPlugin.swift + PoutineMobileCore PaperEditorBridgeContract). Every message names the paper with paperId. WebKit-message and sidecar fixtures live in shared/contracts/paper-editor. Sidecar files use paperId and row id only.",
+  "plugin": "PoutinePaperEditor",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutinePaperPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "not-found": "The item the call names does not exist."
+  },
+  "swiftMethodsFrom": "PaperEditorBridgeContract.methodNames",
+  "swiftJsNameFrom": "PaperEditorBridgeContract.jsName",
+  "types": {
+    "PaperOpenRequest": {
+      "vaultId?": "string",
+      "paperId": "string",
+      "title?": "string",
+      "mode?": "'edit' | 'view'",
+      "currentUserId?": "string",
+      "layout?": "'grid' | 'freeform'",
+      "modelId?": "string",
+      "root?": "string"
+    },
+    "PaperOpenResponse": {
+      "ok": "true",
+      "canEdit": "boolean",
+      "paperId?": "string"
+    }
+  },
+  "methods": {
+    "getCapabilities": {
+      "response": {
+        "canEdit": "boolean",
+        "canRecognize": "boolean",
+        "editOnIPadHint": "string"
+      }
+    },
+    "createPage": {
+      "request": {
+        "vaultId?": "string",
+        "paperId?": "string",
+        "date?": "string",
+        "name?": "string",
+        "layout?": "'grid' | 'freeform'",
+        "root?": "string"
+      },
+      "response": {
+        "ok": "true",
+        "paperId": "string",
+        "updatedAt": "string"
+      }
+    },
+    "open": {
+      "request": "PaperOpenRequest",
+      "response": "PaperOpenResponse"
+    },
+    "openPage": {
+      "request": "PaperOpenRequest",
+      "response": "PaperOpenResponse"
+    },
+    "openPaper": {
+      "request": "PaperOpenRequest",
+      "response": "PaperOpenResponse"
+    },
+    "markRowCreated": {
+      "request": {
+        "paperId": "string",
+        "rowId": "string",
+        "objectId": "string",
+        "fields?": "Record<string, string>"
+      },
+      "response": {
+        "ok": "true",
+        "updated?": "boolean",
+        "paperId?": "string",
+        "rowId?": "string",
+        "reason?": "string",
+        "objectId?": "string"
+      }
+    },
+    "markRowCreateFailed": {
+      "request": {
+        "paperId": "string",
+        "rowId": "string",
+        "errorMessage?": "string"
+      },
+      "response": {
+        "ok": "true",
+        "updated?": "boolean",
+        "paperId?": "string",
+        "rowId?": "string",
+        "reason?": "string"
+      }
+    },
+    "exportThumbnail": {
+      "request": {
+        "paperId": "string",
+        "root?": "string"
+      },
+      "response": {
+        "thumbnailPath": "string"
+      }
+    },
+    "close": {
+      "response": {
+        "ok": "true"
+      }
+    }
+  },
+  "events": {
+    "paperSaved": {
+      "paperId": "string",
+      "updatedAt": "string",
+      "relatedTaskIds?": "string[]",
+      "relatedNoteIds?": "string[]",
+      "sizeWarning?": {
+        "severity": "string",
+        "message": "string"
+      },
+      "inkDocument?": "unknown"
+    },
+    "recognitionUpdated": {
+      "paperId": "string",
+      "rowId?": "string",
+      "cellKey": "string",
+      "status": "string",
+      "phase?": "'htrWait' | 'htr' | 'normWait' | 'norm'",
+      "text": "string",
+      "errorMessage?": "string"
+    },
+    "paperRowCreateRequested": {
+      "paperId": "string",
+      "rowId": "string",
+      "rowType": "'task' | 'note'",
+      "objectId?": "string",
+      "fields": "Record<string, string>"
+    },
+    "paperPersonCreated": {
+      "paperId": "string",
+      "rowId": "string",
+      "personId": "string",
+      "firstName": "string",
+      "lastName": "string"
+    },
+    "paperClosed": {
+      "paperId": "string"
+    }
+  }
+}

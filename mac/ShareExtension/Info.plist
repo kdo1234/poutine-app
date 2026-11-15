@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Poutine</string>
+  <key>CFBundleExecutable</key>
+  <string>PoutineShareExtension</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.poutine.desktop.share-extension</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>PoutineShareExtension</string>
+  <key>CFBundlePackageType</key>
+  <string>XPC!</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$(MARKETING_VERSION)</string>
+  <key>CFBundleVersion</key>
+  <string>$(CURRENT_PROJECT_VERSION)</string>
+  <!-- The app group the extension writes to and the host reads (electron/macShareQueue.ts): scripts/build-mac-share-extension.mjs
+       fills $(TeamIdentifierPrefix) from the builder's team, as the entitlements are filled when they are signed. -->
+  <key>PoutineAppGroupIdentifier</key>
+  <string>$(TeamIdentifierPrefix)com.poutine.desktop.share</string>
+  <key>NSExtension</key>
+  <dict>
+    <key>NSExtensionAttributes</key>
+    <dict>
+      <key>NSExtensionActivationRule</key>
+      <dict>
+        <key>NSExtensionActivationSupportsAttachmentsWithMaxCount</key>
+        <integer>4</integer>
+        <key>NSExtensionActivationSupportsImageWithMaxCount</key>
+        <integer>4</integer>
+        <key>NSExtensionActivationSupportsText</key>
+        <true/>
+        <key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
+        <integer>1</integer>
+      </dict>
+    </dict>
+    <key>NSExtensionPointIdentifier</key>
+    <string>com.apple.share-services</string>
+    <key>NSExtensionPrincipalClass</key>
+    <string>PoutineShareExtension.PoutineShareExtensionHandler</string>
+  </dict>
+</dict>
+</plist>

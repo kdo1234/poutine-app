@@ -1,0 +1,38 @@
+{
+  alias: 'n',
+  equalityFilters: [ 'sourcePaperId', 'sourceChatId', 'sourceChatMessageId' ],
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'body', list: true },
+    { key: 'sequence', list: true, sort: true },
+    { filter: true, key: 'taskId', list: true },
+    { key: 'people', reason: 'multi-value person reference represented by note_people', storage: 'excluded' },
+    { filter: true, key: 'projectId', list: true },
+    { filter: true, key: 'transcriptId', list: true },
+    { filter: true, key: 'sourceId' },
+    {
+      key: 'sourceQuoteText',
+      reason: 'large source quote loaded from the note object when needed',
+      storage: 'excluded'
+    },
+    { key: 'sourceChatId', list: true, row: false },
+    { key: 'sourceChatMessageId', list: true, row: false },
+    { key: 'sourcePaperId' },
+    { key: 'sourcePaperRowId' },
+    { key: 'tags', reason: 'tag list represented by note_tags', storage: 'excluded' },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [
+    { columns: [ 'taskId', 'sequence' ] },
+    { columns: [ 'sourceChatId', 'sourceChatMessageId' ] },
+    { columns: [ 'sourcePaperId', 'sourcePaperRowId' ] },
+    { columns: [ 'personId', 'noteId' ], join: 'people' }
+  ],
+  joins: [ 'people', 'tags' ],
+  kind: 'note',
+  listRow: { relatedPreviewRows: [ 'people', 'taskId', 'projectId', 'transcriptId' ] },
+  title: { fallback: 'empty', searchFallback: { text: 'New Note' } }
+}

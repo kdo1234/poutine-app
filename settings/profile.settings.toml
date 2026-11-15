@@ -1,0 +1,9 @@
+doc = "Who this device is, per vault."
+
+[[setting]]
+key = "currentUserByVault"
+store = "app"
+type = "map"
+mapKey = "vault"
+valueType = "text"
+writeMode = "entries"

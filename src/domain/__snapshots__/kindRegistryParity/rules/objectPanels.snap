@@ -1,0 +1,65 @@
+{
+  card: { chatContextDefaults: {}, relatedSections: [] },
+  learnday: { chatContextDefaults: {}, relatedSections: [] },
+  learnpack: { chatContextDefaults: {}, relatedSections: [] },
+  note: {
+    chatContextDefaults: { projectId: 'projectId', taskId: 'taskId', transcriptId: 'transcriptId' },
+    chatContextExcerptKey: 'noteExcerpt',
+    relatedSections: []
+  },
+  paper: {
+    chatContextDefaults: { projectId: 'projectId', taskId: 'taskId' },
+    relatedSections: [
+      { id: 'tasks', objectType: 'task', title: 'Tasks' },
+      { id: 'notes', objectType: 'note', title: 'Notes' }
+    ]
+  },
+  person: {
+    chatContextDefaults: {},
+    relatedSections: [
+      { id: 'projects', objectType: 'project', title: 'Projects' },
+      { id: 'tasks', objectType: 'task', title: 'Tasks' },
+      { id: 'notes', objectType: 'note', title: 'Notes' },
+      { id: 'transcripts', objectType: 'transcript', title: 'Transcripts' },
+      { id: 'sources', objectType: 'source', title: 'Sources' }
+    ]
+  },
+  project: {
+    chatContextDefaults: {},
+    relatedSections: [
+      { id: 'projects', objectType: 'project', title: 'Subprojects' },
+      { id: 'tasks', objectType: 'task', title: 'Tasks' },
+      { id: 'notes', objectType: 'note', title: 'Notes' },
+      { id: 'transcripts', objectType: 'transcript', title: 'Transcripts' },
+      { id: 'sources', objectType: 'source', title: 'Sources' }
+    ]
+  },
+  report: { chatContextDefaults: {}, relatedSections: [] },
+  routine: { chatContextDefaults: {}, relatedSections: [ { id: 'reports', objectType: 'report', title: 'Reports' } ] },
+  source: {
+    chatContextDefaults: {},
+    relatedSections: [
+      { id: 'notes', objectType: 'note', title: 'Notes' },
+      { id: 'tasks', objectType: 'task', title: 'Tasks' }
+    ]
+  },
+  study: { chatContextDefaults: {}, relatedSections: [] },
+  task: {
+    chatContextDefaults: { projectId: 'projectId' },
+    relatedSections: [
+      { id: 'tasks', objectType: 'task', title: 'Subtasks' },
+      { id: 'notes', objectType: 'note', title: 'Notes about this task' },
+      { action: 'Show in note', backlinks: true, id: 'in-notes', objectType: 'note', title: 'In notes' },
+      { id: 'transcripts', objectType: 'transcript', title: 'Transcripts' },
+      { id: 'sources', objectType: 'source', title: 'Sources' }
+    ]
+  },
+  team: { chatContextDefaults: {}, relatedSections: [] },
+  transcript: {
+    chatContextDefaults: { projectId: 'projectId', taskId: 'taskId' },
+    relatedSections: [
+      { id: 'tasks', objectType: 'task', title: 'Tasks' },
+      { id: 'notes', objectType: 'note', title: 'Notes' }
+    ]
+  }
+}

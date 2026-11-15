@@ -1,0 +1,3123 @@
+{
+  "decay": -0.5,
+  "factor": 0.23456790123456783,
+  "firstReview": [
+    {
+      "difficulty": 7.1949,
+      "elapsedDays": 0,
+      "intervalDays": 1,
+      "rating": 1,
+      "stability": 0.40255
+    },
+    {
+      "difficulty": 6.488305268471453,
+      "elapsedDays": 0,
+      "intervalDays": 1,
+      "rating": 2,
+      "stability": 1.18385
+    },
+    {
+      "difficulty": 5.282434422319005,
+      "elapsedDays": 0,
+      "intervalDays": 3,
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 3.2245015893713678,
+      "elapsedDays": 0,
+      "intervalDays": 16,
+      "rating": 4,
+      "stability": 15.69105
+    }
+  ],
+  "generator": {
+    "package": "fsrs",
+    "script": "python/fsrs-reference/generate.py",
+    "version": "5.1.3"
+  },
+  "intervals": [
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 1,
+      "stability": 0.1
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 1,
+      "stability": 0.1
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 1,
+      "stability": 0.1
+    },
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 1,
+      "stability": 0.40255
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 1,
+      "stability": 0.40255
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 1,
+      "stability": 0.40255
+    },
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 8,
+      "stability": 3.173
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 3,
+      "stability": 3.173
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 1,
+      "stability": 3.173
+    },
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 38,
+      "stability": 15.69105
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 16,
+      "stability": 15.69105
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 7,
+      "stability": 15.69105
+    },
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 240,
+      "stability": 100.0
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 100,
+      "stability": 100.0
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 46,
+      "stability": 100.0
+    },
+    {
+      "desiredRetention": 0.8,
+      "intervalDays": 36500,
+      "stability": 1000000.0
+    },
+    {
+      "desiredRetention": 0.9,
+      "intervalDays": 36500,
+      "stability": 1000000.0
+    },
+    {
+      "desiredRetention": 0.95,
+      "intervalDays": 36500,
+      "stability": 1000000.0
+    }
+  ],
+  "parameters": [
+    0.40255,
+    1.18385,
+    3.173,
+    15.69105,
+    7.1949,
+    0.5345,
+    1.4604,
+    0.0046,
+    1.54575,
+    0.1192,
+    1.01925,
+    1.9395,
+    0.11,
+    0.29605,
+    2.2698,
+    0.2315,
+    2.9898,
+    0.51655,
+    0.6621
+  ],
+  "retrievability": [
+    {
+      "elapsedDays": 0,
+      "retrievability": 1.0,
+      "stability": 0.5
+    },
+    {
+      "elapsedDays": 1,
+      "retrievability": 0.8250286473253902,
+      "stability": 0.5
+    },
+    {
+      "elapsedDays": 7,
+      "retrievability": 0.4831453143855171,
+      "stability": 0.5
+    },
+    {
+      "elapsedDays": 30,
+      "retrievability": 0.25756371316446414,
+      "stability": 0.5
+    },
+    {
+      "elapsedDays": 365,
+      "retrievability": 0.07619734516141659,
+      "stability": 0.5
+    },
+    {
+      "elapsedDays": 0,
+      "retrievability": 1.0,
+      "stability": 5.0
+    },
+    {
+      "elapsedDays": 1,
+      "retrievability": 0.977337546216906,
+      "stability": 5.0
+    },
+    {
+      "elapsedDays": 7,
+      "retrievability": 0.8676336231896614,
+      "stability": 5.0
+    },
+    {
+      "elapsedDays": 30,
+      "retrievability": 0.6445033866354897,
+      "stability": 5.0
+    },
+    {
+      "elapsedDays": 365,
+      "retrievability": 0.2348980879373463,
+      "stability": 5.0
+    },
+    {
+      "elapsedDays": 0,
+      "retrievability": 1.0,
+      "stability": 100.0
+    },
+    {
+      "elapsedDays": 1,
+      "retrievability": 0.9988292197975929,
+      "stability": 100.0
+    },
+    {
+      "elapsedDays": 7,
+      "retrievability": 0.9918898627457619,
+      "stability": 100.0
+    },
+    {
+      "elapsedDays": 30,
+      "retrievability": 0.9665692191267637,
+      "stability": 100.0
+    },
+    {
+      "elapsedDays": 365,
+      "retrievability": 0.7339910988261162,
+      "stability": 100.0
+    }
+  ],
+  "reviews": [
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 0.25051426209675415
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 0.35517134799010497
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 0.35517134799010497
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 0.35517134799010497
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 1,
+        "stability": 0.41992068719046594
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 2,
+        "stability": 1.651498720193982
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 2,
+        "stability": 1.651498720193982
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 2,
+        "stability": 2.4618210206360587
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 1,
+        "stability": 0.7038856073687706
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 5,
+        "stability": 5.474076545114392
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 5,
+        "stability": 5.474076545114392
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 9,
+        "stability": 8.97438885803913
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 1,
+        "stability": 1.179877446800273
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 15,
+        "stability": 15.371494054583009
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 15,
+        "stability": 15.371494054583009
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 26,
+        "stability": 25.836727807765392
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 0.25051426209675415
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 0.30826789600776056
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 0.30826789600776056
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 0.35517134799010497
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 1,
+        "stability": 0.41992068719046594
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 1,
+        "stability": 1.1908992321163892
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 1,
+        "stability": 1.1908992321163892
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 2,
+        "stability": 1.6770926123816354
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 1,
+        "stability": 0.7038856073687706
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 3,
+        "stability": 3.484445927068635
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 3,
+        "stability": 3.484445927068635
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 6,
+        "stability": 5.584633314823479
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 1,
+        "stability": 1.179877446800273
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 9,
+        "stability": 9.422896432749805
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 9,
+        "stability": 9.422896432749805
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 16,
+        "stability": 15.702036684659236
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.25051426209675415
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.2872535484064224
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.2872535484064224
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.35517134799010497
+      },
+      "rating": 1,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 1,
+        "stability": 0.41992068719046594
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 1,
+        "stability": 0.6727248080290973
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 1,
+        "stability": 0.6727248080290973
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 1,
+        "stability": 0.7942731530954088
+      },
+      "rating": 2,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 1,
+        "stability": 0.7038856073687706
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 1,
+        "stability": 1.2461114817671588
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 1,
+        "stability": 1.2461114817671588
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 2,
+        "stability": 1.7711583287058696
+      },
+      "rating": 3,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 1,
+        "stability": 1.179877446800273
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 3,
+        "stability": 2.7307241081874514
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 3,
+        "stability": 2.7307241081874514
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 2,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 4,
+        "stability": 4.3005091711648085
+      },
+      "rating": 4,
+      "stability": 0.5
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 2,
+        "stability": 1.589763507266002
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 1.105563715602648
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 1,
+        "stability": 1.267637639394028
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 2,
+        "stability": 1.7674594541404778
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 3,
+        "stability": 2.664816680910697
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 4,
+        "stability": 4.264647876113443
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 6,
+        "stability": 6.236387397280827
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 12,
+        "stability": 11.563538968378202
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 4,
+        "stability": 4.466858064362218
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 8,
+        "stability": 7.888541581483557
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 16,
+        "stability": 16.40577493425843
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 39,
+        "stability": 39.41722880508942
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 7,
+        "stability": 7.487502277394533
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 17,
+        "stability": 17.271526220319537
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 43,
+        "stability": 42.73635049844585
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 112,
+        "stability": 111.53599528145635
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 2,
+        "stability": 1.589763507266002
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 0.9261835779915274
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 1.0619606521824987
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 1,
+        "stability": 1.4806852812625526
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 3,
+        "stability": 2.664816680910697
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 4,
+        "stability": 3.827988725668066
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 5,
+        "stability": 5.011032438368495
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 8,
+        "stability": 8.20732338102692
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 4,
+        "stability": 4.466858064362218
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 6,
+        "stability": 6.002324948890133
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 11,
+        "stability": 11.112664960555056
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 25,
+        "stability": 24.919537283053653
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 7,
+        "stability": 7.487502277394533
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 12,
+        "stability": 11.632115732191723
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 27,
+        "stability": 26.91101029906751
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 68,
+        "stability": 68.19079716887381
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 2,
+        "stability": 1.589763507266002
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.8630464693187674
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 0.9895677414288436
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 1,
+        "stability": 1.379748285903642
+      },
+      "rating": 1,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 3,
+        "stability": 2.664816680910697
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 3,
+        "stability": 3.336747181417017
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 4,
+        "stability": 3.6325081095921243
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 4,
+        "stability": 4.43158084525673
+      },
+      "rating": 2,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 4,
+        "stability": 4.466858064362218
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 4,
+        "stability": 3.8803312372225336
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 5,
+        "stability": 5.157916240138764
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 9,
+        "stability": 8.609634320763412
+      },
+      "rating": 3,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 7,
+        "stability": 7.487502277394533
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 5,
+        "stability": 5.287778933047931
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 3,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 9,
+        "stability": 9.107502574766878
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 19,
+        "stability": 19.42744929221845
+      },
+      "rating": 4,
+      "stability": 3.173
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 5,
+        "stability": 5.010285241935083
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 2,
+        "stability": 2.0581663144953897
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 3,
+        "stability": 2.5159078193259155
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 3,
+        "stability": 3.409241505723844
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 8,
+        "stability": 8.398413743809318
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 11,
+        "stability": 10.975382786621244
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 19,
+        "stability": 18.856520190421136
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 32,
+        "stability": 32.21798370565783
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 14,
+        "stability": 14.077712147375411
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 14,
+        "stability": 14.213316572877947
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 48,
+        "stability": 48.25710665408697
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 106,
+        "stability": 105.9740116875068
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 24,
+        "stability": 23.59754893600546
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 23,
+        "stability": 22.596973889590487
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 124,
+        "stability": 124.38109747438922
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 297,
+        "stability": 296.9431001433078
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 5,
+        "stability": 5.010285241935083
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 2,
+        "stability": 1.724224315938114
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 2,
+        "stability": 2.107696257677866
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 3,
+        "stability": 2.8560845941722306
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 8,
+        "stability": 8.398413743809318
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 11,
+        "stability": 10.585229671972748
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 15,
+        "stability": 15.31391211425268
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 23,
+        "stability": 23.330790223394693
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 14,
+        "stability": 14.077712147375411
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 13,
+        "stability": 12.52798994372677
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 33,
+        "stability": 32.954263992452184
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 68,
+        "stability": 67.58440701250409
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 24,
+        "stability": 23.59754893600546
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 18,
+        "stability": 17.55818433375429
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 79,
+        "stability": 78.62865848463353
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 182,
+        "stability": 182.1658600859847
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 5,
+        "stability": 5.010285241935083
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 2,
+        "stability": 1.6066854817388796
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 2,
+        "stability": 1.9640164831360265
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 3,
+        "stability": 2.6613878540379576
+      },
+      "rating": 1,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 8,
+        "stability": 8.398413743809318
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 10,
+        "stability": 10.146307417993189
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 11,
+        "stability": 11.328478028563168
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 13,
+        "stability": 13.332697555848673
+      },
+      "rating": 2,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 14,
+        "stability": 14.077712147375411
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 11,
+        "stability": 10.631997485931691
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 16,
+        "stability": 15.738565998113046
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 24,
+        "stability": 24.39610175312602
+      },
+      "rating": 3,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 24,
+        "stability": 23.59754893600546
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 12,
+        "stability": 11.889546083438574
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 10,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 27,
+        "stability": 27.157164621158387
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 30,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 53,
+        "stability": 53.04146502149617
+      },
+      "rating": 4,
+      "stability": 10.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 25,
+        "stability": 25.051426209675416
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 4,
+        "stability": 4.295005190805194
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 5,
+        "stability": 5.360874968857698
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 7,
+        "stability": 7.264382784788392
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 42,
+        "stability": 41.99206871904659
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 51,
+        "stability": 50.81256183740754
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 87,
+        "stability": 86.55239993399675
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 142,
+        "stability": 141.69748486709102
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 70,
+        "stability": 70.38856073687705
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 54,
+        "stability": 53.509986338693494
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 208,
+        "stability": 207.89373621596866
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 446,
+        "stability": 446.10144651011234
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 118,
+        "stability": 117.9877446800273
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 60,
+        "stability": 60.49415715542581
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 522,
+        "stability": 522.0706925385031
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 1234,
+        "stability": 1234.264104775934
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 25,
+        "stability": 25.051426209675416
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 4,
+        "stability": 3.598131178666379
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 4,
+        "stability": 4.4910612475331755
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 6,
+        "stability": 6.085720745500246
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 42,
+        "stability": 41.99206871904659
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 50,
+        "stability": 50.48753710244453
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 72,
+        "stability": 71.93143996039805
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 105,
+        "stability": 105.01849092025459
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 70,
+        "stability": 70.38856073687705
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 52,
+        "stability": 52.1059918032161
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 145,
+        "stability": 144.73624172958117
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 288,
+        "stability": 287.6608679060674
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 118,
+        "stability": 117.9877446800273
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 56,
+        "stability": 56.296494293255485
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 333,
+        "stability": 333.2424155231018
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 761,
+        "stability": 760.5584628655603
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 25,
+        "stability": 25.051426209675416
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 3,
+        "stability": 3.352849784518854
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 4,
+        "stability": 4.1849096067791685
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 6,
+        "stability": 5.670862588660595
+      },
+      "rating": 1,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 42,
+        "stability": 41.99206871904659
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 50,
+        "stability": 50.12188427561113
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 55,
+        "stability": 55.482859990099506
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 64,
+        "stability": 63.754622730063645
+      },
+      "rating": 2,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 70,
+        "stability": 70.38856073687705
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 51,
+        "stability": 50.52649795080403
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 74,
+        "stability": 73.6840604323953
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 109,
+        "stability": 109.41521697651683
+      },
+      "rating": 3,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 118,
+        "stability": 117.9877446800273
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 52,
+        "stability": 51.57412357331387
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 50,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 121,
+        "stability": 120.81060388077545
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 150,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 228,
+        "stability": 227.63961571639007
+      },
+      "rating": 4,
+      "stability": 50.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 150,
+        "stability": 150.3085572580525
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 9,
+        "stability": 8.57487536268829
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 11,
+        "stability": 10.750256423577355
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 3.917597027311108,
+        "intervalDays": 15,
+        "stability": 14.567393970043758
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 252,
+        "stability": 251.95241231427957
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 301,
+        "stability": 300.65756703843306
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 477,
+        "stability": 477.1379107919209
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 2.4639148673111078,
+        "intervalDays": 744,
+        "stability": 744.3785065703131
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 422,
+        "stability": 422.3313644212624
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 303,
+        "stability": 302.8404623690413
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 1065,
+        "stability": 1065.1745606562458
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 1.0102327073111081,
+        "intervalDays": 2220,
+        "stability": 2219.561583457076
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 708,
+        "stability": 707.9264680801639
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 308,
+        "stability": 308.49241439095954
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 2588,
+        "stability": 2587.718901450043
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 1.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 1.0,
+        "intervalDays": 6039,
+        "stability": 6039.105222219965
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 150,
+        "stability": 150.3085572580525
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 7,
+        "stability": 7.183583028425336
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 9,
+        "stability": 9.006003741075949
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 6.607035107311108,
+        "intervalDays": 12,
+        "stability": 12.203802348770765
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 252,
+        "stability": 251.95241231427957
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 300,
+        "stability": 300.3945402230598
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 406,
+        "stability": 406.2827464751525
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 5.7994339073111085,
+        "intervalDays": 567,
+        "stability": 566.6271039421879
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 422,
+        "stability": 422.3313644212624
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 302,
+        "stability": 301.70427742142476
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 759,
+        "stability": 759.1047363937475
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 4.991832707311108,
+        "intervalDays": 1452,
+        "stability": 1451.7369500742454
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 708,
+        "stability": 707.9264680801639
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 305,
+        "stability": 305.0954486345757
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 1673,
+        "stability": 1672.631340870026
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 5.0,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 4.184231507311108,
+        "intervalDays": 3743,
+        "stability": 3743.463133331979
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 150,
+        "stability": 150.3085572580525
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 7,
+        "stability": 6.693884578676281
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 8,
+        "stability": 8.392072496321363
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 9.632652947311108,
+        "intervalDays": 11,
+        "stability": 11.371880024272079
+      },
+      "rating": 1,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 252,
+        "stability": 251.95241231427957
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 300,
+        "stability": 300.09863505576493
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 327,
+        "stability": 326.57068661878816
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 9.551892827311107,
+        "intervalDays": 367,
+        "stability": 366.656775985547
+      },
+      "rating": 2,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 422,
+        "stability": 422.3313644212624
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 300,
+        "stability": 300.42606935535616
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 415,
+        "stability": 414.7761840984369
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 9.471132707311106,
+        "intervalDays": 588,
+        "stability": 587.9342375185614
+      },
+      "rating": 3,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 0,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 708,
+        "stability": 707.9264680801639
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 1,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 301,
+        "stability": 301.27386215864396
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 300,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 643,
+        "stability": 643.1578352175065
+      },
+      "rating": 4,
+      "stability": 300.0
+    },
+    {
+      "difficulty": 9.5,
+      "elapsedDays": 900,
+      "next": {
+        "difficulty": 9.390372587311107,
+        "intervalDays": 1161,
+        "stability": 1160.8657833329946
+      },
+      "rating": 4,
+      "stability": 300.0
+    }
+  ],
+  "trajectories": [
+    {
+      "name": "good x5",
+      "steps": [
+        {
+          "difficulty": 5.282434422319005,
+          "elapsedDays": 0,
+          "intervalDays": 3,
+          "rating": 3,
+          "stability": 3.173
+        },
+        {
+          "difficulty": 5.272967931287446,
+          "elapsedDays": 3,
+          "intervalDays": 11,
+          "rating": 3,
+          "stability": 10.73892584613159
+        },
+        {
+          "difficulty": 5.263544986114632,
+          "elapsedDays": 11,
+          "intervalDays": 35,
+          "rating": 3,
+          "stability": 34.57762350060534
+        },
+        {
+          "difficulty": 5.254165386489613,
+          "elapsedDays": 35,
+          "intervalDays": 101,
+          "rating": 3,
+          "stability": 100.74831285186508
+        },
+        {
+          "difficulty": 5.244828933022869,
+          "elapsedDays": 101,
+          "intervalDays": 269,
+          "rating": 3,
+          "stability": 269.28383515131185
+        }
+      ]
+    },
+    {
+      "name": "good, good, again, good",
+      "steps": [
+        {
+          "difficulty": 5.282434422319005,
+          "elapsedDays": 0,
+          "intervalDays": 3,
+          "rating": 3,
+          "stability": 3.173
+        },
+        {
+          "difficulty": 5.272967931287446,
+          "elapsedDays": 3,
+          "intervalDays": 11,
+          "rating": 3,
+          "stability": 10.73892584613159
+        },
+        {
+          "difficulty": 6.790567694566929,
+          "elapsedDays": 11,
+          "intervalDays": 2,
+          "rating": 1,
+          "stability": 2.185775232039225
+        },
+        {
+          "difficulty": 6.774163790483029,
+          "elapsedDays": 2,
+          "intervalDays": 6,
+          "rating": 3,
+          "stability": 6.080011133736151
+        }
+      ]
+    },
+    {
+      "name": "hard, easy, good",
+      "steps": [
+        {
+          "difficulty": 6.488305268471453,
+          "elapsedDays": 0,
+          "intervalDays": 1,
+          "rating": 2,
+          "stability": 1.18385
+        },
+        {
+          "difficulty": 5.9060819957043655,
+          "elapsedDays": 1,
+          "intervalDays": 8,
+          "rating": 4,
+          "stability": 7.944968617963678
+        },
+        {
+          "difficulty": 5.893746725835234,
+          "elapsedDays": 8,
+          "intervalDays": 24,
+          "rating": 3,
+          "stability": 23.9575122010457
+        }
+      ]
+    },
+    {
+      "name": "good, again, hard, easy, good",
+      "steps": [
+        {
+          "difficulty": 5.282434422319005,
+          "elapsedDays": 0,
+          "intervalDays": 3,
+          "rating": 3,
+          "stability": 3.173
+        },
+        {
+          "difficulty": 6.796932579932991,
+          "elapsedDays": 3,
+          "intervalDays": 1,
+          "rating": 1,
+          "stability": 1.0555610912864883
+        },
+        {
+          "difficulty": 7.297859615801812,
+          "elapsedDays": 1,
+          "intervalDays": 2,
+          "rating": 2,
+          "stability": 1.5448213935218515
+        },
+        {
+          "difficulty": 6.842671805510848,
+          "elapsedDays": 2,
+          "intervalDays": 12,
+          "rating": 4,
+          "stability": 11.822207111784332
+        },
+        {
+          "difficulty": 6.826028222516607,
+          "elapsedDays": 12,
+          "intervalDays": 31,
+          "rating": 3,
+          "stability": 30.502558629465373
+        }
+      ]
+    },
+    {
+      "name": "again x4",
+      "steps": [
+        {
+          "difficulty": 7.1949,
+          "elapsedDays": 0,
+          "intervalDays": 1,
+          "rating": 1,
+          "stability": 0.40255
+        },
+        {
+          "difficulty": 8.082797017759107,
+          "elapsedDays": 1,
+          "intervalDays": 1,
+          "rating": 1,
+          "stability": 0.2619420221524461
+        },
+        {
+          "difficulty": 8.679783030429052,
+          "elapsedDays": 1,
+          "intervalDays": 1,
+          "rating": 1,
+          "stability": 0.18606860220627644
+        },
+        {
+          "difficulty": 9.08117225935453,
+          "elapsedDays": 1,
+          "intervalDays": 1,
+          "rating": 1,
+          "stability": 0.13217247252847564
+        }
+      ]
+    },
+    {
+      "name": "easy x4",
+      "steps": [
+        {
+          "difficulty": 3.2245015893713678,
+          "elapsedDays": 0,
+          "intervalDays": 16,
+          "rating": 4,
+          "stability": 15.69105
+        },
+        {
+          "difficulty": 2.1301214599670124,
+          "elapsedDays": 16,
+          "intervalDays": 150,
+          "rating": 4,
+          "stability": 150.28356111866552
+        },
+        {
+          "difficulty": 1.0,
+          "elapsedDays": 150,
+          "intervalDays": 1252,
+          "rating": 4,
+          "stability": 1252.2233394307545
+        },
+        {
+          "difficulty": 1.0,
+          "elapsedDays": 1252,
+          "intervalDays": 9305,
+          "rating": 4,
+          "stability": 9304.574709811886
+        }
+      ]
+    },
+    {
+      "name": "good, then good the same day, then late",
+      "steps": [
+        {
+          "difficulty": 5.282434422319005,
+          "elapsedDays": 0,
+          "intervalDays": 3,
+          "rating": 3,
+          "stability": 3.173
+        },
+        {
+          "difficulty": 5.272967931287446,
+          "elapsedDays": 0,
+          "intervalDays": 4,
+          "rating": 3,
+          "stability": 4.466858064362218
+        },
+        {
+          "difficulty": 5.263544986114632,
+          "elapsedDays": 40,
+          "intervalDays": 60,
+          "rating": 3,
+          "stability": 60.02518637793734
+        }
+      ]
+    },
+    {
+      "name": "easy, then again a year late",
+      "steps": [
+        {
+          "difficulty": 3.2245015893713678,
+          "elapsedDays": 0,
+          "intervalDays": 16,
+          "rating": 4,
+          "stability": 15.69105
+        },
+        {
+          "difficulty": 5.4132618481800785,
+          "elapsedDays": 365,
+          "intervalDays": 9,
+          "rating": 1,
+          "stability": 8.787141370424035
+        }
+      ]
+    }
+  ]
+}

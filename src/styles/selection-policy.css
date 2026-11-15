@@ -1,0 +1,112 @@
+/*
+Selection policy:
+- controls and app chrome are not selectable
+- real content and editors opt back into native text selection
+*/
+
+.ui-unselectable,
+.button-base,
+.button-menu-row,
+.phone-overflow-item,
+.sidebar,
+.workspace-tab,
+.workspace-tab-context-menu,
+.panel-header,
+.panel-title-row,
+.shared-panel-header,
+.panel-top-actions,
+.object-list-toolbar,
+.dock-list-controls,
+.related-list-header,
+.section-header,
+.markdown-toolbar,
+.markdown-heading-menu,
+.markdown-insert-popover,
+.markdown-link-action-popover,
+.markdown-image-actions,
+.message-actions,
+.composer,
+.chat-context-bar,
+.phone-title-row,
+.phone-action-bar,
+.phone-slide-menu,
+.phone-tab-overview-card-close {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ui-touch-chrome,
+.button-base,
+.button-menu-row,
+.phone-overflow-item,
+.sidebar,
+.workspace-tab,
+.phone-title-row,
+.phone-action-bar,
+.phone-slide-menu {
+  -webkit-touch-callout: none;
+}
+
+.button-base :is(svg, .lucide),
+.button-menu-row :is(svg, .lucide),
+.phone-overflow-item :is(svg, .lucide),
+.workspace-tab-icon :is(svg, .lucide),
+.sidebar :is(svg, .lucide) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ui-selectable-text,
+input,
+textarea,
+[contenteditable="true"],
+.field-control :is(input, textarea),
+.dock-row-title,
+.object-preview-meta,
+.preview-meta-pills,
+.preview-meta-pill,
+.preview-meta-item,
+.message p,
+.markdown-text,
+.markdown-body-content,
+.markdown-body-mdxeditor .mdxeditor-root-contenteditable,
+.markdown-body-mdxeditor .mdxeditor-source-editor,
+.markdown-body-mdxeditor .cm-editor,
+.markdown-body-mdxeditor .cm-content,
+.markdown-body-mdxeditor .cm-line,
+.raw-text,
+.raw-text-path,
+.history-diff,
+.git-history-file-list,
+.transcript-body,
+.source-readable-text,
+.source-excerpt,
+.error-notice-message,
+.error-notice-detail,
+.field-error-message,
+.settings-status-message {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* A long-press on an object link shows the object menu (ObjectLinkMenuListener), not the system link callout. */
+a[data-object-id],
+a[href^="poutine://object/"] {
+  -webkit-touch-callout: none;
+}
+
+.schema-field > :is(label, .field-label),
+.schema-control-icon,
+.field-inline-icon-button,
+.reference-open-button,
+.dock-row-select-box,
+.dock-row > :is(svg, .lucide),
+.dock-row-swipe-actions,
+.preview-meta-item :is(svg, .lucide),
+.preview-meta-pill :is(svg, .lucide),
+.pinned-preview-marker {
+  user-select: none;
+  -webkit-user-select: none;
+}

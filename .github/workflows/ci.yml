@@ -1,0 +1,84 @@
+# Mirrors `npm run ci` (scripts/ci.mjs): each job step runs one CI step, so local and
+# remote CI cannot drift (scripts/ci.test.mjs checks this file against the step list).
+# Every action is pinned to a commit SHA, with its release tag in a comment (SC7).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Pull requests cancel their own older run. A push to main does not: back-to-back
+  # main runs must both finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The whole history: the secrets step (gitleaks) scans every commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Install Swift tools, osv-scanner, Semgrep, gitleaks, Python and Git
+        run: brew install swiftformat swiftlint osv-scanner semgrep gitleaks python git
+      # .npmrc sets ignore-scripts=true: npm ci runs no install script, and the next step runs
+      # only the allowlisted ones (SC7, config/concern-owner-allowlist.json install-scripts-allowlist).
+      - run: npm ci
+      - run: npm run deps:rebuild
+      - name: Typecheck
+        run: node scripts/ci.mjs --only typecheck --fail-fast
+      - name: Lint
+        # The type-checked strict ESLint pass aborted at Node's default ~2 GB heap on the runner
+        # (run 41344727124). macos-latest has 7 GB RAM: 5 GB leaves the rest for the OS and the pass's children.
+        env:
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: node scripts/ci.mjs --only lint --fail-fast
+      # fsrs:vectors:check (part of generated:check) runs uv offline from its cache; a fresh runner has none.
+      - name: Prime the FSRS reference environment (uv)
+        run: uv sync --project python/fsrs-reference --frozen
+      - name: Repo checks
+        run: node scripts/ci.mjs --only repo-checks --fail-fast
+      - name: Dependency advisories (osv-scanner)
+        run: node scripts/ci.mjs --only security --fail-fast
+      - name: Static analysis (Semgrep)
+        run: node scripts/ci.mjs --only sast --fail-fast
+      - name: Secrets (gitleaks)
+        run: node scripts/ci.mjs --only secrets --fail-fast
+      - name: Test runtimes (python3, git daemon, helpers, pinned CPython)
+        run: node scripts/ci.mjs --only runtime --fail-fast
+      - name: Unit tests (Vitest)
+        run: node scripts/ci.mjs --only unit --fail-fast
+      - name: Python sandbox tests
+        run: node scripts/ci.mjs --only python --fail-fast
+      - name: Swift tests
+        run: node scripts/ci.mjs --only swift --fail-fast
+      - name: Electron e2e
+        run: node scripts/ci.mjs --only e2e --fail-fast
+      - name: Install Playwright WebKit
+        run: npx playwright install webkit
+      - name: Mobile layout (Playwright WebKit)
+        run: node scripts/ci.mjs --only mobile-layout --fail-fast
+      - name: Upload e2e results
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-results
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7

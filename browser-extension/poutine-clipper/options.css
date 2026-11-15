@@ -1,0 +1,121 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #fbf8f1;
+  --panel: #fffefa;
+  --border: #d6c8b6;
+  --text: #1f1a14;
+  --text-muted: #6f665a;
+  --brand: #5a371f;
+  --accent: #2f80ed;
+  --accent-hover: #1f6fd1;
+  --success: #166534;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17130f;
+    --panel: #211b15;
+    --border: #5b4b39;
+    --text: #f5eadb;
+    --text-muted: #c5b6a3;
+    --brand: #e4c8a8;
+    --accent: #6aa8ff;
+    --accent-hover: #8bbcff;
+    --success: #86efac;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  width: min(560px, 100vw);
+  padding: 24px;
+}
+
+header,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header {
+  justify-content: space-between;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+
+h1 {
+  margin: 0;
+  color: var(--brand);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+section,
+label {
+  display: grid;
+  gap: 8px;
+}
+
+label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+input,
+button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+input {
+  width: 140px;
+  padding: 8px 10px;
+}
+
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+p,
+small {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+button {
+  min-height: 36px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+#status {
+  color: var(--success);
+}

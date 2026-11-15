@@ -1,0 +1,1355 @@
+.markdown-text h1,
+.markdown-text h2,
+.markdown-text h3,
+.markdown-text h4 {
+  margin: var(--space-1) 0 0;
+  color: inherit;
+  font-size: var(--type-prose-size);
+  line-height: var(--type-line-heading);
+}
+
+.markdown-text ul,
+.markdown-text ol {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.markdown-text li {
+  margin: var(--space-1) 0;
+}
+
+.markdown-text blockquote {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-inline-start: var(--space-2-5);
+  border-inline-start: 3px solid var(--quote-border);
+  color: inherit;
+  opacity: .85;
+}
+
+.markdown-text pre {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: var(--space-2-5);
+  border-radius: 8px;
+  background: var(--code-bg);
+  white-space: pre;
+}
+
+.markdown-text code {
+  border-radius: 5px;
+  background: var(--inline-code-bg);
+  padding: var(--space-0-5) var(--space-1);
+  font-size: var(--type-code-size);
+  overflow-wrap: anywhere;
+}
+
+.markdown-text pre code {
+  background: transparent;
+  padding: 0;
+  overflow-wrap: normal;
+}
+
+.markdown-text table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: var(--type-body-size);
+}
+
+.markdown-text th,
+.markdown-text td {
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--table-border);
+  text-align: start;
+}
+
+.markdown-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.markdown-text img,
+.markdown-text video {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-preview {
+  margin-top: var(--space-2);
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.markdown-body-editor {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--type-color-primary);
+}
+
+.markdown-body-mdxeditor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  border-radius: 8px;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar {
+  --baseBase: transparent;
+  --baseBg: transparent;
+  --baseBgActive: var(--button-active);
+  --baseBorder: var(--border);
+  --baseBorderHover: var(--muted-2);
+  --baseTextContrast: var(--button-icon);
+  --accentText: var(--accent-text);
+  position: sticky;
+  z-index: var(--z-editor-chrome);
+  top: 0;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--button-icon);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar :is(div, span, [role="group"]) {
+  gap: 0;
+  margin-inline: 0;
+  background: transparent;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar [class*="_toolbarGroupOfGroups"],
+.markdown-body-mdxeditor .mdxeditor-toolbar [class*="_toolbarToggleSingleGroup"],
+.markdown-body-mdxeditor .mdxeditor-toolbar [class*="_toolbarModeSwitch"] {
+  gap: 0;
+  margin-inline: 0;
+  background: transparent;
+}
+
+/* The Source toggle and Contents, pinned at the toolbar's end (never scrolled away). */
+.markdown-body-mdxeditor .mdxeditor-toolbar .markdown-toolbar-pinned {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: max-content;
+  align-items: center;
+  gap: var(--button-gap);
+  margin-inline-start: auto;
+  padding-inline-start: var(--button-gap);
+}
+
+/* In source mode the formatting buttons do not apply: the toolbar names the mode instead. */
+.markdown-body-mdxeditor .mdxeditor-toolbar .markdown-toolbar-source-title {
+  flex: 1 1 auto;
+  color: var(--type-color-subtle);
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar [class*="_toolbarTitleMode"] {
+  display: none;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar div[role="separator"] {
+  width: 0;
+  margin-inline: 0;
+  border: 0;
+}
+
+.markdown-toolbar {
+  box-sizing: border-box;
+  position: relative;
+  z-index: var(--z-context-menu);
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  padding-inline-end: var(--density-field-gap);
+  color: var(--button-icon);
+  overflow: hidden;
+}
+
+.markdown-toolbar-primary {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: var(--button-border-width);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: var(--button-border-width);
+  scrollbar-width: none;
+}
+
+.markdown-toolbar-primary::-webkit-scrollbar {
+  display: none;
+}
+
+.markdown-toolbar-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+}
+
+/* The editor-toolbar reset (`.mdxeditor-toolbar :is(div, span, …)`, margin-inline: 0)
+   outranks a bare class, which left the separator with no space around it. */
+.markdown-body-mdxeditor .mdxeditor-toolbar .markdown-toolbar-separator,
+.markdown-toolbar-separator {
+  display: inline-block;
+  align-self: center;
+  width: 1px;
+  height: calc(var(--button-toolbar-size) * .58);
+  margin-inline: var(--space-1-5);
+  background: var(--border);
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button {
+  display: inline-flex;
+  inline-size: var(--button-toolbar-size);
+  block-size: var(--button-toolbar-size);
+  min-inline-size: var(--button-toolbar-size);
+  min-block-size: var(--button-toolbar-size);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--button-radius);
+  background: var(--button-bg);
+  color: var(--button-icon);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  margin-inline: 0;
+  padding: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.markdown-toolbar-button {
+  flex: 0 0 auto;
+  margin-inline: 0;
+  border-radius: var(--button-radius);
+  border-start-start-radius: var(--button-radius);
+  border-start-end-radius: var(--button-radius);
+  border-end-start-radius: var(--button-radius);
+  border-end-end-radius: var(--button-radius);
+}
+
+.markdown-toolbar-heading-button,
+.markdown-heading-menu-button {
+  color: var(--button-icon);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-single);
+}
+
+/* The editor-toolbar reset above (`.markdown-body-mdxeditor .mdxeditor-toolbar button`,
+   margin-inline: 0) outranks a bare sibling rule, which left the buttons touching. */
+.markdown-body-mdxeditor .mdxeditor-toolbar .markdown-toolbar-button + .markdown-toolbar-button,
+.markdown-toolbar-button + .markdown-toolbar-button {
+  margin-inline-start: var(--button-gap);
+}
+
+/* The pinned group spaces its controls with its own gap, not the strip's adjacent-button margin. */
+.markdown-body-mdxeditor .mdxeditor-toolbar .markdown-toolbar-pinned > .markdown-toolbar-button {
+  margin-inline-start: 0;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button :is(span, strong, b),
+.markdown-toolbar-button :is(span, strong, b) {
+  font-weight: var(--type-control-weight);
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button svg,
+.markdown-toolbar-button svg {
+  width: var(--icon-toolbar-size);
+  height: var(--icon-toolbar-size);
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button svg,
+.markdown-body-mdxeditor .mdxeditor-toolbar button svg *,
+.markdown-toolbar-button svg,
+.markdown-toolbar-button svg * {
+  color: currentColor;
+  stroke: currentColor;
+  stroke-width: var(--button-icon-weight-markdown-toolbar, var(--button-icon-weight-toolbar));
+  vector-effect: non-scaling-stroke;
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button svg [fill]:not([fill="none"]),
+.markdown-toolbar-button svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+  fill-opacity: 0.78;
+}
+
+@media (hover: hover) {
+  .markdown-body-mdxeditor .mdxeditor-toolbar button:hover:not(:disabled),
+  .markdown-body-mdxeditor .mdxeditor-toolbar button:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--button-hover);
+    color: var(--button-text-hover);
+  }
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button[data-state="on"],
+.markdown-body-mdxeditor .mdxeditor-toolbar button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+
+.markdown-body-mdxeditor .mdxeditor-toolbar button:disabled,
+.markdown-body-mdxeditor .mdxeditor-toolbar button[data-disabled] {
+  color: var(--type-color-subtle);
+  cursor: default;
+  opacity: .62;
+}
+
+.markdown-heading-menu {
+  position: fixed;
+  z-index: var(--z-context-menu);
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: var(--button-gap);
+  padding: var(--button-border-width);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.markdown-heading-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.markdown-heading-menu-button {
+  flex: 0 0 auto;
+  min-inline-size: var(--button-toolbar-size);
+  padding-inline: 0;
+}
+
+/* Insert view: one opaque text button per kind (icon + name). The row wraps inside its
+   max-width (the editor's width, set inline), so it is never wider than the panel. */
+.markdown-view-menu {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.markdown-view-menu .button-text {
+  flex: 0 0 auto;
+  gap: var(--button-gap);
+}
+
+.markdown-insert-popover {
+  position: fixed;
+  z-index: var(--z-markdown-insert-popover, var(--z-context-menu));
+  display: grid;
+  gap: var(--density-field-gap);
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 16px));
+  padding: var(--space-3);
+  color: var(--type-color-primary);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.markdown-insert-popover .text-input-control {
+  width: 100%;
+}
+
+.markdown-insert-popover .text-input-control input {
+  width: 100%;
+}
+
+.markdown-insert-popover-title {
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.markdown-insert-popover-message {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-line-body);
+}
+
+.markdown-insert-popover-error {
+  padding: var(--space-2) var(--space-2-5);
+  color: var(--type-color-danger);
+  background: color-mix(in srgb, var(--type-color-danger) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--type-color-danger) 48%, transparent);
+  border-radius: 8px;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-line-body);
+}
+
+.markdown-object-link-popover {
+  max-height: min(420px, calc(100vh - 16px));
+}
+
+.markdown-object-link-popover .reference-result-list {
+  display: grid;
+  justify-items: stretch;
+  width: 100%;
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.markdown-object-link-popover .reference-result-list .dynamic-picker-option {
+  justify-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+}
+
+.markdown-object-link-popover .reference-result-list .object-reference-display {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.markdown-link-action-popover {
+  position: fixed;
+  z-index: var(--z-markdown-insert-popover, var(--z-context-menu));
+}
+
+.markdown-link-action-popover.hover-action-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-gap);
+  padding: var(--button-border-width);
+  color: var(--type-color-primary);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 18px var(--shadow);
+}
+
+.markdown-link-action-url {
+  display: inline-block;
+  min-width: 0;
+  max-width: min(420px, 52vw);
+  overflow: hidden;
+  padding-inline: var(--space-2);
+  color: var(--type-color-primary);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+}
+
+.markdown-insert-popover-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--button-gap);
+}
+
+/* The toolbar's Contents menu (NoteContentsButton): the shared menu surface (.chat-context-menu)
+   holding numbered headings, each cut off with an ellipsis at the menu's width. */
+.chat-context-menu.note-contents-menu {
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(420px, calc(100vh - 48px));
+  overflow-y: auto;
+}
+
+.chat-context-menu.note-contents-menu .note-contents-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  /* The row is taller than its one line: center the line in it, number and text alike. */
+  align-content: center;
+  align-items: center;
+  padding-inline-start: calc(var(--button-text-padding-inline) + var(--contents-indent, 0px));
+}
+
+.note-contents-row-number {
+  color: var(--type-color-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-contents-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell[data-device-class="iphone"] .note-contents-menu {
+  inset-inline-end: var(--mobile-scroll-inline-padding) !important;
+  bottom: max(var(--mobile-safe-area-bottom), var(--mobile-scroll-start-padding)) !important;
+  inset-inline-start: var(--mobile-scroll-inline-padding) !important;
+  top: auto !important;
+  width: auto;
+  max-height: min(60vh, 420px);
+  animation: motion-sheet-enter var(--motion-panel) var(--motion-ease-out) both;
+}
+
+.app-shell[data-device-class="iphone"] .note-contents-menu[data-motion-state='exiting'] {
+  animation: motion-sheet-exit var(--motion-panel) var(--motion-ease-in) both;
+}
+
+.markdown-body-mdxeditor .mdxeditor-root-contenteditable,
+.markdown-body-mdxeditor .mdxeditor-source-editor,
+.markdown-body-mdxeditor .cm-editor {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 220px;
+  height: 100%;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.markdown-body-mdxeditor .mdxeditor-diff-source-wrapper {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.markdown-body-mdxeditor .mdxeditor-rich-text-editor,
+.markdown-body-mdxeditor .mdxeditor-root-contenteditable > div {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.markdown-body-mdxeditor .mdxeditor-root-contenteditable,
+.markdown-body-mdxeditor .mdxeditor-source-editor,
+.markdown-body-mdxeditor .cm-editor,
+.markdown-body-mdxeditor .markdown-body-content {
+  pointer-events: auto;
+}
+
+.mdxeditor-popup-container {
+  --field-bg: var(--panel);
+  position: fixed;
+  z-index: 1300 !important;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mdxeditor-popup-container [data-radix-popper-content-wrapper],
+.mdxeditor-popup-container [class*="_dialogOverlay_"],
+.mdxeditor-popup-container [class*="_dialogContent_"],
+.mdxeditor-popup-container [class*="_largeDialogContent_"],
+.mdxeditor-popup-container [class*="_linkDialogPopoverContent_"],
+.mdxeditor-popup-container [class*="_tableColumnEditorPopoverContent_"],
+.mdxeditor-popup-container [class*="_popoverContent_"] {
+  pointer-events: auto;
+}
+
+.mdxeditor-popup-container [data-radix-popper-content-wrapper] {
+  z-index: 1300;
+}
+
+[class*="_dialogOverlay_"] {
+  z-index: 1300;
+  background: color-mix(in srgb, var(--text, #1f1a14) 18%, transparent);
+  opacity: 1;
+}
+
+[class*="_dialogContent_"],
+[class*="_largeDialogContent_"],
+[class*="_linkDialogPopoverContent_"],
+[class*="_tableColumnEditorPopoverContent_"],
+[class*="_popoverContent_"] {
+  box-sizing: border-box;
+  z-index: 1301;
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: 8px;
+  background: var(--panel-2, #f3efe6);
+  color: var(--type-color-primary, #1f1a14);
+  filter: drop-shadow(0 12px 20px rgb(68 45 20 / 14%));
+  font-family: inherit;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+[class*="_dialogContent_"],
+[class*="_largeDialogContent_"],
+[class*="_linkDialogPopoverContent_"] {
+  display: grid;
+  align-items: stretch;
+  width: min(560px, calc(100vw - calc(var(--panel-content-inset) * 2)));
+  padding: var(--density-section-gap) var(--panel-content-inset);
+  gap: var(--density-field-gap);
+}
+
+[class*="_linkDialogPopoverContent_"] {
+  --button-icon-weight: 1.5;
+  display: flex;
+  width: auto;
+  max-width: min(440px, calc(100vw - calc(var(--panel-content-inset) * 2)));
+  align-items: center;
+  gap: var(--button-gap);
+  padding-block: var(--density-field-gap);
+  padding-inline: max(var(--space-3), var(--panel-content-inset));
+}
+
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) {
+  --button-icon-weight: var(--button-icon-weight-toolbar);
+  display: grid;
+  width: min(560px, calc(100vw - calc(var(--panel-content-inset) * 2)));
+  max-width: min(560px, calc(100vw - calc(var(--panel-content-inset) * 2)));
+  align-items: stretch;
+  gap: var(--density-field-gap);
+  padding: var(--density-section-gap) var(--panel-content-inset);
+}
+
+[class*="_linkDialogEditForm_"] [class*="_formField_"] {
+  display: grid;
+  gap: calc(var(--density-field-gap) * .5);
+}
+
+[class*="_linkDialogEditForm_"] label,
+[class*="_linkDialogEditForm_"] [class*="_formField_"] label {
+  display: block;
+  color: var(--type-color-secondary, #6f665a);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInputContainer_"],
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInputWrapper_"] {
+  width: 100%;
+}
+
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInputWrapper_"] {
+  min-height: var(--density-input-height);
+  border: 1px solid var(--field-border, #d6c8b6);
+  border-radius: var(--field-radius);
+  background: var(--field-bg, #fffefa);
+}
+
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInputWrapper_"]:focus-within {
+  border-color: var(--field-border-focus, var(--accent, #2f80ed));
+  background: var(--field-bg-focus, var(--field-bg, #fffefa));
+  box-shadow: var(--field-focus-ring, inset 0 0 0 2px color-mix(in srgb, var(--accent, #2f80ed) 24%, transparent));
+}
+
+[class*="_linkDialogEditForm_"] input,
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInput_"],
+[class*="_linkDialogEditForm_"] [class*="_textInput_"] {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--field-padding-block) var(--field-padding-inline);
+  border: 1px solid var(--field-border, #d6c8b6);
+  border-radius: var(--field-radius);
+  background: var(--field-bg, #fffefa);
+  color: var(--type-color-field, #1f1a14);
+  -webkit-text-fill-color: var(--type-color-field, #1f1a14);
+  caret-color: var(--type-color-field, #1f1a14);
+  font: inherit;
+  font-size: var(--type-control-size);
+  line-height: var(--type-line-single);
+  opacity: 1;
+}
+
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInput_"] {
+  border: 0;
+  background: transparent;
+}
+
+[class*="_linkDialogEditForm_"] input:focus,
+[class*="_linkDialogEditForm_"] [class*="_textInput_"]:focus {
+  border-color: var(--field-border-focus, var(--accent, #2f80ed));
+  background: var(--field-bg-focus, var(--field-bg, #fffefa));
+  box-shadow: var(--field-focus-ring, inset 0 0 0 2px color-mix(in srgb, var(--accent, #2f80ed) 24%, transparent));
+  outline: 0;
+}
+
+[class*="_linkDialogEditForm_"] input::placeholder,
+[class*="_linkDialogEditForm_"] [class*="_linkDialogInput_"]::placeholder,
+[class*="_linkDialogEditForm_"] [class*="_textInput_"]::placeholder {
+  color: var(--field-placeholder, #8a8176);
+  -webkit-text-fill-color: var(--field-placeholder, #8a8176);
+}
+
+[class*="_linkDialogPopoverContent_"] [class*="_linkDialogPreviewAnchor_"] {
+  min-width: 0;
+  max-width: 240px;
+  margin: 0;
+  color: var(--accent-text, #1d4ed8);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-single);
+  text-decoration-color: color-mix(in srgb, var(--accent-text, #1d4ed8) 72%, transparent);
+  text-underline-offset: 2px;
+}
+
+[class*="_linkDialogPopoverContent_"] [class*="_linkDialogPreviewAnchor_"] span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[class*="_linkDialogPopoverContent_"] [class*="_actionButton_"] {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-inline-size);
+  min-width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  min-height: var(--button-inline-size);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: var(--button-icon);
+}
+
+[class*="_linkDialogPopoverContent_"] [class*="_actionButton_"] svg {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+  stroke-width: var(--button-icon-weight);
+}
+
+@media (hover: hover) {
+  [class*="_linkDialogPopoverContent_"] [class*="_actionButton_"]:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-icon);
+  }
+}
+
+[class*="_linkDialogPopoverContent_"] [class*="_actionButton_"]:active:not(:disabled) {
+  border-color: var(--button-active-border);
+  background: var(--button-active-bg);
+  color: var(--button-active-icon);
+  transform: none;
+}
+
+[class*="_largeDialogContent_"] {
+  padding: var(--density-section-gap);
+}
+
+[class*="_dialogTitle_"],
+[class*="_dialogContent_"] > :first-child:not(form),
+[class*="_largeDialogContent_"] > :first-child:not(form) {
+  padding: 0;
+  color: var(--type-color-primary, #1f1a14);
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+[class*="_multiFieldForm_"] {
+  display: grid;
+  gap: var(--density-field-gap);
+  width: 100%;
+  padding: 0;
+}
+
+[class*="_multiFieldForm_"] [class*="_formField_"] {
+  display: grid;
+  gap: calc(var(--density-field-gap) * .5);
+}
+
+[class*="_multiFieldForm_"] [class*="_formField_"] label {
+  color: var(--type-color-secondary, #6f665a);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+[class*="_dialogContent_"] form label,
+[class*="_largeDialogContent_"] form label {
+  display: block;
+  color: var(--type-color-secondary, #6f665a);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+[class*="_linkDialogInputWrapper_"],
+[class*="_dialogInput_"],
+[class*="_textInput_"] {
+  box-sizing: border-box;
+  border: 1px solid var(--field-border, #a4855d);
+  border-radius: var(--field-radius);
+  background: var(--field-bg, transparent);
+  color: var(--type-color-field, #1f1a14);
+  font-weight: var(--type-body-weight);
+}
+
+[class*="_linkDialogInputWrapper_"]:focus-within,
+[class*="_dialogInput_"]:focus,
+[class*="_textInput_"]:focus {
+  border-color: var(--field-border-focus, var(--accent, #2f80ed));
+  background: var(--field-bg-focus, var(--field-bg, transparent));
+  box-shadow: var(--field-focus-ring, 0 0 0 3px color-mix(in srgb, var(--accent, #2f80ed) 18%, transparent));
+  outline: 0;
+}
+
+[class*="_dialogContent_"] form input:not([type=file]),
+[class*="_largeDialogContent_"] form input:not([type=file]),
+[class*="_linkDialogInput_"],
+[class*="_dialogInput_"],
+[class*="_textInput_"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--field-padding-block) var(--field-padding-inline);
+  border: 0;
+  background: transparent;
+  color: var(--type-color-field, #1f1a14);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+  opacity: 1;
+}
+
+[class*="_dialogContent_"] form input:not([type=file]):focus,
+[class*="_largeDialogContent_"] form input:not([type=file]):focus {
+  border-color: var(--field-border-focus, var(--accent, #2f80ed));
+  background: var(--field-bg-focus, var(--field-bg, #fffefa));
+  box-shadow: var(--field-focus-ring, inset 0 0 0 2px color-mix(in srgb, var(--accent, #2f80ed) 24%, transparent));
+  outline: 0;
+}
+
+[class*="_dialogContent_"] form input:not([type=file])::placeholder,
+[class*="_largeDialogContent_"] form input:not([type=file])::placeholder,
+[class*="_linkDialogInput_"]::placeholder,
+[class*="_dialogInput_"]::placeholder,
+[class*="_textInput_"]::placeholder {
+  color: var(--placeholder, #8a8176);
+  font-weight: var(--type-body-weight);
+}
+
+[class*="_dialogContent_"] input[type=file],
+[class*="_largeDialogContent_"] input[type=file] {
+  width: 100%;
+  color: var(--type-color-secondary, #6f665a);
+  font: inherit;
+  font-weight: var(--type-body-weight);
+}
+
+[class*="_dialogContent_"] input[type=file]::file-selector-button,
+[class*="_largeDialogContent_"] input[type=file]::file-selector-button {
+  min-height: var(--button-text-min-height);
+  margin-inline-end: var(--button-gap);
+  padding: 0 var(--button-text-padding-inline);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--button-radius);
+  background: var(--button-bg, #fffefa);
+  color: var(--button-text, #6f5f49);
+  font: inherit;
+  font-weight: var(--type-body-weight);
+}
+
+@media (hover: hover) {
+  [class*="_dialogContent_"] input[type=file]::file-selector-button:hover,
+  [class*="_largeDialogContent_"] input[type=file]::file-selector-button:hover {
+    border-color: var(--border-strong, #c3b39d);
+    background: var(--button-hover, #eee7da);
+    color: var(--button-text-hover, #5f503d);
+  }
+}
+
+[class*="_multiFieldForm_"] > div:last-child {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: var(--button-gap) !important;
+  padding-top: calc(var(--density-field-gap) * .5);
+}
+
+[class*="_linkDialogEditForm_"] > div:last-child,
+[class*="_linkDialogEditForm_"] [class*="_formFooter_"],
+[class*="_linkDialogEditForm_"] [class*="_buttons_"] {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: var(--button-gap) !important;
+  padding-top: calc(var(--density-field-gap) * .5);
+}
+
+[class*="_dialogContent_"] button,
+[class*="_largeDialogContent_"] button,
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) button,
+[class*="_tableColumnEditorPopoverContent_"] button,
+[class*="_popoverContent_"] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--button-radius);
+  background: var(--button-bg, #fffefa);
+  color: var(--button-text, #6f5f49);
+  font: inherit;
+  font-weight: var(--type-body-weight);
+}
+
+@media (hover: hover) {
+  [class*="_dialogContent_"] button:hover:not(:disabled),
+  [class*="_largeDialogContent_"] button:hover:not(:disabled),
+  [class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) button:hover:not(:disabled),
+  [class*="_tableColumnEditorPopoverContent_"] button:hover:not(:disabled),
+  [class*="_popoverContent_"] button:hover:not(:disabled) {
+    border-color: var(--border-strong, #c3b39d);
+    background: var(--button-hover, #eee7da);
+    color: var(--button-text-hover, #5f503d);
+  }
+}
+
+[class*="_dialogContent_"] button:disabled,
+[class*="_largeDialogContent_"] button:disabled,
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) button:disabled,
+[class*="_tableColumnEditorPopoverContent_"] button:disabled,
+[class*="_popoverContent_"] button:disabled {
+  opacity: 0.55;
+}
+
+[class*="_dialogContent_"] [class*="_primaryButton_"],
+[class*="_largeDialogContent_"] [class*="_primaryButton_"],
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) [class*="_primaryButton_"],
+[class*="_tableColumnEditorPopoverContent_"] [class*="_primaryButton_"],
+[class*="_popoverContent_"] [class*="_primaryButton_"],
+[class*="_dialogContent_"] button[type="submit"],
+[class*="_largeDialogContent_"] button[type="submit"] {
+  border-color: var(--accent, #2f80ed);
+  background: var(--accent-bg, #eaf3ff);
+  color: var(--accent-text, #1d4ed8);
+}
+
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) button {
+  min-width: 96px;
+  min-height: var(--button-text-min-height);
+  border-color: var(--border, #d6c8b6);
+  background: var(--button-bg, #fffefa);
+  color: var(--button-text, #6f5f49);
+  -webkit-text-fill-color: var(--button-text, #6f5f49);
+}
+
+[class*="_linkDialogEditForm_"] button {
+  min-width: 96px;
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+  border: 1px solid var(--button-border);
+  border-radius: var(--button-radius);
+  background: var(--button-bg);
+  color: var(--button-text);
+  -webkit-text-fill-color: var(--button-text);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-single);
+}
+
+@media (hover: hover) {
+  [class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) [class*="_linkDialogEditForm_"] button:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+    -webkit-text-fill-color: var(--button-hover-text);
+  }
+}
+
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) [class*="_primaryButton_"] {
+  border-color: var(--accent, #2f80ed);
+  background: var(--accent-bg, #eaf3ff);
+  color: var(--accent-text, #1d4ed8);
+  -webkit-text-fill-color: var(--accent-text, #1d4ed8);
+}
+
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) [class*="_linkDialogEditForm_"] button[type="submit"],
+[class*="_linkDialogPopoverContent_"]:has([class*="_linkDialogEditForm_"]) [class*="_linkDialogEditForm_"] [class*="_primaryButton_"] {
+  border-color: var(--button-selected-border);
+  background: var(--button-selected-bg);
+  color: var(--button-selected-text);
+  -webkit-text-fill-color: var(--button-selected-text);
+}
+
+[class*="_dialogCloseButton_"] {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+[class*="_popoverArrow_"] {
+  fill: var(--panel, #fffefa);
+}
+
+/* Empty-body placeholder ("Start writing…", MDXEditor's placeholder element): sits on the
+   first prose line in the field placeholder color instead of MDXEditor's padded default. */
+.markdown-body-mdxeditor [class*="_placeholder_"] {
+  padding: var(--space-2) 0 0;
+  color: var(--field-placeholder);
+  font-size: var(--type-prose-size);
+  line-height: var(--type-line-prose);
+}
+
+/* The placeholder shares the editor's content class. Once the body is more than one
+   paragraph, it must not stay on screen (Lexical unmounts it; this covers a stuck node). */
+.markdown-body-mdxeditor:has(.markdown-body-content[contenteditable] > :nth-child(2)) [class*="_placeholder_"],
+.markdown-body-mdxeditor:has(.markdown-body-content[contenteditable] > :not(p)) [class*="_placeholder_"] {
+  display: none;
+}
+
+.markdown-body-content {
+  min-height: 220px;
+  height: 100%;
+  padding: var(--space-2) 0 0;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-prose);
+  outline: 0;
+}
+
+.markdown-body-mdxeditor .cm-content {
+  padding-inline: 0;
+  color: var(--type-color-primary);
+  caret-color: var(--type-color-primary);
+  font-family: var(--font-mono);
+  font-size: var(--type-code-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-code-line-height);
+}
+
+.markdown-body-mdxeditor .cm-editor,
+.markdown-body-mdxeditor .cm-scroller,
+.markdown-body-mdxeditor .cm-gutters {
+  background: transparent;
+  color: var(--type-color-primary);
+}
+
+.markdown-body-mdxeditor .cm-editor,
+.markdown-body-mdxeditor .cm-scroller,
+.markdown-body-mdxeditor .cm-content,
+.markdown-body-mdxeditor .cm-line,
+.markdown-body-mdxeditor .cm-gutterElement {
+  line-height: var(--type-code-line-height);
+}
+
+.markdown-body-mdxeditor .mdxeditor-source-editor,
+.markdown-body-mdxeditor .cm-editor,
+.markdown-body-mdxeditor .cm-scroller,
+.markdown-body-mdxeditor .cm-gutters,
+.markdown-body-mdxeditor .cm-lineNumbers,
+.markdown-body-mdxeditor .cm-content,
+.markdown-body-mdxeditor .cm-line,
+.markdown-body-mdxeditor .cm-gutterElement {
+  animation: none;
+  transition: none;
+}
+
+.markdown-body-mdxeditor .cm-gutters {
+  border-inline-end: 0;
+  flex-shrink: 0;
+  color: var(--type-color-subtle);
+}
+
+.markdown-body-mdxeditor .cm-lineNumbers {
+  flex: 0 0 calc(3ch + 10px);
+  width: calc(3ch + 10px);
+  min-width: calc(3ch + 10px);
+  font-family: var(--font-mono);
+  font-size: var(--type-code-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-code-line-height);
+}
+
+.markdown-body-mdxeditor .cm-lineNumbers .cm-gutterElement {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: calc(3ch + 10px);
+  min-width: calc(3ch + 10px);
+  max-width: calc(3ch + 10px);
+  padding-inline: 0 var(--space-2-5);
+  text-align: end;
+}
+
+.markdown-body-mdxeditor .cm-line {
+  padding-inline: var(--space-3) 0;
+  color: var(--type-color-primary);
+}
+
+.markdown-body-mdxeditor .cm-activeLine,
+.markdown-body-mdxeditor .cm-activeLineGutter {
+  background: var(--button-hover);
+  color: var(--type-color-primary);
+}
+
+.markdown-body-mdxeditor .cm-selectionBackground,
+.markdown-body-mdxeditor .cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.markdown-body-content p {
+  margin: 0 0 var(--space-2);
+}
+
+.markdown-body-content a {
+  color: var(--markdown-link);
+  text-decoration-color: color-mix(in srgb, var(--markdown-link) 72%, transparent);
+  text-underline-offset: 2px;
+}
+
+.markdown-body-mdxeditor :is(.markdown-body-content, .mdxeditor-root-contenteditable) :is(h1, h2, h3, h4, h5, h6) > a[href]:empty {
+  display: none;
+}
+
+.markdown-body-mdxeditor :is(.markdown-body-content, .mdxeditor-root-contenteditable) :is(h1, h2, h3, h4, h5, h6) > a[href^="#"]:first-child {
+  display: none;
+}
+
+.markdown-body-content img {
+  max-width: min(360px, 100%);
+  height: auto;
+  border-radius: 8px;
+}
+
+.markdown-image-actions {
+  position: fixed;
+  display: inline-flex;
+  z-index: var(--z-markdown-insert-popover, var(--z-context-menu));
+  gap: var(--space-0-5);
+  padding: var(--space-0-5);
+}
+
+.markdown-selection-chat-action {
+  position: fixed;
+}
+
+.markdown-checkbox-actions {
+  position: fixed;
+  /* Placed with its top on the first line's middle (left-start); this centres it on the checkbox. */
+  translate: 0 -50%;
+}
+
+/* TIN7: a linked task line is a task row. Due date and assignee sit beside the name.
+   A stale link-text cache is replaced by the live name until the cache catches up. */
+.markdown-body-content li[data-task-row="live"] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 6px;
+}
+
+.note-task-row-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: var(--space-1-5);
+  max-width: 100%;
+  vertical-align: baseline;
+}
+
+.note-task-row-name {
+  box-sizing: content-box;
+  min-width: 2ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+.note-task-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+  white-space: nowrap;
+}
+
+.markdown-body-content li[data-task-row="live"]:has(.note-task-row-name) a[data-object-id] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The line "Show in note" opened. Plain text and source view never set the attribute. */
+.markdown-body-content [data-backlink-line='true'] {
+  background: var(--repair-highlight-bg);
+}
+
+/* TIN5: a checklist line linking a deleted task (the label comes from the editor). */
+.markdown-body-content li[role="checkbox"][data-task-missing]::after {
+  content: attr(data-task-missing);
+  margin-inline-start: 0.5em;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted);
+}
+
+/* Caret-anchored `[[` object-link search menu: narrower than the toolbar
+   insert popover since it tracks the text caret. */
+.markdown-object-link-search {
+  width: min(280px, calc(100vw - 16px));
+  padding: var(--space-1-5);
+}
+
+/* The image preview is a CenteredPopup (popups.css owns the backdrop, frame, title row,
+   close button, Escape and motion); the frame fits the image. */
+.popup-frame.markdown-image-modal {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.markdown-image-modal-body {
+  justify-items: center;
+}
+
+.markdown-image-modal-body img {
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.object-reference-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* R4d: fenced code another descriptor does not claim, edited as plain text (markdownFidelityPlugin). */
+.markdown-code-block {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.markdown-code-block-language {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+}
+
+.markdown-code-block-field .markdown-code-block-input {
+  width: 100%;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--type-code-size);
+  white-space: pre;
+  resize: vertical;
+}
+
+/* Raw HTML, math and footnotes: shown as written, read-only, saved byte for byte. */
+.markdown-verbatim-block .markdown-verbatim-source {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--type-color-secondary);
+  font-size: var(--type-code-size);
+  white-space: pre;
+}
+
+.markdown-verbatim-inline .markdown-verbatim-source {
+  border-radius: 5px;
+  background: var(--inline-code-bg);
+  color: var(--type-color-secondary);
+  font-size: var(--type-code-size);
+}
+
+/* Print and PDF: only the marked rendered note, not the app chrome. */
+@media print {
+  html[data-note-printing] * {
+    display: none !important;
+  }
+
+  html[data-note-printing] [data-note-printing] {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
+  html[data-note-printing] [data-note-printing="note"] {
+    display: block !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  html[data-note-printing] [data-note-printing="note"],
+  html[data-note-printing] [data-note-printing="note"] * {
+    visibility: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
+  }
+
+  html[data-note-printing] [data-note-printing="note"] * {
+    display: revert !important;
+  }
+}
+
+/* BL9, L10N-14: each block of a note takes its own direction from its first strong character; no RTL UI ships. */
+.markdown-body-mdxeditor .markdown-body-content :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th),
+.markdown-text :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th) {
+  unicode-bidi: plaintext;
+}

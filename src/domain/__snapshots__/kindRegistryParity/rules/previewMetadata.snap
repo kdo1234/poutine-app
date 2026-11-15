@@ -1,0 +1,75 @@
+{
+  card: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'dueDate', when: "record.dueDate != ''" },
+      { id: 'suspended', when: 'record.suspended == true' }
+    ]
+  },
+  learnday: { items: [ { id: 'answers', when: 'record.answers != 0' }, { id: 'pages', when: 'record.pages != 0' } ] },
+  learnpack: { items: [ { id: 'version', when: "record.version != ''" } ] },
+  note: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'project', when: "record.projectId != ''" },
+      { id: 'task', when: "record.taskId != ''" },
+      { id: 'people', when: 'size(record.people) > 0' },
+      { id: 'tags', when: 'size(record.tags) > 0' },
+      { id: 'transcript', when: "record.transcriptId != ''" }
+    ]
+  },
+  paper: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'date', when: 'has(record.date)' },
+      { id: 'participants', when: 'size(record.participants) > 0' }
+    ]
+  },
+  person: { items: [ { id: 'pinned', when: 'record.pinned == true' } ] },
+  project: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'owner', when: "record.ownerId != ''" },
+      { id: 'parentProject', when: "record.parentProjectId != ''" },
+      { id: 'participants', when: 'size(record.members) > 0' }
+    ]
+  },
+  report: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'status', when: "record.status != ''" },
+      { id: 'generatedAt', when: 'has(record.generatedAt)' },
+      { id: 'routine', when: "record.routineId != ''" }
+    ]
+  },
+  routine: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'enabled', when: 'record.enabled == true' },
+      { id: 'cron', when: "record.cron != ''" }
+    ]
+  },
+  study: { items: [ { id: 'state', when: "record.state != ''" }, { id: 'known', when: 'record.known == true' } ] },
+  task: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'status', when: "record.status != ''" },
+      { id: 'dueDate', when: "record.status != ''" },
+      { id: 'updatedAt', when: 'has(record.updatedAt)' },
+      { id: 'urgent', when: 'record.urgent == true' },
+      { id: 'assignees', when: 'size(record.assignees) > 0' },
+      { id: 'project', when: "record.projectId != ''" },
+      { id: 'tags', when: 'size(record.tags) > 0' }
+    ]
+  },
+  team: { items: [ { id: 'pinned', when: 'record.pinned == true' } ] },
+  transcript: {
+    items: [
+      { id: 'pinned', when: 'record.pinned == true' },
+      { id: 'date', when: 'has(record.date)' },
+      { id: 'participants', when: 'size(record.participants) > 0' },
+      { id: 'project', when: "record.projectId != ''" },
+      { id: 'task', when: "record.taskId != ''" }
+    ]
+  }
+}

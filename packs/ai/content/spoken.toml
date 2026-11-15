@@ -1,0 +1,15 @@
+# Spoken overrides for math (Learn listening mode; docs/learn/listening-mode-design.md, "Spoken
+# overrides"). `npm run learn:spoken:build` reads every `$…$` / `$$…$$` expression in the pack as
+# words with a deterministic converter (src/learn/listening/mathToWords.ts). When its reading is
+# clumsy, add an override here: `tex` is the expression exactly as written between the dollar signs
+# (whitespace differences are ignored), `say` is plain words (no $, backticks or backslashes). It
+# applies wherever that expression appears. An override no page uses fails the build.
+
+[[math]]
+tex = '''x \in \mathbb{R}^{C}'''
+# Here the page teaches the notation itself, so read the symbols, not their meaning.
+say = "x in R to the C"
+
+[[math]]
+tex = '''L = -\log \frac{e^{s_{+}/\tau}}{\sum_j e^{s_j/\tau}}'''
+say = "L equals minus the log of a fraction: on top, e to the power s plus over tau; underneath, the sum over j of e to the power s j over tau"

@@ -1,0 +1,468 @@
+/* iPhone: collapse the 2-column grid to a single full-width column.
+   The sidebar is display:none but the CSS grid still reserves column 1 space without this. */
+.app-shell-phone {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.app-shell-phone .main-area {
+  grid-column: 1 !important;
+}
+
+/* iPhone single-panel workspace: full-width single panel. Panel body roles own scrolling. */
+.app-shell-phone .workspace-tabs-phone {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  max-width: 100vw;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: hidden;
+  overflow-x: hidden;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel {
+  animation: phone-panel-replace var(--motion-panel-emphasis) var(--motion-ease-out) both;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel[data-panel-swipe-active="true"] {
+  animation: none;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel[data-panel-swipe-active="true"] .panel-swipe-current {
+  transform: translateX(var(--panel-swipe-offset, 0px));
+  transition: none;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel[data-panel-swipe-active="true"] .panel-swipe-current::before {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--border) 30%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel[data-panel-swipe-direction="back"] .panel-swipe-current::before {
+  inset-inline-start: 0;
+}
+
+.app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel[data-panel-swipe-direction="forward"] .panel-swipe-current::before {
+  inset-inline-end: 0;
+}
+
+.app-shell-phone .workspace-tabs-phone[data-phone-panel-motion="forward"] > .workspace-tab-panel.motion-phone-panel {
+  animation-name: phone-panel-forward;
+}
+
+.app-shell-phone .workspace-tabs-phone[data-phone-panel-motion="back"] > .workspace-tab-panel.motion-phone-panel {
+  animation-name: phone-panel-back;
+}
+
+.app-shell-phone .workspace-tabs-phone[data-phone-panel-motion="none"] > .workspace-tab-panel.motion-phone-panel {
+  animation: none;
+}
+
+.app-shell[data-device-class="iphone"] .workspace-tabs-phone > .workspace-tab-panel > .active-chat-panel,
+.app-shell[data-device-class="iphone"] .workspace-tabs-phone > .workspace-tab-panel > .panel-swipe-current > .active-chat-panel,
+.app-shell[data-device-class="iphone"] .workspace-tabs-phone > .workspace-tab-panel > .panel-swipe-preview > .active-chat-panel {
+  min-height: 0;
+  height: 100%;
+}
+
+/* Push workspace content below the hamburger button */
+.app-shell-phone .main-area {
+  padding-top: calc(44px + env(safe-area-inset-top, 0px));
+}
+
+/* Hamburger trigger button — visible only on iPhone */
+.phone-menu-trigger {
+  display: none;
+}
+.app-shell-phone ~ .phone-menu-trigger,
+.app-shell-phone .phone-menu-trigger {
+  display: flex;
+}
+.phone-menu-trigger {
+  position: fixed;
+  top: env(safe-area-inset-top, 8px);
+  inset-inline-start: max(env(safe-area-inset-left, 0px), 0px);
+  z-index: 150;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native iPhone chrome: the navigation bar (centered title + left
+   line.3.horizontal menu button) is rendered natively by
+   PoutineRootNavigationController, so the in-web hamburger trigger is redundant. */
+body.native-ios-chrome .phone-menu-trigger {
+  display: none !important;
+}
+
+/* The opaque native nav bar already insets the web view below the status bar,
+   notch, and nav bar, so no top padding is needed in the web layer. Apply the
+   remaining safe-area insets (home indicator + landscape notch) so panel
+   content never sits under the home indicator or screen edges. */
+body.native-ios-chrome .app-shell-phone .main-area {
+  padding-top: 0;
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  overflow-x: clip;
+}
+body.native-ios-chrome .app-shell-phone .workspace-tabs-phone > .workspace-tab-panel {
+  /* Safe-area end padding belongs to the panel's inner scroll container, not
+     this outer tab wrapper. */
+  padding-top: 0;
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+/* Slide-out menu backdrop */
+.phone-menu-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  z-index: var(--z-phone-drawer-backdrop);
+  transition: background-color var(--motion-panel) var(--motion-ease-standard);
+}
+.phone-menu-backdrop-open {
+  display: block;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Slide-out drawer */
+.phone-slide-menu {
+  --phone-menu-open-offset: 0%;
+  --phone-menu-dismiss-offset: 0px;
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 80vw;
+  background: var(--panel);
+  border-inline-end: 1px solid var(--border);
+  z-index: var(--z-phone-drawer);
+  transform: translateX(calc(-100% + var(--phone-menu-open-offset) + var(--phone-menu-dismiss-offset)));
+  transition: transform var(--motion-panel) var(--motion-ease-standard);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.phone-slide-menu-open {
+  --phone-menu-open-offset: 100%;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+}
+
+.phone-slide-menu[data-dragging="true"] {
+  transition: none;
+}
+
+.phone-slide-menu-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--phone-menu-row-gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1) var(--phone-menu-inset);
+}
+
+.phone-slide-menu-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--phone-menu-touch-target);
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.phone-slide-menu-row:has(.phone-slide-menu-item:not(.phone-slide-menu-item-with-new)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.phone-slide-menu-item {
+  justify-content: flex-start;
+  justify-items: start;
+  gap: var(--button-gap);
+  width: 100%;
+  min-height: var(--phone-menu-touch-target);
+  padding: var(--phone-menu-item-inset);
+  text-align: start;
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-body-weight);
+  -webkit-tap-highlight-color: transparent;
+}
+.phone-slide-menu-new-button {
+  width: var(--phone-menu-touch-target);
+  height: auto;
+  min-height: var(--phone-menu-touch-target);
+  padding-block: var(--phone-menu-item-inset);
+  -webkit-tap-highlight-color: transparent;
+}
+.phone-slide-menu-item-active {
+  font-weight: var(--type-row-title-weight);
+}
+
+.phone-slide-menu-item-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: inherit;
+}
+
+.phone-slide-menu-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-slide-menu-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--phone-menu-inset) calc(var(--phone-menu-inset) + var(--space-1));
+  border-top: 1px solid var(--border);
+  color: var(--type-color-primary);
+  flex-shrink: 0;
+}
+
+.panel-body-tabs-overview {
+  --screen-scroll-inset-inline: 0px;
+  --screen-scroll-inset-top: 0px;
+  container-type: inline-size;
+  container-name: tabs-overview-panel;
+}
+
+.phone-tab-overview-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+}
+
+@container tabs-overview-panel (max-width: 420px) {
+  .phone-tab-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.phone-tab-overview-card {
+  position: relative;
+  display: grid;
+  min-height: 112px;
+  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: none;
+  overflow: hidden;
+  touch-action: pan-y;
+  transform: translateX(var(--phone-tab-card-swipe-offset, 0px));
+  transition: transform var(--motion-panel) var(--motion-ease-standard), opacity var(--motion-fast) var(--motion-ease-out);
+  will-change: transform;
+}
+
+.phone-tab-overview-card[data-swipe-active="true"] {
+  transition: none;
+}
+
+.phone-tab-overview-card-main {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+  width: 100%;
+  min-width: 0;
+  min-height: 112px;
+  padding: 42px 14px 14px;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-tab-overview-card-icon {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--type-color-secondary);
+}
+
+.phone-tab-overview-card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.phone-tab-overview-card-type {
+  max-width: 100%;
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-caption-weight);
+  line-height: var(--type-line-tight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-tab-overview-card-title {
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-row-title-weight);
+}
+
+.phone-tab-overview-card-close {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: var(--space-1-5);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-slide-menu-vault-name,
+.phone-slide-menu-model-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Object-list item row: main button + "+" new button side by side */
+.phone-slide-menu-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+.phone-slide-menu-item-main {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.phone-slide-menu-item-new {
+  flex-shrink: 0;
+  width: var(--phone-menu-icon-button-size);
+  height: var(--phone-menu-icon-button-size);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Utility rows: two buttons per row */
+.phone-slide-menu-utility-row {
+  display: flex;
+  gap: var(--space-0-5);
+}
+
+.phone-slide-menu-item-utility {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.phone-slide-menu-utility-row .phone-slide-menu-item-utility:only-child {
+  flex: 0 1 calc(50% - 1px);
+}
+
+.phone-slide-menu-utility-row .phone-slide-menu-item-utility.phone-slide-menu-item-full {
+  flex: 1 1 100%;
+}
+
+.phone-slide-menu-mode-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.phone-slide-menu-icon-button {
+  width: var(--phone-menu-icon-button-size);
+  height: var(--phone-menu-icon-button-size);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-slide-menu-mode-icon {
+  justify-content: center;
+}
+
+/* Divider between sections */
+.phone-slide-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--space-1) var(--space-2);
+}
+
+/* Info footer: plain-text vault + model lines */
+.phone-slide-menu-footer-info {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0-5);
+}
+
+.phone-slide-menu-footer-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+.phone-slide-menu-footer-model {
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-body-weight);
+}
+
+@keyframes phone-panel-forward {
+  from {
+    opacity: 0;
+    transform: translateX(var(--motion-panel-slide-distance-emphasis));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes phone-panel-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--motion-panel-slide-distance-emphasis)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes phone-panel-replace {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

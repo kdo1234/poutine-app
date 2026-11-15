@@ -1,0 +1,7 @@
+{
+  directory: 'note',
+  fileExtension: 'md',
+  idPattern: '<regexp ^note_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'note',
+  kind: 'note'
+}

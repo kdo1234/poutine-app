@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Learn kernel smoke test (S11)</title>
+</head>
+<body>
+<h1>Learn kernel smoke test (S11)</h1>
+<p>Exercises the real KernelClient + kernel.worker.ts. Result appears below as JSON and via <code>console.log("KERNEL_SMOKE_RESULT " + json)</code>.</p>
+<pre id="results">running...</pre>
+<script>
+  window.addEventListener('unhandledrejection', (ev) => {
+    console.error('unhandledrejection:', String((ev.reason && ev.reason.stack) || ev.reason))
+  })
+  window.addEventListener('error', (ev) => {
+    console.error('window error:', ev.message, ev.filename, ev.lineno)
+  })
+</script>
+<script type="module" src="./kernel-smoke-entry.ts"></script>
+</body>
+</html>

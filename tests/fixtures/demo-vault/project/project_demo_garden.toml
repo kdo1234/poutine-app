@@ -1,0 +1,12 @@
+format = "poutine.project.v1"
+id = "project_demo_garden"
+createdAt = 2026-09-02T09:00:00.000Z
+updatedAt = 2026-09-02T09:00:00.000Z
+pinned = false
+archived = false
+name = "Community garden"
+description = "Plan the spring planting."
+favorite = false
+ownerId = "person_demo_riley"
+members = ["person_demo_riley"]
+system = false

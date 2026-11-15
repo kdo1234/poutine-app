@@ -1,0 +1,189 @@
+# The Learn module's vault anchor: one per concept a learner has started.
+# See docs/learn-module-design.md §5. The panel is StudyObjectPanel (the
+# Learn concept page), registered through [panel] below.
+
+kind = "study"
+labelSingular = "Study"
+labelPlural = "Studies"
+pluralId = "studies"
+idStrategy = "derived"
+lucideIcon = "graduation-cap"
+sfSymbol = "graduationcap"
+userCreatable = false
+storage = "markdown"
+bodyField = "notebook"
+
+# No link blocks deleting a card-like object (plan 59).
+[links]
+deleteBlockingFields = []
+
+[navigation]
+sidebarOrder = 75
+showInSidebar = false
+
+# Replaced with the Learn concept page (docs/learn-module-design.md §5); lazy
+# chunk (Learn + KaTeX). The generator registers it instead of the generic panel.
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt", upNextAt = "upNextAt", listenedAt = "listenedAt" }
+titleField = "slug"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "upNextAt", label = "Up next" },
+  { value = "listenedAt", label = "Listened" },
+]
+
+[[preview]]
+id = "state"
+when = "record.state != ''"
+
+[[preview]]
+id = "known"
+when = "record.known == true"
+
+# Learn listening mode adds list filters with bespoke SQL (Up next queue, newest
+# listening position). They are hand-written outside the generated blocks:
+# StudyListFilterExtension (src/services/readModel/types.ts) and the `study`
+# filters in listSqlExtensions (src/services/readModel/listSqlExtensions.ts).
+[readModel]
+
+[[fields]]
+key = "slug"
+dictation = false
+blank = ""
+type = "text"
+label = "Slug"
+required = true
+filterable = true
+
+[[fields]]
+key = "state"
+type = "select"
+label = "State"
+options = ["in-progress", "done"]
+filterable = true
+default = "in-progress"
+
+[[fields]]
+key = "known"
+type = "boolean"
+label = "Known"
+
+[[fields]]
+key = "startedAt"
+type = "datetime"
+label = "Started"
+
+[[fields]]
+key = "doneAt"
+type = "datetime"
+label = "Done"
+
+# The concept page edits the notebook; the listening position is playback state. They stay out of
+# the form (panelHidden); every other field shows in the study panel (D4a).
+[[fields]]
+key = "notebook"
+markdown = true
+type = "longtext"
+label = "Notebook"
+panelHidden = true
+
+# Learn listening mode (docs/learn/listening-mode-design.md): the concept is in
+# "Up next" when upNextAt is set (queue order = upNextAt, oldest first).
+# upNextReadLater marks a concept with nothing to listen to (read it on screen).
+[[fields]]
+key = "upNextAt"
+type = "datetime"
+label = "Up next since"
+sortable = true
+doc = "Learn listening mode: set while the concept is in Up next (queue order, oldest first)."
+
+[[fields]]
+key = "upNextReadLater"
+type = "boolean"
+label = "Read later"
+optional = true
+doc = "Learn listening mode: in Up next with nothing to listen to; read it on screen."
+
+# Learn listening mode: where listening last got to in this concept, so "Resume"
+# works on any device. Device-independent (a spoken unit and a sentence in it, not
+# a program or chapter index); the study with the newest listenedAt is the one to
+# resume. Written throttled (pause, stop, chapter change, background, <= 1/min).
+[[fields]]
+key = "listenedAt"
+aiVisible = false
+type = "datetime"
+label = "Listened at"
+sortable = true
+doc = "Learn listening mode: when listening last got to this concept (the newest one is resumed on any device)."
+panelHidden = true
+
+[[fields]]
+key = "listenedUnit"
+aiVisible = false
+type = "text"
+label = "Listened unit"
+optional = true
+searchable = false
+doc = "Learn listening mode: the spoken unit (`ListeningUnitId`) listening got to."
+panelHidden = true
+
+[[fields]]
+key = "listenedSentence"
+aiVisible = false
+type = "number"
+label = "Listened sentence"
+optional = true
+doc = "Learn listening mode: the sentence within `listenedUnit` (0-based)."
+panelHidden = true
+
+# Learn listening mode resume position (docs/learn/listening-mode-design.md).
+[merge.clockGroups.listened]
+clock = "listenedAt"
+members = ["listenedAt", "listenedUnit", "listenedSentence"]
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","upNextAt","listenedAt"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "slug"
+type = "string"
+
+[[readModel.filters]]
+key = "state"
+type = "string"
+
+[[readModel.filters]]
+key = "upNextQueued"
+type = "boolean"
+doc = "Learn listening mode: only concepts in Up next (true) or not in it (false)."
+
+[[readModel.filters]]
+key = "listenedLatest"
+type = "boolean"
+doc = "Learn listening mode: only the study (or studies, on a tie) with the newest `listenedAt`."
+
+[chat]
+writable = false
+
+[code]
+readModel = "src/services/readModel/kindListSql/study.listSql.ts"
+panel = "src/components/StudyObjectPanel.tsx"

@@ -1,0 +1,17 @@
+{
+  "$comment": "Memory, lifecycle and network reachability (PoutineDiagnosticsPlugin.swift). Memory and lifecycle payloads are free-form diagnostic snapshots; reachability is NWPathMonitor through NetworkReachability (D2).",
+  "plugin": "PoutineDiagnostics",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineDiagnosticsPlugin.swift",
+  "types": {
+    "NetworkReachability": { "state": "'online' | 'offline' | 'unknown'" }
+  },
+  "methods": {
+    "snapshotMemory": { "request": { "reason?": "string" }, "requestOptional": true, "response": "Record<string, unknown>" },
+    "networkReachability": { "response": "NetworkReachability" }
+  },
+  "events": {
+    "memoryWarning": "Record<string, unknown>",
+    "appLifecycle": "Record<string, unknown>",
+    "networkReachabilityChanged": "NetworkReachability"
+  }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "poutine-learn-audio"
+version = "0.1.0"
+description = "Build-time Qwen3-TTS renderer for Learn listening mode (npm run learn:audio:build). Never shipped in the apps."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  # Qwen3-TTS 1.7B Base (Apache-2.0 weights) for speech and Whisper large-v3-turbo (MIT weights) for
+  # word timestamps, both on MLX through mlx-audio (MIT). Pulls transformers (Whisper's tokenizer),
+  # not torch.
+  "mlx-audio==0.5.7",
+  "mlx==0.32.3",
+  "transformers==5.18.0",
+  # resample_poly: 24 kHz takes to Whisper's 16 kHz.
+  "scipy==1.18.1",
+]
+
+[tool.uv]
+# Virtual project: `uv run --project python/learn-audio python render.py` (see
+# scripts/learn-audio-build.mjs). Nothing is installed globally.
+package = false
+# Supply chain: resolve only releases at least a week old (Semgrep uv-missing-dependency-cooldown).
+exclude-newer = "7 days"

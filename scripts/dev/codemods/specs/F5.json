@@ -1,0 +1,12 @@
+{
+  "routine": {
+    "name": { "panelLabel": "Routine name", "showError": true },
+    "cron": { "showError": true }, "actionType": { "showError": true }, "prompt": { "showError": true },
+    "enabled": { "panelHidden": true }, "enabledAt": { "panelHidden": true },
+    "runsOnDeviceId": { "slot": "after", "order": 55, "widget": "routineRunsOn" },
+    "modelProvider": { "slot": "after", "widget": "routineModel", "widgetFields": ["modelProvider", "model", "modelBaseUrl"] },
+    "model": { "panelHidden": true }, "modelBaseUrl": { "panelHidden": true },
+    "missedRun": { "slot": "after", "order": 71, "optionLabels": { "run": "Run once when it wakes", "skip": "Skip the missed run" } },
+    "writeApproval": { "slot": "after", "optionLabels": { "queue": "Ask (scheduled runs wait until 8:00 AM)", "allow": "Allow", "deny": "Deny" } }
+  }
+}

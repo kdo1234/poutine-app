@@ -1,0 +1,26 @@
+{
+  "plugin": "PoutinePowerDim",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutinePowerDimPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "types": {
+    "State": { "state": "'active' | 'dimmed'", "lowPowerMode": "boolean", "dimAfterMs": "number", "suppressionReasons": "string[]", "brightnessManaged": "boolean", "availability": { "available": "boolean", "reason?": "'not-ipad' | 'external-display' | 'multi-scene' | 'stage-manager' | 'mac-shell'" } },
+    "SettingsPatch": { "enabled?": "boolean", "pauseWhileDrawingOrRecording?": "boolean" },
+    "Settings": { "enabled": "boolean", "pauseWhileDrawingOrRecording": "boolean" }
+  },
+  "methods": {
+    "getState": { "response": "State" },
+    "userDidInteract": { "response": { "ok": "true" } },
+    "acquireSuppression": { "request": { "reason": "string", "owner?": "string" }, "response": { "token": "string" } },
+    "releaseSuppression": { "request": { "token": "string" }, "response": { "ok": "true" } },
+    "getSettings": { "response": "Settings" },
+    "settingsWritten": { "response": "Settings" }
+  },
+  "events": {
+    "stateChanged": "State",
+    "settingsChanged": "Settings",
+    "settingsChangeRequested": "SettingsPatch"
+  }
+}

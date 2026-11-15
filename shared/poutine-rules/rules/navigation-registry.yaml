@@ -1,0 +1,215 @@
+objects:
+  calendar:
+    display:
+      label: Calendar
+      icon: calendar-days
+      listSymbol: calendar
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 80
+      listAction: navigate.calendar
+      advancedOnly: false
+      commandOrder: 80
+  search:
+    display:
+      label: Search
+      icon: search
+      listSymbol: magnifyingglass
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 90
+      listAction: navigate.search
+      advancedOnly: false
+      commandOrder: 90
+
+utilities:
+  pairs:
+    display:
+      label: Pairs
+      icon: comparison-diamonds
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 300
+      action: eval.pairs
+      view: pairs
+      advancedOnly: true
+  eval:
+    display:
+      label: Eval
+      icon: eval-question
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 310
+      action: eval.extractor
+      view: eval
+      advancedOnly: true
+  models:
+    display:
+      label: Compare
+      icon: compare-vs
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 320
+      action: eval.models
+      view: model-comparison
+      advancedOnly: true
+  learn:
+    display:
+      label: Learn
+      icon: lightbulb
+      countKey: dueFlashcardCount
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 104
+      action: utility.learn
+      view: learn
+      advancedOnly: false
+  flashcards:
+    display:
+      label: Review
+      icon: repeat
+    navigation:
+      showInSidebar: false
+      sidebarOrder: 105
+      action: utility.flashcards
+      view: flashcards
+      advancedOnly: false
+  modelInfo:
+    display:
+      label: Models
+      icon: brain
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 120
+      action: utility.modelInfo
+      view: model-info
+      advancedOnly: false
+  jobs:
+    display:
+      label: Jobs
+      icon: zap
+      countKey: activeBackgroundJobCount
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 330
+      action: utility.jobs
+      view: jobs
+      advancedOnly: false
+  files:
+    display:
+      label: Files
+      icon: folder-tree
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 340
+      action: utility.files
+      view: files
+      advancedOnly: true
+  integrity:
+    display:
+      label: Integrity
+      icon: shield-check
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 345
+      action: utility.integrity
+      view: integrity
+      advancedOnly: false
+  schema:
+    display:
+      label: Schema
+      icon: table-properties
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 350
+      action: utility.schema
+      view: schema
+      advancedOnly: true
+  sql:
+    display:
+      label: SQL
+      icon: database
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 360
+      action: utility.sql
+      view: sql
+      advancedOnly: true
+  history:
+    display:
+      label: History
+      icon: git-commit-vertical
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 150
+      action: utility.history
+      view: history
+      advancedOnly: false
+  docs:
+    display:
+      label: Guides
+      icon: life-buoy
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 140
+      action: utility.docs
+      view: docs
+      advancedOnly: false
+  lanSync:
+    display:
+      label: Sync
+      icon: wifi
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 131
+      action: utility.lanSync
+      view: lan-sync
+      advancedOnly: false
+  alerts:
+    display:
+      label: Alerts
+      icon: bell
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 110
+      action: toggle.alerts
+      advancedOnly: false
+  settings:
+    display:
+      label: Settings
+      icon: settings
+    navigation:
+      showInSidebar: true
+      sidebarOrder: 100
+      action: utility.settings
+      view: settings
+      advancedOnly: false
+
+sidebarContextMenu:
+  # A row with `action` is a menu-actions.yaml open placement (open.newGroup, open.sameGroup,
+  # open.replace; R26d, P2): its label, mode and platform come from that registry, so the sidebar
+  # shows the same open rows as every other surface. No focused or rightmost choice (P1).
+  objectList:
+    unopened:
+      - action: open.newGroup
+      - action: open.sameGroup
+      - action: open.replace
+    opened:
+      - id: focusOpenTab
+        label: Focus open tab
+        enableWhen: "true"
+        handler: navigation.focusOpenTab
+      - id: openNewInstanceInNewGroup
+        label: Open new instance in new group
+        mode: new-group
+        enableWhen: "true"
+        handler: navigation.openNewListInstanceInNewGroup
+      - id: openNewInstanceInSameGroup
+        label: Open new instance in same group
+        mode: same-group
+        enableWhen: "platform.supportsMultiplePanelGroups"
+        handler: navigation.openNewListInstanceInSameGroup
+  placement:
+    - action: open.newGroup
+    - action: open.sameGroup
+    - action: open.replace

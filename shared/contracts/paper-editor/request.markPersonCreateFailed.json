@@ -1,0 +1,10 @@
+{
+  "$comment": "The person a paper row's \"Add person\" asked for could not be saved: the row keeps its text and shows the error. WebKit message only (action=markPersonCreateFailed).",
+  "webKitAction": "markPersonCreateFailed",
+  "payload": {
+    "paperId": "paper_contract_grid",
+    "rowId": "row_contract_1",
+    "personId": "person_contract_new",
+    "errorMessage": "The vault could not be written."
+  }
+}

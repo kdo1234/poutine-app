@@ -1,0 +1,12 @@
+format = "poutine.project.v1"
+id = "project_demo_launch"
+createdAt = 2026-09-02T09:00:00.000Z
+updatedAt = 2026-09-02T09:00:00.000Z
+pinned = false
+archived = false
+name = "Product launch"
+description = "Ship the autumn release."
+favorite = true
+ownerId = "person_demo_alex"
+members = ["person_demo_alex", "person_demo_morgan"]
+system = false

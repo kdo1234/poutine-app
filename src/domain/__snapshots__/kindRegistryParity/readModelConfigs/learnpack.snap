@@ -1,0 +1,17 @@
+{
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'packId', list: true },
+    { fts: true, key: 'version', list: true },
+    { key: 'installedAt', list: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [],
+  joins: [],
+  kind: 'learnpack',
+  listRow: { relatedPreviewRows: [] },
+  title: { firstLine: true }
+}

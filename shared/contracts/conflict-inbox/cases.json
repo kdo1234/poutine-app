@@ -1,0 +1,57 @@
+{
+  "$comment": "The conflict inbox file (.poutine/sync/conflict-inbox.json): what the one reader of each platform accepts and refuses. ids is the entry ids read, in order; unreadable means the reader refuses the text, so no writer rewrites the file. A missing or blank file is an empty inbox. TS: parseConflictInbox (src/domain/conflictInboxFile.ts), run by src/domain/conflictInboxFile.test.ts. Swift: ConflictInboxFile.entries(fromText:), run by ConflictInboxFileTests.",
+  "cases": [
+    {
+      "name": "blank text is an empty inbox",
+      "text": "  \n",
+      "ids": []
+    },
+    {
+      "name": "an empty list is an empty inbox",
+      "text": "[]",
+      "ids": []
+    },
+    {
+      "name": "entries are read in order",
+      "text": "[{\"id\":\"a:n.toml\",\"objectPath\":\"n.toml\",\"objectType\":\"task\",\"device\":\"d\",\"autoMergedFields\":[],\"pendingFields\":[],\"lifecycle\":\"temporary\",\"detectedAt\":\"2026-01-01T00:00:00.000Z\"},{\"id\":\"b:m.toml\",\"objectPath\":\"n.toml\",\"objectType\":\"task\",\"device\":\"d\",\"autoMergedFields\":[],\"pendingFields\":[],\"lifecycle\":\"temporary\",\"detectedAt\":\"2026-01-01T00:00:00.000Z\"}]",
+      "ids": [
+        "a:n.toml",
+        "b:m.toml"
+      ]
+    },
+    {
+      "name": "a copy of an object file is typed by entryKind and has an empty device",
+      "text": "[{\"id\":\"object-copy:task/task_a 2.toml\",\"objectPath\":\"task/task_a.toml\",\"objectType\":\"task\",\"device\":\"\",\"autoMergedFields\":[],\"pendingFields\":[],\"conflictCopyPath\":\"task/task_a 2.toml\",\"lifecycle\":\"temporary\",\"detectedAt\":\"2026-01-01T00:00:00.000Z\",\"entryKind\":\"object-copy\"}]",
+      "ids": [
+        "object-copy:task/task_a 2.toml"
+      ]
+    },
+    {
+      "name": "an unknown key does not make the entry unreadable",
+      "text": "[{\"id\":\"a:n.toml\",\"objectPath\":\"n.toml\",\"objectType\":\"task\",\"device\":\"d\",\"autoMergedFields\":[],\"pendingFields\":[],\"lifecycle\":\"temporary\",\"detectedAt\":\"2026-01-01T00:00:00.000Z\",\"extra\":{\"k\":1}}]",
+      "ids": [
+        "a:n.toml"
+      ]
+    },
+    {
+      "name": "an object is not a list",
+      "text": "{}",
+      "unreadable": true
+    },
+    {
+      "name": "a number in the list is not an entry",
+      "text": "[1]",
+      "unreadable": true
+    },
+    {
+      "name": "an entry with no id is not an entry",
+      "text": "[{\"objectPath\":\"n.toml\"}]",
+      "unreadable": true
+    },
+    {
+      "name": "broken JSON is unreadable",
+      "text": "[{",
+      "unreadable": true
+    }
+  ]
+}

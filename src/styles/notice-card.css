@@ -1,0 +1,61 @@
+.error-notice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--danger-border);
+  border-radius: 7px;
+  background: var(--danger-bg);
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+  touch-action: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: opacity var(--motion-fast) var(--motion-ease-out), transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.error-notice[data-tone="info"] {
+  border-color: var(--border);
+  background: var(--panel);
+  color: var(--type-color-secondary);
+}
+
+.error-notice[data-swipe-active="true"] {
+  transition: none;
+}
+
+.error-notice span {
+  grid-column: 1 / -1;
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error-notice-ref {
+  grid-column: 1 / -1;
+  font-variant-numeric: tabular-nums;
+}
+
+.error-notice-actions {
+  display: inline-flex;
+  gap: var(--space-1-5);
+}
+
+.error-notice .button-base {
+  display: inline-grid;
+  place-items: center;
+  /* A11-8: 24 px on desktop, 44 pt on iPhone and iPad. */
+  min-width: var(--touch-target-min);
+  min-height: max(var(--button-inline-size), var(--touch-target-min));
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+}
+
+/* InlineNotice (src/components/InlineNotice.tsx): an information line inside a panel, not an error. */
+.inline-notice {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}

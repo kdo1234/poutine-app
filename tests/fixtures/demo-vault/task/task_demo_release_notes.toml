@@ -1,0 +1,15 @@
+format = "poutine.task.v1"
+id = "task_demo_release_notes"
+createdAt = 2026-09-03T09:00:00.000Z
+updatedAt = 2026-09-03T09:00:00.000Z
+pinned = false
+archived = false
+name = "Write the release notes"
+sequence = 0
+status = "open"
+assignees = ["person_demo_alex"]
+dueDate = 2026-10-02
+urgent = true
+projectId = "project_demo_launch"
+sourceQuoteText = ""
+recurrence = ""

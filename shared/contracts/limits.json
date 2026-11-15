@@ -1,0 +1,12 @@
+{
+  "$comment": "Byte and length limits every platform shares (N9). bodyMaxBytes is the largest HTTP or relay message body Poutine sends or accepts where no larger limit is named (tracker relay request bodies, the coding-agent MCP endpoint, a People directory answer). maxMergeTextBytes is the merge engine's diff cap (a text this large is not diffed); it is not the HTTP or relay body cap, even when the number matches bodyMaxBytes. diagnosticStackMaxChars is how much of an error's stack a diagnostic record keeps. maxSourceBytes is the one per-file cap on a file the app takes in as a source (D2, Q7, 50 MB decimal, below the 64 MiB sync bundle); its Swift twin is CaptureOutbox.maxSourceBytes, checked against this file by CaptureObjectFilesContractTests. engineOverheadBytes is the runtime and allocator overhead an on-device engine adds on top of weights and KV cache (256 MiB), and engineMemoryMarginBytes the headroom kept free for the rest of the app and the OS when checking that a model fits (512 MiB); their Swift twins are EngineMemoryEstimate.defaultOverheadBytes and defaultMarginBytes, checked against this file by OnDeviceEngineTests. providerResponseMaxBytes is the provider HTTP response cap (8 MiB), remoteImageMaxBytes the remote-image body cap (20 MB), and maxVaultObjectBytes the largest vault object file that is read (16 MB). None of them is bodyMaxBytes. TypeScript reads them through src/domain/limits.ts; a literal copy fails concern-owners limits-literal.",
+  "bodyMaxBytes": 1048576,
+  "maxMergeTextBytes": 1048576,
+  "diagnosticStackMaxChars": 2000,
+  "maxSourceBytes": 50000000,
+  "engineOverheadBytes": 268435456,
+  "engineMemoryMarginBytes": 536870912,
+  "providerResponseMaxBytes": 8388608,
+  "remoteImageMaxBytes": 20000000,
+  "maxVaultObjectBytes": 16000000
+}

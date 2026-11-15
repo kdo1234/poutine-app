@@ -1,0 +1,16 @@
+{
+  "qwen3.6:27b": { "repo": "ggml-org/Qwen3.6-27B-GGUF", "files": { "model": ["Qwen3.6-27B-Q4_K_M.gguf"], "projector": ["mmproj-Qwen3.6-27B-BF16.gguf"] },
+    "why": "Qwen publishes no GGUF of Qwen3.6-27B; ggml-org has Q4_K_M and the BF16 vision projector (its Q4_K_M is 19.1 GB, Ollama's 16.8 GB)" },
+  "qwen3.8:27b": { "repo": "ggml-org/Qwen3.8-27B-GGUF", "files": { "model": ["Qwen3.8-27B-Q4_K_M.gguf"], "projector": ["mmproj-Qwen3.8-27B-BF16.gguf"] },
+    "why": "Qwen publishes no GGUF of Qwen3.8-27B; ggml-org has Q4_K_M and the BF16 vision projector (its Q4_K_M is 19.0 GB, Ollama's 16.8 GB)" },
+  "gemma4:26b": { "repo": "bartowski/google_gemma-4-26B-A4B-it-GGUF", "files": { "model": ["google_gemma-4-26B-A4B-it-Q4_K_M.gguf"], "projector": ["mmproj-google_gemma-4-26B-A4B-it-bf16.gguf"] },
+    "why": "Google's GGUF is the QAT Q4_0 build and ggml-org has BF16 only; bartowski's Q4_K_M of the instruct model is closest to Ollama's size (17.04 vs 17.07 GB), with the BF16 projector. Ollama's draft model is on no Hugging Face repo, so it imports without one" },
+  "gemma4:12b": { "repo": "lmstudio-community/gemma-4-12B-it-GGUF", "files": { "model": ["gemma-4-12B-it-Q4_K_M.gguf"], "projector": ["mmproj-gemma-4-12B-it-BF16.gguf"] },
+    "why": "Google's GGUF is the QAT Q4_0 build and ggml-org has BF16 only; lmstudio-community's Q4_K_M is within a kilobyte of Ollama's file, with the BF16 projector. Ollama's draft model is on no Hugging Face repo, so it imports without one" },
+  "nemotron3:33b": { "repo": "ggml-org/NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-GGUF", "files": { "model": ["NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-Q4_K_M.gguf"], "projector": ["mmproj-NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-BF16.gguf"] },
+    "why": "NVIDIA publishes no GGUF of Nemotron 3 Nano Omni 30B-A3B; ggml-org has Q4_K_M (22.4 GB) and the BF16 vision projector (3.0 GB). Ollama's tag is one 27.6 GB file with the encoders inside, so the import is the text model plus the vision projector" },
+  "granite4.1:8b": { "repo": "ibm-granite/granite-4.1-8b-GGUF", "files": { "model": ["granite-4.1-8b-Q4_K_M.gguf"] }, "why": "IBM's own Q4_K_M, the same file as Ollama's" },
+  "granite4.1:3b": { "repo": "ibm-granite/granite-4.1-3b-GGUF", "files": { "model": ["granite-4.1-3b-Q4_K_M.gguf"] }, "why": "IBM's own Q4_K_M, the same file as Ollama's" },
+  "nomic-embed-text": { "repo": "nomic-ai/nomic-embed-text-v1.5-GGUF", "files": { "model": ["nomic-embed-text-v1.5.f16.gguf"] },
+    "why": "Nomic's own F16 GGUF of nomic-embed-text v1.5 (96 bytes from Ollama's file)" }
+}

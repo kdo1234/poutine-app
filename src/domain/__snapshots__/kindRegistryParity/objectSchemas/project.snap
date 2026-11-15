@@ -1,0 +1,154 @@
+{
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'project',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'name',
+      label: 'Name',
+      required: true,
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 10,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'description',
+      label: 'Description',
+      type: 'text',
+      ui: { control: 'textarea', dictation: false, lineMode: 'multiline', order: 20, placeholder: '<undefined>' }
+    },
+    {
+      default: false,
+      key: 'favorite',
+      label: 'Favorite',
+      required: true,
+      type: 'boolean',
+      ui: { control: 'checkbox', icon: 'favorite', lineMode: '<undefined>', order: 23, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'person',
+      key: 'ownerId',
+      label: 'Owner',
+      references: 'person',
+      type: 'id',
+      ui: { control: 'reference', lineMode: '<undefined>', order: 25, placeholder: '<undefined>', slot: 'after' }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'members',
+      label: 'Members',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 30,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      idPrefix: 'project',
+      key: 'parentProjectId',
+      label: 'Parent project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 35,
+        placeholder: '<undefined>',
+        slot: 'location',
+        widget: 'parentProjectLocation'
+      }
+    },
+    {
+      default: false,
+      key: 'system',
+      label: 'System',
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 40,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.project.v1',
+  kind: 'project',
+  referenceTarget: { creatable: true },
+  sandboxWritable: true,
+  tableName: 'projects',
+  vaultDirectory: 'project'
+}

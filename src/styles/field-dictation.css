@@ -1,0 +1,96 @@
+/* Placed by .hover-action-inline (hover-actions.css): at the end of its field, inside it. */
+.field-dictation-anchor {
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.app-shell[data-device-class="ipad"] .field-dictation-anchor:not(.is-active),
+.app-shell[data-device-class="iphone"] .field-dictation-anchor:not(.is-active) {
+  display: none;
+}
+
+/* A toolbar-hosted note-body dictation button (the mobile keyboard pill, the desktop
+   toolbar's pinned group) is always shown, in flow: there is no field to hover. */
+.note-chrome-dictation .field-dictation-anchor,
+.markdown-toolbar-dictation .field-dictation-anchor {
+  display: inline-flex;
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  width: var(--button-toolbar-size);
+  height: var(--button-toolbar-size);
+}
+
+/* The mic sits in the toolbar's pinned group (Transcribe, Copy markdown, Source, Contents), in flow. */
+.markdown-toolbar-dictation {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.multiline-textarea-control .field-dictation-anchor {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: calc(var(--button-inline-size) + 14px);
+}
+
+.field-dictation-popover {
+  position: fixed;
+  z-index: var(--z-hover-action-layer, 1400);
+  display: grid;
+  grid-template-columns: minmax(108px, auto) 52px 22px;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-2-5);
+  border: 1px solid var(--border, rgba(117, 96, 69, 0.78));
+  border-radius: 10px;
+  background: var(--panel, #211b15);
+  color: var(--type-color-secondary, #f2ece3);
+  box-shadow: 0 8px 20px var(--shadow, rgba(0, 0, 0, 0.34));
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-emphasis-weight);
+  white-space: nowrap;
+}
+
+.field-dictation-popover.is-transcribing {
+  grid-template-columns: minmax(126px, auto) 52px;
+}
+
+.field-dictation-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field-dictation-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.app-shell :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not(:disabled):not([readonly]) {
+  background-color: transparent;
+  color: var(--type-color-field);
+  color-scheme: light;
+}
+
+.app-shell[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not(:disabled):not([readonly]) {
+  color-scheme: dark;
+}
+
+.app-shell .search-input input:not(:disabled):not([readonly]) {
+  background: transparent;
+}
+
+.app-shell .composer :is(textarea, input):not(:disabled):not([readonly]) {
+  background: transparent;
+}
+
+.app-shell .composer .chat-context-bar select:not(:disabled):not([readonly]) {
+  background-color: transparent;
+  color: var(--button-text);
+}

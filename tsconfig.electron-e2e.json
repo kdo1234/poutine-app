@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.playwright.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.electron-e2e.tsbuildinfo"
+  },
+  "include": ["playwright.electron.config.ts", "playwright.ux-audit.config.ts", "tests/electron/**/*.ts", "tests/support/**/*.ts", "tests/perf/**/*.ts", "src/vite-env.d.ts", "src/types/**/*.d.ts"]
+}

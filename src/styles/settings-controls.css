@@ -1,0 +1,386 @@
+.settings-recovery-errors {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.settings-recovery-errors li {
+  list-style: decimal;
+}
+
+.settings-text-input {
+  min-height: 30px;
+  padding: 0 var(--space-2-5);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  outline: none;
+  transition: border-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.settings-text-input:focus {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.settings-text-input::placeholder {
+  color: var(--field-placeholder);
+}
+
+.settings-ollama-base-url-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--density-field-gap);
+  max-width: min(100%, 780px);
+}
+
+.settings-ollama-base-url-label {
+  flex: 0 0 auto;
+  color: var(--type-color-primary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.settings-ollama-base-url-input {
+  flex: 1 1 260px;
+  min-width: min(100%, 260px);
+}
+
+.settings-ollama-base-url-row .settings-status-message {
+  flex-basis: 100%;
+}
+
+.settings-readonly-value {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  min-width: min(100%, 260px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+/* Device Name + Device ID: each is a label/value PModelR (one cell). The pairs sit
+   in a row that wraps to the next line when there isn't room, but each pair stays
+   on a single row so its label is never split from its value. */
+.sync-identity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--density-field-gap) 24px;
+}
+
+.sync-identity-pair {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sync-identity-pair > h2 {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+/* Let the value/input shrink inside its pair (the deviceId wraps its own text)
+   so the pair can fit and wrap as a unit without pushing the label off-row. */
+.sync-identity-pair .settings-readonly-value {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-select {
+  min-height: 30px;
+  padding: 0 28px 0 var(--space-2-5);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background-color: var(--field-bg);
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 8px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.settings-chooser-surface {
+  border: var(--button-border-width) solid var(--button-border);
+  border-radius: var(--button-radius);
+  border-color: var(--button-border);
+  background: var(--panel-2);
+  background-color: var(--panel-2);
+  color: var(--button-text);
+}
+
+.settings-model-chooser.settings-chooser-surface {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.settings-model-chooser .settings-select {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  padding-inline-end: 38px;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  color: inherit;
+}
+
+.settings-section .settings-model-chooser .settings-select {
+  background: transparent;
+  background-color: transparent;
+}
+
+.app-shell .settings-model-chooser .settings-select:not(:disabled):not([readonly]) {
+  background: transparent;
+  background-color: transparent;
+}
+
+.settings-vault-button {
+  padding-inline-end: var(--space-3);
+}
+
+.settings-chooser-chevron {
+  flex: 0 0 auto;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.settings-model-chooser .settings-chooser-chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-3);
+  transform: translateY(-50%);
+}
+
+.settings-select:focus {
+  border-color: var(--field-border-focus);
+  background-color: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.settings-model-chooser .settings-select:focus {
+  border-color: transparent;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.settings-model-chooser.settings-chooser-surface:focus-within {
+  border-color: var(--button-hover-border);
+  /* The select inside drops its own ring; the chooser surface shows the field focus ring. */
+  box-shadow: var(--field-focus-ring);
+}
+
+.app-shell .settings-model-chooser .settings-select:focus:not(:disabled):not([readonly]) {
+  background: transparent;
+  background-color: transparent;
+}
+
+.settings-model-manager-header {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.settings-model-manager-header h2 {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.settings-model-manager-header .settings-section-header-actions {
+  justify-content: flex-start;
+}
+
+.settings-font-scale-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.settings-font-scale-control input[type="range"] {
+  width: min(220px, 42vw);
+  accent-color: var(--accent);
+}
+
+.settings-font-scale-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.settings-font-scale-range input[type="range"] {
+  min-width: 120px;
+}
+
+.settings-font-scale-number {
+  width: 5.5ch;
+  padding-inline: var(--space-2);
+  font-size: var(--type-body-size);
+  text-align: end;
+}
+
+.settings-font-scale-reset {
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.settings-api-key-row {
+  display: flex;
+  flex-direction: column;
+  /* Stretch, not the inline section's centring: a centred column sizes its fields to their content, which ran past a phone's edge. */
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.settings-api-key-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--density-field-gap);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A select in a narrow row (tracker-mirror "Poutine project" + "Runs on") wraps to the
+   next line instead of shrinking its frame under a select that keeps its width — the
+   two selects overlapped and "Runs on" ran past the panel edge. */
+.settings-api-key-controls > .field-control:has(> select) {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-api-key-controls > .field-control > select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A table select (Week starts on) is a max-content schema select. At the largest
+   text size its longest option is wider than the phone settings panel, and the
+   label stretches to that width, so the row is clipped. The field's column is
+   the panel width; the select shrinks to it. The value and options stay as they are. */
+.settings-section .settings-field {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-section .settings-field > span:not(.field-control) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-section .settings-field > .text-input-control {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-section .settings-field > .text-input-control > select {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-api-key-controls .settings-text-input {
+  /* A field that does not fit beside its neighbours wraps to a line of its own (the panel's whole
+     width at most), so a narrow panel does not clip its placeholder. */
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+}
+
+/* A labelled field in a control row: its label wraps (an input's placeholder cannot), so the row wraps it whole. */
+.settings-api-key-controls > .settings-labelled-field {
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+}
+
+/* Settings → People directory (PeopleDirectorySettings): labelled inputs in
+   a wrapping grid, and the mapped test-lookup result. */
+.people-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--density-field-gap);
+  max-width: min(100%, 780px);
+}
+
+.people-directory-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.people-directory-headers {
+  width: 100%;
+}
+
+.people-directory-headers .people-directory-headers-input {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.people-directory-result {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-0-5) var(--space-3);
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+.people-directory-result div {
+  display: contents;
+}
+
+.people-directory-result dt {
+  color: var(--type-color-secondary);
+}
+
+.people-directory-result dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

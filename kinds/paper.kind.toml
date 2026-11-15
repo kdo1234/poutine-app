@@ -1,0 +1,305 @@
+# Papers: a grid or freeform sheet of task/note rows (TOML, rows as paperRows). Reference labels
+# lead with the date. Orchestrators, layout persistence, ink and editor state, dock rows and
+# list filters stay in kind modules.
+
+kind = "paper"
+labelSingular = "Paper"
+labelPlural = "Papers"
+lucideIcon = "book-text"
+sfSymbol = "book.pages"
+storage = "toml"
+pluralId = "papers"
+idStrategy = "dated"
+referenceLabelDateField = "date"
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 70
+
+[panel]
+chatContextDefaults = { projectId = "projectId", taskId = "taskId" }
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Tasks"
+objectType = "task"
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes"
+objectType = "note"
+
+[list]
+readModelFilterFields = ["archive", "projectId", "participantId", "dateFrom", "dateTo", "hasOpenTasks", "hasUrgentOpenTasks"]
+sortColumns = { updated = "updatedAt", recorded = "date", title = "name" }
+directDraftSave = true
+filterControl = "recorded"
+titleField = "name"
+searchDateStyle = "compactWeekdayDate"
+countMeta = [
+  { id = "tasks", singular = "task", icon = "task" },
+  { id = "notes", singular = "note", icon = "note" },
+  { id = "participants", singular = "participant", icon = "participant" },
+]
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "recorded", label = "Recorded date" },
+  { value = "title", label = "Title/name" },
+]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "date"
+when = "has(record.date)"
+
+[[preview]]
+id = "participants"
+when = "size(record.participants) > 0"
+
+[readModel]
+alias = "pa"
+relatedPreviewRows = ["participants", "projectId", "taskId"]
+
+[[readModel.indexes]]
+columns = ["projectId"]
+
+[[readModel.indexes]]
+columns = ["taskId"]
+
+[[readModel.indexes]]
+columns = ["date"]
+
+[[readModel.indexes]]
+join = "participants"
+columns = ["personId", "paperId"]
+
+[readModel.title]
+
+[readModel.globalSearch]
+metaField = "date"
+metaOrPath = true
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "projectId", "taskId", "participantId", "dateFrom", "dateTo", "hasOpenTasks", "hasUrgentOpenTasks"]
+sorts = ["createdAt", "updatedAt", "date", "name"]
+columns = ["name", "date"]
+contextFilters = ["today"]
+
+# On the calendar (src/app/calendarIndexRows.ts), dated by this field.
+[calendar]
+dateField = "date"
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+[[fields]]
+key = "date"
+showError = true
+blank = "today"
+missingAs = ""
+type = "date"
+filterable = true
+sortable = true
+row = "string"
+
+[[fields]]
+key = "name"
+panelLabel = "Paper Name"
+showError = true
+order = 9
+icon = "title"
+blank = ""
+merge = "text"
+type = "text"
+filterable = true
+sortable = true
+
+[[fields]]
+key = "projectId"
+slot = "location"
+widget = "projectLocation"
+showError = true
+whenEmpty = "absent"
+type = "reference"
+label = "Project"
+refKind = "project"
+filterable = true
+
+[[fields]]
+key = "taskId"
+slot = "after"
+panelLabel = "Linked task"
+readOnly = true
+widget = "linkedObject"
+writer = "machine"
+type = "reference"
+label = "Task"
+refKind = "task"
+filterable = true
+
+[[fields]]
+key = "participants"
+slot = "after"
+readOnly = true
+widget = "readOnlyPeople"
+whenEmpty = "absent"
+writer = "machine"
+type = "people"
+join = true
+
+[[fields]]
+key = "layout"
+platforms = ["desktop", "ipad"]
+showWhen = "size(record.rows) == 0"
+whenEmpty = "absent"
+typeName = "PaperLayout"
+type = "select"
+options = ["grid", "freeform"]
+order = 55
+storage = "excluded"
+storageReason = "layout subtype only matters when opening the page editor; loaded from the paper object"
+
+# Merged row by row, rows matched by rowId; a row both sides edited merges field by field.
+[[fields]]
+key = "rows"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+merge = { rowKey = "rowId", fields = { body = "text", title = "text" } }
+type = "paperRows"
+order = 60
+storage = "excluded"
+storageReason = "paper previews and lists use linked objects/scalar fields; full rows load from the paper object when opened"
+
+[code]
+app = "src/app/kindHooks/paper.app.ts"
+ui = "src/app/kindHooks/paper.ui.ts"
+readModel = "src/services/readModel/kindListSql/paper.listSql.ts"
+panel = "src/components/PaperObjectPanel.tsx"
+hooks = ["createObject", "save", "isValid", "prepareSave", "companionWrites", "saveErrorEntry", "rowDockItem", "editorState"]
+# Kind-owned modules (KIND-2): their per-kind branches are this kind's own behaviour;
+# the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/kindHooks/paper.save.ts",
+  "src/app/paperRowIntegrity.ts",
+  "src/components/PaperRowEditor.tsx",
+  "src/domain/paperRowSchema.ts",
+  "src/domain/paperInk.ts",
+  "src/domain/paperSourceLinks.ts",
+  "src/domain/paperRowCreation.ts",
+  "src/components/PaperObjectPanelModel.ts",
+  "src/app/nativePaperRowCreateActions.ts",
+  "src/app/orchestrators/paperOrchestrators.ts",
+]
+
+[capture]
+swiftConstants = true
+
+[[list.filters]]
+key = "projectId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "participantId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "dateFrom"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "dateTo"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["title","updated","recorded"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[readModel.filters]]
+key = "taskId"
+type = "string"
+
+[[readModel.filters]]
+key = "participantId"
+type = "string"
+
+[[readModel.filters]]
+key = "dateFrom"
+type = "string"
+
+[[readModel.filters]]
+key = "dateTo"
+type = "string"
+
+[[readModel.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "today"
+type = "string"
+context = true
+
+[[readModel.computed]]
+key = "participants"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "project"
+type = "ref"
+
+[[readModel.computed]]
+key = "task"
+type = "ref"

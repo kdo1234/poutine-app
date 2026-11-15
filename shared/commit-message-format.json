@@ -1,0 +1,6 @@
+{
+  "prefix": "save:",
+  "separator": " ",
+  "fieldOrder": ["os", "deviceName", "deviceId", "timestamp"],
+  "timestampFractionalSeconds": true
+}

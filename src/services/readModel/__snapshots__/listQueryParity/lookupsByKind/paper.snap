@@ -1,0 +1,24 @@
+{
+  byIds: [
+    'paper/paper_alpha | Roadmap paper | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | paper/paper_alpha.toml | 2026-06-10',
+    'paper/paper_archived | Archived paper | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | paper/paper_archived.toml | 2026-06-01',
+    'paper/paper_blank | paper_blank | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | paper/paper_blank.toml | 2026-06-11',
+    'paper/paper_nodate | Undated paper | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | paper/paper_nodate.toml | paper/paper_nodate.toml'
+  ],
+  candidates: [
+    { id: 'paper_blank', title: 'paper_blank' },
+    { id: 'paper_nodate', title: 'Undated paper' },
+    { id: 'paper_alpha', title: 'Roadmap paper' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

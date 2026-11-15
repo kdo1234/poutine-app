@@ -1,0 +1,217 @@
+/* Poutine-view blocks: live table/chart views rendered for `poutine-view`
+   fenced code blocks inside the markdown editor and report read view.
+   Owner: src/components/PoutineViewBlock.tsx / PoutineViewCharts.tsx
+   (see docs/object-table-block-design.md). */
+
+.poutine-view-block {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--table-border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.poutine-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1-5);
+}
+
+.poutine-view-title {
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-secondary);
+}
+
+.poutine-view-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The wrap is the scrollport: a table element does not scroll itself. Cells
+   stay one line so a narrow pane scrolls instead of breaking a word. */
+.poutine-view-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.poutine-view-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-meta-size);
+}
+
+.poutine-view-table th,
+.poutine-view-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--table-border);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+  color: var(--type-color-primary);
+}
+
+.poutine-view-table th {
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-secondary);
+}
+
+.poutine-view-table .poutine-view-empty {
+  color: var(--type-color-muted);
+  font-style: italic;
+}
+
+.poutine-view-group-table {
+  margin-top: var(--space-1-5);
+}
+
+.poutine-view-rollups {
+  margin-top: var(--space-1-5);
+}
+
+.poutine-view-rollup-line {
+  margin: var(--space-0-5) 0;
+  font-size: var(--type-meta-size);
+  color: var(--type-color-secondary);
+}
+
+.poutine-view-footer {
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--type-caption-size);
+  color: var(--type-color-muted);
+}
+
+/* Follow the pane. A 480px cap left the chart near 460px wide in an 834 pane. */
+.poutine-view-chart {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.poutine-view-chart-empty {
+  margin: var(--space-1) 0;
+  font-size: var(--type-meta-size);
+  color: var(--type-color-secondary);
+}
+
+.poutine-view-pie {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.poutine-view-chart-pie {
+  width: 140px;
+  flex: 0 0 auto;
+}
+
+.poutine-view-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-meta-size);
+  color: var(--type-color-primary);
+}
+
+.poutine-view-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: var(--space-0-5) 0;
+}
+
+.poutine-view-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.poutine-view-legend-value {
+  color: var(--type-color-secondary);
+}
+
+.poutine-view-error {
+  color: var(--type-color-danger);
+}
+
+/* Runtime query failure line (valid block, query errored) — same danger
+ * token + meta size as the validation card, so it reads as an error rather
+ * than a default paragraph. */
+.poutine-view-query-error {
+  margin: 0;
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+}
+
+.poutine-view-error-list {
+  margin: var(--space-1) 0;
+  padding-inline-start: 18px;
+  font-size: var(--type-meta-size);
+}
+
+.poutine-view-error-source {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: var(--space-1-5) 0 0;
+  padding: var(--space-1-5) var(--space-2);
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+}
+
+.poutine-view-query-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.poutine-view-query-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--code-bg);
+}
+
+.poutine-view-query-textarea .poutine-view-query-input {
+  width: 100%;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--type-code-size);
+  resize: vertical;
+}
+
+.poutine-view-query-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+}
+
+.poutine-view-cell-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.poutine-view-missing {
+  color: var(--text-muted);
+  font-style: italic;
+}

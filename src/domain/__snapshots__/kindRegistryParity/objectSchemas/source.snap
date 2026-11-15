@@ -1,0 +1,360 @@
+{
+  assetDirectory: 'assets',
+  bodyField: 'readableText',
+  cardsFromSelection: true,
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'source',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'name',
+      label: 'Name',
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 10,
+        panelLabel: 'Source Name',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: 'web',
+      enumValues: [
+        'web',   'pdf',
+        'text',  'email',
+        'image', 'office',
+        'other'
+      ],
+      key: 'mediaType',
+      label: 'Media type',
+      required: true,
+      type: 'enum',
+      ui: {
+        control: 'select',
+        lineMode: '<undefined>',
+        optionLabels: {
+          email: 'Email',
+          image: 'Image',
+          office: 'Office',
+          other: 'Other',
+          pdf: 'PDF',
+          text: 'Text',
+          web: 'Web'
+        },
+        order: 20,
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: '',
+      key: 'uri',
+      label: 'URI',
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        lineMode: 'single-line',
+        order: 30,
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      idPrefix: 'project',
+      key: 'projectId',
+      label: 'Project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 35,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'location',
+        widget: 'projectLocation'
+      }
+    },
+    {
+      default: '',
+      key: 'canonicalUri',
+      label: 'Original link',
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        lineMode: 'single-line',
+        order: 31,
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: '',
+      key: 'contentHash',
+      label: 'Fingerprint',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 40, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'originalFileName',
+      label: 'Original file name',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 45, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'mimeType',
+      label: 'File type',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 46, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'byteSize',
+      label: 'Size (bytes)',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 47, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'task',
+      key: 'taskId',
+      label: 'Task',
+      references: 'task',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 57,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'people',
+      label: 'People',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 67,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      idPrefix: 'chat',
+      key: 'chatId',
+      label: 'Chat',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 77,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'readableExtractor',
+      label: 'Readable extractor',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 50, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'readableExtractedAt',
+      label: 'Reader view created',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 51,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'readableHtmlPath',
+      label: 'Reader view file (HTML)',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 52, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'readableMarkdownPath',
+      label: 'Reader view file (Markdown)',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 53, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'readableText',
+      label: 'Readable text',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 54, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      enumValues: [ 'extracted', 'partial', 'unavailable', 'failed' ],
+      key: 'extractionStatus',
+      label: 'Extraction status',
+      type: 'enum',
+      ui: { control: 'select', lineMode: '<undefined>', order: 55, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'extractionReason',
+      label: 'Extraction reason',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 56, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'extractionExtractor',
+      label: 'Extractor',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 57, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'extractionExtractedAt',
+      label: 'Text extracted',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 58,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'extractedTextPath',
+      label: 'Extracted text path',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 59, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'screenshotHash',
+      label: 'Screenshot hash',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 60, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'screenshotPath',
+      label: 'Screenshot',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 61, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'screenshotThumbPath',
+      label: 'Screenshot thumbnail',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 62, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'assetPath',
+      label: 'Asset path',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 70, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: [],
+      key: 'pages',
+      label: 'Pages',
+      type: 'sourcePage[]',
+      ui: {
+        control: 'textarea',
+        lineMode: '<undefined>',
+        order: 69,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'pageCount',
+      label: 'Page count',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 79, panelHidden: true, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.source.v1',
+  hasAssets: true,
+  kind: 'source',
+  sandboxWritable: true,
+  tableName: 'sources',
+  vaultDirectory: 'source'
+}

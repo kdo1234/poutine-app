@@ -1,0 +1,219 @@
+{
+  "rules": {
+    "require-name": "error",
+    "require-version": "error",
+    "require-private": "error",
+    "valid-values-private": [
+      "error",
+      [
+        true
+      ]
+    ],
+    "name-format": "error",
+    "version-format": "error",
+    "dependencies-type": "error",
+    "devDependencies-type": "error",
+    "scripts-type": "error",
+    "no-repeated-dependencies": "error",
+    "prefer-absolute-version-dependencies": "error",
+    "prefer-absolute-version-devDependencies": "error",
+    "no-caret-version-dependencies": "error",
+    "no-caret-version-devDependencies": "error",
+    "no-tilde-version-dependencies": "error",
+    "no-tilde-version-devDependencies": "error",
+    "no-git-dependencies": "error",
+    "no-git-devDependencies": "error",
+    "no-file-dependencies": "error",
+    "no-file-devDependencies": "error",
+    "no-archive-dependencies": "error",
+    "no-archive-devDependencies": "error",
+    "prefer-alphabetical-dependencies": "error",
+    "prefer-alphabetical-devDependencies": "error",
+    "no-restricted-dependencies": [
+      "error",
+      [
+        {
+          "name": "@sentry/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@datadog/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "dd-trace",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "launchdarkly-*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@launchdarkly/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "mixpanel*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@segment/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "analytics-node",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "posthog-js",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "posthog-node",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@amplitude/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "amplitude-js",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "newrelic",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@newrelic/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "bugsnag*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@bugsnag/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@honeybadger-io/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "rollbar",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "logrocket",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@fullstory/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@rollbar/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@appsignal/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        }
+      ]
+    ],
+    "no-restricted-devDependencies": [
+      "error",
+      [
+        {
+          "name": "@sentry/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@datadog/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "dd-trace",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "launchdarkly-*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@launchdarkly/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "mixpanel*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@segment/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "analytics-node",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "posthog-js",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "posthog-node",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@amplitude/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "amplitude-js",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "newrelic",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@newrelic/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "bugsnag*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@bugsnag/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@honeybadger-io/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "rollbar",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "logrocket",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@fullstory/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@rollbar/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        },
+        {
+          "name": "@appsignal/*",
+          "replacement": "PROD-1 free and self-hosted only: paid SaaS SDK; use local logs/runtimeDiagnostics or self-hosted Langfuse (docs/technical-guide.md#architecture-principles)"
+        }
+      ]
+    ]
+  }
+}

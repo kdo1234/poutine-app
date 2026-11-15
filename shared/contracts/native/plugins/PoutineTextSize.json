@@ -1,0 +1,14 @@
+{
+  "$comment": "Dynamic Type for the web content (SM6, PoutineTextSizePlugin.swift): the iOS content-size category as a scale of the default 17 pt body size.",
+  "plugin": "PoutineTextSize",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineTextSizePlugin.swift",
+  "types": {
+    "TextScale": { "category": "string", "scale": "number" }
+  },
+  "methods": {
+    "getTextScale": { "response": "TextScale" }
+  },
+  "events": {
+    "textScaleChanged": "TextScale"
+  }
+}

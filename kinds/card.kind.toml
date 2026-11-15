@@ -1,0 +1,383 @@
+# Flashcards (spaced repetition, FSRS-5): one TOML file per card in card/.
+# Learn cards point back into their concept (cardType, learnRef).
+
+kind = "card"
+pluralId = "cards"
+labelSingular = "Card"
+labelPlural = "Cards"
+lucideIcon = "layers"
+sfSymbol = "rectangle.on.rectangle"
+storage = "toml"
+
+# No link blocks deleting a card-like object (plan 59).
+[links]
+deleteBlockingFields = []
+
+[navigation]
+showInSidebar = false
+sidebarOrder = 74
+
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt", due = "dueDate", front = "front" }
+titleField = "front"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "due", label = "Due" },
+  { value = "front", label = "Front" },
+]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "dueDate"
+when = "record.dueDate != ''"
+
+[[preview]]
+id = "suspended"
+when = "record.suspended == true"
+
+[readModel]
+alias = "ca"
+
+[[readModel.indexes]]
+columns = ["dueDate", "suspended"]
+
+[[fields]]
+key = "front"
+markdown = true
+panelLabel = "Card front"
+showError = true
+dictation = false
+blank = ""
+type = "longtext"
+required = true
+sortable = true
+
+[[fields]]
+key = "back"
+markdown = true
+panelLabel = "Card back"
+dictation = false
+blank = ""
+type = "longtext"
+
+[[fields]]
+key = "sourceId"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+doc = "Optional id of the note/source/transcript the card was captured from."
+type = "text"
+label = "Source"
+filterable = true
+searchable = false
+row = "optional"
+
+[[fields]]
+key = "intervalDays"
+panelHidden = true
+blank = 0
+writer = "machine"
+aiVisible = false
+type = "number"
+label = "Interval (days)"
+
+[[fields]]
+key = "repetitions"
+panelHidden = true
+blank = 0
+writer = "machine"
+aiVisible = false
+type = "number"
+
+[[fields]]
+key = "dueDate"
+icon = "due"
+defaultFrom = "learnDay"
+aiWritable = false
+doc = "Local YYYY-MM-DD day the card becomes due."
+type = "date"
+label = "Due"
+default = ""
+filterable = true
+sortable = true
+
+[[fields]]
+key = "lastReviewedAt"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+type = "datetime"
+label = "Last reviewed"
+default = ""
+
+[[fields]]
+key = "suspended"
+aiWritable = false
+type = "boolean"
+filterable = true
+
+# Learn cards (docs/learn-module-design.md §6): `cardType` mirrors concept.md's [[cards]]
+# type (see CardType in src/learn/domain/packTypes.ts); `learnRef` is "<slug>#<index>" into
+# that concept's [[cards]] array, or "<slug>#term:<term>:<direction>" for a glossary card.
+# Both empty for non-Learn cards.
+[[fields]]
+key = "cardType"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+doc = "Learn cards (docs/learn-module-design.md §6): mirrors concept.md's [[cards]] `type`."
+type = "text"
+order = 95
+filterable = true
+searchable = false
+row = "optional"
+
+[[fields]]
+key = "learnRef"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+doc = "Learn cards: \"<slug>#<index>\" into the concept's [[cards]] array, or \"<slug>#term:<term>:<direction>\"."
+type = "text"
+order = 96
+filterable = true
+searchable = false
+row = "optional"
+
+# v9 memory (design §11.1): `lapses` counts Again grades; the fsrs* fields are the FSRS-5
+# memory state (src/domain/fsrs.ts).
+[[fields]]
+key = "lapses"
+panelHidden = true
+blank = 0
+writer = "machine"
+aiVisible = false
+doc = "Number of Again grades, (leech detection, design §11.1)."
+type = "number"
+order = 97
+
+[[fields]]
+key = "fsrsStability"
+panelHidden = true
+blank = 0
+writer = "machine"
+aiVisible = false
+doc = "FSRS-5 memory state (src/domain/fsrs.ts); 0 / unset before the first FSRS review."
+type = "number"
+label = "FSRS stability"
+order = 99
+
+[[fields]]
+key = "fsrsDifficulty"
+panelHidden = true
+blank = 0
+writer = "machine"
+aiVisible = false
+type = "number"
+label = "FSRS difficulty"
+order = 100
+
+[[fields]]
+key = "fsrsState"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+type = "text"
+label = "FSRS state"
+order = 101
+doc = "FSRS-5 state: \"\", \"new\", \"learning\", \"review\" or \"relearning\"."
+searchable = false
+row = "optional"
+
+[[fields]]
+key = "fsrsLastReview"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+doc = "ISO instant of the last FSRS review."
+type = "datetime"
+label = "FSRS last review"
+default = ""
+order = 102
+row = "optional"
+
+# Append-only review-history log (PHASES-1-9-PLAN.md U4): every
+# graded review appends one {at, grade} entry, JSON-encoded. Merge `log`
+# (src/domain/cardReviewLog.ts): two devices' reviews keep both entries.
+[[fields]]
+key = "reviewLog"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+doc = "Append-only review-history log (PHASES-1-9-PLAN.md U4): JSON-encoded CardReviewLogEntry[] (src/domain/cardReviewLog.ts)."
+merge = "log"
+type = "longtext"
+singleLine = true
+default = "[]"
+order = 103
+storage = "excluded"
+storageReason = "append-only review-history log; only needed on the full object (edit), not lists or search"
+
+# F5: Anki CSV tags (space-separated), bury-until day, and the note selection the card was made from.
+[[fields]]
+key = "tags"
+whenEmpty = "absent"
+type = "tags"
+label = "Tags"
+doc = "Tags (lower case; tags are case-insensitive). Found by the `tag` list filter, as on tasks and notes."
+optional = true
+order = 104
+join = true
+
+[[fields]]
+key = "buriedUntil"
+trim = true
+whenEmpty = "absent"
+aiWritable = false
+doc = "Local YYYY-MM-DD. The card stays out of the due queue until this day."
+type = "date"
+label = "Buried until"
+default = ""
+order = 105
+filterable = true
+row = "optional"
+
+[[fields]]
+key = "sourceAnchor"
+dictation = false
+trim = true
+whenEmpty = "absent"
+doc = "The note selection Make card was taken from (LD-6)."
+type = "text"
+label = "Source anchor"
+default = ""
+order = 106
+searchable = false
+row = "optional"
+
+# The typed answer this card last got wrong ("Last time you answered", PLAN.md §16.1 item 4), written
+# with the review it was checked in. A right answer empties it and moves the clock, so the clearing
+# beats an older wrong answer from another device (the lastWrong clock group, merge.yaml).
+[[fields]]
+key = "lastWrongAnswer"
+writer = "machine"
+aiVisible = false
+doc = "The typed answer this card last got wrong; emptied by a right one. Written with the review (`lastWrongAnswerFields`)."
+type = "text"
+label = "Last wrong answer"
+default = ""
+order = 107
+searchable = false
+panelHidden = true
+row = "optional"
+
+[[fields]]
+key = "lastWrongAt"
+writer = "machine"
+aiVisible = false
+doc = "When that answer was checked: the clock of the `lastWrong` merge group, moved by the emptying too."
+type = "datetime"
+label = "Last wrong at"
+default = ""
+order = 108
+panelHidden = true
+row = "optional"
+
+# The schedule one review writes: the later review (fsrsLastReview) takes all of it, and
+# both reviews stay in reviewLog.
+[merge.clockGroups.review]
+clock = "fsrsLastReview"
+members = ["dueDate", "intervalDays", "repetitions", "lapses", "lastReviewedAt", "fsrsStability", "fsrsDifficulty", "fsrsState", "fsrsLastReview"]
+
+# The last wrong typed answer: the later check takes the answer, an emptied one included.
+[merge.clockGroups.lastWrong]
+clock = "lastWrongAt"
+members = ["lastWrongAnswer", "lastWrongAt"]
+
+[code]
+app = "src/app/kindHooks/card.app.ts"
+ui = "src/app/kindHooks/card.ui.ts"
+readModel = "src/services/readModel/kindListSql/card.listSql.ts"
+panel = "src/components/CardObjectPanel.tsx"
+hooks = ["createObject", "extras", "isValid", "prepareSave", "rowDockItem", "editorState"]
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","front","due"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "tag"
+type = "string"
+doc = "One tag (any case, # optional); absent or '' shows every tag."
+
+[[readModel.filters]]
+key = "sourceId"
+type = "string"
+
+[[readModel.filters]]
+key = "suspended"
+type = "boolean"
+
+[[readModel.filters]]
+key = "dueOnOrBefore"
+type = "string"
+doc = "Local YYYY-MM-DD day; keeps cards with dueDate <= the given day."
+
+[[readModel.filters]]
+key = "dueOn"
+type = "string"
+doc = "Local YYYY-MM-DD day; keeps cards due on that day only."
+
+[[readModel.filters]]
+key = "notBuriedOn"
+type = "string"
+doc = "Local YYYY-MM-DD day; drops cards buried until a later day."
+
+[[readModel.filters]]
+key = "cardType"
+type = "string"
+
+[[readModel.filters]]
+key = "learnRef"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceIdPrefix"
+type = "string"
+doc = "Learn filter in review (design §6): `sourceId` starting with this prefix (e.g. `study_`)."
+
+[[readModel.filters]]
+key = "excludeSourceIdPrefix"
+type = "string"
+doc = "The complement of `sourceIdPrefix` — `sourceId` NOT starting with this prefix (or unset)."
+
+[[readModel.filters]]
+key = "reachedLearnCardsOnly"
+type = "boolean"
+doc = "Drop Learn cards (`sourceId` study_…) whose study object doesn't exist yet (M7)."
+
+[[readModel.computed]]
+key = "tags"
+type = "string[]"
+doc = "The card's tags, read from the tag join."

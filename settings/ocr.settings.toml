@@ -1,0 +1,31 @@
+doc = "Text recognition of page images: Apple Vision on every device, a local Ollama vision model on the Mac as a second reading (docs/camera-capture-ocr-design.md D5-D8)."
+
+[[setting]]
+key = "ocrOllamaEnabled"
+store = "app"
+type = "boolean"
+default = true
+platforms = ["desktop"]
+doc = "Whether the Mac's source text extraction reads each page a second time with the Ollama model in ocrOllamaModel (D7)."
+label = "Read pages a second time with an Ollama vision model"
+
+[[setting]]
+key = "ocrOllamaModel"
+store = "app"
+type = "text"
+default = "qwen2.5vl:7b"
+normalize = "trimmedText"
+platforms = ["desktop"]
+doc = "The Ollama vision model that reads page images (D7)."
+label = "Ollama vision model"
+
+[[setting]]
+key = "ocrAgreementThreshold"
+store = "app"
+type = "number"
+min = 0.5
+max = 0.95
+clamp = true
+default = 0.7
+doc = "How alike (0.5 to 0.95, word-level) the Ollama and Vision readings of a page must be for the Ollama text to be chosen; below it the page keeps the Vision text and asks for review (D8)."
+label = "Agreement needed to use the Ollama text"

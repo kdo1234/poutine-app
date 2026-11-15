@@ -1,0 +1,67 @@
+{
+  "plugin": "PoutineNotify",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineNotifyPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "methods": {
+    "requestPermission": {
+      "response": {
+        "granted": "boolean"
+      }
+    },
+    "getPermissionState": {
+      "response": {
+        "status": "string",
+        "granted": "boolean"
+      }
+    },
+    "setLockState": {
+      "request": {
+        "locked": "boolean"
+      },
+      "response": {
+        "ok": "true"
+      }
+    },
+    "schedule": {
+      "request": {
+        "title": "string",
+        "body": "string",
+        "id?": "string",
+        "at?": "string",
+        "badge?": "integer",
+        "extra?": "Record<string, unknown>",
+        "sound?": "string"
+      },
+      "response": {
+        "id": "string"
+      }
+    },
+    "cancel": {
+      "request": {
+        "id": "string"
+      },
+      "response": {
+        "ok": "true"
+      }
+    },
+    "cancelAll": {
+      "response": {
+        "ok": "true"
+      }
+    },
+    "listPending": {
+      "response": {
+        "notifications": [
+          {
+            "id": "string",
+            "title": "string",
+            "body": "string"
+          }
+        ]
+      }
+    }
+  }
+}

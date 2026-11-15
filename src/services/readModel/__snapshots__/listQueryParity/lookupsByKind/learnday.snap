@@ -1,0 +1,19 @@
+{
+  byIds: [
+    'learnday/learnday_1 | 2026-06-10 | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | learnday/learnday_1.toml | learnday/learnday_1.toml',
+    'learnday/learnday_2 | 2026-06-11 | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | learnday/learnday_2.toml | learnday/learnday_2.toml',
+    'learnday/learnday_archived | 2026-06-01 | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | learnday/learnday_archived.toml | learnday/learnday_archived.toml'
+  ],
+  candidates: [ { id: 'learnday_2', title: '2026-06-11' }, { id: 'learnday_1', title: '2026-06-10' } ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

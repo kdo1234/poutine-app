@@ -1,0 +1,14 @@
+doc = "System notifications."
+
+[[setting]]
+key = "notificationsEnabled"
+store = "app"
+type = "boolean"
+default = false
+
+[[setting]]
+key = "notificationPreviews"
+store = "app"
+type = "enum"
+options = ["unlocked", "always", "never"]
+default = "unlocked"

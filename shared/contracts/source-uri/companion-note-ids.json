@@ -1,0 +1,9 @@
+{
+  "description": "The companion note id of a clipped page: note_ and the 8 hex digits of the 32-bit FNV-1a hash over the source id's UTF-16 code units (companionNoteIdForSource, src/domain/browserClipImport.ts; Swift ClipIdentity.companionNoteId in PoutineCapture). TS: src/domain/companionNoteIdContract.test.ts; Swift: ClipIdentityTests.",
+  "cases": [
+    { "sourceId": "source_example_com_0a1b2c3d", "noteId": "note_8036f560" },
+    { "sourceId": "source_clip_0123456789ab", "noteId": "note_7fadac18" },
+    { "sourceId": "source_café_deadbeef", "noteId": "note_798d7e29" },
+    { "sourceId": "a", "noteId": "note_e40c292c" }
+  ]
+}

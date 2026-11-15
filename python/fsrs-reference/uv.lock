@@ -1,0 +1,27 @@
+version = 1
+revision = 3
+requires-python = "==3.12.*"
+
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P7D"
+
+[[package]]
+name = "fsrs"
+version = "5.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/9f/3dd4e95a381f1ff57ff7977cb43001c5f0a162a5082453639b0d0324101e/fsrs-5.1.3.tar.gz", hash = "sha256:cfbf178ace3adee7d45b4a755bef17df9c0161b8aea249e86506492123d5dbb7", size = 24553, upload-time = "2025-03-29T17:16:26.449Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2b/14/a82ec7f5129568248429e3e81c8cba93d2e535408068913c6611b8e4da30/fsrs-5.1.3-py3-none-any.whl", hash = "sha256:242616570261d79318b3a9af22de93e97806b9813cc7194c2a0d844959d36726", size = 17486, upload-time = "2025-03-29T17:16:25.407Z" },
+]
+
+[[package]]
+name = "poutine-fsrs-reference"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "fsrs" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fsrs", specifier = "==5.1.3" }]

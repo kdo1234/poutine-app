@@ -1,0 +1,46 @@
+.date-picker-control {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  --date-picker-icon-filter: brightness(0) saturate(100%) invert(39%) sepia(7%) saturate(854%) hue-rotate(352deg) brightness(94%) contrast(86%);
+}
+
+.date-picker-control:has(input[type="date"][data-empty="true"]) {
+  --date-picker-icon-filter: brightness(0) saturate(100%) invert(55%) sepia(7%) saturate(620%) hue-rotate(353deg) brightness(92%) contrast(88%);
+}
+
+.date-picker-control input[type="date"] {
+  width: auto;
+  /* Ensure the native mm/dd/yyyy placeholder is visible even when the input
+     is empty (Webkit collapses width: auto to 0 when there's no value, which
+     hid the placeholder entirely next to the calendar icon). */
+  min-width: 10ch;
+  min-height: var(--density-input-height, 38px);
+  max-width: 100%;
+  padding-block: 0;
+  color-scheme: light;
+  line-height: normal;
+}
+
+.date-picker-control input[type="date"]::-webkit-datetime-edit,
+.date-picker-control input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding-block: 0;
+  line-height: normal;
+}
+
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit,
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit-fields-wrapper,
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit-text,
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit-month-field,
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit-day-field,
+.date-picker-control input[type="date"][data-empty="true"]::-webkit-datetime-edit-year-field {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.date-picker-control input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: var(--date-picker-icon-filter);
+  opacity: 1;
+}

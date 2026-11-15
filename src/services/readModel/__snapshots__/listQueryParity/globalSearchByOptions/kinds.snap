@@ -1,0 +1,80 @@
+{
+  '': [
+    'task/task_chat | From chat | 2026-06-09T10:00:00.000Z | 2026-06-09T10:30:00.000Z | task/task_chat.toml | task/task_chat.toml',
+    'task/task_grandchild | Grandchild subtask | 2026-06-08T10:00:00.000Z | 2026-06-08T10:30:00.000Z | task/task_grandchild.toml | task/task_grandchild.toml',
+    'task/task_child | Child subtask | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | task/task_child.toml | task/task_child.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'team/team_blank | team_blank | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | team/team_blank.toml | team/team_blank.md',
+    'note/note_empty | New Note | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | note/note_empty.toml | note/note_empty.md',
+    'task/task_nodue | Unassigned chore | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | task/task_nodue.toml | task/task_nodue.toml',
+    'chat/chat_260603_120000_0a0a | chat_260603_120000_0a0a | 2026-06-05T10:00:00.000Z | 2026-06-05T10:00:00.000Z | chat/chat_260603_120000_0a0a.json | ',
+    'note/note_chat | Chat quote | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | note/note_chat.toml | note/note_chat.md',
+    'person/person_blank | person_blank | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | person/person_blank.toml | person/person_blank.toml',
+    'task/task_future | Launch alpha | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | task/task_future.toml | task/task_future.toml',
+    'team/team_sub | Sub squad\n' +
+      'second line | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | team/team_sub.toml | team/team_sub.md',
+    'chat/chat_260602_120000_0a0a | beta chat | 2026-06-04T10:00:00.000Z | 2026-06-04T10:00:00.000Z | chat/chat_260602_120000_0a0a.json | roadmap questions',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml',
+    'team/team_core | Core team | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | team/team_core.toml | team/team_core.md',
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan',
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'person/person_mira | Mira Singh | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | person/person_mira.toml | person/person_mira.toml',
+    'person/person_quill | Quill | 2026-06-03T10:00:00.000Z | 2026-06-02T10:30:00.000Z | person/person_quill.toml | person/person_quill.toml',
+    'task/task_tie | Tie breaker | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_tie.toml | task/task_tie.toml',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml',
+    'person/person_riley | Riley Tan | 2026-06-01T10:00:00.000Z | 2026-06-01T10:30:00.000Z | person/person_riley.toml | person/person_riley.toml'
+  ],
+  'beta project': [
+    'task/task_future | Launch alpha | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | task/task_future.toml | task/task_future.toml'
+  ],
+  'mira singh': [
+    'person/person_mira | Mira Singh | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | person/person_mira.toml | person/person_mira.toml',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml'
+  ],
+  alpha: [
+    'task/task_future | Launch alpha | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | task/task_future.toml | task/task_future.toml',
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan',
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'task/task_child | Child subtask | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | task/task_child.toml | task/task_child.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml'
+  ],
+  core: [
+    'team/team_core | Core team | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | team/team_core.toml | team/team_core.md'
+  ],
+  launch: [
+    'task/task_future | Launch alpha | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | task/task_future.toml | task/task_future.toml',
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan'
+  ],
+  review: [
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md'
+  ],
+  riley: [
+    'person/person_riley | Riley Tan | 2026-06-01T10:00:00.000Z | 2026-06-01T10:30:00.000Z | person/person_riley.toml | person/person_riley.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml'
+  ],
+  roadmap: [
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'chat/chat_260602_120000_0a0a | beta chat | 2026-06-04T10:00:00.000Z | 2026-06-04T10:00:00.000Z | chat/chat_260602_120000_0a0a.json | roadmap questions',
+    'team/team_core | Core team | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | team/team_core.toml | team/team_core.md',
+    'task/task_child | Child subtask | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | task/task_child.toml | task/task_child.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan',
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml'
+  ],
+  tan: [
+    'person/person_riley | Riley Tan | 2026-06-01T10:00:00.000Z | 2026-06-01T10:30:00.000Z | person/person_riley.toml | person/person_riley.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml'
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "$comment": "Mac speech + on-device LLM helper stdio protocol (E2, E3): Electron (electron/speechHelperHost.ts) spawns ONE long-running, signed PoutineSpeechHelper — shared by speech (SpeechAnalyzer) and Apple Foundation Models (`llm*` commands, client electron/appleFoundationModelsClient.ts) and Apple Vision page recognition (`recognizePage`) and page straightening (`correctDocument`, shared PoutineTextRecognition) — and writes one SpeechHelperCommand JSON line per command to its stdin; the helper (mac/BluetoothSyncHelper, PoutineSpeechHelperCore) writes one SpeechHelperEvent JSON line per event to stdout. Audio arrives as base64 16 kHz mono Int16 little-endian PCM (`pcm.data`) straight from the renderer and is only held in memory: nothing is written to disk. Default engine: SpeechAnalyzer + SpeechTranscriber (macOS 26). The generator emits the Swift structs (SpeechHelperProtocol.generated.swift), the TS wire types (src/platform/nativeContracts.generated.ts) and one fixture line per command/event.",
+  "commands": {
+    "start": { "doc": "Start session `id` (cancels any other active session: one microphone)." },
+    "pcm": { "doc": "Append base64 16 kHz mono Int16LE PCM (`data`) to session `id`." },
+    "stop": { "doc": "Stop session `id`: finalize everything heard, emit its finals, then `ended`." },
+    "cancel": { "doc": "Abort session `id` without finalizing, then `ended`." },
+    "availability": { "doc": "Report the engine's availability for `language` (request `id`)." },
+    "prepare": { "doc": "Install OS-managed locale assets for `language`; refused without `consentToSystemDownload`." },
+    "shutdown": { "doc": "Cancel everything and exit." },
+    "llmAvailability": { "doc": "Report Apple Foundation Models availability (request `id`): an `availability` event with engine `apple-fm`, `state`, `code` = unavailable reason key and `reason` = message." },
+    "llmGenerate": { "doc": "Generate with Apple Foundation Models for request `id` (`prompt`, optional `instructions`, `temperature`, `maxTokens`): `token` events, then exactly one of `done`, `error` (fatal) or `ended` (after `llmCancel`)." },
+    "llmCancel": { "doc": "Abort generation `id`; it answers `ended` (also for an unknown or finished id)." },
+    "recognizePage": { "doc": "Read one page image (`data`: base64 image bytes, any ImageIO format) with Apple Vision for request `id`: one `done` event whose `text` is the recognized lines (empty when the image has none), `markdown` keeps paragraphs, lists and tables where Vision saw them, and `blocks` are the positioned lines (boxes 0..1, top-left origin); or a fatal `error`." },
+    "correctDocument": { "doc": "Find the page rectangle in a photo (`data`: base64 image bytes) and straighten it for request `id`: one `done` event whose `data` is the corrected JPEG in base64 (quality 0.85, longest edge at most 4096, no metadata), absent when no page rectangle was found; or a fatal `error`." }
+  },
+  "events": {
+    "ready": { "doc": "Helper started (`version`, `engine`)." },
+    "started": { "doc": "Session `id` is accepting PCM." },
+    "volatile": { "doc": "Live partial (ghost text) for session `id`; replaces the previous one; empty clears it." },
+    "final": { "doc": "Committed, punctuated text for session `id`." },
+    "error": { "doc": "`message` + `code` (SpeechErrorCode); `fatal` ends session `id`. Never silent: every failure is reported." },
+    "ended": { "doc": "Session `id` finished (after its last final), or generation `id` was cancelled." },
+    "availability": { "doc": "Answer to `availability` or `llmAvailability` request `id`." },
+    "progress": { "doc": "Asset download progress for `prepare` request `id` (`fraction` 0…1, -1 unknown)." },
+    "prepared": { "doc": "`prepare` request `id` finished." },
+    "token": { "doc": "Next text delta (`text`) of generation `id`." },
+    "done": { "doc": "Generation `id` finished; `text` is the full response (authoritative over the deltas). Also the answer to `recognizePage` request `id` (`text`, `markdown`, `blocks`) and `correctDocument` request `id` (`data`)." }
+  },
+  "commandFields": {
+    "id": { "swift": "String", "ts": "string", "sample": "session-1", "doc": "Session id (start/pcm/stop/cancel) or request id." },
+    "command": { "swift": "SpeechHelperCommandName", "ts": "SpeechHelperCommandName" },
+    "language?": { "swift": "String", "ts": "string", "sample": "en-US", "doc": "BCP-47; the system locale when absent." },
+    "partials?": { "swift": "Bool", "ts": "boolean", "sample": true, "doc": "Emit volatile results (default true)." },
+    "data?": { "swift": "String", "ts": "string", "sample": "AAABAAIA", "doc": "pcm: base64 16 kHz mono Int16LE PCM; recognizePage and correctDocument: the base64 image bytes." },
+    "consentToSystemDownload?": { "swift": "Bool", "ts": "boolean", "sample": true },
+    "prompt?": { "swift": "String", "ts": "string", "sample": "user: Summarize my day.", "doc": "llmGenerate: the conversation without system messages." },
+    "instructions?": { "swift": "String", "ts": "string", "sample": "You are a helpful assistant.", "doc": "llmGenerate: system messages." },
+    "temperature?": { "swift": "Double", "ts": "number", "sample": 0.7 },
+    "maxTokens?": { "swift": "Int", "ts": "number", "sample": 512, "doc": "llmGenerate: maximum response tokens." },
+    "op?": { "swift": "String", "ts": "string", "sample": "op-1", "doc": "The renderer operation id for the invoke that wrote this line. Absent when the line was not written for an invoke." }
+  },
+  "reasonCodes": {
+    "engine-unavailable": "SpeechAnalyzer is not available on this device or in this build.",
+    "locale-unsupported": "SpeechAnalyzer does not support the requested language.",
+    "assets-needed": "The system speech model for the language is not installed; the user must allow the system download.",
+    "assets-downloading": "The system is downloading the speech model for the language."
+  },
+  "eventFields": {
+    "kind": { "swift": "SpeechHelperEventKind", "ts": "SpeechHelperEventKind" },
+    "id?": { "swift": "String", "ts": "string", "sample": "session-1" },
+    "text?": { "swift": "String", "ts": "string", "sample": "Hello there." },
+    "markdown?": { "swift": "String", "ts": "string", "sample": "Hello there.", "doc": "recognizePage answers: the page as Markdown." },
+    "blocks?": { "swift": "[SpeechHelperOcrBlock]", "ts": "{ text: string; box: { x: number; y: number; w: number; h: number }; confidence: number }[]", "sample": [{ "text": "Hello there.", "box": { "x": 0.1, "y": 0.2, "w": 0.5, "h": 0.05 }, "confidence": 0.98 }], "doc": "recognizePage answers: the positioned lines, boxes 0..1 with a top-left origin." },
+    "data?": { "swift": "String", "ts": "string", "sample": "AAABAAIA", "doc": "correctDocument answers: the corrected JPEG in base64; absent when no page was found." },
+    "message?": { "swift": "String", "ts": "string", "sample": "Speech recognition failed." },
+    "fatal?": { "swift": "Bool", "ts": "boolean", "sample": true },
+    "code?": { "swift": "String", "ts": "string", "sample": "unknown" },
+    "state?": { "swift": "String", "ts": "string", "sample": "ready", "doc": "EngineAvailabilityState." },
+    "languages?": { "swift": "[String]", "ts": "string[]", "sample": ["en-US"] },
+    "managedBySystem?": { "swift": "Bool", "ts": "boolean", "sample": true },
+    "reason?": { "swift": "String", "ts": "string", "sample": "unavailable", "doc": "Apple Foundation Models `llmAvailability` answers only: the unavailable reason key's message. Speech availability sends `reasonCode`." },
+    "reasonCode?": { "swift": "SpeechAvailabilityReasonCode", "ts": "string", "sample": "assets-needed", "doc": "Speech `availability` answers: why the engine is not ready. Absent when `state` is ready. The wire type is a string so an unlisted code reaches parseSpeechAvailabilityReasonCode and fails typed." },
+    "fraction?": { "swift": "Double", "ts": "number", "sample": 0.5 },
+    "version?": { "swift": "Int", "ts": "number", "sample": 1 },
+    "engine?": { "swift": "String", "ts": "string", "sample": "apple-speechanalyzer" }
+  }
+}

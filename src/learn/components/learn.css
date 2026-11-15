@@ -1,0 +1,1238 @@
+/*
+ * Learn module UI shell (docs/learn-module-design.md, PLAN.md §4). Layout
+ * and control sizing use the shared density/type tokens from
+ * density-tokens.css (see docs/ui-component-strategy.md) — no hard-coded
+ * per-platform pixel values here.
+ */
+
+.learn-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+  height: 100%;
+}
+
+.learn-panel-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+.learn-panel-back {
+  align-self: flex-start;
+}
+
+/* Path view */
+
+.learn-path-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-path-actions {
+  display: flex;
+  gap: var(--density-field-gap);
+  flex-wrap: wrap;
+}
+
+.learn-path-phase-title {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  font-size: var(--type-section-title-size);
+  color: var(--text);
+}
+
+.learn-path-step-title {
+  font-size: var(--type-row-title-size);
+  color: var(--text-muted, var(--muted-2));
+  margin: var(--density-field-gap) 0;
+}
+
+.learn-path-concept-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.learn-path-concept-row {
+  display: block;
+}
+
+.learn-path-concept-button {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  width: 100%;
+  text-align: start;
+  /* Keep the button's inline padding so the status dot sits inside its border, not on it. */
+  padding: var(--space-1) var(--button-text-padding-inline);
+}
+
+.learn-path-concept-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Status dots + badges (shared by Path and Browse) */
+
+.learn-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted-2);
+}
+
+.learn-status-dot-not-started {
+  background: var(--muted-2);
+}
+
+.learn-status-dot-in-progress {
+  background: var(--warning, #d9a441);
+}
+
+.learn-status-dot-done {
+  background: var(--success, #2f9e5f);
+}
+
+.learn-status-dot-mastered {
+  background: var(--accent);
+}
+
+/* M7: once a concept has cards, its dot runs from amber (weak recall) to green (strong recall);
+   --learn-recall (0…1) is set inline by PathView. */
+.learn-status-dot[data-recall='true'] {
+  background: color-mix(
+    in oklab,
+    var(--success, #2f9e5f) calc(var(--learn-recall, 0) * 100%),
+    var(--warning, #d9a441)
+  );
+}
+
+.learn-badge {
+  font-size: var(--type-caption-size);
+  padding: 0 var(--space-1-5);
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-badge-later {
+  margin-inline-start: var(--density-field-gap);
+}
+
+.learn-badge-draft,
+.learn-badge-placeholder,
+.learn-badge-leech {
+  color: var(--warning, #d9a441);
+  border-color: var(--warning, #d9a441);
+}
+
+/* Warm-up strip at the top of the Read tab (M3) */
+
+.learn-warm-up {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  padding: var(--density-field-gap) var(--density-section-gap);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.learn-warm-up-header {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+}
+
+.learn-warm-up-title {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-warm-up-from {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-caption-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-warm-up-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+}
+
+.learn-warm-up-card + .learn-warm-up-card {
+  padding-top: var(--density-field-gap);
+  border-top: 1px solid var(--border-soft);
+}
+
+.learn-warm-up-front p,
+.learn-warm-up-back p {
+  margin: 0;
+}
+
+.learn-warm-up-back {
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-warm-up-shape-row,
+.learn-warm-up-grades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--density-field-gap);
+}
+
+/* Tap-to-order input for `order` cards (M2), shared by review, the quick check and the warm-up */
+
+.learn-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  width: 100%;
+}
+
+.learn-order-card-placed,
+.learn-order-card-correct {
+  margin: 0;
+  padding-inline-start: 1.5em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.learn-order-card-placed:empty {
+  display: none;
+}
+
+.learn-order-card-slot[data-result='right'] .learn-order-card-item {
+  border-color: var(--success, #2f9e5f);
+}
+
+.learn-order-card-slot[data-result='wrong'] .learn-order-card-item {
+  border-color: var(--danger-text, #d64545);
+}
+
+.learn-order-card-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.learn-order-card-item {
+  text-align: start;
+}
+
+.learn-order-card-text p {
+  margin: 0;
+}
+
+.learn-order-card-actions {
+  display: flex;
+  gap: var(--density-field-gap);
+}
+
+.learn-order-card-verdict {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+/* Browse view */
+
+.learn-browse-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-browse-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+.learn-browse-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.learn-browse-result-button {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  width: 100%;
+  text-align: start;
+  /* Inner padding, so the status dot sits inside the border (as on Path). */
+  padding: var(--space-1-5) var(--button-text-padding-inline);
+}
+
+.learn-browse-result-title {
+  flex: 1;
+}
+
+.learn-browse-result-meta {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+/* Concept view */
+
+.learn-concept-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-concept-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--density-field-gap);
+  /* The pager + "I already know this" sit beside the title; when the panel is too narrow for both,
+     the actions wrap onto their own line rather than squeezing the title into a column of words. */
+  flex-wrap: wrap;
+  /* Keep header actions clear of the panel chrome's own overflow (…) button,
+     which floats over the panel's top-right corner. */
+  padding-inline-end: calc(var(--button-action-size, 28px) + var(--density-field-gap));
+}
+
+.learn-concept-title {
+  font-size: var(--type-page-title-size);
+  margin: 0;
+}
+
+.learn-concept-position,
+.learn-concept-needed-for {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+  margin: var(--space-0-5) 0 0;
+}
+
+.learn-concept-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+/* "You are here" pipeline strip (PLAN.md §12.5): a full-width row inside the
+   header, below the title/actions row. Horizontally scrollable so it never
+   forces the header to wrap on phone width; the current station is scrolled
+   into view by PipelineStrip itself. */
+.learn-pipeline-strip {
+  display: flex;
+  align-items: center;
+  flex: 1 1 100%;
+  order: 3;
+  overflow-x: auto;
+  gap: var(--density-field-gap);
+  padding: var(--space-0-5) 0;
+}
+
+.learn-pipeline-station {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  font-size: var(--type-caption-size);
+  color: var(--text-muted, var(--muted-2));
+  opacity: 0.4;
+  white-space: nowrap;
+}
+
+.learn-pipeline-station:not(:last-child)::after {
+  content: '→';
+  opacity: 0.5;
+}
+
+.learn-pipeline-station-neighbor {
+  opacity: 0.7;
+}
+
+.learn-pipeline-station-current {
+  opacity: 1;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Read tab v8 sections (PLAN.md §12.2, criticality.md §5) */
+
+.learn-concept-sentence {
+  font-size: var(--type-page-title-size);
+  font-weight: 600;
+}
+
+.learn-concept-callout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  background: var(--panel-alt, var(--field-bg));
+  border-radius: 8px;
+  padding: var(--density-section-gap);
+}
+
+.learn-concept-callout-title,
+.learn-concept-section-title {
+  font-size: var(--type-section-title-size);
+  color: var(--text-muted, var(--muted-2));
+  margin: 0;
+}
+
+.learn-concept-picture-breaks-down,
+.learn-concept-how-in-words {
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+.learn-concept-how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-worked-example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: var(--density-section-gap);
+}
+
+.learn-concept-callout-name {
+  font-size: var(--type-meta-size);
+}
+
+.learn-concept-callout-recap {
+  border-inline-start: 3px solid var(--accent, var(--text-muted, var(--muted-2)));
+}
+
+.learn-concept-recap-line {
+  margin: 0;
+}
+
+.learn-concept-recap-next {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-chips {
+  display: flex;
+  gap: var(--density-field-gap);
+  flex-wrap: wrap;
+}
+
+.learn-concept-chip-detail {
+  background: var(--panel-alt, var(--field-bg));
+  border-radius: 8px;
+  padding: var(--density-field-gap);
+}
+
+.learn-concept-paper-detail p {
+  margin: var(--space-0-5) 0;
+}
+
+.learn-panel-courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+.learn-path-course-title {
+  font-size: var(--type-section-title-size);
+  margin: 0;
+}
+
+.learn-path-course-blurb {
+  margin: var(--space-0-5) 0 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-explainer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-explainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.learn-concept-explainer a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.learn-concept-explainer-meta {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-cards-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-card-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0-5);
+  width: 100%;
+  text-align: start;
+}
+
+.learn-concept-card-back {
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+.learn-concept-code-slice,
+.learn-concept-exercise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-code-heading {
+  font-size: var(--type-section-title-size);
+  margin: 0;
+}
+
+.learn-notebook-mount-point {
+  border: 1px dashed var(--border-soft);
+  border-radius: 8px;
+  padding: var(--density-section-gap);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-header-titles {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.learn-concept-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--density-field-gap);
+  flex-shrink: 0;
+  /* Capped at the header's width so the buttons wrap inside a narrow panel instead of overflowing it. */
+  max-width: 100%;
+}
+
+.learn-concept-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+}
+
+.learn-concept-pager-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Neighbour titles can be long ("Scaled dot-product attention"); keep the header one line. */
+.learn-concept-pager-title {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Card rows before the cards exist as objects: same layout as the clickable rows, without the button
+   affordance (there is nothing to open until the concept is finished). */
+.learn-concept-card-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--density-field-gap) 0;
+  text-align: start;
+}
+
+.learn-concept-cards-note {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+  margin: var(--density-field-gap) 0 0;
+}
+
+/* Card faces render through ConceptMarkdown, whose paragraphs would otherwise add block margins
+   inside a compact list row. */
+.learn-concept-card-front p,
+.learn-concept-card-back p {
+  margin: 0;
+}
+
+/* Glossary view */
+
+.learn-glossary-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-glossary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-glossary-term-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0-5);
+  width: 100%;
+  text-align: start;
+  padding: var(--space-1-5) 0;
+}
+
+.learn-glossary-term {
+  font-weight: 600;
+}
+
+.learn-glossary-line {
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+.learn-glossary-owner {
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-caption-size);
+}
+
+/* Exercise Check row and its explained failure (PLAN.md §15.6). */
+.learn-exercise-check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  flex-wrap: wrap;
+}
+
+.learn-exercise-check-pass {
+  color: var(--success-text, #1a7f37);
+  font-weight: 600;
+}
+
+.learn-exercise-check-fail {
+  color: var(--danger-text, #b91c1c);
+  font-weight: 600;
+}
+
+.learn-exercise-check-error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--density-field-gap);
+}
+
+.learn-exercise-check-error-lead {
+  margin: 0;
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+/* Inline glossary tooltips (PLAN.md §15.7). */
+.learn-glossary-term {
+  all: unset;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--text-muted, var(--muted-2));
+  text-underline-offset: 3px;
+}
+
+.learn-glossary-term:focus-visible,
+.learn-glossary-term[aria-expanded='true'] {
+  text-decoration-color: var(--accent, #2f80ed);
+  color: var(--accent-text, var(--accent, #2f80ed));
+}
+
+@media (hover: hover) {
+  .learn-glossary-term:hover {
+    text-decoration-color: var(--accent, #2f80ed);
+    color: var(--accent-text, var(--accent, #2f80ed));
+  }
+}
+
+.learn-glossary-term:focus-visible {
+  outline: 2px solid var(--accent, #2f80ed);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.learn-glossary-popover {
+  z-index: var(--z-panel-action-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2-5) var(--space-3);
+  background: var(--panel, #fffefa);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--field-radius, 7px);
+  box-shadow: var(--popup-shadow, 0 6px 24px rgb(0 0 0 / 14%));
+  font-size: var(--type-body-size, 13px);
+}
+
+.learn-glossary-popover-term {
+  margin: 0;
+  font-weight: 600;
+}
+
+.learn-glossary-popover-line,
+.learn-glossary-popover-owner {
+  margin: 0;
+}
+
+.learn-glossary-popover-owner,
+.learn-glossary-popover-link {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+  align-self: flex-start;
+}
+
+/* Phone width in a browser: the ⋯ sits at the right edge, so its right-aligned menu stays on screen. */
+.learn-concept-overflow {
+  margin-inline-start: auto;
+}
+
+/* Phone: the folded "Needed for N pages ▸" line reads like the text it replaces (PLAN.md §16.2 item 9). */
+.learn-concept-needed-for-toggle {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* PLAN.md §16: why this matters, the question before the page, stepwise worked examples. */
+.learn-concept-why {
+  margin: 0;
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-pretest-label,
+.learn-concept-pretest-line {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+.learn-concept-pretest-guess {
+  width: 100%;
+}
+
+.learn-concept-pretest-guess textarea {
+  resize: vertical;
+}
+
+.learn-concept-worked-example-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.learn-concept-worked-step > :is(p, pre) {
+  margin: 0;
+}
+
+.learn-concept-worked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+  margin-top: var(--density-field-gap);
+}
+
+/* Explain it back (PLAN.md §16.1 item 3). */
+.learn-explain-points {
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+
+.learn-explain-points li[data-covered='false'] {
+  color: var(--danger-text, #b91c1c);
+}
+
+.learn-explain-note {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+/* The whole-GPT map (PLAN.md §16.2 item 8). */
+.learn-map-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-map-intro,
+.learn-map-output {
+  margin: 0;
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+.learn-map-output {
+  padding: var(--space-0-5) 0 var(--space-1-5) 30px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.learn-map-stations,
+.learn-map-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.learn-map-station-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1-5) var(--space-1);
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.learn-map-station-name {
+  font-weight: 600;
+}
+
+.learn-map-station-count {
+  margin-inline-start: auto;
+  color: var(--text-muted, var(--muted-2));
+  font-size: var(--type-meta-size);
+}
+
+.learn-map-pages {
+  padding-inline-start: 30px;
+}
+
+.learn-map-page {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: start;
+}
+
+.learn-map-branch-title {
+  margin: var(--density-section-gap) 0 0;
+  font-size: var(--type-section-title-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+/* Learn markdown never widens its container: text wraps and code scrolls sideways (found on iPhone,
+   where a mistake card's code pushed the warm-up question off-screen). */
+.learn-warm-up-card > *,
+.learn-quick-check-card > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.learn-warm-up-card,
+.learn-concept-read-tab,
+.learn-quick-check-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Code on a page wraps instead of scrolling sideways, so a phone shows every line whole. A wrapped
+   Python line restarts at the left edge, so narrow screens also get a slightly smaller font. */
+.learn-warm-up-card :is(pre, pre code),
+.learn-concept-read-tab :is(pre, pre code),
+.learn-quick-check-card :is(pre, pre code),
+.learn-rebuild-solution :is(pre, pre code),
+.flashcard-review :is(pre, pre code) {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .learn-concept-read-tab pre,
+  .learn-rebuild-solution pre {
+    font-size: 0.85em;
+  }
+}
+
+/* PLAN.md §17 item 3: a common mistake, then its correction. */
+.learn-concept-mistake {
+  border-inline-start: 3px solid var(--warning, var(--accent, var(--text-muted, var(--muted-2))));
+}
+
+.learn-concept-mistake-line p {
+  margin: 0;
+}
+
+/* PLAN.md §17 item 2: "This confused me" after each passage. */
+.learn-flaggable {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.learn-flaggable-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-flag-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--text-muted, var(--muted-2));
+  opacity: 0.55;
+  font-size: var(--type-meta-size);
+  cursor: pointer;
+}
+
+.learn-flag-button:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .learn-flag-button:hover {
+    opacity: 1;
+  }
+}
+
+.learn-flag-button[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--warning, var(--accent));
+}
+
+/* PLAN.md §17 item 6: Hard spots. */
+.learn-hard-spots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-hard-spots-title {
+  margin: 0 0 var(--density-field-gap);
+}
+
+.learn-hard-spots-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-hard-spot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--density-field-gap);
+  min-width: 0;
+}
+
+.learn-hard-spot-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.learn-hard-spot-page {
+  font-weight: 600;
+}
+
+.learn-hard-spot-reason,
+.learn-hard-spots-empty,
+.learn-hard-spots-note {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-hard-spots-page {
+  margin-bottom: var(--density-field-gap);
+}
+
+/* PLAN.md §17 item 4: "Don't confuse" pairs. */
+.learn-concept-contrast {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0-5);
+}
+
+.learn-concept-contrast + .learn-concept-contrast {
+  margin-top: var(--density-field-gap);
+}
+
+.learn-concept-contrast-question,
+.learn-concept-contrast-answer {
+  margin: 0;
+}
+
+.learn-concept-contrast-answer {
+  color: var(--text-muted, var(--muted-2));
+}
+
+/* PLAN.md §17 item 5: rebuild from memory. */
+.learn-rebuild {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  min-width: 0;
+}
+
+.learn-rebuild-title,
+.learn-rebuild-solution-title {
+  margin: 0;
+}
+
+.learn-rebuild-pages,
+.learn-rebuild-note {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-rebuild-page {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  min-height: 0;
+  font-size: inherit;
+  color: var(--accent-text, var(--accent));
+  text-decoration: underline;
+  text-align: start;
+}
+
+.learn-rebuild-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+.learn-rebuild-hints {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.learn-rebuild-result p,
+.learn-rebuild-result {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.learn-rebuild-solution pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.learn-badge-rebuilt {
+  color: var(--success, var(--accent));
+}
+
+/* PLAN.md §17 item 7: replay the running example through the Map. */
+.learn-map-replay {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--density-section-gap);
+  border: 1px solid var(--accent, var(--border));
+  border-radius: 8px;
+  background: var(--panel);
+  margin-bottom: var(--density-field-gap);
+}
+
+.learn-map-replay p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.learn-map-replay-step {
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-map-replay-actions {
+  display: flex;
+  gap: var(--density-field-gap);
+}
+
+.learn-map-station[data-replay='current'] > .learn-map-station-button {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.learn-path-rebuild-icon {
+  flex-shrink: 0;
+  color: var(--text-muted, var(--muted-2));
+}
+
+/* A prerequisite says which page it's for, on its own line, instead of an indent. */
+.learn-path-concept-for {
+  display: block;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+.learn-concept-pretest-verdict {
+  display: flex;
+  gap: var(--density-field-gap);
+  flex-wrap: wrap;
+}
+
+.learn-concept-pretest-verdict-note[data-verdict='right'] {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* The map fills in as you learn: a thin bar per station, and the overall count. */
+.learn-map-station-fill {
+  display: block;
+  height: 3px;
+  margin: 0 var(--space-1) var(--space-0-5) 26px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+  overflow: hidden;
+}
+
+.learn-map-station-fill > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width var(--motion-panel) var(--motion-ease-out);
+}
+
+.learn-map-progress {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}
+
+/*
+ * Play (ConceptSeeTab's PackVizView `playable`): pressing Play remounts the chart under
+ * [data-playing], and these animations build it up — bars grow, lines draw, matrix rows and tokens
+ * appear in order. Without Play the chart shows at once, and reduced motion skips the build-up.
+ */
+.learn-viz-playable-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.learn-viz-playable[data-playing='true'] .learn-viz-dist-fill {
+  transform-origin: left center;
+  animation: learn-viz-grow-x var(--motion-celebrate) var(--motion-ease-out) var(--learn-play-delay, 0ms) both;
+}
+
+.learn-viz-playable[data-playing='true'] .learn-viz-line-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: learn-viz-grow-y var(--motion-celebrate) var(--motion-ease-out) var(--learn-play-delay, 0ms) both;
+}
+
+.learn-viz-playable[data-playing='true'] .learn-viz-line-path {
+  stroke-dasharray: 4000;
+  animation: learn-viz-draw calc(var(--motion-celebrate) * 2) var(--motion-ease-standard) both;
+}
+
+.learn-viz-playable[data-playing='true'] .learn-viz-matrix tbody tr,
+.learn-viz-playable[data-playing='true'] .learn-viz-token-chip {
+  animation: learn-viz-appear var(--motion-panel) var(--motion-ease-out) var(--learn-play-delay, 0ms) both;
+}
+
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(2) { --learn-play-delay: 80ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(3) { --learn-play-delay: 160ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(4) { --learn-play-delay: 240ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(5) { --learn-play-delay: 320ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(6) { --learn-play-delay: 400ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(7) { --learn-play-delay: 480ms; }
+.learn-viz-playable[data-playing='true'] :is(.learn-viz-dist-row, .learn-viz-matrix tbody tr, .learn-viz-token-chip, .learn-viz-line-bar):nth-child(n + 8) { --learn-play-delay: 560ms; }
+
+@keyframes learn-viz-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes learn-viz-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes learn-viz-draw { from { stroke-dashoffset: 4000; } to { stroke-dashoffset: 0; } }
+@keyframes learn-viz-appear { from { opacity: 0; transform: translateY(var(--motion-distance-sm)); } to { opacity: 1; transform: none; } }
+
+/* Learn library (PackLibrary): one card per pack in the bundled catalog. */
+.learn-pack-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+}
+
+.learn-pack-library-title { margin: 0; font-size: var(--type-section-title-size); }
+.learn-pack-library-intro { margin: 0; color: var(--text-muted, var(--muted-2)); }
+
+.learn-pack-library-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+}
+
+.learn-pack-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft, var(--border));
+  border-radius: 10px;
+}
+
+.learn-pack-card-head { display: flex; align-items: center; gap: var(--space-2); }
+.learn-pack-card-title { margin: 0; font-size: var(--type-row-title-size); }
+.learn-pack-card-description { margin: 0; }
+.learn-pack-card-meta { margin: 0; font-size: var(--type-meta-size); color: var(--text-muted, var(--muted-2)); }
+.learn-pack-card-problem { margin: 0; color: var(--danger-text); font-size: var(--type-meta-size); }

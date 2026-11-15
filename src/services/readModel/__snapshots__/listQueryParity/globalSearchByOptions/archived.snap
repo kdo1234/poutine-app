@@ -1,0 +1,36 @@
+{
+  '': [
+    'task/task_archived | Archived alpha task | 2026-06-10T10:00:00.000Z | 2026-06-10T10:30:00.000Z | task/task_archived.toml | task/task_archived.toml',
+    'card/card_archived | Archived card | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | card/card_archived.toml | card/card_archived.toml',
+    'note/note_archived | Archived material alpha | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | note/note_archived.toml | note/note_archived.md',
+    'chat/chat_260604_120000_0a0a | Archived chat | 2026-06-06T10:00:00.000Z | 2026-06-06T10:00:00.000Z | chat/chat_260604_120000_0a0a.json | old alpha',
+    'paper/paper_archived | Archived paper | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | paper/paper_archived.toml | 2026-06-01',
+    'person/person_archived | Archived Person | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | person/person_archived.toml | person/person_archived.toml',
+    'project/project_archived | Archived Project | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | project/project_archived.toml | project/project_archived.toml',
+    'report/report_archived | Archived report | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | report/report_archived.toml | report/report_archived.md',
+    'routine/routine_archived | Archived schedule | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | routine/routine_archived.toml | routine/routine_archived.toml',
+    'source/source_archived | Archived document | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | source/source_archived.toml | source/source_archived.toml',
+    'study/study_archived | archived | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | study/study_archived.toml | study/study_archived.md',
+    'team/team_archived | Old team | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | team/team_archived.toml | team/team_archived.md',
+    'transcript/transcript_archived | Archived transcript | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | transcript/transcript_archived.toml | 2026-06-01',
+    'learnday/learnday_archived | 2026-06-01 | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | learnday/learnday_archived.toml | learnday/learnday_archived.toml',
+    'learnpack/learnpack_archived | old | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | learnpack/learnpack_archived.toml | learnpack/learnpack_archived.toml'
+  ],
+  'beta project': [],
+  'mira singh': [
+    'task/task_archived | Archived alpha task | 2026-06-10T10:00:00.000Z | 2026-06-10T10:30:00.000Z | task/task_archived.toml | task/task_archived.toml'
+  ],
+  alpha: [
+    'task/task_archived | Archived alpha task | 2026-06-10T10:00:00.000Z | 2026-06-10T10:30:00.000Z | task/task_archived.toml | task/task_archived.toml',
+    'note/note_archived | Archived material alpha | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | note/note_archived.toml | note/note_archived.md',
+    'chat/chat_260604_120000_0a0a | Archived chat | 2026-06-06T10:00:00.000Z | 2026-06-06T10:00:00.000Z | chat/chat_260604_120000_0a0a.json | old alpha'
+  ],
+  core: [],
+  launch: [],
+  review: [],
+  riley: [],
+  roadmap: [
+    'task/task_archived | Archived alpha task | 2026-06-10T10:00:00.000Z | 2026-06-10T10:30:00.000Z | task/task_archived.toml | task/task_archived.toml'
+  ],
+  tan: []
+}

@@ -1,0 +1,10 @@
+{
+  "$comment": "App-internal runtime paths that live inside a vault but are never vault content. directories are prefixes (a trailing slash is required); files match the whole path from the last .poutine/ segment. TypeScript imports this file (src/domain/runtimeInternalPaths.ts). Swift reads MobileRuntimeInternalPaths.generated.swift, emitted by scripts/generate-runtime-internal-paths.mjs. Both matchers fold \\ to / before comparing. vaultRootRelativePath is not part of this list.",
+  "directories": [
+    ".poutine/diagnostics/",
+    ".poutine/logs/"
+  ],
+  "files": [
+    ".poutine/instance-owner.json"
+  ]
+}

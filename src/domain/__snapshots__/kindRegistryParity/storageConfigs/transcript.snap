@@ -1,0 +1,7 @@
+{
+  directory: 'transcript',
+  fileExtension: 'toml',
+  idPattern: '<regexp ^transcript_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'transcript',
+  kind: 'transcript'
+}

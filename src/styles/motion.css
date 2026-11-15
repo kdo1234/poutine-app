@@ -1,0 +1,253 @@
+.app-shell {
+  --motion-instant: 1ms;
+  --motion-press: 80ms;
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --motion-panel: 220ms;
+  --motion-panel-emphasis: 260ms;
+  --motion-progress-spin: 780ms;
+  --motion-recording-spin: 900ms;
+  --motion-pulse: 1.2s;
+  --motion-slow-pulse: 1.4s;
+  --motion-celebrate: 1s;
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --motion-ease-linear: linear;
+  --motion-ease-pulse: ease-in-out;
+  --motion-distance-xs: 2px;
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 12px;
+  --motion-panel-distance: 20px;
+  --motion-panel-slide-distance: 32px;
+  --motion-celebrate-distance: 40px;
+  --motion-panel-slide-distance-emphasis: 56px;
+  --motion-popover-scale: 0.98;
+}
+
+.motion-flip-active {
+  transition: transform var(--motion-panel) var(--motion-ease-standard) !important;
+}
+
+.motion-popover {
+  transform-origin: top left;
+  animation: motion-popover-enter var(--motion-standard) var(--motion-ease-out) both;
+}
+
+.motion-popover[data-motion-state='exiting'] {
+  pointer-events: none;
+  animation: motion-popover-exit var(--motion-standard) var(--motion-ease-in) both;
+}
+
+.motion-sheet {
+  animation: motion-sheet-enter var(--motion-panel) var(--motion-ease-out) both;
+}
+
+.motion-sheet[data-motion-state='exiting'] {
+  pointer-events: none;
+  animation: motion-sheet-exit var(--motion-panel) var(--motion-ease-in) both;
+}
+
+.motion-height-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--motion-standard) var(--motion-ease-standard),
+    opacity var(--motion-fast) var(--motion-ease-out);
+}
+
+.motion-height-collapse[data-motion-state='exiting'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.motion-height-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.motion-modal-backdrop {
+  animation: motion-backdrop-enter var(--motion-standard) var(--motion-ease-out) both;
+}
+
+.motion-modal-backdrop[data-motion-state='exiting'] {
+  pointer-events: none;
+  animation: motion-backdrop-exit var(--motion-standard) var(--motion-ease-in) both;
+}
+
+.motion-modal-frame {
+  animation: motion-modal-enter var(--motion-standard) var(--motion-ease-out) both;
+}
+
+.motion-modal-backdrop[data-motion-state='exiting'] .motion-modal-frame {
+  animation: motion-modal-exit var(--motion-standard) var(--motion-ease-in) both;
+}
+
+.motion-enter-row {
+  animation: motion-row-enter var(--motion-standard) var(--motion-ease-out) both;
+}
+
+.motion-status-enter {
+  animation: motion-status-enter var(--motion-standard) var(--motion-ease-out) both;
+}
+
+@keyframes motion-popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-distance-sm))) scale(var(--motion-popover-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes motion-popover-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-distance-sm))) scale(var(--motion-popover-scale));
+  }
+}
+
+@keyframes motion-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-panel-distance) + var(--motion-sheet-offset-y, 0px)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--motion-sheet-offset-y, 0px));
+  }
+}
+
+@keyframes motion-sheet-exit {
+  from {
+    opacity: 1;
+    transform: translateY(var(--motion-sheet-offset-y, 0px));
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-panel-distance) + var(--motion-sheet-offset-y, 0px)));
+  }
+}
+
+@keyframes motion-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-backdrop-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes motion-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md)) scale(var(--motion-popover-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes motion-modal-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md)) scale(var(--motion-popover-scale));
+  }
+}
+
+@keyframes motion-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motion-status-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-sm)) scale(var(--motion-popover-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/*
+ * The one Reduce Motion block (W16; `reduced-motion-owner` in scripts/check-concern-owners.mjs).
+ * Everything that moves ends at once, smooth scrolling jumps (JS asks scrollBehavior() in
+ * src/components/motionHooks.ts), and a busy indicator that runs until its work ends keeps saying
+ * "working" with a slow fade instead of freezing on its first frame. A new infinite animation adds
+ * its selector to the busy list below (src/styles/motion.test.ts checks).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-popover,
+  .motion-popover[data-motion-state='exiting'],
+  .motion-sheet,
+  .motion-sheet[data-motion-state='exiting'],
+  .motion-modal-backdrop,
+  .motion-modal-backdrop[data-motion-state='exiting'],
+  .motion-modal-frame,
+  .motion-modal-backdrop[data-motion-state='exiting'] .motion-modal-frame,
+  .motion-enter-row,
+  .motion-status-enter,
+  .app-shell-phone .workspace-tabs-phone > .workspace-tab-panel.motion-phone-panel {
+    animation-duration: var(--motion-instant) !important;
+    transform: none !important;
+  }
+
+  .motion-height-collapse,
+  .motion-flip-active,
+  .phone-tab-overview-card {
+    transition-duration: var(--motion-instant) !important;
+  }
+
+  /* Learn: a playable chart shows its finished state; a celebration is its label only, faded out. */
+  .learn-viz-playable[data-playing='true'] * { animation: none !important; }
+  .learn-celebration-dots { display: none; }
+  .learn-celebration-label { animation: learn-celebration-fade var(--motion-celebrate) linear forwards !important; }
+
+  /* Busy indicators (spinners, pulses, meters): a fade, no movement. */
+  .dictation-panel.is-transcribing .dictation-status svg,
+  .field-dictation-popover.is-transcribing .field-dictation-status svg,
+  .reindex-button.is-indexing svg,
+  .progress-indicator-mark,
+  .working-message::before,
+  .sync-pair-status-progress::before,
+  .sync-device-row-actions button.is-syncing svg,
+  .transcript-status.is-transcribing .transcript-status-meter i,
+  .transcript-status.is-task-extracting .transcript-status-meter i {
+    animation: motion-busy-fade var(--motion-slow-pulse) var(--motion-ease-pulse) infinite alternate !important;
+  }
+}
+
+@keyframes motion-busy-fade {
+  from { opacity: 1; }
+  to { opacity: 0.4; }
+}

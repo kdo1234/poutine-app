@@ -1,0 +1,243 @@
+# Reports: the Markdown output of a schedule run (title, body, status, generatedAt). Created
+# by the schedule runner (routineOrchestrators), so it has no orchestrator module of its
+# own.
+
+kind = "report"
+pluralId = "reports"
+labelSingular = "Report"
+labelPlural = "Reports"
+lucideIcon = "file-chart-column"
+sfSymbol = "doc.text.below.ecg"
+userCreatable = false
+storage = "markdown"
+bodyField = "body"
+
+# Reports have no sidebar entry of their own: "All runs" is a filter inside Routines (K5).
+[navigation]
+showInSidebar = false
+sidebarOrder = 73
+
+# "Copy to note" is a durable report action, so it lives in the panel header (UI-3).
+
+[actions]
+actionBar = ["pin", "archive", "id", "copyLink", "undoField", "copyToNote", "openRoutine", "compare", "history", "chat", "raw", "delete"]
+
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt", title = "title", generated = "generatedAt" }
+titleField = "title"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "title", label = "Title" },
+  { value = "generated", label = "Generated" },
+]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "status"
+when = "record.status != ''"
+
+[[preview]]
+id = "generatedAt"
+when = "has(record.generatedAt)"
+
+[[preview]]
+id = "routine"
+when = "record.routineId != ''"
+
+[readModel]
+alias = "rp"
+relatedPreviewRows = ["routineId"]
+
+[[readModel.indexes]]
+columns = ["routineId"]
+
+[readModel.title]
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "routineId", "status"]
+sorts = ["createdAt", "updatedAt", "title", "generatedAt"]
+columns = ["title", "generatedAt"]
+contextFilters = []
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+# Links in its markdown body feed the backlink index (src/services/readModel/objectLinks.ts).
+[links]
+bodyBacklinks = true
+deleteBlockingFields = ["routineId"]
+
+[[fields]]
+key = "title"
+panelLabel = "Report title"
+showError = true
+dictation = false
+icon = "title"
+blank = ""
+merge = "text"
+type = "text"
+filterable = true
+sortable = true
+
+[[fields]]
+key = "body"
+markdown = true
+panelHidden = true
+aiVisible = true
+blank = ""
+writer = "machine"
+type = "longtext"
+
+[[fields]]
+key = "routineId"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "reference"
+label = "Routine"
+refKind = "routine"
+filterable = true
+
+[[fields]]
+key = "generatedAt"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "datetime"
+label = "Generated"
+sortable = true
+row = "string"
+
+[[fields]]
+key = "status"
+panelHidden = true
+aiVisible = true
+icon = "status"
+writer = "machine"
+typeName = "ReportStatus"
+type = "select"
+options = ["ok", "error", "skipped", "needs-approval"]
+required = true
+filterable = true
+
+# A routine's run record (docs/routines): what started the run, and the slot it ran.
+[[fields]]
+key = "trigger"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+typeName = "ReportTrigger"
+doc = "A routine run's trigger and the slot it ran (a test run has no slot)."
+type = "select"
+options = ["scheduled", "catch-up", "test", "chat", "phone-request"]
+optional = true
+row = "string"
+
+[[fields]]
+key = "occurrence"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "datetime"
+label = "Slot"
+sortable = true
+row = "string"
+
+# The writes a run queued (status needs-approval), shown on the run row.
+[[fields]]
+key = "approvalNote"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "text"
+label = "Approvals"
+optional = true
+order = 80
+searchable = false
+row = "string"
+doc = "The writes a run queued for approval, when status is needs-approval."
+
+# The model that answered and how long the run took (written by the runner; the report header shows them).
+[[fields]]
+key = "model"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "text"
+label = "Model"
+optional = true
+order = 90
+searchable = false
+row = "string"
+doc = "The model that answered the run, as provider/model. Empty on a skipped run."
+
+[[fields]]
+key = "durationMs"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "number"
+label = "Duration"
+optional = true
+order = 100
+doc = "How long the run took in milliseconds, from prompt to written report."
+
+# The scopes this run read, copied from the routine at run time (the header's Reads line shows them, not the routine's current ones).
+[[fields]]
+key = "reads"
+writer = "machine"
+aiVisible = false
+type = "tags"
+label = "Reads"
+optional = true
+order = 110
+panelHidden = true
+row = false
+doc = "The context scopes the run read: dueToday, overdue, urgent, thisWeek, notesSinceLastRun, people, projects. Empty on a skipped run."
+
+[code]
+panel = "src/components/ReportObjectPanel.tsx"
+app = "src/app/kindHooks/report.app.ts"
+ui = "src/app/kindHooks/report.ui.ts"
+hooks = ["createObject", "isValid", "saveErrorEntry", "rowDockItem", "editorState"]
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["title","updated","generated"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "routineId"
+type = "string"
+
+[[readModel.filters]]
+key = "status"
+type = "string"
+
+[[readModel.computed]]
+key = "routine"
+type = "ref"
+
+[chat]
+writable = false

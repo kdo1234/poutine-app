@@ -1,0 +1,130 @@
+{
+  "$comment": "Which vault folders are in a cloud provider's folder (SD2, STORE-12), shared by the desktop guard (electron/cloudVaultRoots.ts) and the Swift commit hold (PoutineGitCore CloudVaultFolders). `root` is relative to the home folder (absolute when it starts with /); `icloudHomeFolders` are the home folders iCloud Drive syncs (\"Desktop & Documents Folders\": iCloud Drive's Desktop/Documents entry resolves to the home folder of that name). `provider` is the provider's name, or null outside a cloud folder. `questions`: the question asked before a cloud vault's missing files are saved as deleted (electron cloudVaultDeletionQuestion, Swift CloudDeletionQuestion). `sharedFolders`: iOS vaults outside the app's own container (`appHome`), whose deletions the app asks about (Swift CloudVaultFolders.sharedFolderProvider).",
+  "folders": [
+    {
+      "root": "Library/Mobile Documents/com~apple~CloudDocs/Vault",
+      "provider": "iCloud Drive"
+    },
+    {
+      "root": "Library/CloudStorage/GoogleDrive-example@example.com/My Drive/Vault",
+      "provider": "GoogleDrive"
+    },
+    {
+      "root": "Library/CloudStorage/Dropbox/Vault",
+      "provider": "Dropbox"
+    },
+    {
+      "root": "Dropbox/Vault",
+      "provider": "Dropbox"
+    },
+    {
+      "root": "Documents/Poutine",
+      "icloudHomeFolders": [
+        "Desktop",
+        "Documents"
+      ],
+      "provider": "iCloud Drive"
+    },
+    {
+      "root": "Desktop/Vault",
+      "icloudHomeFolders": [
+        "Desktop",
+        "Documents"
+      ],
+      "provider": "iCloud Drive"
+    },
+    {
+      "root": "Documents/Poutine",
+      "provider": null
+    },
+    {
+      "root": "Library/Application Support/Vault",
+      "icloudHomeFolders": [
+        "Desktop",
+        "Documents"
+      ],
+      "provider": null
+    },
+    {
+      "root": "/Volumes/Data/Dropbox/Vault",
+      "provider": null
+    },
+    {
+      "root": "DropboxVault",
+      "provider": null
+    },
+    {
+      "root": "DocumentsArchive/Vault",
+      "icloudHomeFolders": [
+        "Documents"
+      ],
+      "provider": null
+    }
+  ],
+  "placeholders": [
+    {
+      "path": "task/task_a.toml",
+      "placeholder": "task/.task_a.toml.icloud"
+    },
+    {
+      "path": "README.md",
+      "placeholder": ".README.md.icloud"
+    }
+  ],
+  "questions": [
+    {
+      "provider": "iCloud Drive",
+      "paths": [
+        "task/task_gone.toml"
+      ],
+      "message": "1 file is missing from this vault in iCloud Drive.",
+      "detail": "iCloud Drive or another device may have removed it. Save the deletion only if you removed it yourself; until then the vault's history keeps it.\n\ntask/task_gone.toml"
+    },
+    {
+      "provider": "Files",
+      "paths": [
+        "task/task_00.toml",
+        "task/task_01.toml",
+        "task/task_02.toml",
+        "task/task_03.toml",
+        "task/task_04.toml",
+        "task/task_05.toml",
+        "task/task_06.toml",
+        "task/task_07.toml",
+        "task/task_08.toml",
+        "task/task_09.toml",
+        "task/task_10.toml",
+        "task/task_11.toml"
+      ],
+      "message": "12 files are missing from this vault in Files.",
+      "detail": "Files or another device may have removed them. Save the deletion only if you removed them yourself; until then the vault's history keeps them.\n\ntask/task_00.toml\ntask/task_01.toml\ntask/task_02.toml\ntask/task_03.toml\ntask/task_04.toml\ntask/task_05.toml\ntask/task_06.toml\ntask/task_07.toml\ntask/task_08.toml\ntask/task_09.toml\n…and 2 more"
+    }
+  ],
+  "sharedFolders": [
+    {
+      "root": "/private/var/mobile/Containers/Data/Application/APP/Documents/Vault",
+      "appHome": "/var/mobile/Containers/Data/Application/APP",
+      "provider": null
+    },
+    {
+      "root": "/var/mobile/Containers/Data/Application/APP/Documents/Vault",
+      "appHome": "/var/mobile/Containers/Data/Application/APP",
+      "provider": null
+    },
+    {
+      "root": "/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Vault",
+      "appHome": "/var/mobile/Containers/Data/Application/APP",
+      "provider": "iCloud Drive"
+    },
+    {
+      "root": "/private/var/mobile/Containers/Shared/AppGroup/GROUP/File Provider Storage/Vault",
+      "appHome": "/var/mobile/Containers/Data/Application/APP",
+      "provider": "Files"
+    },
+    {
+      "root": "/var/mobile/Containers/Data/Application/APP2/Documents/Vault",
+      "appHome": "/var/mobile/Containers/Data/Application/APP",
+      "provider": "Files"
+    }
+  ]
+}

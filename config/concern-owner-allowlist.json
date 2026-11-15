@@ -1,0 +1,989 @@
+{
+  "$comment": "Pinned hit counts for scripts/check-concern-owners.mjs. A file that is absent here, or a higher count, fails the gate (only warns for a concern in warnOnRise in config/concern-owner-policy.json); a lower count only prints a note. Shrink a concern to its owner when that owner lands. swallowed-catch-cleanup, vault-gitignore-source, dependency-min-versions, install-scripts-allowlist and retired-names are not hit counts; --write keeps them. Regenerate with: node scripts/check-concern-owners.mjs --write",
+  "checks": {
+    "applet-token": {},
+    "move-checked-to-bottom": {},
+    "ci-no-silent-skip": {},
+    "child-process": {
+      "electron/commandRunner.ts": 1,
+      "electron/indexServiceHost.ts": 2,
+      "electron/main.ts": 1,
+      "electron/speechHelperHost.ts": 1,
+      "electron/testFixtures/outputCapMonitor.cjs": 1,
+      "electron/testFixtures/sandboxTestRuntime.ts": 1,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelper/main.swift": 1,
+      "sandbox/poutine_sandbox_agent/tools.py": 1,
+      "sandbox/tests/test_learn_kernel.py": 1,
+      "sandbox/tests/test_tools.py": 6
+    },
+    "child-process-script": {
+      "scripts/asar-smoke.mjs": 2,
+      "scripts/audit-fixture-names.mjs": 2,
+      "scripts/audit-native-swift-logging.mjs": 2,
+      "scripts/audit-swift-safety.mjs": 1,
+      "scripts/build-lan-helper.mjs": 3,
+      "scripts/build-mac-share-extension.mjs": 2,
+      "scripts/build-sandbox-helper.mjs": 2,
+      "scripts/build-speech-helper.mjs": 1,
+      "scripts/check-doc-links.mjs": 2,
+      "scripts/check-generated-artifacts.mjs": 1,
+      "scripts/check-generated-headers.mjs": 1,
+      "scripts/check-lab-spec-fixtures.mjs": 3,
+      "scripts/check-principles.mjs": 1,
+      "scripts/check-public-export.mjs": 2,
+      "scripts/ci-provide.mjs": 2,
+      "scripts/ci.mjs": 2,
+      "scripts/dev-server-manager.mjs": 3,
+      "scripts/dev-temp.mjs": 2,
+      "scripts/dev/cfg-proof.mjs": 3,
+      "scripts/dev/codemods/41-c1-openai-compatible.mjs": 1,
+      "scripts/dev/codemods/45-then-to-async.mjs": 1,
+      "scripts/dev/codemods/46-empty-loading.mjs": 1,
+      "scripts/dev/codemods/58c-decode-json.mjs": 1,
+      "scripts/dev/codemods/59-e8-record-for-panel.mjs": 1,
+      "scripts/dev/codemods/69-confirm-delete-ids.mjs": 1,
+      "scripts/dev/codemods/69-cw10-undo-notice.mjs": 1,
+      "scripts/dev/codemods/c9-unable-to.mjs": 1,
+      "scripts/dev/codemods/cfg-b1a-archive.mjs": 1,
+      "scripts/dev/codemods/h2-strip-kind-markers.mjs": 1,
+      "scripts/dev/codemods/hcheck-116-shared-helpers.mjs": 1,
+      "scripts/dev/codemods/l10n17.mjs": 1,
+      "scripts/dev/codemods/notice-card-rename.mjs": 2,
+      "scripts/dev/codemods/oss-prep-2-owner-initial.mjs": 1,
+      "scripts/dev/codemods/pf8-map-push.mjs": 1,
+      "scripts/dev/codemods/pull-lock-2-write-lock-arg.mjs": 1,
+      "scripts/dev/codemods/s16-status-line.mjs": 1,
+      "scripts/dev/codemods/scan-fix-domain-layer.mjs": 1,
+      "scripts/dev/codemods/scan-fix-layer-edges.mjs": 1,
+      "scripts/dev/codemods/scan-fix-s4036-git.mjs": 1,
+      "scripts/dev/codemods/split-object-reference-display.mjs": 1,
+      "scripts/dev/daemon-lib.mjs": 1,
+      "scripts/dev/daemon-test-helpers.mjs": 2,
+      "scripts/dev/display-format-scan.mjs": 1,
+      "scripts/dev/gitlab-multiuser/check.mjs": 1,
+      "scripts/dev/harness-proof.mjs": 1,
+      "scripts/dev/ios-open-panel.mjs": 3,
+      "scripts/dev/kind-hook-proof.mjs": 2,
+      "scripts/dev/markers-pair-check.mjs": 1,
+      "scripts/dev/one-file-field-proof.mjs": 1,
+      "scripts/dev/opencode-guard.mjs": 1,
+      "scripts/dev/related-depth.mjs": 1,
+      "scripts/dev/settings-key-reads.mjs": 1,
+      "scripts/dev/swiftrefs.mjs": 1,
+      "scripts/electron-launch.mjs": 1,
+      "scripts/ensure-mac-helpers.mjs": 1,
+      "scripts/fsrs-vectors.mjs": 1,
+      "scripts/gate.mjs": 2,
+      "scripts/gitlab-live-test.mjs": 2,
+      "scripts/gitleaks-check.mjs": 1,
+      "scripts/hang-watchdog.mjs": 2,
+      "scripts/invariant-violations.mjs": 1,
+      "scripts/ios-index-probe.mjs": 5,
+      "scripts/ios-smoke.mjs": 1,
+      "scripts/kind-new.mjs": 2,
+      "scripts/learn-audio-build.mjs": 4,
+      "scripts/learn-pack-build.mjs": 1,
+      "scripts/learn-stage-python.mjs": 1,
+      "scripts/lib/codesignIdentity.mjs": 1,
+      "scripts/lib/esbuildExitLog.mjs": 1,
+      "scripts/lib/failFast.mjs": 1,
+      "scripts/lib/gatePasses.mjs": 1,
+      "scripts/lib/groupLeader.mjs": 2,
+      "scripts/lib/helperSigning.mjs": 3,
+      "scripts/lib/lineBuffer.mjs": 2,
+      "scripts/lib/mutation-check.mjs": 3,
+      "scripts/lib/packageJsonWidens.mjs": 1,
+      "scripts/lib/privacyManifest.mjs": 1,
+      "scripts/lib/processListing.mjs": 1,
+      "scripts/lib/ratchetPins.mjs": 3,
+      "scripts/lib/runWithTimeout.mjs": 2,
+      "scripts/lib/scanExcludes.mjs": 1,
+      "scripts/lib/siblingTests.mjs": 1,
+      "scripts/lib/soak/helperPeer.mjs": 1,
+      "scripts/lib/soak/resources.mjs": 1,
+      "scripts/lib/soak/simLeg.mjs": 1,
+      "scripts/lib/soak/vaultWriter.mjs": 1,
+      "scripts/lib/statusPageRefresh.mjs": 1,
+      "scripts/lib/swiftTestWatchdog.mjs": 2,
+      "scripts/lib/versionSource.mjs": 1,
+      "scripts/lib/vitestWatch.mjs": 1,
+      "scripts/mac-release-check.mjs": 1,
+      "scripts/mac-sign.mjs": 2,
+      "scripts/merge-proof.mjs": 1,
+      "scripts/mirror-olah-smoke.mjs": 3,
+      "scripts/mobile-build.mjs": 2,
+      "scripts/mobile-deploy.mjs": 1,
+      "scripts/mobile-live.mjs": 3,
+      "scripts/mobile-simulator-ui-test.mjs": 1,
+      "scripts/mutation-test.mjs": 1,
+      "scripts/native-nightly.mjs": 6,
+      "scripts/ratchets-measure.mjs": 1,
+      "scripts/release-mac.mjs": 1,
+      "scripts/run-alex-prose-check.mjs": 1,
+      "scripts/run-computer-use-mcp.mjs": 1,
+      "scripts/run-swift-periphery.mjs": 2,
+      "scripts/run-swift-sanitizers.mjs": 1,
+      "scripts/sandbox-runtime-lock.mjs": 1,
+      "scripts/semgrep-check.mjs": 1,
+      "scripts/sync-soak.mjs": 2,
+      "scripts/vendor-libgit2.mjs": 1,
+      "scripts/vendor-sqlite.mjs": 1,
+      "scripts/xcode-mobile-bundle.mjs": 1
+    },
+    "git-argv-path-spread": {},
+    "child-chunk-decode": {},
+    "fetch-timeout": {},
+    "hand-rolled-abort": {},
+    "backoff-owner": {},
+    "http-client-owner": {},
+    "supervised-spawn-owner": {},
+    "process-signal": {
+      "electron/chaos/agentRunChild.ts": 6,
+      "electron/chaos/durableWriteChild.ts": 1,
+      "electron/codingAgentDrive.ts": 3,
+      "electron/main.ts": 3,
+      "electron/processStartTime.ts": 1,
+      "electron/quitUnloadPolicy.ts": 1,
+      "electron/sandboxBroker.ts": 11,
+      "electron/testFixtures/fake-sandbox-sidecar.cjs": 2,
+      "electron/testFixtures/outputCapMonitor.cjs": 11,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelper/main.swift": 7,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelperCore/DescendantTracker.swift": 2,
+      "sandbox/poutine_sandbox_agent/tools.py": 6,
+      "sandbox/tests/test_tools.py": 8
+    },
+    "secret-on-argv": {},
+    "approval-sentinel": {},
+    "atomic-write": {},
+    "vault-fs-raw": {},
+    "dir-create": {
+      "electron/browserHistoryStore.ts": 1,
+      "electron/components/componentInstaller.ts": 2,
+      "electron/gitRepoBackupStore.ts": 4,
+      "electron/learnKernelHost.ts": 1,
+      "electron/macShareQueue.ts": 1,
+      "electron/main.ts": 4,
+      "electron/persistedLog.ts": 1,
+      "electron/repoWriteLock.ts": 2,
+      "electron/sandboxBroker.ts": 3,
+      "electron/testFixtures/indexServiceFixtures.ts": 2,
+      "electron/testFixtures/sandboxTestRuntime.ts": 2,
+      "electron/transcriptionAudioFiles.ts": 1,
+      "src/learn/listening/audioBuild.ts": 3,
+      "src/learn/listening/audioCache.ts": 1
+    },
+    "symlink-probe": {
+      "electron/atomicWrite.ts": 17,
+      "electron/claudeSandboxLaunch.ts": 1,
+      "electron/codingAgentDrive.ts": 2,
+      "electron/gitCommand.ts": 7,
+      "electron/gitIndexLockRecovery.ts": 2,
+      "electron/gitRepoBackupStore.ts": 2,
+      "electron/lanSyncConflictVault.ts": 1,
+      "electron/main.ts": 2,
+      "electron/persistedLog.ts": 2,
+      "electron/vaultIndexRetention.ts": 1,
+      "electron/vaultPathTrust.ts": 11,
+      "electron/vaultQueueApply.ts": 3,
+      "ios/PoutineMobileCore/Sources/PoutineMobileCore/MobileModelInstallStore.swift": 1,
+      "ios/PoutineMobileCore/Sources/PoutineMobileCore/VaultWriteQueue.swift": 1,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelper/main.swift": 1,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelperCore/HelperArguments.swift": 4,
+      "src/services/deviceIndex/nodePlatform.ts": 2,
+      "swift/PoutineGitCore/Package.swift": 1,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/GitBackupTar.swift": 1,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/InPlaceGitRestore.swift": 2,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/LibGit2Runtime.swift": 1,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/UntrustedGitDir.swift": 2,
+      "swift/PoutineGitCore/Sources/PoutineGitRestoreApple/PosixRestoreSymlinkWalk.swift": 5,
+      "swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift": 4
+    },
+    "web-search-url": {},
+    "sqlite-open-without-secure-delete": {},
+    "sync-error-classifier": {},
+    "nonce-store": {},
+    "line-split": {
+      "electron/main.ts": 2,
+      "electron/sandboxBroker.ts": 1,
+      "python/learn/minitorch/nn/modules.py": 2,
+      "python/learn/minitorch/tests/test_repr_errors.py": 1,
+      "src/test/socketGuard.ts": 1,
+      "src/tests/kindBranchScan.ts": 1,
+      "src/tests/referenceIdentityScan.ts": 1
+    },
+    "file-protection": {},
+    "keyed-promise-map": {
+      "electron/agentRunRecorder.ts": 2,
+      "electron/secretDestinations.ts": 1,
+      "electron/vaultOpenBarrier.ts": 1,
+      "src/app/mountedVaultSession.ts": 1,
+      "src/app/trackerMirrorPorts.ts": 5,
+      "src/services/chatMessageSaveGate.ts": 1,
+      "src/services/peopleDirectory.ts": 1,
+      "src/services/readModel/client/servicePortTransport.ts": 1,
+      "src/services/remoteImageCache.ts": 1,
+      "src/services/scopedVaultReindex.ts": 1,
+      "src/services/trackerMirror/gitlabConnector.ts": 1,
+      "src/services/trackerMirror/trackerMirrorService.ts": 1,
+      "src/services/vaultIdentityService.ts": 1
+    },
+    "search-query-owner": {},
+    "object-picker-owner": {},
+    "combobox-keys-owner": {},
+    "serial-queue-owner": {},
+    "bounded-cache-owner": {},
+    "conflict-inbox-parse": {},
+    "text-fold": {},
+    "ascii-only-fold": {},
+    "network-error-owner": {},
+    "loopback-literal": {
+      "electron/browserClipPort.ts": 1,
+      "electron/claudeConnectProxy.ts": 4,
+      "electron/codingAgentMcp.ts": 3,
+      "electron/mcpOAuth.ts": 1,
+      "electron/mlxServer.ts": 1,
+      "electron/mlxServerPool.ts": 1,
+      "electron/security.ts": 2,
+      "electron/testFixtures/componentFixtures.ts": 1,
+      "electron/testFixtures/loopbackRedirectReleased.ts": 2,
+      "electron/testFixtures/redirectServers.ts": 1,
+      "electron/testFixtures/sandbox-escape-probe.py": 2,
+      "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineDialogPlugin.swift": 3,
+      "mac/BluetoothSyncHelper/Sources/PoutineBluetoothSyncHelperCore/HelperProtocol.swift": 1,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelperCore/SandboxProfile.swift": 2,
+      "src/domain/objectThreeWayMerge.ts": 1,
+      "src/test/mockTracker/mockHttp.ts": 1,
+      "src/test/socketGuard.ts": 3,
+      "swift/PoutineGitCore/Sources/PoutineChaosTestSupport/ChaosTcpProxy.swift": 1,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/RemoteRepositoryPrivacyCheck.swift": 2,
+      "swift/PoutineSyncCore/Sources/PoutineLanApple/LanOllamaLoopbackForwarder.swift": 1,
+      "swift/PoutineSyncCore/Sources/PoutineSyncCore/PeopleDirectoryLookup.swift": 2
+    },
+    "packaged-env-seams": {},
+    "provider-key-loopback": {},
+    "path-contain": {},
+    "swift-toolchain": {},
+    "bin-shim-spawn": {},
+    "ps-whole-system-command": {},
+    "direct-run-argv": {},
+    "process-start-ps": {},
+    "model-id-literal": {},
+    "limits-literal": {
+      "electron/addedMcpServers.ts": 1,
+      "electron/processSupervisor.ts": 1,
+      "electron/runMcpServerSettings.ts": 1,
+      "electron/sandboxBroker.ts": 2,
+      "electron/security.ts": 1,
+      "electron/trackerRelay.ts": 1,
+      "ios/PoutineMobileCore/Sources/PoutineMobileCore/MLXRuntimeAdapter.swift": 1,
+      "ios/PoutineMobileCore/Sources/PoutineMobileCore/MobileRuntimeInternalPaths.swift": 1,
+      "mac/SandboxHelper/Sources/PoutineSandboxHelperCore/HelperArguments.swift": 5,
+      "src/learn/kernel/kernelLimits.ts": 1,
+      "src/services/aiCore.ts": 1,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/BundledLibGit2RepositoryDriver.swift": 2,
+      "swift/PoutineGitCore/Sources/PoutineGitCore/RemoteRepositoryPrivacyCheck.swift": 1,
+      "swift/PoutineSyncCore/Sources/PoutineSyncCore/LanOllamaRelay.swift": 2,
+      "swift/PoutineSyncCore/Sources/PoutineSyncCore/PeopleDirectoryLookup.swift": 1,
+      "swift/PoutineSyncCore/Sources/PoutineSyncCore/SyncBundleRanges.swift": 1
+    },
+    "vault-backup-copy": {},
+    "vault-copy-holds-repo-lock": {},
+    "person-merge": {},
+    "file-intake-cap": {},
+    "media-type-table": {},
+    "chat-delete-owner": {},
+    "note-asset-copy": {},
+    "component-install-owner": {},
+    "ollama-model-fetch-owner": {},
+    "ollama-off-loopback": {},
+    "no-registry-hosts-outside-owner": {},
+    "component-pane-owner": {},
+    "debounced-save": {},
+    "vault-log-retention": {},
+    "vault-flush": {},
+    "rollback-conditional-write": {},
+    "extract-verifies-integrity": {},
+    "vault-tracked-path-owner": {},
+    "project-parent-write": {},
+    "restore-moves-leftovers": {},
+    "string-path-join": {},
+    "toml-scalar-owner": {},
+    "chat-provider-owner": {},
+    "settings-patch-owner": {},
+    "query-embedding": {},
+    "seeded-prng-owner": {},
+    "diagnostic-excerpt": {},
+    "element-diagnostic-probe": {},
+    "viz-frame": {},
+    "diagnostics-export-owner": {
+      "electron/main.ts": 1
+    },
+    "entitlements-per-binary": {},
+    "version-source": {},
+    "read-unavailable-copy": {},
+    "sql-in-list": {},
+    "provider-error-body": {},
+    "error-message-reason": {},
+    "app-error-entry": {},
+    "app-error-list": {},
+    "electron-session-policy": {},
+    "context-menu-owner": {},
+    "window-crash-handlers": {},
+    "reduced-motion-owner": {},
+    "smooth-scroll-unguarded": {},
+    "focus-restore-owner": {},
+    "recurrence-picker": {},
+    "permission-owner": {},
+    "consent-owner": {},
+    "hover-guard": {},
+    "relay-import-verifies-device": {},
+    "vault-format-gate": {},
+    "swift-raw-write": {},
+    "link-address": {},
+    "id-kind-prefix": {},
+    "eval-view-set": {},
+    "toml-parse-owner": {},
+    "haptics-owner": {},
+    "windowing-owner": {},
+    "list-virtualize-off": {},
+    "dictation-owner": {},
+    "device-timezone-read": {},
+    "power-owner": {},
+    "live-table-insert": {},
+    "note-diff-toggle": {},
+    "floating-extract-flashcards": {},
+    "floating-panel-actions": {},
+    "view-cell-link": {},
+    "markdown-render-owner": {},
+    "view-cell-format": {},
+    "mcp-one-executor": {},
+    "stream-reader": {},
+    "prompt-untrusted-block": {},
+    "shared-helper-declaration": {},
+    "shared-helper-inline": {},
+    "bulk-targets": {},
+    "register-plugin-once": {},
+    "swallowed-catch-cleanup": {
+      "electron/agentScratchSweep.ts": [
+        {
+          "match": "removeTreeSync(path)",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        }
+      ],
+      "electron/atomicWrite.ts": [
+        {
+          "match": "removePathSync(path)",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        }
+      ],
+      "electron/components/componentInstaller.ts": [
+        {
+          "match": "await walk(dir)",
+          "why": "best-effort sweep for leftover files of a finished install; nothing to report to the user."
+        }
+      ],
+      "electron/components/sourceSettings.ts": [
+        {
+          "match": "await removeInsideRoot(deps.root(), staging)",
+          "why": "staging cleanup after a source-settings change; the change itself reported its result."
+        }
+      ],
+      "electron/gitRepoBackupStore.ts": [
+        {
+          "match": "await removeBackupItemPath(folder, { recursive: true })",
+          "times": 2,
+          "why": "backup staging/plaintext-folder cleanup; the backup or prune result already reached the caller."
+        },
+        {
+          "match": "await removePathIfPresent(archivePath)",
+          "why": "temp archive cleanup after a failed backup."
+        },
+        {
+          "match": "await removeBackupItemPath(gitRepoArchiveSidecarPath(archivePath)",
+          "why": "temp sidecar cleanup after a failed backup."
+        },
+        {
+          "match": "await removePathIfPresent(decryptedTgzPath)",
+          "why": "decrypted temp archive cleanup after an unpack."
+        },
+        {
+          "match": "await removeBackupItemPath(staging, { recursive: true })",
+          "times": 3,
+          "why": "restore staging cleanup; the restore result already reached the caller."
+        },
+        {
+          "match": "await removeBackupItemPath(marker, { recursive: false })",
+          "why": "stale restore-marker cleanup."
+        },
+        {
+          "match": "await removeBackupItemPath(swap.marker, { recursive: false })",
+          "why": "backup-swap marker cleanup."
+        },
+        {
+          "match": "for (const gitDir of [swap.old, swap.staging])",
+          "why": "backup-swap folder cleanup."
+        },
+        {
+          "match": "restoreContract.freshStagingPath",
+          "why": "fresh-restore staging cleanup."
+        },
+        {
+          "match": "await removeBackupItemPath(destination, { recursive: true })",
+          "why": "stale backup destination cleanup before a re-backup."
+        },
+        {
+          "match": "await removeBackupItemPath(join(destination, '.git')",
+          "why": "stale backup destination cleanup before a re-backup."
+        },
+        {
+          "match": "await removeBackupItemPath(old, { recursive: true })",
+          "why": "previous backup folder cleanup after a swap."
+        },
+        {
+          "match": "for (const gitDir of [staging, old])",
+          "why": "backup staging and previous folder cleanup after a swap."
+        },
+        {
+          "match": "await setPathMode(target, 0o700)",
+          "why": "best-effort permission tighten on a backup folder; the backup itself succeeded."
+        },
+        {
+          "match": "await setPathMode(target, 0o600)",
+          "why": "best-effort permission tighten on a backup file; the backup itself succeeded."
+        }
+      ],
+      "electron/main.ts": [
+        {
+          "match": "void updateMainIndexPortVaults()",
+          "why": "best-effort re-announce of vaults to the index port; the next change re-sends it."
+        },
+        {
+          "match": "await reportQueueCommitToIndexService(root)",
+          "why": "best-effort commit report to the index service; the commit itself is reported through commit health."
+        },
+        {
+          "match": "void removePathIfPresent(outputPath)",
+          "why": "consume-once transcript output file; best-effort removal after it was read."
+        },
+        {
+          "match": "void removePathIfPresent(txtPath)",
+          "why": "consume-once transcript sidecar file; best-effort removal after it was read."
+        }
+      ],
+      "electron/repoWriteLock.ts": [
+        {
+          "match": "removePathSync(claimPath)",
+          "times": 2,
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        },
+        {
+          "match": "removeTreeSync(dir)",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        },
+        {
+          "match": "removeTreeSync(tombstone)",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        }
+      ],
+      "electron/sandboxBroker.ts": [
+        {
+          "match": "await removeTree(scratchDir)",
+          "why": "sandbox scratch-dir cleanup after a run; the run result already reached the caller."
+        }
+      ],
+      "electron/transcriptionAudioFiles.ts": [
+        {
+          "match": "await removePathIfPresent(convertedPath)",
+          "times": 2,
+          "why": "temp converted-audio cleanup after a transcription."
+        },
+        {
+          "match": "await removePathIfPresent(sourcePath)",
+          "why": "temp source-audio cleanup after a transcription."
+        },
+        {
+          "match": "await removePathIfPresent(keptPath)",
+          "why": "temp audio cleanup after a transcription."
+        },
+        {
+          "match": "await removePathIfPresent(audioPath)",
+          "why": "temp audio cleanup after a transcription."
+        },
+        {
+          "match": "await removePathIfPresent(`${audioPath}${sidecarSuffix}`)",
+          "why": "temp sidecar cleanup after a transcription."
+        }
+      ],
+      "electron/vaultDurableWrite.ts": [
+        {
+          "match": "removePathSync(join(dir, name))",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        }
+      ],
+      "electron/vaultInstanceLock.ts": [
+        {
+          "match": "removePathSync(gate)",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        },
+        {
+          "match": "removePathSync(vaultInstanceLockPath(root))",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        },
+        {
+          "match": "removePathSync(vaultInstanceClaimGatePath(root))",
+          "why": "best-effort removal of a temp, claim or lock file: a failure leaves a stale file the next acquire, sweep or open reclaims, and there is no user-facing result to report."
+        }
+      ],
+      "electron/vaultIpc.ts": [
+        {
+          "match": "await removeStaleVaultTempFiles(trustedRoot)",
+          "why": "temp files of interrupted saves; best-effort removal at vault open."
+        }
+      ],
+      "electron/vaultWriteQueue.ts": [
+        {
+          "match": "void submitRetry()",
+          "why": "reported through onCommitHealth by the commitWork submitRetry runs."
+        },
+        {
+          "match": "await commitWork(auto, 'auto', 'all')",
+          "why": "reported through onCommitHealth by commitWork."
+        },
+        {
+          "match": "await submitRetry()",
+          "why": "reported through onCommitHealth by the commitWork submitRetry runs."
+        }
+      ],
+      "src/app/mountedVaultRuntimeBoot.ts": [
+        {
+          "match": "await api?.unwatchVault?.(this.path)",
+          "why": "watch teardown on unmount."
+        }
+      ],
+      "src/app/mountedVaultSession.ts": [
+        {
+          "match": "await api.unwatchVault?.(path)",
+          "times": 2,
+          "why": "watch teardown on unmount or re-mount."
+        }
+      ],
+      "src/services/localSaveConflictInbox.ts": [
+        {
+          "match": "localSaveConflictCopyPath(relativePath)",
+          "why": "the conflict copy is an inert snapshot once its inbox entry is removed."
+        }
+      ],
+      "src/services/routineService.ts": [
+        {
+          "match": "await deps.pruneRuns?.(routine.id)",
+          "why": "retention bookkeeping; a failure is left for the next run (K3)."
+        }
+      ]
+    },
+    "retired-names": {
+      "$comment": "Old kind names, folder names, id prefixes and identifier stems for the paper (page/pages) and routine (schedule) renames. This entry is the only exempt location. path is a folder segment. prefix is an id prefix or a kind-name prefix. stem hits only when the next camel word is a kind role, so a PDF or Learn page, FSRS card scheduling, the run trigger schedule, the sidecar key pageId, and listPageRows (a page of list rows) are not hits. ordinary lists library spellings that share an id prefix and are not an object id. retained proofs must keep the old spelling: a missing proof fails, and any other hit fails.",
+      "path": [
+        "pages",
+        "schedule"
+      ],
+      "prefix": [
+        "page_",
+        "schedule_",
+        "poutine.page",
+        "page.kind.toml",
+        "schedule.kind.toml"
+      ],
+      "ordinary": [
+        "page_content",
+        "page_size",
+        "page_count",
+        "page_offset",
+        "page_start"
+      ],
+      "stem": [
+        {
+          "text": "page",
+          "roles": [
+            "Object",
+            "Record",
+            "Editor",
+            "Orchestrator",
+            "Draft",
+            "Dock",
+            "Panel",
+            "Ink",
+            "Row",
+            "List",
+            "Linked",
+            "Prompt",
+            "Runner",
+            "Kind",
+            "Summary",
+            "Create",
+            "Creation",
+            "Saved",
+            "Conflict"
+          ]
+        },
+        {
+          "text": "Page",
+          "roles": [
+            "Object",
+            "Record",
+            "Editor",
+            "Orchestrator",
+            "Draft",
+            "Dock",
+            "Panel",
+            "Ink",
+            "Row",
+            "List",
+            "Linked",
+            "Prompt",
+            "Runner",
+            "Kind",
+            "Summary",
+            "Create",
+            "Creation",
+            "Saved",
+            "Conflict"
+          ]
+        },
+        {
+          "text": "schedule",
+          "roles": [
+            "Object",
+            "Record",
+            "Editor",
+            "Orchestrator",
+            "Draft",
+            "Dock",
+            "Panel",
+            "Ink",
+            "Row",
+            "List",
+            "Linked",
+            "Prompt",
+            "Runner",
+            "Kind",
+            "Summary",
+            "Create",
+            "Creation",
+            "Saved",
+            "Conflict",
+            "Id"
+          ]
+        },
+        {
+          "text": "Schedule",
+          "roles": [
+            "Object",
+            "Record",
+            "Editor",
+            "Orchestrator",
+            "Draft",
+            "Dock",
+            "Panel",
+            "Ink",
+            "Row",
+            "List",
+            "Linked",
+            "Prompt",
+            "Runner",
+            "Kind",
+            "Summary",
+            "Create",
+            "Creation",
+            "Saved",
+            "Conflict",
+            "Id"
+          ]
+        },
+        {
+          "text": "DigitalPage",
+          "roles": []
+        },
+        {
+          "text": "PoutinePage",
+          "roles": []
+        },
+        {
+          "text": "FreeformPage",
+          "roles": []
+        },
+        {
+          "text": "nativePage",
+          "roles": []
+        },
+        {
+          "text": "NativePage",
+          "roles": []
+        }
+      ],
+      "retained": [
+        {
+          "file": "docs/debugging-playbook.md",
+          "form": "stem",
+          "token": "PageEditorViaWebKit",
+          "count": 1
+        },
+        {
+          "file": "electron/gitRepoBackupStore.test.ts",
+          "form": "folder",
+          "token": "pages/",
+          "count": 1
+        },
+        {
+          "file": "electron/gitRepoBackupStore.test.ts",
+          "form": "id prefix",
+          "token": "page_alpha",
+          "count": 2
+        },
+        {
+          "file": "electron/gitRepoBackupStore.test.ts",
+          "form": "prefix",
+          "token": "poutine.page",
+          "count": 1
+        },
+        {
+          "file": "electron/gitRepoBackupStore.test.ts",
+          "form": "stem",
+          "token": "PageRowId",
+          "count": 1
+        },
+        {
+          "file": "src/domain/objectStorage.test.ts",
+          "form": "id prefix",
+          "token": "page_abc123",
+          "count": 2
+        },
+        {
+          "file": "src/tests/object-id-canonicalization-guards.test.ts",
+          "form": "id prefix",
+          "token": "page_",
+          "count": 2
+        },
+        {
+          "file": "swift/PoutineGitCore/Tests/PoutineGitCoreTests/SyncMergeSafetyTests.swift",
+          "form": "folder",
+          "token": "schedule/",
+          "count": 3
+        },
+        {
+          "file": "swift/PoutineGitCore/Tests/PoutineGitCoreTests/SyncMergeSafetyTests.swift",
+          "form": "id prefix",
+          "token": "schedule_",
+          "count": 2
+        }
+      ]
+    },
+    "dependency-min-versions": {
+      "$comment": "Minimum versions (scripts/lib/dependencyMinVersions.mjs), one rows list; each row names its source (npm, swiftPin, bundle, define). Each security upgrade raises its rows in the same commit (C2, DL1, DL2, DL3, DL12). A list min is one floor per major line.",
+      "rows": [
+        {
+          "source": "npm",
+          "name": "@capacitor/ios",
+          "min": "8.5.3"
+        },
+        {
+          "source": "npm",
+          "name": "@capacitor/android",
+          "min": "8.5.3"
+        },
+        {
+          "source": "npm",
+          "name": "@capacitor/core",
+          "min": "8.5.3"
+        },
+        {
+          "source": "npm",
+          "name": "@capacitor/cli",
+          "min": "8.5.3"
+        },
+        {
+          "source": "npm",
+          "name": "smol-toml",
+          "min": "1.9.1"
+        },
+        {
+          "source": "swiftPin",
+          "name": "capacitor-swift-pm",
+          "min": "8.5.3"
+        },
+        {
+          "source": "swiftPin",
+          "name": "swift-asn1",
+          "min": "1.7.3"
+        },
+        {
+          "source": "bundle",
+          "name": "smol-toml",
+          "file": "swift/PoutineIndexCore/Sources/PoutineIndexEngine/PoutineIndexBundle.generated.swift",
+          "min": "1.9.1"
+        },
+        {
+          "source": "bundle",
+          "name": "smol-toml",
+          "file": "swift/PoutineGitCore/Sources/PoutineGitCore/PoutineMergeBundle.generated.swift",
+          "min": "1.9.1"
+        },
+        {
+          "source": "npm",
+          "name": "electron",
+          "min": "44.0.0"
+        },
+        {
+          "source": "npm",
+          "name": "js-yaml",
+          "min": "4.3.2"
+        },
+        {
+          "source": "npm",
+          "name": "@mdxeditor/editor",
+          "min": "4.3.3"
+        },
+        {
+          "source": "bundle",
+          "name": "js-yaml",
+          "file": "swift/PoutineIndexCore/Sources/PoutineIndexEngine/PoutineIndexBundle.generated.swift",
+          "min": "4.3.2"
+        },
+        {
+          "source": "bundle",
+          "name": "js-yaml",
+          "file": "swift/PoutineSyncCore/Sources/PoutineSyncCore/PoutineVaultIdentityBundle.generated.swift",
+          "min": "4.3.2"
+        },
+        {
+          "source": "npm",
+          "name": "katex",
+          "min": "0.18.2"
+        },
+        {
+          "source": "npm",
+          "name": "vite",
+          "min": "7.3.7"
+        },
+        {
+          "source": "npm",
+          "name": "vitest",
+          "min": "4.1.12"
+        },
+        {
+          "source": "npm",
+          "name": "@vitest/coverage-v8",
+          "min": "4.1.12"
+        },
+        {
+          "source": "npm",
+          "name": "tar",
+          "min": "7.5.21"
+        },
+        {
+          "source": "npm",
+          "name": "undici",
+          "min": [
+            "6.29.1",
+            "7.30.1"
+          ]
+        },
+        {
+          "source": "npm",
+          "name": "postcss",
+          "min": "8.5.23"
+        },
+        {
+          "source": "npm",
+          "name": "nanoid",
+          "min": [
+            "3.3.18",
+            "5.1.16"
+          ]
+        },
+        {
+          "source": "npm",
+          "name": "@xmldom/xmldom",
+          "min": "0.8.15"
+        },
+        {
+          "source": "npm",
+          "name": "fast-uri",
+          "min": "3.1.9"
+        },
+        {
+          "source": "npm",
+          "name": "brace-expansion",
+          "min": [
+            "1.1.21",
+            "2.1.7",
+            "5.0.12"
+          ]
+        },
+        {
+          "source": "npm",
+          "name": "zod",
+          "min": "4.6.6"
+        },
+        {
+          "source": "npm",
+          "name": "qs",
+          "min": "6.15.4"
+        },
+        {
+          "source": "npm",
+          "name": "uuid",
+          "min": "11.1.1"
+        },
+        {
+          "source": "npm",
+          "name": "body-parser",
+          "min": "2.4.0"
+        },
+        {
+          "source": "npm",
+          "name": "browserslist",
+          "min": "4.28.7"
+        },
+        {
+          "source": "npm",
+          "name": "http-cache-semantics",
+          "min": "4.3.0"
+        },
+        {
+          "source": "npm",
+          "name": "source-map-js",
+          "min": "1.2.2"
+        },
+        {
+          "source": "npm",
+          "name": "baseline-browser-mapping",
+          "min": "2.11.0"
+        },
+        {
+          "source": "define",
+          "name": "zlib",
+          "file": "swift/PoutineGitCore/Sources/Clibgit2/deps/zlib/zlib.h",
+          "define": "ZLIB_VERSION",
+          "min": "1.3.2"
+        },
+        {
+          "source": "define",
+          "name": "libgit2",
+          "file": "swift/PoutineGitCore/Sources/Clibgit2/include/git2/version.h",
+          "define": "LIBGIT2_VERSION",
+          "min": "1.9.7"
+        }
+      ]
+    },
+    "install-scripts-allowlist": {
+      "$comment": "Packages allowed to run an npm install script (SC7, DL10). .npmrc sets ignore-scripts=true; npm run deps:rebuild runs esbuild, koffi and fsevents after npm ci (electron-winstaller is Windows-only).",
+      "allowed": [
+        "electron-winstaller",
+        "esbuild",
+        "fsevents",
+        "koffi"
+      ],
+      "count": 6
+    }
+  }
+}

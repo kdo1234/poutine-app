@@ -1,0 +1,4 @@
+# npmPkgJsonLint . reads this file. The gate script passes explicit paths from
+# scripts/dependency-policy-check.mjs and does not walk these trees.
+node_modules
+.claude

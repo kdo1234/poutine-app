@@ -1,0 +1,236 @@
+.git-history-card-header,
+.git-history-meta,
+.git-history-files {
+  display: flex;
+  align-items: center;
+}
+
+.git-history-summary {
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-single);
+  white-space: nowrap;
+}
+
+.panel-tool-content-history {
+  align-content: start;
+  gap: var(--space-3);
+  overflow: visible;
+  padding: 0 var(--space-0-5);
+  scrollbar-gutter: auto;
+}
+
+.git-history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+  min-height: 30px;
+  margin-bottom: var(--space-2);
+}
+
+.git-history-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.git-history-progress {
+  justify-content: start;
+  justify-items: start;
+  padding: var(--space-2) 0;
+}
+
+.git-history-stale {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+}
+
+.git-history-commit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.git-history-rail {
+  display: none;
+}
+
+.git-history-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-bottom: var(--space-2-5);
+  padding: var(--space-2-5) var(--space-3);
+  border: 0;
+  border-radius: 7px;
+  background: var(--row-bg);
+}
+
+.git-history-commit:last-child .git-history-card {
+  margin-bottom: 0;
+}
+
+.git-history-card-header {
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.git-history-card h3 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  padding: var(--utility-heading-block-padding);
+  color: var(--utility-heading-color);
+  font-size: var(--utility-heading-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--utility-heading-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.git-history-card code {
+  color: var(--type-color-secondary);
+  font-family: inherit;
+  font-size: var(--type-meta-size);
+}
+
+.git-history-meta {
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.git-history-meta span + code::before {
+  content: "·";
+  margin-inline-end: var(--space-1-5);
+}
+
+/* A2: an agent-run commit's label + "Revert this run" (outcome below it). */
+.git-history-agent-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.git-history-files {
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Pure layout wrapper — the button inside is the chip (border + background + radius).
+   Giving the li its own background/padding/radius made that fill halo out past the
+   button's border. */
+.git-history-files li {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.git-history-file-button {
+  max-width: 100%;
+  min-width: 0;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.job-card {
+  display: grid;
+  gap: var(--space-2-5);
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  background: var(--panel);
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 160px;
+}
+
+.jobs-virtual-list {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow: auto;
+}
+
+.job-card header,
+.job-actions,
+.job-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.job-card header {
+  justify-content: space-between;
+}
+
+.job-card strong {
+  display: block;
+  color: var(--type-color-primary);
+  font-size: var(--type-prose-size);
+}
+
+.job-card small,
+.job-meta dt {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.job-actions .button-base {
+  white-space: nowrap;
+}
+
+.job-meta {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.job-meta div {
+  display: flex;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.job-meta dt,
+.job-meta dd {
+  margin: 0;
+}
+
+.job-meta dd {
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job-log {
+  display: grid;
+  gap: var(--space-1);
+  max-height: 150px;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  list-style: none;
+}

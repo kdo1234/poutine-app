@@ -1,0 +1,15 @@
+/* iPhone and iPad: the tray sits above the home indicator and, while typing, above the on-screen
+   keyboard (Keyboard resize: none leaves the web view full height under it, so a fixed bottom
+   would put the notice's buttons under the keys), and scrolls within the height left. */
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .vault-error-tray {
+  bottom: max(var(--mobile-scroll-end-inset), 16px);
+  max-height: calc(100dvh - max(var(--mobile-scroll-end-inset), 16px) - var(--mobile-safe-area-top) - 16px);
+}
+
+/* iPhone: error tray spans the full device width instead of the desktop
+   right-anchored fixed-width box (which becomes ~70px on a 390px screen). */
+.app-shell[data-device-class="iphone"] .vault-error-tray {
+  inset-inline-start: max(var(--mobile-safe-area-left), var(--space-2));
+  inset-inline-end: max(var(--mobile-safe-area-right), var(--space-2));
+  width: auto;
+}

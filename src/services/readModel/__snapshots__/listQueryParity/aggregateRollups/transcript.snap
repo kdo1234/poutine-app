@@ -1,0 +1,46 @@
+{
+  'task-filters': [
+    { op: 'count', value: 4 },
+    {
+      field: 'projectId',
+      groups: [
+        { count: 2, key: '', value: 2 },
+        { count: 1, key: 'project_alpha', value: 1 },
+        { count: 1, key: 'project_beta', value: 1 }
+      ],
+      op: 'group-by',
+      otherCount: 0,
+      otherValue: 0
+    },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ],
+  all: [
+    { op: 'count', value: 4 },
+    {
+      field: 'projectId',
+      groups: [
+        { count: 2, key: '', value: 2 },
+        { count: 1, key: 'project_alpha', value: 1 },
+        { count: 1, key: 'project_beta', value: 1 }
+      ],
+      op: 'group-by',
+      otherCount: 0,
+      otherValue: 0
+    },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ],
+  search: [
+    { op: 'count', value: 0 },
+    { field: 'projectId', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$comment": "How vault text splits into lines (R10b): LF, CRLF and a lone CR each end a line, and no line keeps a CR. Both line owners read every case: TS markdownTextLines (src/domain/markdownLineEndings.ts) in src/domain/markdownStructure.test.ts and Swift VaultText.lines (swift/PoutineSyncCore) in VaultIdentityContractTests.swift.",
+  "cases": [
+    {
+      "name": "LF",
+      "text": "a\nb",
+      "lines": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "CRLF with a final line break",
+      "text": "a\r\nb\r\n",
+      "lines": [
+        "a",
+        "b",
+        ""
+      ]
+    },
+    {
+      "name": "lone CR",
+      "text": "a\rb\r\rc",
+      "lines": [
+        "a",
+        "b",
+        "",
+        "c"
+      ]
+    },
+    {
+      "name": "an empty CRLF line",
+      "text": "a\r\n\r\nb",
+      "lines": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "name": "LF then a lone CR",
+      "text": "a\n\rb",
+      "lines": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "name": "a final lone CR",
+      "text": "a\r",
+      "lines": [
+        "a",
+        ""
+      ]
+    },
+    {
+      "name": "mixed endings",
+      "text": "a\r\nb\nc\rd",
+      "lines": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "name": "empty text",
+      "text": "",
+      "lines": [
+        ""
+      ]
+    },
+    {
+      "name": "no line break",
+      "text": "abc",
+      "lines": [
+        "abc"
+      ]
+    },
+    {
+      "name": "non-ASCII text",
+      "text": "\u00e9\r\n\ud83d\ude42",
+      "lines": [
+        "\u00e9",
+        "\ud83d\ude42"
+      ]
+    }
+  ]
+}

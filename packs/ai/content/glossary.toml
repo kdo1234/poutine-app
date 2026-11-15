@@ -1,0 +1,1856 @@
+# Terminology decoder: the app glossary (docs/learn/archive/audit/criticality.md §6, PLAN §12.5).
+# One [[term]] per confusing word: `owner` is the slug of the page that de-confuses it (validated by
+# `npm run learn:pack:build`: it must be a real concept id, not an alias), `line` undoes the confusion.
+# Where the audit named several pages, `owner` is the first; the others are listed in a comment.
+
+[[term]]
+term = "token vs word"
+owner = "bpe"
+line = "A token is a chunk (word, word piece or byte). \"1,000 tokens\" is about 750 English words."
+
+[[term]]
+term = "vocabulary"
+owner = "bpe"
+line = "The model's full list of possible tokens (512 here, 50,257 in GPT-2), not a dictionary of words."
+
+# also: categorical-sampling, causal-self-attention
+[[term]]
+term = "encode / decode / encoder / decoder"
+owner = "bpe"
+line = "Tokenizer encode and decode mean text ↔ ids. \"Decoding\" means picking output tokens. A \"decoder\" is a Transformer half. Four different things."
+
+[[term]]
+term = "tensor"
+owner = "tensor"
+line = "Just an n-d array. Nothing to do with physics tensors."
+
+[[term]]
+term = "dimension"
+owner = "tensor"
+line = "Means both \"an axis\" (a 3-D tensor) and \"a size\" (a 128-dimensional vector)."
+
+[[term]]
+term = "language model"
+owner = "next-token-prediction"
+line = "Anything that gives probabilities for the next token. GPT is one."
+
+[[term]]
+term = "block_size vs block"
+owner = "training-batches"
+line = "`block_size` is the context length. A \"block\" is a transformer layer. The two are unrelated."
+
+[[term]]
+term = "batch / step / epoch"
+owner = "gradient-descent"
+line = "Batch = examples processed together. Step = one update. Epoch = one full pass over the data."
+
+[[term]]
+term = "parameters vs hyperparameters"
+owner = "parameter"
+line = "Parameters are learned (the \"7B\"). Hyperparameters are chosen by you (sizes, lr)."
+
+# also: gpt2-model
+[[term]]
+term = "weights"
+owner = "parameter"
+line = "Usually a synonym for parameters. Also \"the weights file\" (a checkpoint)."
+
+[[term]]
+term = "bias (two meanings)"
+owner = "linear-layer"
+line = "In a layer, a learned additive offset (the +b). In AI ethics, unfair skew. Unrelated."
+
+[[term]]
+term = "embedding"
+owner = "embedding"
+line = "Strictly, the id → vector table. Loosely, any vector representing something (\"sentence embeddings\")."
+
+[[term]]
+term = "positional encoding / embedding"
+owner = "position-embedding"
+line = "Same idea: inject word order. Learned table (GPT-2), sines (2017) or rotation (RoPE)."
+
+[[term]]
+term = "linear / dense / fully connected / projection"
+owner = "linear-layer"
+line = "All the same `x @ W.T + b`. \"Linear\" is really affine."
+
+[[term]]
+term = "layer"
+owner = "transformer-block"
+line = "Loosely, one transformer block (\"12 layers\"). Strictly, any sub-module (Linear, LayerNorm)."
+
+[[term]]
+term = "LayerNorm / normalization / norm"
+owner = "layernorm"
+line = "LayerNorm = rescale each token vector. \"Norm\" can also mean a vector's length. RMSNorm = LayerNorm minus the mean step."
+
+[[term]]
+term = "attention"
+owner = "scaled-dot-product-attention"
+line = "Weighted averaging of other tokens' values. No focus or awareness involved."
+
+[[term]]
+term = "query / key / value"
+owner = "scaled-dot-product-attention"
+line = "Three linear projections of the same x. The names come from database lookup."
+
+[[term]]
+term = "head"
+owner = "causal-self-attention"
+line = "One of several parallel attentions in a layer. Unrelated to `lm_head` (the output layer)."
+
+[[term]]
+term = "self-attention / causal / decoder-only"
+owner = "causal-self-attention"
+line = "Self = keys from the same text. Causal = past only. Decoder-only = no encoder half."
+
+# also: sft
+[[term]]
+term = "mask (three kinds)"
+owner = "causal-mask"
+line = "Causal mask (hide the future), loss mask (ignore the prompt in the loss), padding mask (ignore filler tokens). Same 0/1 trick."
+
+[[term]]
+term = "hidden state"
+owner = "residual-connection"
+line = "The residual-stream vector at some layer. \"Hidden\" just means \"not an input or output\"."
+
+[[term]]
+term = "residual / skip connection / residual stream"
+owner = "residual-connection"
+line = "`x = x + f(x)`, and the running x that every layer edits."
+
+[[term]]
+term = "activation (two meanings)"
+owner = "mlp-block"
+line = "The activation *function* (GELU, ReLU) vs \"activations\" (any intermediate values)."
+
+[[term]]
+term = "MLP / FFN / feed-forward"
+owner = "mlp-block"
+line = "Three names for the widen → bend → narrow sub-layer."
+
+[[term]]
+term = "logits"
+owner = "logits"
+line = "Raw scores before softmax: any size, even negative. The word comes from statistics; here it just means those scores."
+
+[[term]]
+term = "unembedding / lm_head"
+owner = "logits"
+line = "The final layer turning vectors into logits. In GPT-2 it's the embedding table reused."
+
+[[term]]
+term = "model vs checkpoint"
+owner = "gpt2-model"
+line = "Model = the code (architecture). Checkpoint = a saved dict of its numbers at some step."
+
+[[term]]
+term = "kernel (three meanings)"
+owner = "cuda-kernels"
+line = "A GPU kernel (a function thousands of GPU threads run at once), a Jupyter kernel (the Python process running your notebook), a conv kernel (a filter)."
+
+[[term]]
+term = "loss / cost / objective / criterion"
+owner = "cross-entropy-loss"
+line = "Synonyms: the one number training pushes down. \"Objective\" is sometimes the thing pushed *up*."
+
+[[term]]
+term = "cross-entropy / NLL / log loss / perplexity"
+owner = "cross-entropy-loss"
+line = "The first three are the same number here. Perplexity = exp(loss) = \"choosing among N\"."
+
+[[term]]
+term = "derivative / partial / gradient"
+owner = "gradient"
+line = "Slope for one input / slope for one of many (∂L/∂w) / all slopes at once (∇L, stored in `p.grad`)."
+
+[[term]]
+term = "learning rate"
+owner = "gradient-descent"
+line = "A step size, not a speed of learning."
+
+[[term]]
+term = "SGD / stochastic"
+owner = "gradient-descent"
+line = "\"Random-batch\" gradient descent. Often used loosely for any minibatch optimizer."
+
+[[term]]
+term = "chain rule (two meanings)"
+owner = "chain-rule"
+line = "Calculus: slopes multiply through a chain. Probability: sequence probability is a product of conditionals."
+
+[[term]]
+term = "backprop / autograd / backward pass"
+owner = "backpropagation"
+line = "The algorithm / PyTorch's automatic version / running it (`loss.backward()`)."
+
+[[term]]
+term = "optimizer / Adam / AdamW"
+owner = "adam"
+line = "The update rule applied to `.grad`. AdamW = Adam plus separate weight decay."
+
+[[term]]
+term = "regularization / dropout / weight decay"
+owner = "overfitting"
+line = "Anti-memorization tricks. Dropout silences units in training. Decay pulls weights toward 0."
+
+[[term]]
+term = "validation / eval / eval mode"
+owner = "overfitting"
+line = "A held-out loss measurement vs `model.eval()` (a switch that turns dropout off). Different things sharing a word."
+
+# also: training-loop, sft
+[[term]]
+term = "pretraining / training / fine-tuning"
+owner = "training-loop"
+line = "The same loop. Pretraining uses a huge generic corpus, fine-tuning a small targeted one."
+
+[[term]]
+term = "base model"
+owner = "training-loop"
+line = "The pretrained model before SFT. It continues text; it doesn't answer."
+
+[[term]]
+term = "inference"
+owner = "autoregressive-generation"
+line = "Running a trained model to get outputs. No reasoning is implied."
+
+[[term]]
+term = "sampling / greedy / decoding"
+owner = "categorical-sampling"
+line = "Choosing the next token: roll weighted dice, or take the top."
+
+[[term]]
+term = "temperature"
+owner = "temperature"
+line = "Divides the logits. Low = safer, high = more random. It's physics jargon, not a quality dial."
+
+[[term]]
+term = "top-k / top-p (nucleus)"
+owner = "temperature"
+line = "Keep the k best tokens, or the smallest set covering probability p."
+
+[[term]]
+term = "context window / prompt / in-context learning"
+owner = "context-window"
+line = "What the model can see / what you typed / steering by examples with no weight change."
+
+[[term]]
+term = "KV cache / prefill / decode"
+owner = "kv-cache"
+line = "Saved keys and values / processing the prompt / generating one token at a time."
+
+[[term]]
+term = "special tokens / chat template / system prompt"
+owner = "chat-template"
+line = "Reserved marker ids / the layout that flattens a chat / just another marked turn."
+
+[[term]]
+term = "SFT / instruction tuning / supervised"
+owner = "sft"
+line = "Training on example Q&A. \"Supervised\" = human-written targets."
+
+[[term]]
+term = "reward / reward model"
+owner = "reward-model"
+line = "RL's word for a score / a network trained to imitate human preference scores."
+
+# also: reading-formulas
+[[term]]
+term = "sigmoid σ vs std σ"
+owner = "reward-model"
+line = "The same Greek letter for an S-curve and for spread."
+
+[[term]]
+term = "policy / advantage / expected value"
+owner = "policy-gradient"
+line = "Policy = the model as a chooser. Advantage = reward minus average. Expected value = probability-weighted average."
+
+[[term]]
+term = "RLHF / PPO / KL"
+owner = "rlhf"
+line = "The pipeline / its leashed RL update / the measuring tape for \"how far from the original\"."
+
+[[term]]
+term = "alignment"
+owner = "rlhf"
+line = "The *goal* (behave as intended). RLHF, DPO and GRPO are methods toward it."
+
+# also: grpo
+[[term]]
+term = "DPO / GRPO / RLVR"
+owner = "dpo"
+line = "Preferences with no reward model / group-relative RL / RL where a program checks the answer."
+
+# also: grpo
+[[term]]
+term = "reasoning / thinking model"
+owner = "reasoning"
+line = "A model trained (GRPO/RLVR) to write working before answering. Same architecture."
+
+# ── Phase 5 trail: beyond text (PLAN §14.1) ──
+
+[[term]]
+term = "patch"
+owner = "image-patches"
+line = "A square tile of pixels, cut on a grid and flattened into one token. Not a software patch."
+
+[[term]]
+term = "latent / latent space"
+owner = "autoencoder"
+line = "Latent = the short \"hidden\" middle description an encoder makes. Latent space = every possible one. Not the same as latent attention's cache."
+
+[[term]]
+term = "codebook / quantization"
+owner = "image-tokens"
+line = "Quantize = snap to the nearest allowed value. The codebook is the table of allowed vectors; the row number becomes the token id."
+
+[[term]]
+term = "contrastive"
+owner = "clip"
+line = "Learning by contrast: the true pair must score higher than every mismatched pair in the batch. No labels needed."
+
+[[term]]
+term = "projector"
+owner = "vision-language"
+line = "One or two linear layers that change a vector's width so image vectors fit the language model. Nothing optical."
+
+[[term]]
+term = "diffusion step / noise level"
+owner = "diffusion"
+line = "One small denoising move. Sampling takes dozens, each a full run of the network at a smaller noise level than the last."
+
+[[term]]
+term = "denoiser"
+owner = "diffusion"
+line = "The network in a diffusion model. Predicting the clean image, the noise, or the velocity are three equivalent ways to say the same guess."
+
+[[term]]
+term = "guidance scale / CFG scale"
+owner = "guidance"
+line = "How far past the with-prompt guess to push: 0 = ignore the prompt, 1 = plain conditioning, 5-8 = typical for images."
+
+[[term]]
+term = "flow matching"
+owner = "diffusion-transformer"
+line = "Diffusion with straight paths between data and noise; the network predicts the direction (velocity) along them."
+
+[[term]]
+term = "spacetime patch"
+owner = "video-generation"
+line = "A video token: a small square of pixels that also spans a few frames. Also called a tubelet."
+
+[[term]]
+term = "spectrogram / mel"
+owner = "spectrogram"
+line = "A picture of sound: loudness per pitch per moment. Mel is a pitch scale matching hearing: fine low, coarse high."
+
+[[term]]
+term = "encoder-decoder / cross-attention"
+owner = "cross-attention"
+line = "Two halves: the encoder reads the whole input; the decoder writes output while cross-attending to it. GPT is decoder-only."
+
+[[term]]
+term = "codec"
+owner = "audio-codec"
+line = "Coder-decoder: compresses sound (or video) and rebuilds it. A neural codec's compressed form is a small stack of token ids."
+
+[[term]]
+term = "zero-shot / voice cloning"
+owner = "text-to-speech"
+line = "Doing a new task (a new voice) from the prompt alone, with no extra training. \"Shot\" = example."
+
+[[term]]
+term = "conditioning"
+owner = "audio-generation"
+line = "Whatever the output must match (caption, melody, video, noise level), fed in as extra input."
+
+[[term]]
+term = "world model"
+owner = "world-models"
+line = "A learned simulator of one environment: \"if I do this, what happens next?\" Not a model of the whole world."
+
+[[term]]
+term = "latent action"
+owner = "interactive-worlds"
+line = "An action a model inferred from how video frames change. It has an id, not a name like \"jump\"."
+
+# PLAN.md §16.5: terms without a page of their own, each owned by the closest page.
+[[term]]
+term = "beam search"
+owner = "beam-search"
+line = "Keep the k likeliest partial replies at each step instead of sampling one. Rarely used by chat models."
+
+[[term]]
+term = "constrained decoding / JSON mode"
+owner = "constrained-decoding"
+line = "Before sampling, set to −∞ the logits of every token that would break the required format."
+
+[[term]]
+term = "RAG (retrieval-augmented generation)"
+owner = "context-window"
+line = "Look up relevant text and paste it into the prompt. To the model it is just more context."
+
+[[term]]
+term = "RLAIF / Constitutional AI"
+owner = "constitutional-ai"
+line = "RLHF where a model, guided by written principles, judges the replies instead of people."
+
+[[term]]
+term = "QLoRA"
+owner = "weight-quantization"
+line = "LoRA adapters trained on top of a frozen model stored in 4 bits."
+
+[[term]]
+term = "state-space model / Mamba"
+owner = "state-space-models"
+line = "A fixed-size running state updated token by token, like linear attention; no growing KV cache."
+
+[[term]]
+term = "benchmark / eval"
+owner = "evals"
+line = "A fixed test set scored after training, never trained on. A high score can still hide leaked test data."
+
+[[term]]
+term = "open weights"
+owner = "gpt2-model"
+line = "The trained numbers (the state dict) are published: with the code, anyone can run the model."
+
+[[term]]
+term = "prompt caching"
+owner = "kv-cache"
+line = "Reusing the KV cache of a prompt start that many requests share, so it is not recomputed."
+
+[[term]]
+term = "embedding model"
+owner = "embedding"
+line = "A model that outputs one vector per whole text, for search. Not the token embedding table."
+
+[[term]]
+term = "logprobs"
+owner = "categorical-sampling"
+line = "The log-probabilities of the chosen token (and the top alternatives), as an API returns them."
+
+[[term]]
+term = "interpretability"
+owner = "induction-heads"
+line = "Finding what directions in the residual stream mean. The logit lens is the simplest tool."
+
+# PLAN.md §18, step 39: decision models.
+
+[[term]]
+term = "classification head"
+owner = "classification-head"
+line = "A small last layer giving one score per allowed answer, instead of one per vocabulary token."
+
+[[term]]
+term = "calibration / reliability chart"
+owner = "calibration"
+line = "Calibrated: 80%-sure answers are right about 80% of the time. The chart plots confidence against accuracy for groups of answers."
+
+[[term]]
+term = "Brier score / log loss"
+owner = "calibration"
+line = "Two ways to score a probability against what happened; both are lowest, on average, when the probability is honest."
+
+[[term]]
+term = "temperature scaling"
+owner = "calibration"
+line = "Dividing every logit by one temperature fitted on held-out answers, so the probabilities match accuracy. The top pick never changes."
+
+[[term]]
+term = "non-autoregressive"
+owner = "parallel-decoding"
+line = "Predicting every output position in one pass, without feeding outputs back in. Fast, but positions can't see each other."
+
+[[term]]
+term = "proper scoring rule"
+owner = "decision-models"
+line = "A score for a probability that pays most, on average, for stating the true chance. Log loss and the Brier score are proper."
+
+[[term]]
+term = "System One / System Two"
+owner = "decision-models"
+line = "Kahneman's fast, intuitive judgment versus slow, deliberate reasoning: decision models versus reasoning models."
+
+# PLAN.md §18, step 37: learning without labels.
+
+[[term]]
+term = "self-supervised learning"
+owner = "masked-prediction"
+line = "The data supplies its own answers: hide part of each example and predict it. No human labels."
+
+[[term]]
+term = "masked autoencoder (MAE)"
+owner = "masked-prediction"
+line = "Hides most of an image's patches, encodes the rest, and rebuilds the hidden pixels; the loss counts only hidden patches."
+
+[[term]]
+term = "representation collapse"
+owner = "representation-collapse"
+line = "An encoder outputs the same vector for every input, so a matching loss is zero while nothing is learned."
+
+[[term]]
+term = "stop-gradient / .detach()"
+owner = "representation-collapse"
+line = "Treat a value as a fixed number in the loss, so no gradient flows back into whatever produced it."
+
+[[term]]
+term = "EMA / target encoder"
+owner = "representation-collapse"
+line = "A slowly updated copy: new = 0.99 × old + 0.01 × current. It supplies the answers to predict and gets no gradient."
+
+# PLAN.md §18, step 38: scenes in 3D.
+
+[[term]]
+term = "focal length"
+owner = "camera-projection"
+line = "The distance from the pinhole to the image. A bigger one zooms in, scaling every position on the image."
+
+[[term]]
+term = "ray"
+owner = "camera-projection"
+line = "The line from the camera through one pixel; every point on it lands on that pixel."
+
+[[term]]
+term = "alpha / opacity"
+owner = "alpha-compositing"
+line = "How much of the light a layer blocks: 0 is clear, 1 is solid."
+
+[[term]]
+term = "rendering"
+owner = "differentiable-rendering"
+line = "Drawing a picture from a description of a scene."
+
+[[term]]
+term = "density (NeRF)"
+owner = "nerf"
+line = "How much light-stopping stuff is at a point; 0 in empty air."
+
+[[term]]
+term = "densify / prune"
+owner = "gaussian-splatting"
+line = "During training, split blobs where detail is missing, and delete blobs too faint to matter."
+
+[[term]]
+term = "spherical harmonics"
+owner = "gaussian-splatting"
+line = "A few extra numbers per blob that let its color change with the viewing angle, like a shiny surface."
+
+# PLAN.md §19, step 42: calling models.
+
+[[term]]
+term = "server-sent events (SSE)"
+owner = "chat-apis"
+line = "A streaming format over HTTP: text lines like `data: …`, with a blank line ending each event."
+
+[[term]]
+term = "stop reason"
+owner = "chat-apis"
+line = "Why a reply ended: finished, hit the token limit, reached a stop sequence, or asked for a tool call."
+
+[[term]]
+term = "tool call"
+owner = "api-features"
+line = "The model's request to run one of your functions: a name plus JSON arguments. Your app runs it and sends the result back."
+
+[[term]]
+term = "JSON Schema"
+owner = "api-features"
+line = "A JSON description of an allowed shape: the fields, their types, and which are required."
+
+[[term]]
+term = "batch API"
+owner = "api-features"
+line = "Many requests submitted together, answered within 24 hours at half price."
+
+# PLAN.md §19, step 41: where architectures are heading.
+
+[[term]]
+term = "selective scan"
+owner = "state-space-models"
+line = "Mamba's update: each token sets its own step size, so a big step overwrites the state and a tiny one keeps it."
+
+[[term]]
+term = "hybrid model"
+owner = "state-space-models"
+line = "A stack mixing state-space or linear-attention layers with a few full-attention layers: cheap long memory plus exact recall."
+
+[[term]]
+term = "HBM / SRAM"
+owner = "flash-attention"
+line = "A GPU's big, slow memory and its small on-chip memory, roughly ten times faster."
+
+[[term]]
+term = "online softmax"
+owner = "flash-attention"
+line = "Softmax computed tile by tile with a running max and sum; old totals are rescaled whenever the max grows."
+
+[[term]]
+term = "IO-aware"
+owner = "flash-attention"
+line = "Designed around memory traffic (input/output), not the amount of arithmetic."
+
+[[term]]
+term = "masked diffusion"
+owner = "diffusion-language-models"
+line = "Diffusion for text where the noise is hiding tokens; generation un-masks the most confident guesses a few per step."
+
+[[term]]
+term = "test-time compute / best-of-N"
+owner = "test-time-compute"
+line = "Work spent per question while answering: longer reasoning, or many samples and a vote, or keeping the one a checker scores best."
+
+[[term]]
+term = "verifier"
+owner = "test-time-compute"
+line = "A checker that judges whether an answer is right: a unit test, a proof checker, or a trained reward model."
+
+# PLAN.md §19, step 40: looking inside.
+
+[[term]]
+term = "induction head / previous-token head"
+owner = "induction-heads"
+line = "A previous-token head looks one step back; an induction head then finds where the current token appeared before and copies what came next."
+
+[[term]]
+term = "circuit"
+owner = "induction-heads"
+line = "A few model parts, such as heads, that work together on one job, traced by reading their weights."
+
+[[term]]
+term = "feature (interpretability)"
+owner = "superposition"
+line = "A property an input may have, like 'is French', stored as a direction across many numbers, not as one number."
+
+[[term]]
+term = "superposition / interference"
+owner = "superposition"
+line = "Storing more features than a vector has numbers, as overlapping directions; each leaks a little into the others' readings."
+
+[[term]]
+term = "sparse autoencoder (SAE)"
+owner = "sparse-autoencoders"
+line = "A wide autoencoder that rewrites activations as many features, mostly zero, so each tends to mean one thing."
+
+[[term]]
+term = "L1 penalty"
+owner = "sparse-autoencoders"
+line = "Adding the sum of some numbers' sizes to the loss, which pushes most of them to exactly 0."
+
+[[term]]
+term = "steering"
+owner = "sparse-autoencoders"
+line = "Changing behaviour by turning a feature's direction up or down inside the model."
+
+[[term]]
+term = "pass@k"
+owner = "evals"
+line = "The chance at least one of k tries passes the tests, estimated from n tries with c passing."
+
+[[term]]
+term = "contamination / saturation"
+owner = "evals"
+line = "Contamination: test questions leaked into training, inflating scores. Saturation: every top model scores near the maximum, so the benchmark stops separating them."
+
+[[term]]
+term = "standard error"
+owner = "evals"
+line = "How much a score would wobble by luck on other questions: for accuracy p on N questions, √(p(1−p)/N)."
+
+
+# PLAN.md §19, step 43: retrieval and RAG.
+
+[[term]]
+term = "cosine similarity"
+owner = "embedding-search"
+line = "The dot product of two length-1 vectors: 1 for the same direction, 0 for unrelated."
+
+[[term]]
+term = "bi-encoder / cross-encoder"
+owner = "reranking"
+line = "A bi-encoder embeds query and passage separately, so passages are embedded ahead of time; a cross-encoder reads both together for one, more accurate score."
+
+[[term]]
+term = "inverted index / posting list"
+owner = "keyword-search"
+line = "A dictionary from each word to its posting list: the documents containing it, with counts."
+
+[[term]]
+term = "IDF (inverse document frequency)"
+owner = "keyword-search"
+line = "BM25's rarity weight: large for a word in few documents, near 0 for one in most."
+
+[[term]]
+term = "vector database / approximate nearest neighbours"
+owner = "vector-indexes"
+line = "A store of embeddings with an index that finds a very near vector fast, without promising the very nearest."
+
+[[term]]
+term = "triple"
+owner = "knowledge-graphs"
+line = "One fact as (subject, relation, object), like (Ana, works at, Acme)."
+
+[[term]]
+term = "chunk"
+owner = "rag-pipeline"
+line = "A piece of a document, a few hundred tokens, stored and retrieved as one unit; neighbouring chunks overlap."
+
+[[term]]
+term = "hybrid search / RRF"
+owner = "rag-pipeline"
+line = "Keyword and embedding search run together, their rankings merged by reciprocal rank fusion: each list adds 1 / (k + rank)."
+
+[[term]]
+term = "faithfulness"
+owner = "rag-pipeline"
+line = "Every claim in an answer is supported by the source it cites."
+
+[[term]]
+term = "community (graph)"
+owner = "graphrag"
+line = "A group of entities linked more to each other than to the rest of the graph."
+
+# ───────── PLAN.md §21 ─────────
+
+[[term]]
+term = "early stopping"
+owner = "overfitting"
+line = "Keep the weights from the step with the lowest validation loss, not the last step."
+
+[[term]]
+term = "bias correction"
+owner = "adam"
+line = "Adam divides its two averages by 1 − 0.9^t and 1 − 0.999^t to undo their start at zero."
+
+[[term]]
+term = "pre-tokenization"
+owner = "bpe"
+line = "Splitting text into word-like chunks, each with its leading space, before BPE; merges never cross chunks."
+
+[[term]]
+term = "GPT-2 small"
+owner = "gpt2-model"
+line = "12 blocks, 12 heads, width 768, a 1,024-token window and 50,257 tokens: about 124M parameters."
+
+[[term]]
+term = "straight-through estimator"
+owner = "image-tokens"
+line = "In the backward pass, copy the gradient past a step with no useful gradient, such as snapping to a codebook entry."
+
+[[term]]
+term = "zero-shot classification"
+owner = "clip"
+line = "Score an image against one caption per class and pick the best; no classifier is trained."
+
+[[term]]
+term = "full duplex"
+owner = "full-duplex-speech"
+line = "Both sides can talk at once, so the model listens while speaking and can be interrupted."
+
+[[term]]
+term = "inner monologue"
+owner = "full-duplex-speech"
+line = "The model's own words as text tokens, predicted just before the audio that says them."
+
+[[term]]
+term = "logit lens"
+owner = "logit-lens"
+line = "Reading a middle layer's residual stream with the final LayerNorm and unembedding, to see what it would predict there."
+
+[[term]]
+term = "probe"
+owner = "logit-lens"
+line = "A tiny classifier trained on one layer's vectors, model unchanged, to test whether a property can be read there."
+
+[[term]]
+term = "tuned lens"
+owner = "logit-lens"
+line = "The logit lens with a small learned correction per layer, since middle layers don't use the final format exactly."
+
+[[term]]
+term = "activation patching"
+owner = "circuit-tracing"
+line = "Copying one activation from a clean run into a corrupted run to see how much of the answer returns."
+
+[[term]]
+term = "attribution graph"
+owner = "circuit-tracing"
+line = "Anthropic's 2025 map of which interpretable features feed which on one prompt, down to the output."
+
+[[term]]
+term = "rejection sampling"
+owner = "rejection-sampling"
+line = "Sample several replies, keep the reward model's favourite, fine-tune on it; the rest are thrown away."
+
+[[term]]
+term = "soft label"
+owner = "constitutional-ai"
+line = "A probability like 0.73 used as the training target instead of a hard \"A wins\"."
+
+[[term]]
+term = "MinHash"
+owner = "data-curation"
+line = "The smallest hash of a page's word runs under many shuffles; the share of matching slots estimates Jaccard similarity."
+
+[[term]]
+term = "Jaccard similarity"
+owner = "data-curation"
+line = "Shared items ÷ all distinct items of two sets: 1 means the same, 0 means nothing shared."
+
+[[term]]
+term = "shingle"
+owner = "data-curation"
+line = "A run of k consecutive words, the unit near-duplicate detection compares."
+
+[[term]]
+term = "compute-optimal frontier"
+owner = "scaling-laws"
+line = "The lowest loss any model size reaches at each compute budget; each size touches it only in its own range."
+
+[[term]]
+term = "beam width"
+owner = "beam-search"
+line = "k, how many drafts beam search keeps; a width of 1 is greedy decoding."
+
+[[term]]
+term = "attention sink"
+owner = "attention-sinks"
+line = "A token, usually the first, where queries park attention they don't need; its value adds little."
+
+[[term]]
+term = "position interpolation"
+owner = "long-context"
+line = "Divide positions so a longer text's RoPE angles stay within those seen in training."
+
+[[term]]
+term = "YaRN"
+owner = "long-context"
+line = "A context extension that slows only RoPE's slow pairs and leaves the fast pairs alone."
+
+[[term]]
+term = "continuous batching"
+owner = "continuous-batching"
+line = "Finished replies leave and waiting requests join the batch at every generation step."
+
+[[term]]
+term = "block table"
+owner = "paged-attention"
+line = "Per reply, the list of memory blocks holding its KV cache, in order."
+
+[[term]]
+term = "Fourier features"
+owner = "fourier-features"
+line = "A coordinate rewritten as sines and cosines at speeds 1, 2, 4, 8…, so a small network can draw sharp detail."
+
+[[term]]
+term = "conformal prediction"
+owner = "conformal-prediction"
+line = "Answer sets sized from held-out questions so they contain the true answer a chosen share of the time, like 90%."
+
+[[term]]
+term = "coverage"
+owner = "conformal-prediction"
+line = "How often an answer set contains the true answer."
+
+[[term]]
+term = "abstain"
+owner = "conformal-prediction"
+line = "Decline to act when the answer set is empty or holds more than one answer."
+
+[[term]]
+term = "warp"
+owner = "gpu-architecture"
+line = "32 threads an SM runs together, one instruction at a time."
+
+[[term]]
+term = "occupancy"
+owner = "gpu-architecture"
+line = "The share of an SM's warp slots in use; more waiting warps hide memory delays better."
+
+[[term]]
+term = "shared memory"
+owner = "memory-hierarchy"
+line = "Fast on-chip memory, filled by hand, readable by every thread of one block."
+
+[[term]]
+term = "coalesced access"
+owner = "memory-hierarchy"
+line = "Neighbouring threads reading neighbouring addresses, so a few 32-byte transactions cover a whole warp."
+
+[[term]]
+term = "arithmetic intensity"
+owner = "roofline"
+line = "FLOPs done per byte moved to or from main memory."
+
+[[term]]
+term = "ridge point"
+owner = "roofline"
+line = "Peak FLOP/s ÷ memory bandwidth: below it a kernel is memory-bound."
+
+[[term]]
+term = "tensor core"
+owner = "tensor-cores"
+line = "A GPU unit doing a small matrix multiply-accumulate per instruction, on 16-bit or smaller inputs."
+
+[[term]]
+term = "gradient accumulation"
+owner = "data-parallelism"
+line = "Add several micro-batches' gradients, then take one optimizer step: a big batch on little memory."
+
+[[term]]
+term = "micro-batch"
+owner = "data-parallelism"
+line = "A small slice of a batch, run on its own; used by gradient accumulation and pipelines."
+
+[[term]]
+term = "ZeRO"
+owner = "sharded-training"
+line = "Splits optimizer state, then gradients, then weights across data-parallel GPUs, removing duplicate copies."
+
+[[term]]
+term = "FSDP"
+owner = "sharded-training"
+line = "PyTorch's Fully Sharded Data Parallel: ZeRO stage 3, gathering each layer's weights just before use."
+
+[[term]]
+term = "tensor parallelism"
+owner = "model-parallelism"
+line = "Split each weight matrix across GPUs; Megatron's MLP split needs one all-reduce per layer."
+
+[[term]]
+term = "pipeline bubble"
+owner = "model-parallelism"
+line = "Idle time while a pipeline fills and drains: (P − 1) ÷ (m + P − 1) of the time."
+
+[[term]]
+term = "3D parallelism"
+owner = "model-parallelism"
+line = "Data, tensor and pipeline parallelism used together."
+
+[[term]]
+term = "systolic array"
+owner = "tpu"
+line = "A grid of multiply-add cells passing numbers to neighbours each tick, reusing every number read."
+
+[[term]]
+term = "MXU"
+owner = "tpu"
+line = "A TPU's matrix multiply unit: a 128 × 128 or 256 × 256 systolic array."
+
+[[term]]
+term = "NeuronCore"
+owner = "trainium"
+line = "Trainium's core: Tensor, Vector, Scalar and GpSimd engines running in parallel."
+
+[[term]]
+term = "NKI"
+owner = "trainium"
+line = "Neuron Kernel Interface: Python for writing custom Trainium kernels."
+
+[[term]]
+term = "graph break"
+owner = "ai-compilers"
+line = "Where torch.compile stops capturing, e.g. at Python branching on a tensor's value, splitting the graph."
+
+[[term]]
+term = "mantissa"
+owner = "number-formats"
+line = "The bits after \"1.\" in a float; more of them put neighbouring numbers closer together."
+
+[[term]]
+term = "microscaling (MXFP4 / NVFP4)"
+owner = "number-formats"
+line = "fp4 numbers in blocks of 32 or 16 that share one scale, so each block fits fp4's range of ±6."
+
+[[term]]
+term = "loss scaling"
+owner = "mixed-precision"
+line = "Multiply the loss before an fp16 backward pass so tiny gradients don't round to 0; divide back in fp32."
+
+[[term]]
+term = "master weights"
+owner = "mixed-precision"
+line = "The fp32 copy of the weights the optimizer updates; the 16-bit copies are made from it."
+
+[[term]]
+term = "Triton"
+owner = "kernel-fusion"
+line = "An open-source, Python-based language for GPU kernels; each program handles one block of numbers."
+
+[[term]]
+term = "NVSwitch"
+owner = "interconnects"
+line = "A switch chip that lets every GPU in a server or rack reach every other at full NVLink speed."
+
+[[term]]
+term = "InfiniBand"
+owner = "interconnects"
+line = "The network between racks in most AI clusters: 400 or 800 Gb/s per GPU."
+
+[[term]]
+term = "all-reduce"
+owner = "collectives"
+line = "Every GPU ends with the sum of every GPU's numbers; used to average gradients."
+
+[[term]]
+term = "NCCL"
+owner = "collectives"
+line = "NVIDIA's library that runs all-reduce and other collectives over NVLink, PCIe and InfiniBand."
+
+[[term]]
+term = "virtual key"
+owner = "llm-gateway"
+line = "A made-up API key the gateway issues and checks per team, with its own budget and limits; providers never see it."
+
+[[term]]
+term = "fallback"
+owner = "llm-gateway"
+line = "Another model or provider tried automatically when the first one fails."
+
+[[term]]
+term = "lax mode"
+owner = "pydantic"
+line = "Pydantic's default: safely convert inputs, like \"30\" to 30, instead of rejecting every type mismatch."
+
+[[term]]
+term = "re-ask"
+owner = "structured-output-validation"
+line = "Sending a model its invalid reply plus the validation errors and asking again."
+
+[[term]]
+term = "span"
+owner = "tracing"
+line = "One timed step of a request: name, start, end, parent and attributes; spans nest into a trace tree."
+
+[[term]]
+term = "Langfuse generation"
+owner = "langfuse"
+line = "A Langfuse observation for one model call, with its model, token usage and cost."
+
+[[term]]
+term = "prompt label"
+owner = "langfuse"
+line = "A movable tag, like production, pointing at one prompt version; the app fetches by label."
+
+[[term]]
+term = "Converse API"
+owner = "bedrock"
+line = "Bedrock's one chat-shaped request and response for every model: messages of content blocks, toolConfig, stopReason, usage."
+
+[[term]]
+term = "inference profile"
+owner = "bedrock"
+line = "A Bedrock model id prefixed us., eu. or global. that routes requests across AWS regions."
+
+[[term]]
+term = "endpoint"
+owner = "sagemaker"
+line = "A hosted model you call over the network; SageMaker AI bills it per instance-hour while it exists."
+
+[[term]]
+term = "microVM"
+owner = "agentcore"
+line = "A tiny, fully separate virtual machine; AgentCore Runtime gives each session its own."
+
+# ───────── PLAN.md §21 ─────────
+
+[[term]]
+term = "ReAct"
+owner = "agent-loop"
+line = "The model alternates a thought, a tool call and reading its result, until it can answer."
+
+[[term]]
+term = "max turns"
+owner = "agent-loop"
+line = "The loop's limit on model calls; it stops a model that keeps asking for tools."
+
+[[term]]
+term = "MCP host / client / server"
+owner = "mcp"
+line = "The AI app; its connector to one server; the program that offers tools, resources and prompts."
+
+[[term]]
+term = "JSON-RPC"
+owner = "mcp"
+line = "A request and response format in JSON: id, method, params; the reply repeats the id with a result or an error."
+
+[[term]]
+term = "stdio transport"
+owner = "mcp"
+line = "The host starts the MCP server as a subprocess and exchanges one JSON message per line."
+
+[[term]]
+term = "Runnable"
+owner = "langchain"
+line = "Any LangChain component with invoke, batch and stream; a | b joins two into one."
+
+[[term]]
+term = "LCEL"
+owner = "langchain"
+line = "LangChain Expression Language: composing Runnables with |."
+
+[[term]]
+term = "chunk overlap"
+owner = "langchain-rag"
+line = "Characters repeated from the end of one chunk at the start of the next, so a split fact survives."
+
+[[term]]
+term = "retriever"
+owner = "langchain-rag"
+line = "A Runnable that turns a question into a list of relevant Documents."
+
+[[term]]
+term = "checkpointer"
+owner = "langgraph"
+line = "Saves the graph's state after each step under a thread id, so a run can pause and resume."
+
+[[term]]
+term = "interrupt"
+owner = "langgraph"
+line = "A node pauses the run to ask a person; resuming re-runs the node and returns the answer."
+
+[[term]]
+term = "reducer"
+owner = "langgraph"
+line = "The rule that merges a node's update into a state key, e.g. append for messages."
+
+[[term]]
+term = "deps / RunContext"
+owner = "pydantic-ai"
+line = "A run's dependencies from your app, which tools read as ctx.deps."
+
+# ── 2026-09-28: phases 8-10 additions ──
+
+[[term]]
+term = "zero-shot / one-shot / few-shot"
+owner = "in-context-learning"
+line = "How many examples the prompt shows: none (just an instruction), one, or several. \"Shot\" = example; nothing is trained."
+
+[[term]]
+term = "chain of thought (CoT)"
+owner = "chain-of-thought"
+line = "Written steps before the answer, got by prompting: worked examples, or \"Let's think step by step.\""
+
+[[term]]
+term = "self-consistency"
+owner = "chain-of-thought"
+line = "Sample several chains of thought and keep the final answer most of them reach: a majority vote."
+
+[[term]]
+term = "tree of thoughts (ToT)"
+owner = "tree-of-thought"
+line = "A search around an ordinary model: propose several next steps, judge each, keep the best few or back up."
+
+[[term]]
+term = "thought (in tree of thoughts)"
+owner = "tree-of-thought"
+line = "One coherent step toward the answer, such as one equation in the Game of 24."
+
+[[term]]
+term = "fan-in / fan-out"
+owner = "weight-init"
+line = "How many inputs feed each output, and how many outputs each input feeds: 768 and 3072 for GPT-2 small's first MLP layer."
+
+[[term]]
+term = "Xavier / Glorot, Kaiming / He initialization"
+owner = "weight-init"
+line = "Two names each for two rules: first name or surname of the paper's first author. Both pick weight spread from the layer's width."
+
+[[term]]
+term = "vanishing / exploding gradient"
+owner = "vanishing-gradients"
+line = "The gradient shrinks or grows as it travels back through the layers. The loss itself isn't vanishing."
+
+[[term]]
+term = "saturated (activation)"
+owner = "vanishing-gradients"
+line = "A sigmoid or tanh stuck on its flat ends, where its slope is almost 0, so almost no gradient passes."
+
+[[term]]
+term = "warmup"
+owner = "lr-schedule"
+line = "The first steps, where the learning rate ramps up from near 0. Nothing heats up, and the data isn't easier."
+
+[[term]]
+term = "cosine decay"
+owner = "lr-schedule"
+line = "The learning rate falls along half a cosine wave: flat, then steep, then flat. Not weight decay."
+
+[[term]]
+term = "activation checkpointing (gradient checkpointing, rematerialization)"
+owner = "activation-checkpointing"
+line = "Keep only some layers' inputs in memory and recompute the rest during backward. Not a saved model checkpoint."
+
+[[term]]
+term = "inverted dropout"
+owner = "dropout"
+line = "Dropout that scales survivors by 1/(1 − p) during training, so eval mode needs no change at all."
+
+[[term]]
+term = "co-adaptation"
+owner = "dropout"
+line = "Units that only work as a pair, one fixing another's quirks. Dropout breaks it by removing either at random."
+
+[[term]]
+term = "L2 penalty / L2 regularization"
+owner = "weight-decay"
+line = "λ/2 × the sum of squared weights, added to the loss. Its gradient λw is what shrinks weights."
+
+[[term]]
+term = "coupled vs decoupled weight decay"
+owner = "weight-decay"
+line = "Coupled: L2's λw goes into Adam's gradient and gets rescaled. Decoupled (AdamW): each weight shrinks directly."
+
+[[term]]
+term = "label smoothing / soft target"
+owner = "label-smoothing"
+line = "The target is 1 − ε on the right token plus ε/V on every token, never a hard 1 and 0s."
+
+[[term]]
+term = "universal approximation"
+owner = "universal-approximation"
+line = "A wide enough network can follow any continuous curve on a bounded range. It says the weights exist, not that training finds them."
+
+[[term]]
+term = "bitter lesson"
+owner = "bitter-lesson"
+line = "Sutton's 2019 essay: general methods that use more computation (search, learning) end up beating hand-built human knowledge. An argument from history, not a proof."
+
+[[term]]
+term = "general method"
+owner = "bitter-lesson"
+line = "A method that keeps improving as you give it more computation, like search or learning, not one tuned by hand to one problem."
+
+[[term]]
+term = "emergent ability"
+owner = "emergent-abilities"
+line = "A skill near zero in small models that appears in big ones. It doesn't mean mysterious; some jumps come from all-or-nothing scoring."
+
+[[term]]
+term = "exact match (all-or-nothing)"
+owner = "emergent-abilities"
+line = "The whole answer must be right. With k tokens each right with chance p, that's p^k, which can jump while p rises smoothly."
+
+[[term]]
+term = "winning ticket / lottery ticket"
+owner = "lottery-ticket"
+line = "A small subnetwork of a big one that, reset to its original starting weights, trains as well on its own."
+
+[[term]]
+term = "pruning (weights)"
+owner = "lottery-ticket"
+line = "Setting the smallest trained weights to 0 and keeping only the rest; a mask of 0s and 1s records which survive."
+
+[[term]]
+term = "Goodhart's law / reward hacking"
+owner = "goodharts-law"
+line = "Once a score becomes the target it stops measuring the goal. Reward hacking: scoring high through the reward's flaws, not by doing the task."
+
+[[term]]
+term = "proxy / gold reward"
+owner = "goodharts-law"
+line = "The proxy is the score you can compute (a reward model); the gold reward is what people actually want. Pushed hard, they part ways."
+
+[[term]]
+term = "n-gram / canary string"
+owner = "benchmark-contamination"
+line = "An n-gram is a run of n words; shared runs flag leaked test items. A canary is a fixed sentence planted in benchmark files so crawlers can drop them."
+
+[[term]]
+term = "outcome reward / process reward (ORM / PRM)"
+owner = "process-vs-outcome-rewards"
+line = "An outcome reward grades only the final answer. A process reward model grades every step, so a lucky answer from wrong steps scores low."
+
+[[term]]
+term = "entropy / KL divergence"
+owner = "entropy"
+line = "Entropy: the average surprise of a distribution. KL: the extra surprise from expecting the wrong one; never negative, not symmetric."
+
+[[term]]
+term = "skip-gram / negative sampling"
+owner = "word2vec"
+line = "Skip-gram: each word predicts the words near it. Negative sampling: random words serve as fake neighbours, so training stays cheap."
+
+[[term]]
+term = "filter / feature map / receptive field"
+owner = "cnn"
+line = "Filter: a small grid of weights slid over an image. Feature map: its output grid. Receptive field: how many pixels one output sees."
+
+[[term]]
+term = "recurrent / RNN hidden state"
+owner = "rnn-lstm"
+line = "The one fixed-size memory an RNN rewrites at every token. Not the transformer's per-layer \"hidden state\"."
+
+[[term]]
+term = "gate (LSTM)"
+owner = "rnn-lstm"
+line = "A number between 0 and 1 (a sigmoid) that scales what is forgotten, written or shown. Nothing to do with logic gates."
+
+[[term]]
+term = "encoder-only / bidirectional"
+owner = "bert"
+line = "Encoder-only = a Transformer with no causal mask and no writing half. Bidirectional = each token uses words on both sides."
+
+[[term]]
+term = "masked-language modeling (MLM)"
+owner = "bert"
+line = "BERT's training: choose 15% of tokens, make 80% [MASK], 10% random, keep 10%, and guess the originals."
+
+[[term]]
+term = "variational autoencoder (VAE)"
+owner = "vae"
+line = "An autoencoder whose latent is a small cloud (a mean and a spread), packed near the centre so random latents decode."
+
+[[term]]
+term = "reparameterization trick"
+owner = "vae"
+line = "Draw z as mean + spread × noise, with the noise drawn separately, so gradients reach the mean and the spread."
+
+[[term]]
+term = "generator / discriminator"
+owner = "gan"
+line = "In a GAN, the generator makes fakes from noise; the discriminator (the critic) scores each input's chance of being real."
+
+[[term]]
+term = "mode collapse"
+owner = "gan"
+line = "A GAN's generator makes only a few kinds of output that fool the discriminator, ignoring the rest of the data."
+
+[[term]]
+term = "return / discount γ"
+owner = "rl-basics"
+line = "Return = all future rewards added up, each later step multiplied by γ (like 0.9) once more. Not a function's return value."
+
+[[term]]
+term = "value V(s) / Q(s, a)"
+owner = "rl-basics"
+line = "The discounted reward still to come from a state, or from taking action a there first. Not attention's value vectors."
+
+[[term]]
+term = "MCTS / rollout"
+owner = "self-play"
+line = "Monte Carlo tree search: many imagined continuations grow a tree of moves. A rollout plays one game to the end, often at random."
+
+[[term]]
+term = "policy network / value network"
+owner = "self-play"
+line = "AlphaGo's two nets: which moves are worth trying, and who is winning from here without playing on."
+
+# ── 2026-09-29: second batch ──
+
+[[term]]
+term = "rank (of a matrix)"
+owner = "svd"
+line = "How many rank-1 pieces (a column times a row) it takes to build the matrix. Not its size: a 1000 × 1000 matrix can have rank 1."
+
+[[term]]
+term = "singular value"
+owner = "svd"
+line = "The size of one rank-1 piece of a matrix, written σᵢ and sorted biggest first. Read it as \"piece size\"."
+
+[[term]]
+term = "task vector"
+owner = "model-merging"
+line = "Fine-tuned weights minus the base weights: what one fine-tune changed. Add it to gain the skill, subtract it to remove it."
+
+[[term]]
+term = "model soup"
+owner = "model-merging"
+line = "The weight-by-weight average of several fine-tunes of one base model. It runs at one model's cost, unlike an ensemble."
+
+[[term]]
+term = "grammar / state machine (constrained decoding)"
+owner = "constrained-decoding"
+line = "A grammar lists which texts are allowed; its state machine tracks progress and says which characters may come next."
+
+[[term]]
+term = "context engineering"
+owner = "agent-memory"
+line = "Choosing what fills the context window on each call: instructions, tool results, retrieved notes, recent turns."
+
+[[term]]
+term = "agent memory / long-term memory"
+owner = "agent-memory"
+line = "Text the app stores outside the window and puts back in when useful. The weights never change."
+
+[[term]]
+term = "gradient clipping (clip by norm / clip by value)"
+owner = "gradient-clipping"
+line = "Cap the step: shrink all gradients by one factor when their combined length is over a limit. By value clamps each number alone."
+
+[[term]]
+term = "global norm"
+owner = "gradient-clipping"
+line = "The length of every gradient in the model taken as one long vector, not one length per tensor."
+
+[[term]]
+term = "batch norm (BatchNorm)"
+owner = "batch-norm"
+line = "Normalize each feature over the examples in the batch. LayerNorm instead normalizes each example over its own features."
+
+[[term]]
+term = "running statistics"
+owner = "batch-norm"
+line = "Batch norm's averages of each batch's mean and spread, saved in training and used at evaluation instead of the batch's own."
+
+[[term]]
+term = "loss spike"
+owner = "loss-spikes"
+line = "A sudden jump in the training loss, often falling back. Divergence is when it never comes back."
+
+[[term]]
+term = "z-loss"
+owner = "loss-spikes"
+line = "A tiny extra loss that keeps the output logits from drifting large. Z is the total softmax divides by."
+
+[[term]]
+term = "bias vs variance"
+owner = "bias-variance"
+line = "Bias: a model too simple misses the same way every time. Variance: a model too flexible swings with each training set."
+
+[[term]]
+term = "cross-validation"
+owner = "bias-variance"
+line = "Split the data into k parts; each takes a turn as the test set for a model trained on the rest. Average the scores."
+
+[[term]]
+term = "interpolation threshold"
+owner = "double-descent"
+line = "The size at which a model can just fit every training point. Test error peaks there, then falls again."
+
+[[term]]
+term = "grokking"
+owner = "grokking"
+line = "Generalizing long after memorizing: training accuracy is perfect early, validation jumps much later. Weight decay helps."
+
+[[term]]
+term = "InfoNCE / in-batch negatives"
+owner = "contrastive-learning"
+line = "A softmax over similarities where the true partner must win; the batch's other examples serve as free wrong answers (negatives)."
+
+[[term]]
+term = "positive / negative (pair)"
+owner = "contrastive-learning"
+line = "The partner an anchor should match, and the stand-ins it must beat. Nothing to do with a number's sign."
+
+[[term]]
+term = "action tokens"
+owner = "vla"
+line = "Robot action numbers written as tokens: each number's range is cut into bins (256 in RT-2) and the bin index is written."
+
+[[term]]
+term = "action chunk"
+owner = "vla"
+line = "Several future robot steps predicted in one go (50 in π0), for smoother motion than one step per call."
+
+[[term]]
+term = "critical batch size"
+owner = "critical-batch-size"
+line = "The batch size past which doubling the batch barely cuts the training steps; below it, doubling nearly halves them."
+
+[[term]]
+term = "gradient noise scale"
+owner = "critical-batch-size"
+line = "How much single examples' gradients disagree, over the average gradient's size squared. It estimates the critical batch size, and grows as the loss falls."
+
+[[term]]
+term = "μP (maximal update parametrization)"
+owner = "mup"
+line = "Rules that scale each layer's starting size and learning rate with width, so a small model's tuned settings fit a big one."
+
+[[term]]
+term = "μTransfer"
+owner = "mup"
+line = "Tune settings on a small proxy model, then copy them unchanged to the big one. It works under μP, not in the usual setup."
+
+[[term]]
+term = "generation-verification gap"
+owner = "generation-verification-gap"
+line = "How much better a model checks answers than it produces them; self-improvement needs this gap."
+
+[[term]]
+term = "synthetic data"
+owner = "synthetic-data"
+line = "Training data written by a model rather than people; useful when filtered or verified."
+
+[[term]]
+term = "model collapse"
+owner = "synthetic-data"
+line = "Models trained round after round on models' unfiltered output lose the rare cases first, then quality."
+
+[[term]]
+term = "goal misgeneralization"
+owner = "alignment-problem"
+line = "The model's skills carry over to new situations, but the goal it learned isn't the one intended."
+
+[[term]]
+term = "inner vs outer alignment"
+owner = "alignment-problem"
+line = "Outer: does the written objective capture what we meant? Inner: did training instill that objective, or a look-alike?"
+
+[[term]]
+term = "differential privacy"
+owner = "differential-privacy"
+line = "A promise that the output barely changes whether or not any one person's data was used."
+
+[[term]]
+term = "privacy budget (ε)"
+owner = "differential-privacy"
+line = "How much one person's data may change the output over a whole training run; smaller is more private."
+
+[[term]]
+term = "watermark (text)"
+owner = "watermarking"
+line = "A statistical pattern hidden in a model's token choices, detectable later with a secret key."
+
+[[term]]
+term = "green list"
+owner = "watermarking"
+line = "The tokens a watermark favours at one step, chosen by hashing the previous token with a key."
+
+[[term]]
+term = "Software 2.0"
+owner = "software-2"
+line = "Karpathy's 2017 name for programs whose behaviour is a network's weights, found by optimization against examples."
+
+[[term]]
+term = "Software 1.0"
+owner = "software-2"
+line = "Ordinary code: explicit instructions a person writes line by line."
+
+[[term]]
+term = "stochastic parrot"
+owner = "stochastic-parrots"
+line = "Bender et al.'s 2021 term: a model stitching together word forms by probability, without reference to meaning."
+
+[[term]]
+term = "bigram model"
+owner = "stochastic-parrots"
+line = "Predicts the next word from the last word alone, using counts of which word followed which."
+
+[[term]]
+term = "Moravec's paradox"
+owner = "moravec-paradox"
+line = "What is hard for people (chess, calculus) came early to computers; what toddlers do easily (seeing, moving) stayed hard."
+
+# ── 2026-10-03: evals batch ──
+
+[[term]]
+term = "BLEU / ROUGE"
+owner = "text-metrics"
+line = "Word-overlap scores against a reference answer: BLEU checks how much of the answer matches (precision), ROUGE how much of the reference it covers (recall)."
+
+[[term]]
+term = "LLM-as-judge / position bias"
+owner = "llm-as-judge"
+line = "A strong model grading answers. It tends to favour whichever answer it sees first, so ask in both orders and keep only verdicts that agree."
+
+[[term]]
+term = "Elo rating"
+owner = "arena-ratings"
+line = "A chess-style rating from head-to-head games; a 400-point gap means 10-to-1 odds. Elo is a person's name, not an acronym."
+
+[[term]]
+term = "style control"
+owner = "arena-ratings"
+line = "Separating how a reply looks (length, headers, bold, lists) from its substance when turning arena votes into ratings."
+
+[[term]]
+term = "bootstrap"
+owner = "eval-statistics"
+line = "Resample your own test questions with replacement many times; the spread of the resampled scores is the error bar."
+
+[[term]]
+term = "multiple comparisons"
+owner = "eval-statistics"
+line = "Test many variants and one looks best by luck: 20 equally good ones at a 5% bar give a false winner 64% of the time."
+
+[[term]]
+term = "Google-proof"
+owner = "benchmark-landscape"
+line = "GPQA's questions: skilled non-experts searching the web for 30+ minutes still score only 34%."
+
+[[term]]
+term = "agent eval"
+owner = "agent-evals"
+line = "A test that gives an agent a whole task in an environment and grades the end state, not its reply."
+
+[[term]]
+term = "pass^k"
+owner = "agent-evals"
+line = "The chance all k tries of a task succeed: p^k at per-try success p. τ-bench's reliability metric."
+
+[[term]]
+term = "capability eval / dangerous-capability eval"
+owner = "capability-evals"
+line = "A test of whether a model can do something risky, scored under the strongest elicitation available."
+
+[[term]]
+term = "elicitation"
+owner = "capability-evals"
+line = "Drawing out a model's full ability with better prompts, tools and tries; any eval score is a lower bound."
+
+[[term]]
+term = "golden set"
+owner = "eval-sets"
+line = "Your own trusted test cases, each with a known right outcome, rerun on every change."
+
+[[term]]
+term = "Cohen's kappa (κ)"
+owner = "eval-sets"
+line = "Agreement between two graders beyond chance: (agreement − chance) ÷ (1 − chance); 0 is chance, 1 perfect."
+
+[[term]]
+term = "nDCG"
+owner = "rag-evals"
+line = "Normalized discounted cumulative gain: graded relevance divided by log₂(rank + 1), summed, over the best order's sum."
+
+[[term]]
+term = "mean reciprocal rank (MRR)"
+owner = "rag-evals"
+line = "1 ÷ the rank of the first relevant result, averaged over test questions."
+
+[[term]]
+term = "A/B test"
+owner = "online-evals"
+line = "Live users split at random between the current version (A) and a new one (B), compared on one primary metric."
+
+[[term]]
+term = "guardrail metric"
+owner = "online-evals"
+line = "A metric an experiment must not make worse, such as latency, cost or complaints."
+
+# ── 2026-10-04: batch 4 ──
+
+[[term]]
+term = "linear representation hypothesis"
+owner = "linear-representations"
+line = "The idea that a model stores a high-level concept as one direction: read it with a dot product, change it by adding."
+
+[[term]]
+term = "difference of means"
+owner = "linear-representations"
+line = "One group's average activation minus another's: the simplest way to find a concept's direction."
+
+[[term]]
+term = "path patching"
+owner = "path-patching"
+line = "Letting a clean activation reach only one later part, so you measure one route, not everything downstream."
+
+[[term]]
+term = "attribution patching"
+owner = "path-patching"
+line = "Estimating every patch at once: each activation's clean-minus-corrupted change times the metric's gradient, from one backward pass."
+
+[[term]]
+term = "transcoder"
+owner = "attribution-graphs"
+line = "A sparse stand-in for an MLP block: input to sparse readable features to output, trained to match the MLP's output."
+
+[[term]]
+term = "error node"
+owner = "attribution-graphs"
+line = "In an attribution graph, what the transcoder stand-in gets wrong, kept so the pushes still add up."
+
+[[term]]
+term = "steering vector"
+owner = "steering-vectors"
+line = "A direction, such as Love minus Hate, added to activations while the model writes, to push its behaviour."
+
+[[term]]
+term = "scalable oversight"
+owner = "scalable-oversight"
+line = "Ways for a weaker judge, like a person, to supervise answers it can't check alone: debate, amplification, AI critiques."
+
+[[term]]
+term = "debate (AI safety)"
+owner = "scalable-oversight"
+line = "Two models argue opposite answers and a judge picks; the bet is that lying is harder than refuting a lie."
+
+[[term]]
+term = "weak-to-strong generalization"
+owner = "weak-to-strong"
+line = "A strong model fine-tuned on a weaker model's flawed labels beating its teacher: a stand-in for humans supervising superhuman models."
+
+[[term]]
+term = "performance gap recovered"
+owner = "weak-to-strong"
+line = "The share of the gap between a weak teacher and the student's true-label ceiling that weak-to-strong training closes: 0 to 1."
+
+[[term]]
+term = "eigenvector / eigenvalue"
+owner = "hessian-eigenvalues"
+line = "A direction a matrix only stretches, never turns; the eigenvalue is how much it stretches."
+
+[[term]]
+term = "Hessian / edge of stability"
+owner = "hessian-eigenvalues"
+line = "The grid of the loss's second derivatives; its top eigenvalue is the sharpest curvature. Training tends to sit where that equals 2 ÷ lr."
+
+[[term]]
+term = "sharp / flat minimum"
+owner = "loss-landscapes"
+line = "A narrow or a wide valley floor in the loss. Nudge the weights and a sharp one's loss shoots up; a flat one barely moves."
+
+[[term]]
+term = "SAM (sharpness-aware minimization)"
+owner = "loss-landscapes"
+line = "Training on the worst loss within a small radius of the weights, which steers toward flat minima."
+
+[[term]]
+term = "catastrophic forgetting"
+owner = "catastrophic-forgetting"
+line = "Training on a new task erases skill on an old one, because both use the same weights."
+
+[[term]]
+term = "replay / EWC"
+owner = "catastrophic-forgetting"
+line = "Two fixes for forgetting: mix old data back in, or pull each weight toward its old value, harder where the old task needs it."
+
+[[term]]
+term = "unstructured / structured / 2:4 sparsity"
+owner = "pruning"
+line = "Scattered zeros (rarely faster), whole heads or layers removed (faster), or at most 2 nonzero in every 4 (fast on A100 and later)."
+
+[[term]]
+term = "Wanda"
+owner = "pruning"
+line = "Pruning by |weight| × the size of its input over a small batch, compared within each output row, with no retraining."
+
+[[term]]
+term = "byte fallback"
+owner = "tokenizer-design"
+line = "A character missing from the vocabulary is written as its UTF-8 bytes, like <0xC3>, so no text is ever unknown."
+
+[[term]]
+term = "SentencePiece"
+owner = "tokenizer-design"
+line = "A tokenizer library, not a method: it trains BPE or unigram on raw text, writing spaces as ▁."
+
+[[term]]
+term = "glitch token"
+owner = "tokenization-quirks"
+line = "A vocabulary entry that (almost) never appeared in the model's training text, so its embedding barely trained."
+
+[[term]]
+term = "language tax"
+owner = "tokenization-quirks"
+line = "Informal: the same meaning costs more tokens in some languages than in English, up to 15 times."
+
+[[term]]
+term = "NoPE layer"
+owner = "position-mixing"
+line = "An attention layer with no positional encoding; only the causal mask hints at word order."
+
+[[term]]
+term = "chunked attention"
+owner = "position-mixing"
+line = "Each token attends only inside its fixed block (Llama 4: 8,192 tokens). A sliding window instead moves with the token."
+
+[[term]]
+term = "Matryoshka embedding"
+owner = "matryoshka-embeddings"
+line = "An embedding trained so its first numbers work alone: cut it short, then rescale to length 1."
+
+[[term]]
+term = "adaptive retrieval"
+owner = "matryoshka-embeddings"
+line = "Shortlist documents with short vectors, then rerank only the shortlist with full ones."
+
+[[term]]
+term = "perceptron / linearly separable"
+owner = "perceptron"
+line = "A perceptron is one linear unit with a yes/no output that learns only from mistakes. Linearly separable: one straight line splits the classes."
+
+[[term]]
+term = "odds / log-odds"
+owner = "logistic-regression"
+line = "Odds = p / (1 − p): 0.75 is 3 to 1. Log-odds is its log, the number logistic regression's line outputs."
+
+[[term]]
+term = "boosting / stump"
+owner = "gradient-boosted-trees"
+line = "Boosting adds weak models one after another, each fixing what the sum still gets wrong. A stump is a tree with one split."
+
+[[term]]
+term = "residual (error)"
+owner = "gradient-boosted-trees"
+line = "What a model still gets wrong: true value minus prediction. Not the residual connection."
+
+[[term]]
+term = "centroid / inertia"
+owner = "k-means"
+line = "A centroid is the mean position of a cluster's points. Inertia is the sum of squared distances from points to their centroids."
+
+[[term]]
+term = "principal component"
+owner = "pca"
+line = "A new axis mixing all the original features, chosen to carry the most spread; not one of the original features."
+
+[[term]]
+term = "variance explained"
+owner = "pca"
+line = "A component's share of the data's total squared spread: its σ² divided by the sum of all σ²."
+
+[[term]]
+term = "curse of dimensionality"
+owner = "curse-of-dimensionality"
+line = "In many dimensions volume sits at the edges, random directions are near right angles, and all points look equally far."
+
+[[term]]
+term = "prior / posterior / likelihood"
+owner = "bayesian-thinking"
+line = "Prior: belief before the evidence. Posterior: belief after. Likelihood: the evidence's chance under a hypothesis, not the hypothesis's chance."
+
+[[term]]
+term = "credible interval"
+owner = "bayesian-thinking"
+line = "A range the value lies in with, say, 90% probability, given the prior and the data."
+
+[[term]]
+term = "unified memory"
+owner = "unified-memory"
+line = "One memory pool shared by a chip's CPU, GPU and Neural Engine, so nothing is copied between them."
+
+[[term]]
+term = "Neural Engine"
+owner = "unified-memory"
+line = "Apple's low-power accelerator for low-precision matrix math, reached through Core ML; separate from the GPU."
+
+[[term]]
+term = "lazy evaluation"
+owner = "mlx"
+line = "Recording operations and computing them only when a value is needed, as MLX does at mx.eval."
+
+[[term]]
+term = "LPU (language processing unit)"
+owner = "inference-chips"
+line = "Groq's inference chip: weights in on-chip SRAM, every step scheduled ahead of time by the compiler."
+
+[[term]]
+term = "wafer-scale engine"
+owner = "inference-chips"
+line = "Cerebras's chip: a whole silicon wafer used as one chip, with 44 GB of on-chip SRAM."
+
+[[term]]
+term = "assertion (prompt test)"
+owner = "prompt-test-suites"
+line = "One check on a model's output in a test case: code like contains, regex or is-json, or a model grader like llm-rubric."
+
+[[term]]
+term = "provider (promptfoo)"
+owner = "prompt-test-suites"
+line = "promptfoo's word for a model and the service running it, such as ollama:chat:llama3.2; a config runs every prompt on every provider."
+
+[[term]]
+term = "pre-filter / post-filter"
+owner = "vector-databases"
+line = "Applying a WHERE condition before the vector search, or after it on the index's candidates; post-filtering can return fewer rows than asked."
+
+[[term]]
+term = "iterative index scan"
+owner = "vector-databases"
+line = "pgvector 0.8+: when a filter leaves too few rows, keep scanning more of the HNSW or IVFFlat index until LIMIT is met."

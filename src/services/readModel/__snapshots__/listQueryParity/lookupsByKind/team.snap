@@ -1,0 +1,25 @@
+{
+  byIds: [
+    'team/team_archived | Old team | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | team/team_archived.toml | team/team_archived.md',
+    'team/team_blank | team_blank | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | team/team_blank.toml | team/team_blank.md',
+    'team/team_core | Core team | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | team/team_core.toml | team/team_core.md',
+    'team/team_sub | Sub squad\n' +
+      'second line | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | team/team_sub.toml | team/team_sub.md'
+  ],
+  candidates: [
+    { id: 'team_blank', title: 'team_blank' },
+    { id: 'team_sub', title: 'Sub squad\nsecond line' },
+    { id: 'team_core', title: 'Core team' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [ 'team_core' ] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

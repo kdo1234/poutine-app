@@ -1,0 +1,189 @@
+{
+  bodyBacklinks: true,
+  bodyField: 'body',
+  displayField: 'title',
+  fields: [
+    {
+      idPrefix: 'report',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'title',
+      label: 'Title',
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 10,
+        panelLabel: 'Report title',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: '',
+      key: 'body',
+      label: 'Body',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 20, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'routine',
+      key: 'routineId',
+      label: 'Routine',
+      references: 'routine',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 30,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'generatedAt',
+      label: 'Generated',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 40,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: 'ok',
+      enumValues: [ 'ok', 'error', 'skipped', 'needs-approval' ],
+      key: 'status',
+      label: 'Status',
+      required: true,
+      type: 'enum',
+      ui: {
+        control: 'select',
+        icon: 'status',
+        lineMode: '<undefined>',
+        order: 50,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      enumValues: [ 'scheduled', 'catch-up', 'test', 'chat', 'phone-request' ],
+      key: 'trigger',
+      label: 'Trigger',
+      type: 'enum',
+      ui: { control: 'select', lineMode: '<undefined>', order: 60, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'occurrence',
+      label: 'Slot',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 70,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'approvalNote',
+      label: 'Approvals',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 80, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'model',
+      label: 'Model',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 90, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'durationMs',
+      label: 'Duration',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 100, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'reads',
+      label: 'Reads',
+      type: 'string[]',
+      ui: {
+        control: 'tag-list',
+        lineMode: '<undefined>',
+        order: 110,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    }
+  ],
+  fileExtension: 'md',
+  format: 'poutine.report.v1',
+  kind: 'report',
+  markdownDocument: true,
+  tableName: 'reports',
+  vaultDirectory: 'report'
+}

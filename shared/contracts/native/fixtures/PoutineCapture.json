@@ -1,0 +1,206 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineCapture.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineCapture",
+  "methods": {
+    "captureText": {
+      "request": [
+        {
+          "text": "text-sample",
+          "target": "task",
+          "projectId": "projectId-sample"
+        }
+      ],
+      "response": [
+        {
+          "id": "id-sample",
+          "taskId": "taskId-sample"
+        }
+      ]
+    },
+    "startRecording": {
+      "request": [
+        {
+          "target": "task"
+        }
+      ],
+      "response": [
+        {
+          "id": "id-sample"
+        }
+      ]
+    },
+    "stopRecording": {
+      "response": [
+        {
+          "id": "id-sample"
+        }
+      ]
+    },
+    "cancelRecording": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getRecordingState": {
+      "response": [
+        {
+          "state": "idle",
+          "id": "id-sample",
+          "elapsed": 1.5,
+          "level": 1.5,
+          "message": "message-sample"
+        }
+      ]
+    },
+    "listCaptures": {
+      "response": [
+        {
+          "captures": [
+            {
+              "id": "id-sample",
+              "createdAt": 1.5,
+              "source": "source-sample",
+              "target": "task",
+              "state": "recording",
+              "title": "title-sample",
+              "text": "text-sample",
+              "url": "url-sample",
+              "hasAudio": true,
+              "attachmentCount": 2,
+              "attempts": 2,
+              "lastError": "lastError-sample",
+              "lastErrorCode": "lastErrorCode-sample",
+              "notice": "notice-sample",
+              "objectId": "objectId-sample",
+              "vaultRoot": "vaultRoot-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "processCaptures": {
+      "response": [
+        {
+          "saved": [
+            "saved-sample"
+          ],
+          "failed": 2,
+          "waitingForUnlock": true,
+          "waitingForVault": true
+        }
+      ]
+    },
+    "makeNote": {
+      "request": [
+        {
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "discardCapture": {
+      "request": [
+        {
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getCaptureSettings": {
+      "response": [
+        {
+          "captureVaultRoot": "captureVaultRoot-sample",
+          "lastUsedVaultRoot": "lastUsedVaultRoot-sample",
+          "resolvedVaultRoot": "resolvedVaultRoot-sample",
+          "vaults": [
+            {
+              "root": "root-sample",
+              "name": "name-sample",
+              "currentUserId": "currentUserId-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "setCaptureSettings": {
+      "request": [
+        {
+          "captureVaultRoot": "captureVaultRoot-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "setCaptureContext": {
+      "request": [
+        {
+          "vaults": [
+            {
+              "root": "root-sample",
+              "name": "name-sample",
+              "currentUserId": "currentUserId-sample"
+            }
+          ],
+          "lastUsedVaultRoot": "lastUsedVaultRoot-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "takeDeepLinks": {
+      "response": [
+        {
+          "links": [
+            {
+              "url": "url-sample",
+              "path": "path-sample",
+              "query": "query-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "setOpenVault": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "recordingState": [
+      {
+        "state": "idle",
+        "id": "id-sample",
+        "elapsed": 1.5,
+        "level": 1.5,
+        "message": "message-sample"
+      }
+    ],
+    "capturesChanged": [
+      {}
+    ]
+  }
+}

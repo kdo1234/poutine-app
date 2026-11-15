@@ -1,0 +1,35 @@
+import Foundation
+import Testing
+@testable import PoutineFileProtection
+
+@Suite struct VaultFileAccessTests {
+  private func temporaryDirectory() throws -> URL {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("vault-file-access-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    return root
+  }
+
+  @Test func replaceRoundTripsAndANestedCoordinateDoesNotDeadlock() throws {
+    let root = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let url = root.appendingPathComponent("note.txt")
+    try VaultFileAccess.replace(Data("one".utf8), at: url)
+    #expect(try Data(contentsOf: url) == Data("one".utf8))
+    try VaultFileAccess.coordinateWriting(at: url) { outer in
+      try VaultFileAccess.replace("two", at: outer)
+    }
+    #expect(try String(contentsOf: url, encoding: .utf8) == "two")
+  }
+
+  @Test func createFileWritesBytesAndAMissingParentFailsTheReplace() throws {
+    let root = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let created = root.appendingPathComponent("made.txt")
+    #expect(VaultFileAccess.createFile(atPath: created.path, contents: Data("x".utf8)))
+    #expect(try Data(contentsOf: created) == Data("x".utf8))
+    let missing = root.appendingPathComponent("nope").appendingPathComponent("file.txt")
+    #expect(throws: (any Error).self) {
+      try VaultFileAccess.replace(Data("z".utf8), at: missing)
+    }
+  }
+}

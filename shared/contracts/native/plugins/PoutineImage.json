@@ -1,0 +1,48 @@
+{
+  "plugin": "PoutineImage",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineImagePlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "unreadable": "The file is there but cannot be read.",
+    "camera-unavailable": "There is no camera to capture with (the Simulator, or the camera is not available to the app).",
+    "permission-camera": "Camera access is denied."
+  },
+  "types": {
+    "ImageFile": { "path": "string", "byteCount": "number", "width": "number", "height": "number" },
+    "OcrBox": { "x": "number", "y": "number", "w": "number", "h": "number" },
+    "OcrBlock": { "text": "string", "box": "OcrBox", "confidence": "number" },
+    "CapturedPageFile": { "data": "string", "width": "integer", "height": "integer" }
+  },
+  "methods": {
+    "compress": { "doc": "Every call names its vault with root: the primary or a vault this web view mounted (SEC-1).", "request": { "path": "string", "root": "string", "quality?": "number", "maxWidth?": "number", "maxHeight?": "number" }, "response": "ImageFile" },
+    "thumbnail": { "request": { "path": "string", "root": "string", "maxDimension?": "number" }, "response": "ImageFile" },
+    "getMetadata": { "request": { "path": "string", "root": "string" }, "response": { "width": "number", "height": "number", "byteCount": "number" } },
+    "recognizePage": {
+      "doc": "Reads one page image with Apple Vision (shared PoutineTextRecognition, the same recognizer as the paper editors and the Mac speech helper): data is the image bytes in base64; text is the recognized lines (empty when the page has none); markdown keeps paragraphs, lists and tables where Vision saw them (iOS 26); blocks are the positioned lines, boxes 0..1 with a top-left origin.",
+      "request": { "data": "string" },
+      "response": { "text": "string", "markdown": "string", "blocks": "OcrBlock[]" }
+    },
+    "correctDocument": {
+      "doc": "Finds the page rectangle in a photo and straightens it (VNDetectRectanglesRequest, CIPerspectiveCorrection): data is the image bytes in base64; the response data is the corrected JPEG in base64 (D4), absent when no page rectangle was found.",
+      "request": { "data": "string" },
+      "response": { "data?": "string" }
+    },
+    "capturePages": {
+      "doc": "Captures page images with the camera. document presents VNDocumentCameraViewController and returns every scanned page; photo presents the camera for one page. Pages are JPEG 0.85, longest edge at most 4096, orientation baked, no metadata (PageImageEncoder, D4); data is base64. cancelled is true when the person closed the camera without a page. Asks for camera permission first. Rejects with camera-unavailable when there is no camera and with permission-camera when access is denied.",
+      "request": { "mode": "'document' | 'photo'" },
+      "response": { "pages?": "CapturedPageFile[]", "cancelled?": "boolean" }
+    },
+    "fetchRemote": {
+      "doc": "Downloads a note's remote image when it is inserted (SEC-2: the rules of src/domain/remoteImageFetch.ts, URL cases in shared/contracts/remote-image/url-policy.json). data is the body in base64; the web view re-encodes and caches it.",
+      "request": { "url": "string" },
+      "response": {
+        "ok": "boolean",
+        "data?": "string",
+        "mimeType?": "'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp' | 'image/avif' | 'image/heic'",
+        "reason?": "'invalid-url' | 'not-https' | 'credentials' | 'private-host' | 'too-many-redirects' | 'http-error' | 'not-image' | 'too-large' | 'timeout' | 'network'",
+        "status?": "number"
+      }
+    }
+  }
+}

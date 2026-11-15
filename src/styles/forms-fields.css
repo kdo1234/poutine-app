@@ -1,0 +1,934 @@
+.object-full-height-editor > .schema-field.schema-field-full {
+  min-height: 0;
+}
+
+.object-full-height-editor > .schema-field.schema-field-full,
+.object-full-height-editor > .schema-field.schema-field-full > .markdown-body-editor,
+.object-full-height-editor > .markdown-linked-layout,
+.markdown-linked-layout > .schema-field.schema-field-full,
+.markdown-linked-layout > .schema-field.schema-field-full > .markdown-body-editor {
+  height: 100%;
+}
+
+.markdown-editor-fallback-control {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.markdown-editor-fallback {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  resize: none;
+}
+
+.markdown-linked-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: 0;
+  min-width: 0;
+}
+
+.markdown-linked-layout[data-linked-visible="true"] {
+  grid-template-columns: minmax(0, 1fr) minmax(154px, 220px);
+}
+
+.markdown-linked-layout > .schema-field.schema-field-full {
+  min-height: 0;
+}
+
+.markdown-linked-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-0-5) var(--space-0-5) var(--space-3);
+}
+
+.markdown-linked-rail .linked-objects-summary {
+  margin: 0;
+}
+
+.app-shell[data-device-class="iphone"] .markdown-linked-layout,
+.app-shell[data-device-class="iphone"] .markdown-linked-layout[data-linked-visible="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell[data-device-class="iphone"] .markdown-linked-rail {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 0 0 var(--space-3);
+}
+
+.app-shell[data-device-class="iphone"] .markdown-linked-rail .aligned-linked-objects {
+  display: contents;
+}
+
+.app-shell[data-device-class="iphone"] .markdown-linked-rail .aligned-linked-object-group {
+  display: contents;
+}
+
+.object-form :is(label, .schema-field) {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--type-color-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.object-form .schema-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  width: fit-content;
+  min-height: 34px;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  cursor: pointer;
+}
+
+.object-form .schema-checkbox input {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--icon-action-size);
+  min-width: var(--icon-action-size);
+  height: var(--icon-action-size);
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--field-border);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.object-form .schema-checkbox input:checked,
+.icon-checkbox-field input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.icon-checkbox-field input[type="checkbox"]:checked {
+  background: var(--urgent);
+  border-color: var(--urgent);
+}
+
+/* data-checked attribute mirrors React checked state for synchronous styling on iOS WKWebView */
+.icon-checkbox-field .icon-checkbox-control[data-checked] input[type="checkbox"] {
+  background: var(--urgent) !important;
+  border-color: var(--urgent) !important;
+}
+
+.object-form .schema-checkbox input:checked::after {
+  width: 6px;
+  height: 11px;
+  border: solid var(--panel);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.object-form :is(input, textarea, select) {
+  width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--space-2) var(--space-2-5);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+}
+
+.object-suggestion-title-field input,
+.object-suggestion-date-field input {
+  min-height: var(--button-text-min-height);
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-tight);
+}
+
+.object-form select {
+  appearance: none;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  padding-inline-end: 34px;
+}
+
+.object-form :is(input, textarea)::placeholder,
+.object-suggestion-title-field input::placeholder,
+.search-input input::placeholder,
+.composer textarea::placeholder,
+.composer input::placeholder,
+.array-reference-chip-input input::placeholder {
+  color: var(--field-placeholder);
+  font-weight: var(--type-body-weight);
+  opacity: 1;
+}
+
+.object-form textarea {
+  resize: vertical;
+}
+
+.object-form textarea:not(.multiline-textarea) {
+  min-height: 112px;
+}
+
+.object-form .multiline-textarea {
+  min-height: 0;
+  height: auto;
+  line-height: var(--type-line-prose);
+  resize: vertical;
+}
+
+.field-dictation-button-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: var(--type-line-single);
+  pointer-events: none;
+}
+
+.field-dictation-button.field-inline-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.field-dictation-button-icon svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.textarea-expand-button {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: var(--space-1-5);
+  z-index: 2;
+}
+
+.dictatable-control .textarea-expand-button {
+  inset-inline-end: calc(var(--button-inline-size) + var(--space-3));
+}
+
+.form-field-grid {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap) 14px;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form-field-grid > * {
+  flex: 0 0 max-content;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.schema-control-stack {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.schema-icon-control {
+  position: relative;
+  min-width: 0;
+}
+
+.schema-control-icon {
+  position: absolute;
+  inset-inline-start: var(--field-padding-inline);
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-inline-size);
+  height: auto;
+  color: var(--type-color-field);
+  line-height: var(--type-line-single);
+  pointer-events: none;
+}
+
+.schema-control-icon > svg,
+.schema-control-icon > :is(.schema-letter-square-icon, .schema-number-square-icon, .schema-calendar-badge-icon) {
+  display: block;
+}
+
+.schema-control-icon > svg {
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.schema-icon-control:has(:is(input, select)[data-empty="true"]) .schema-control-icon,
+.schema-icon-control:has(input:placeholder-shown) .schema-control-icon {
+  color: var(--field-placeholder);
+}
+
+.schema-letter-square-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-size: var(--type-badge-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-single);
+  text-transform: uppercase;
+}
+
+.schema-number-square-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-size: var(--type-badge-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-single);
+}
+
+.schema-flag-icon {
+  display: block;
+}
+
+.schema-calendar-badge-icon {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
+.schema-calendar-badge-icon svg:first-child {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.schema-calendar-badge-icon svg:last-child {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -4px;
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+  fill: var(--panel);
+}
+
+.multiline-textarea-control .schema-control-icon {
+  top: 18px;
+  bottom: auto;
+  height: var(--icon-inline-size);
+  transform: none;
+}
+
+/* Placed by .hover-action-inline (hover-actions.css): at the end of its field, before the mic. */
+.reference-open-button svg {
+  pointer-events: none;
+}
+
+/* A field with an end action keeps its usual inset after the action, not after the text. (Touch
+   hides the mic with display: none, so it keeps the normal inset there.) */
+.app-shell[data-device-class="windows"] .text-input-control:has(> .hover-action-inline),
+.app-shell[data-device-class="mac"] .text-input-control:has(> .hover-action-inline) {
+  padding-inline-end: var(--space-0-5);
+}
+
+@media (hover: hover) {
+  .icon-checkbox-field input[type="checkbox"]:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--button-hover);
+  }
+}
+
+.schema-reference-display {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--button-text-min-height);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-weight: var(--type-body-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.schema-reference-display svg {
+  flex: 0 0 auto;
+  color: var(--field-icon);
+}
+
+.schema-reference-display span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .schema-reference-display:hover:not(:disabled) {
+    color: var(--accent);
+  }
+}
+
+.source-chat-reference-control {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--density-input-height);
+  padding: 0 var(--field-padding-inline) 0 calc(var(--field-padding-inline) + var(--icon-inline-size) + var(--space-2));
+  border-color: var(--field-border);
+  background: var(--field-bg);
+  color: var(--type-color-field);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  /* Browser control alignment: keep optional native date controls vertically centered. */
+  line-height: normal;
+  text-align: start;
+  cursor: pointer;
+}
+
+.source-chat-reference-control:focus-visible {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+@media (hover: hover) {
+  .source-chat-reference-control:hover:not(:disabled) {
+    border-color: var(--field-border-focus);
+    background: var(--field-bg-focus);
+    box-shadow: var(--field-focus-ring);
+  }
+}
+
+.source-chat-reference-title {
+  display: block;
+  min-width: 0;
+  max-width: 20ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-breadcrumb-field {
+  min-width: min(100%, 280px);
+}
+
+.project-breadcrumb-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--density-input-height);
+  padding: var(--field-padding-block) var(--field-padding-inline);
+  padding-inline-start: calc(var(--field-padding-inline) + var(--icon-inline-size) + var(--space-2));
+  max-width: 100%;
+  color: var(--type-color-field);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+}
+
+.project-breadcrumb-control:focus-within {
+  border-color: var(--field-border);
+  background: var(--field-bg);
+  box-shadow: none;
+}
+
+.project-breadcrumb-control:has(.project-breadcrumb-change:focus-visible) {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+}
+
+.project-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--space-0-5);
+  overflow: visible;
+}
+
+.project-breadcrumb-segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.project-breadcrumb-separator {
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+  color: var(--type-color-subtle);
+  flex: 0 0 auto;
+}
+
+.project-breadcrumb-part {
+  min-width: 0;
+  min-height: var(--touch-target-min);
+  height: auto;
+  padding: 0 var(--space-0-5);
+  color: var(--type-color-field);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Project line's "Open project" button keeps the hit-target minimum at any panel width (a task
+   opened in a narrow group included); on iPad and iPhone it takes the full 44 pt touch target. The
+   line stays a single row, so the field keeps its height. */
+.app-shell[data-device-class="ipad"] .project-breadcrumb-part,
+.app-shell[data-device-class="iphone"] .project-breadcrumb-part {
+  min-height: var(--density-touch-target);
+}
+
+.project-breadcrumb-part.is-current {
+  font-weight: var(--type-control-weight);
+}
+
+.project-breadcrumb-ellipsis {
+  color: var(--type-color-secondary);
+  padding-inline: var(--space-0-5);
+}
+
+.project-breadcrumb-change {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+
+.chat-message-reference-link.schema-reference-display {
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--type-color-primary);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .chat-message-reference-link.schema-reference-display:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+}
+
+/* A field is as wide as its content only up to the grid's width: a long placeholder or value
+   (a task's Recurrence, a schedule's device name, an unmatched Project typed into a paper in
+   a narrow group) otherwise ran off the screen edge on iPhone, and under the panel's More
+   actions button on Mac/iPad (random UI walk, desktop seed 8). */
+.form-field-grid .schema-field {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  gap: var(--space-1-5);
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  align-items: start;
+}
+
+.form-field-grid > .array-reference-field {
+  display: inline-grid;
+  flex: 1 1 18ch;
+  min-width: min(18ch, 100%);
+  width: auto;
+  max-width: 100%;
+}
+
+.schema-select-control,
+.object-form .schema-field:has(textarea),
+.object-form .schema-field:has(textarea),
+.form-field-grid > .array-reference-field .array-reference-chip-input,
+.object-form .schema-field:not(:has(textarea)):not(:has(.array-reference-chip-input)) {
+  width: max-content;
+  max-width: 100%;
+}
+
+.form-field-grid > .array-reference-field .array-reference-chip-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.related-list,
+.dock-form-actions {
+  display: grid;
+  gap: var(--dock-list-row-gap, 6px);
+}
+
+/* UI-6: the one owner of the lines between stacked groups (SectionStack); nothing else draws a section's line. */
+.section-stack {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.section-stack > * + * {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--field-border);
+}
+
+.section-group {
+  display: grid;
+  gap: inherit;
+}
+
+.related-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  min-height: var(--button-text-min-height);
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.related-list-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.related-list-header small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.related-list-empty-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.object-suggestion-section {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.object-suggestion-list {
+  display: grid;
+  gap: 0;
+}
+
+.object-suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2-5);
+  align-items: center;
+  padding: var(--space-1-5) 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.object-suggestion-row:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.object-suggestion-title-field {
+  flex: 1 0 100%;
+  width: 100%;
+}
+
+.object-suggestion-controls {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2-5);
+  min-width: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.object-suggestion-controls > .array-reference-field {
+  flex: 0 1 max-content;
+  width: auto;
+  min-width: min(18ch, 100%);
+  max-width: 100%;
+}
+
+.object-suggestion-controls > .array-reference-field .array-reference-editor,
+.object-suggestion-controls > .array-reference-field .array-reference-chip-input {
+  width: max-content;
+  min-width: min(18ch, 100%);
+  max-width: 100%;
+}
+
+.object-suggestion-controls > .array-reference-field .array-reference-chip-input {
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: var(--button-text-min-height);
+  padding-block: var(--space-0-5);
+}
+
+.object-suggestion-controls > .array-reference-field .array-reference-chip-input input {
+  min-height: var(--button-inline-size);
+  padding-block: var(--space-0-5);
+}
+
+.object-suggestion-row .array-reference-chip,
+.object-suggestion-row .person-pill-wrapper {
+  max-width: none;
+}
+
+.object-suggestion-row .array-reference-chip {
+  min-height: var(--icon-action-size);
+  padding-block: 1px;
+}
+
+.object-suggestion-title-field,
+.object-suggestion-date-field,
+.object-suggestion-urgent-field,
+.object-suggestion-yaml {
+  min-width: 0;
+}
+
+.object-suggestion-title-field input,
+.object-suggestion-date-field input {
+  min-width: 0;
+}
+
+.object-suggestion-date-field input[type="date"] {
+  width: 148px;
+  min-width: 0;
+}
+
+.object-suggestion-title-field:focus-within,
+.object-suggestion-date-field:focus-within {
+  border-radius: var(--field-radius);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.object-suggestion-title-field input:focus,
+.object-suggestion-date-field input:focus {
+  border-color: transparent;
+  background: transparent;
+  outline: 0;
+}
+
+.object-suggestion-urgent-field {
+  flex: 0 0 auto;
+  padding-inline-end: var(--space-1-5);
+}
+
+.object-suggestion-command-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--button-text-min-height);
+}
+
+.object-suggestion-yaml {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.object-suggestion-yaml .button-base {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-action-size);
+  min-width: var(--button-action-size);
+  height: var(--button-action-size);
+  min-height: var(--button-action-size);
+  padding: 0;
+  justify-content: center;
+  text-align: center;
+}
+
+.object-suggestion-yaml-popover {
+  position: fixed;
+  z-index: 35;
+  width: max-content;
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px rgb(31 26 20 / 12%);
+}
+
+.object-suggestion-yaml-popover pre {
+  max-height: 240px;
+  margin: 0;
+  overflow: auto;
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+  white-space: pre-wrap;
+}
+
+.object-suggestion-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.object-suggestion-row-actions .button-base {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-action-size);
+  min-width: var(--button-action-size);
+  height: var(--button-action-size);
+  min-height: var(--button-action-size);
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .object-suggestion-row {
+    align-items: flex-start;
+  }
+
+  .object-suggestion-title-field,
+  .object-suggestion-controls > .array-reference-field {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .object-suggestion-controls {
+    padding-inline-start: var(--space-3);
+  }
+}
+
+.object-suggestion-error {
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.dock-list-controls > .button-base,
+.dock-form-actions .button-base,
+.related-list-header-actions > .button-base,
+.object-suggestion-actions .button-base,
+.object-suggestion-yaml .button-base,
+.object-suggestion-row-actions .button-base,
+.transcript-status .button-base,
+.array-reference-entry > .button-base {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.object-suggestion-row-actions .button-base {
+  justify-content: center;
+  text-align: center;
+}
+
+.object-suggestion-yaml .button-base {
+  justify-content: center;
+  text-align: center;
+}
+
+.object-suggestion-yaml .button-base svg,
+.object-suggestion-row-actions .button-base svg {
+  display: block;
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+}
+
+.dock-list-controls > .button-base {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.dock-list-controls > .list-create-button,
+.related-list-header-actions > .list-create-button,
+.dock-list-controls > .dock-list-select-toggle,
+.related-list-header-actions > .dock-list-select-toggle,
+.dock-list-controls > .list-filter-button,
+.related-list-header-actions > .list-filter-button {
+  box-sizing: border-box;
+  flex: 0 0 var(--button-action-size);
+  justify-content: center;
+  width: var(--button-action-size);
+  min-width: var(--button-action-size);
+  max-width: var(--button-action-size);
+  height: var(--button-action-size);
+  min-height: var(--button-action-size);
+  max-height: var(--button-action-size);
+  padding: 0;
+}
+
+.dock-list-controls > .list-create-button :is(svg, .lucide),
+.related-list-header-actions > .list-create-button :is(svg, .lucide),
+.dock-list-controls > .dock-list-select-toggle :is(svg, .lucide),
+.related-list-header-actions > .dock-list-select-toggle :is(svg, .lucide),
+.dock-list-controls > .list-filter-button :is(svg, .lucide),
+.related-list-header-actions > .list-filter-button :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+}
+
+.object-archived-banner {
+  flex: 0 0 100%;
+  font-size: var(--type-meta-size);
+  color: var(--text-secondary, var(--label-secondary));
+}
+
+/* Person panel contact notes (PersonContactFields): directory source badge,
+   lookup status, same-name / shared-email notes. Full-width rows in the
+   field wrap; text only, actions are TextButtons. */
+.person-contact-note {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-secondary, var(--label-secondary));
+}
+
+.person-contact-note.is-error {
+  color: var(--type-color-danger);
+}
+
+.section-divider {
+  height: 1px;
+  margin: var(--space-2) 0;
+  background: var(--divider, var(--border));
+}
+

@@ -1,0 +1,69 @@
+doc = "Device-local sync switches and status."
+
+[[setting]]
+key = "autoLanSyncEnabled"
+store = "app"
+type = "boolean"
+default = true
+native = true
+
+[[setting]]
+key = "lanTransportPrimed"
+store = "app"
+type = "boolean"
+default = false
+
+[[setting]]
+key = "autoLanSyncLastRunByDevice"
+store = "app"
+type = "map"
+mapKey = "device"
+valueType = "timestamp"
+writeMode = "entries"
+
+[[setting]]
+key = "lanPeerLastSeen"
+store = "app"
+type = "map"
+mapKey = "device"
+valueType = "nonEmptyText"
+writeMode = "entries"
+
+[[setting]]
+key = "lanSyncEvents"
+store = "app"
+type = "map"
+mapKey = "logId"
+valueType = "record"
+entryRequires = ["kind"]
+writeMode = "entries"
+
+[[setting]]
+key = "syncStatusByVault"
+store = "app"
+type = "map"
+mapKey = "vault"
+valueType = "record"
+writeMode = "entries"
+
+[[setting]]
+key = "stayAwakeOnPower"
+store = "app"
+type = "boolean"
+default = false
+platforms = ["desktop"]
+
+[[setting]]
+key = "remoteSyncByVault"
+store = "app"
+type = "map"
+mapKey = "vault"
+valueType = "record"
+entryRequires = ["remoteUrl"]
+writeMode = "entries"
+
+[[setting]]
+key = "bluetoothDeviceIdentity"
+store = "app"
+type = "custom"
+parser = "bluetoothDeviceIdentity"

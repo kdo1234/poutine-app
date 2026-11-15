@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/poutine-gate/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src",
+    "spikes/learn-pyodide/kernel-smoke-entry.ts",
+    "spikes/learn-pyodide/learn-runtime-smoke-entry.ts"
+  ],
+  // GH8: the shared scan excludes, scripts/lib/scanExcludes.mjs (principleRatchets.test.ts checks this copy).
+  "exclude": ["**/node_modules/**", "**/.git/**", "**/.claude/**", "**/.codex/**", "**/.venv/**", "**/venv/**", "**/site-packages/**", "**/__pycache__/**", "**/.cache/**", "**/.npm/**", "**/.build/**", "**/.swiftpm/**", "**/DerivedData/**", "**/SourcePackages/**", "**/dist/**", "**/dist-electron/**", "**/out/**", "**/build/**", "**/coverage/**", "**/tmp/**", "**/.stryker-tmp/**", "public/pyodide/**", "ios/App/App/App/public/**", "swift/PoutineGitCore/Sources/Clibgit2/**", "swift/PoutineIndexCore/Sources/CSQLite/**"]
+}

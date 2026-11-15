@@ -1,0 +1,26 @@
+{
+  'task-filters': [
+    { op: 'count', value: 5 },
+    { field: 'projectId', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ],
+  all: [
+    { op: 'count', value: 5 },
+    { field: 'projectId', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ],
+  search: [
+    { op: 'count', value: 2 },
+    { field: 'projectId', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 },
+    { field: 'status', groups: [], op: 'group-by', otherCount: 0, otherValue: 0, sum: 'sequence' },
+    { field: 'sequence', op: 'sum', skipped: 0, value: 0 },
+    { field: 'openSubtaskCount', op: 'sum', skipped: 0, value: 0 },
+    { field: 'bogus', groups: [], op: 'group-by', otherCount: 0, otherValue: 0 }
+  ]
+}

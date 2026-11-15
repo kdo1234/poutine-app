@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Poutine Clipper",
+  "version": "0.1.17",
+  "description": "Create Poutine notes and optional tasks from the current browser page.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwc9uR7oE4dNsnkWX18ZXX9s3vVJUEySKiPQfboiaulejlqfRThHAPerABnk8DZEEw0uG1NwqlHR5QoeEBMC7s8O4BhdCfdeGWwNZOz1QZMm2VtIRmiXNTLTZrmQRDBVkoJ0PjZfETJeS2OTDfbuOLhuHBJ/tKuWM2qqimnQtTs5OgOI2ftNTpXZJEXL76E34o8AGdHQ4DkOYlSINCNRO24ENIoa9vlVtcwHkmtjqwCVfNxhJ+ZHo77UtzmkDPyRZiybgQbNx05hZATepbo8jXoLXu1DrpVZnEqgQon04+8IYSBNrA2W9OGb7hD+N8ZM0sjx8zt9+lByKJIfdKlboywIDAQAB",
+  "action": {
+    "default_title": "Save to Poutine",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "scripting",
+    "storage",
+    "tabs",
+    "windows"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:*/*",
+    "http://localhost:*/*"
+  ],
+  "icons": {
+    "16": "icons/icon.png",
+    "32": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  }
+}

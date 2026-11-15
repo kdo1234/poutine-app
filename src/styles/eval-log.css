@@ -1,0 +1,49 @@
+.eval-log {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.eval-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.eval-log-header h2 {
+  margin: 0;
+}
+
+.eval-log-header .button-base {
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+}
+
+.eval-log ol {
+  display: grid;
+  gap: var(--space-1-5);
+  max-height: 180px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  background: var(--panel);
+  list-style: none;
+}
+
+.eval-log li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: var(--space-2);
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 24px;
+}
+
+.eval-log time,
+.eval-log small {
+  color: var(--type-color-secondary);
+}

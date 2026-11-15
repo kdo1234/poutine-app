@@ -1,0 +1,14 @@
+Building for debugging...
+Test Suite 'All tests' started
+􀟈  Test run started.
+􀟈  Test failedLoginShowsError() started.
+􀟈  Test errorBannerHidesAfterTimeout() started.
+􀟈  Test "failed to parse" started.
+􁁛  Test failedLoginShowsError() passed after 0.001 seconds.
+􁁛  Test errorBannerHidesAfterTimeout() passed after 0.001 seconds.
+􀢄  Test mergeKeepsNewest() recorded an issue at MergeTests.swift:42:5: Expectation failed: (a → 1) == (b → 2)
+􀢄  Test mergeKeepsNewest() failed after 0.002 seconds with 1 issue.
+􀢄  Test run with 4 tests in 1 suite failed after 0.003 seconds with 1 issue.
+Test Case '-[SyncTests testOrdering]' started.
+/repo/Tests/SyncTests.swift:9: error: -[SyncTests testOrdering] : XCTAssertEqual failed: ("1") is not equal to ("2")
+Test Case '-[SyncTests testOrdering]' failed (0.1 seconds).

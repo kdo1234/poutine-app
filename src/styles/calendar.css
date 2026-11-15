@@ -1,0 +1,235 @@
+.calendar-toolbar,
+.calendar-mode-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.calendar-mode-toggle {
+  grid-template-columns: 1fr 1fr;
+}
+
+.calendar-toolbar strong {
+  text-align: center;
+}
+
+.calendar-toolbar .button-base,
+.calendar-mode-toggle .button-base {
+  min-height: var(--button-text-min-height);
+}
+
+.calendar-toolbar .button-base {
+  flex: 0 0 var(--button-action-size);
+}
+
+.calendar-grid {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(72px, 1fr));
+  gap: var(--space-1);
+  min-height: 0;
+  margin-top: var(--calendar-grid-start-gap, 2px);
+  /* The panel body owns the scroll. A nested overflow:auto here collapses the
+     grid's min-content under the align-content:stretch parent, squishing the
+     week rows and clipping the last week with no usable scrollbar (Mac + mobile).
+     Mobile already overrides this to visible; keep it visible everywhere. */
+  overflow: visible;
+}
+
+.app-shell[data-device-class="windows"] .calendar-grid,
+.app-shell[data-device-class="mac"] .calendar-grid {
+  --calendar-grid-start-gap: 0px;
+}
+
+.calendar-grid > strong {
+  padding: var(--space-1);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  text-align: center;
+}
+
+.calendar-day {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-height: 72px;
+  padding: var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  text-align: start;
+}
+
+.calendar-day.muted {
+  color: var(--type-color-secondary);
+  background: var(--panel-2);
+}
+
+.calendar-day:disabled {
+  opacity: .32;
+}
+
+.calendar-day {
+  min-width: 0;
+}
+
+/* Narrow day cells (iPhone, an iPad column, or a Mac calendar in a narrow workspace group): summaries
+   ("1 transcript") hyphenate instead of being cut at the cell or panel edge. */
+.calendar-day small {
+  min-width: 0;
+  color: var(--button-text-hover);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-line-tight);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* iPhone: seven ~48 pt day cells. */
+.app-shell[data-device-class="iphone"] .calendar-day {
+  padding: var(--space-1-5) var(--space-1);
+}
+
+.panel-list-content {
+  display: grid;
+  align-content: stretch;
+  gap: var(--space-2-5);
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.panel-list-content-date {
+  display: grid;
+  align-content: start;
+}
+
+.panel-list-content h2 {
+  margin: 0;
+  font-size: var(--type-page-title-size);
+  line-height: var(--type-line-heading);
+}
+
+.panel-list-content-date .dock-list {
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.dock-row-with-icon {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.dock-row-with-icon > svg {
+  margin-top: 1px;
+}
+
+
+.object-form {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2-5);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding-inline-end: 0;
+  scrollbar-gutter: auto;
+}
+
+.object-full-height-editor {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-1);
+  height: 100%;
+  overflow: hidden;
+}
+
+.object-full-height-editor > .form-field-grid {
+  row-gap: var(--space-1-5);
+}
+
+/* Task calendar view mode of the tasks list panel */
+.task-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.task-calendar-grid > .task-calendar-day {
+  min-width: 0;
+}
+
+.task-calendar-day-number {
+  justify-self: start;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Touch devices: the day number is the tap target that opens that date (40 pt on iPad). */
+.app-shell:not([data-device-class="mac"]):not([data-device-class="windows"]) .task-calendar-day-number {
+  min-width: var(--density-touch-target);
+  min-height: var(--density-touch-target);
+}
+
+@media (hover: hover) {
+  .task-calendar-day-number:hover {
+    background: color-mix(in srgb, var(--button-text) 12%, transparent);
+  }
+}
+
+.task-calendar-day-today .task-calendar-day-number {
+  font-weight: var(--type-section-title-weight);
+  outline: 1px solid var(--button-text);
+}
+
+.task-calendar-day-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.task-calendar-task {
+  max-width: 100%;
+  padding: 1px var(--space-1-5);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  font-size: var(--type-caption-size);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.task-calendar-task:disabled {
+  opacity: .5;
+}
+
+.task-calendar-overdue {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.task-calendar-overdue h2 {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.task-calendar-error {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}

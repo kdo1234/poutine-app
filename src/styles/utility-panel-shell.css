@@ -1,0 +1,338 @@
+.docs-panel,
+.eval-panel,
+.schema-panel,
+.sql-panel,
+.settings-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  background: var(--bg);
+  font-size: var(--type-body-size);
+}
+
+.docs-panel,
+.settings-panel {
+  --utility-heading-color: var(--type-color-primary);
+  --utility-heading-size: var(--type-section-title-size);
+  --utility-body-size: var(--type-body-size);
+  --utility-heading-weight: var(--type-section-title-weight);
+  --utility-heading-line-height: var(--type-line-heading);
+}
+
+.eval-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.eval-panel .topbar {
+  border-bottom: 0;
+}
+
+.eval-toolbar,
+.eval-top-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+}
+
+.eval-selected-file {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.eval-run-header-status {
+  display: grid;
+  flex: 1.4;
+  gap: var(--space-1-5);
+  min-width: 220px;
+}
+
+.eval-selected-file span,
+.eval-run-header-status > span {
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.eval-selected-file strong,
+.eval-run-header-status strong {
+  display: block;
+  min-width: 0;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-weight: var(--type-strong-weight);
+}
+
+.eval-run-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.eval-toolbar .button-base,
+.eval-top-actions .button-base,
+.topbar .button-base,
+.dock-list-controls > .button-base,
+.dock-form-actions .button-base,
+.related-list-header-actions > .button-base,
+.object-suggestion-actions .button-base,
+.object-suggestion-yaml .button-base,
+.object-suggestion-row-actions .button-base,
+.transcript-status .button-base,
+.job-actions .button-base,
+.array-reference-entry > .button-base {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-gap);
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+  font: inherit;
+}
+
+.chat-context-menu,
+.list-filter-popover,
+.id-popover {
+  position: fixed;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.dock-load-more,
+.list-filter-popover-header .button-base,
+.list-filter-clear,
+.object-history-restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-text-min-height);
+  font-weight: var(--type-body-weight);
+}
+
+.search-kind-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  column-gap: var(--space-1-5);
+  row-gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.search-filter-controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.search-kind-filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: 30px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-heading);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .search-kind-filter label:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.search-kind-filter input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.search-filter-sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.search-filter-sort-row .object-list-filter {
+  min-width: 112px;
+}
+
+.search-direction-filter {
+  align-self: end;
+}
+
+.panel-raw-button,
+.message-edit-actions .button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-action-size);
+  height: var(--button-action-size);
+  padding: 0;
+}
+
+/* Flashcard review panel (flashcards utility) */
+.flashcard-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-section-gap);
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.flashcard-review-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--density-field-gap);
+}
+
+/* All / Learn / Other: separate buttons, not a fused segmented control — they need a gap. */
+.flashcard-review-source-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--density-field-gap) / 2);
+}
+
+.flashcard-review-count {
+  margin: 0;
+  color: var(--type-color-secondary, var(--text-muted));
+  font-size: var(--type-body-size);
+}
+
+.flashcard-review-summary-actions {
+  display: flex;
+  gap: var(--density-field-gap);
+}
+
+.flashcard-review-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+}
+
+.flashcard-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  min-height: 200px;
+  padding: var(--density-section-gap);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--panel);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.flashcard-review-card-revealed {
+  cursor: default;
+}
+
+.flashcard-review-face {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  flex: 1;
+}
+
+.flashcard-review-face-label {
+  color: var(--text-muted);
+  font-size: var(--type-caption-size);
+  text-transform: uppercase;
+}
+
+.flashcard-review-text {
+  margin: 0;
+  font-size: var(--type-body-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-review-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+}
+
+.flashcard-review-hint {
+  color: var(--text-muted);
+  font-size: var(--type-caption-size);
+}
+
+/* Learn leech notice (PLAN.md §14.2 M4): a card missed 3+ times routes back to its page. */
+.flashcard-review-leech {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  padding: var(--density-field-gap) var(--density-section-gap);
+  border: 1px solid var(--warning, #d9a441);
+  border-radius: 10px;
+}
+
+.flashcard-review-leech-text {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+.flashcard-review-leech-prereqs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.flashcard-review-leech-label {
+  color: var(--text-muted);
+  font-size: var(--type-caption-size);
+}
+
+.flashcard-review-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+  justify-content: center;
+}
+
+/* iPhone review (LD-10): the card fills the screen and the four grades sit on one row near the bottom. */
+.flashcard-review-phone {
+  max-width: none;
+  min-height: 100%;
+  flex: 1;
+}
+
+.flashcard-review-phone .flashcard-review-card {
+  flex: 1;
+  min-height: 50vh;
+}
+
+.flashcard-review-phone .flashcard-review-grades {
+  flex-wrap: nowrap;
+  margin-top: auto;
+}
+
+/* Learn PLAN.md §16.1 item 4: the answer this card got wrong last time, shown after the reveal. */
+.flashcard-review-last-wrong {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  color: var(--text-muted, var(--muted-2));
+}

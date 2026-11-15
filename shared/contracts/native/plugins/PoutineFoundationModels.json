@@ -1,0 +1,12 @@
+{
+  "plugin": "PoutineFoundationModels",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineFoundationModelsPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "methods": {
+    "availability": { "response": { "available": "boolean", "reason?": "string" } },
+    "respond": { "request": { "prompt": "string" }, "response": { "text": "string" } }
+  }
+}

@@ -1,0 +1,23 @@
+[
+  "**/.gitattributes",
+  "**/.DS_Store",
+  ".poutine",
+  "cache",
+  "diagnostics",
+  "logs",
+  "settings/app-settings.json",
+  "settings/session-state.json",
+  "sync-temp",
+  "tmp",
+  "usage",
+  "usage-logs",
+  "warmup",
+  ".git.restore-checkout",
+  ".git.restore-new",
+  ".git.restore-old",
+  "*.local-backup",
+  "*.local-backup.*",
+  ".*.icloud",
+  ".ptmp-*",
+  "._*"
+]

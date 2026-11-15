@@ -1,0 +1,4498 @@
+{
+  "$comment": "Field-level three-way merge vectors for the ONE merge engine (src/domain/objectThreeWayMerge.ts and src/domain/vaultFileMerge.ts): src/domain/objectMergeContract.test.ts runs them against the TS engine, and the Swift MergeContractTests run the SAME file through the JavaScriptCore bridge (PoutineGitCore MergeEngine), proving the bundle Swift runs. Rules: the merge keys in kinds/*.kind.toml. base/ours/theirs are the object file as lines (joined with \\n, plus a final newline; [] = no base: both sides created the object). expected.merged is every field of the merged object as JSON (table keys dotted, the Markdown body under the kind's body field, an array of tables as an array of objects); expected.conflicts the conflicting fields, sorted. Both tests read the merged file mergeVaultFile writes back with the real reader and compare every field exactly (strings scalar by scalar). Optional: expected.rendered is the merged file mergeVaultFile writes for ours/theirs as given (the same bytes swapped); expand maps a placeholder in base/ours/theirs lines to text repeated a number of times (large values). Every case also runs with ours and theirs swapped and must give the same result.",
+  "cases": [
+    {
+      "name": "scalar: one side changes a field, the other side leaves it",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "scalar: both sides change a field differently: conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"new\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "conflicts": [
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "scalar: both sides make the same change",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-03T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-03T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "scalar: a date both sides changed is one value, never a token-level mix",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-05"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-06"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-11-05"
+      ],
+      "expected": {
+        "conflicts": [
+          "dueDate"
+        ]
+      }
+    },
+    {
+      "name": "scalar: an email both sides changed is one value, never spliced",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"robin@example.test\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"robin.m@example.test\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"robin@example.org\""
+      ],
+      "expected": {
+        "conflicts": [
+          "primaryEmail"
+        ]
+      }
+    },
+    {
+      "name": "scalar: the same number written differently is not a change",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "sequence = 5"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "sequence = 5.0"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "sequence = 5",
+        "urgent = true"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "sequence": 5,
+          "urgent": true
+        }
+      }
+    },
+    {
+      "name": "scalar: a boolean one side flipped",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "urgent = false"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "urgent = false"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "urgent = true"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "urgent": true
+        }
+      }
+    },
+    {
+      "name": "delete: one side removes a field the other side left alone: removed",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-05"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-05"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "delete vs edit: one side removes a field the other side changed: conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_a1\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_b2\""
+      ],
+      "expected": {
+        "conflicts": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "delete: both sides remove the same field",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_a1\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "add/add: both sides add the same field with the same value",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-09"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-09"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "dueDate": "2026-10-09"
+        }
+      }
+    },
+    {
+      "name": "add/add: both sides add the same field with different values: conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-09"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-10"
+      ],
+      "expected": {
+        "conflicts": [
+          "dueDate"
+        ]
+      }
+    },
+    {
+      "name": "text: a title both sides edited in different words merges word by word",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the long trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip today\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the long trip today",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "text: a title both sides edited in the same word: conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the voyage\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the journey\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "conflicts": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "text: multi-line edits to different lines merge",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nline one\nline two\nline three'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nline one edited\nline two\nline three'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nline one\nline two\nline three edited'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "line one edited\nline two\nline three edited"
+        }
+      }
+    },
+    {
+      "name": "text: multi-line different edits of the same words: conflict",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nMeet at 3pm\nbring the map'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nMeet at 4pm\nbring the map'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nMeet at 5pm\nbring the map'''"
+      ],
+      "expected": {
+        "conflicts": [
+          "description"
+        ]
+      }
+    },
+    {
+      "name": "text: both sides append lines at the same place: both kept, in code-point order",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nNotes\nfirst'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nNotes\nfirst\nzeta from one side'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nNotes\nfirst\nalpha from the other'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "Notes\nfirst\nalpha from the other\nzeta from one side"
+        }
+      }
+    },
+    {
+      "name": "text: a side whose edit already contains the other side's edit wins",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = \"Shopping\""
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nShopping\n- [ ] milk\nand bread'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nShopping\n- [ ] milk'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "Shopping\n- [ ] milk\nand bread"
+        }
+      }
+    },
+    {
+      "name": "text: one side removes the field, the other edits it: conflict",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nkeep\nme'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nkeep\nme edited'''"
+      ],
+      "expected": {
+        "conflicts": [
+          "description"
+        ]
+      }
+    },
+    {
+      "name": "text: a field the base lacked merges as if it had been empty",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = \"above\\n\""
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = \"\\nbelow\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "above\n\nbelow"
+        }
+      }
+    },
+    {
+      "name": "text: an edited line next to an inserted line merges",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na\nb\nc'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na\nNEW\nb\nc'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na\nB\nc'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "a\nNEW\nB\nc"
+        }
+      }
+    },
+    {
+      "name": "text: a deletion on one side is not resurrected by an edit elsewhere",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na\nx\nb'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na changed\nx\nb'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\na\nb'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "a changed\nb"
+        }
+      }
+    },
+    {
+      "name": "markdown body: edits to different lines merge",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first",
+        "middle",
+        "last"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first local",
+        "middle",
+        "last"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first",
+        "middle",
+        "last remote"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.note.v1",
+          "id": "note_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "body": "first local\nmiddle\nlast remote"
+        }
+      }
+    },
+    {
+      "name": "markdown body: edits to different words of one line merge",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy milk and eggs"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy oat milk and eggs"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy milk and eggs today"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.note.v1",
+          "id": "note_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "body": "Buy oat milk and eggs today"
+        }
+      }
+    },
+    {
+      "name": "markdown body: different edits of the same word: conflict",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy milk"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy silk"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "Buy mild"
+      ],
+      "expected": {
+        "conflicts": [
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "markdown: a frontmatter conflict and a body conflict are both reported",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_a1\"",
+        "+++",
+        "Buy milk"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_b2\"",
+        "+++",
+        "Buy silk"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_c3\"",
+        "+++",
+        "Buy mild"
+      ],
+      "expected": {
+        "conflicts": [
+          "body",
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "markdown: a declared date-time written quoted in the frontmatter is the same instant, not a change",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "doneAt = 2026-10-05T10:00:00.000Z",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "doneAt = \"2026-10-05T10:00:00.000Z\"",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "doneAt = 2026-10-06T10:00:00.000Z",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "doneAt": "2026-10-06T10:00:00.000Z",
+          "notebook": "Notebook"
+        },
+        "rendered": [
+          "+++",
+          "format = \"poutine.study.v1\"",
+          "id = \"study_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "slug = \"softmax\"",
+          "doneAt = 2026-10-06T10:00:00.000Z",
+          "+++",
+          "Notebook",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "markdown: a frontmatter edit on one side and a body edit on the other merge",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_a1\"",
+        "+++",
+        "body text"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.000Z",
+        "projectId = \"project_b2\"",
+        "+++",
+        "body text"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "projectId = \"project_a1\"",
+        "+++",
+        "body text",
+        "more"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.note.v1",
+          "id": "note_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-02T09:00:00.000Z",
+          "projectId": "project_b2",
+          "body": "body text\nmore"
+        }
+      }
+    },
+    {
+      "name": "set: each side adds an id: base items, then the additions sorted",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\", \"person_c\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\", \"person_b\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "assignees": [
+            "person_a",
+            "person_b",
+            "person_c"
+          ]
+        }
+      }
+    },
+    {
+      "name": "set: a removal on one side wins over the other side keeping the item",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\", \"person_b\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\", \"person_b\", \"person_c\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "assignees": [
+            "person_a",
+            "person_c"
+          ]
+        }
+      }
+    },
+    {
+      "name": "set: the same set in a different order is not a conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_x\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_x\", \"person_y\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_y\", \"person_x\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "assignees": [
+            "person_x",
+            "person_y"
+          ]
+        }
+      }
+    },
+    {
+      "name": "set: a list the base did not have yet unions",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assigneeTeams = [\"team_local\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assigneeTeams = [\"team_remote\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "assigneeTeams": [
+            "team_local",
+            "team_remote"
+          ]
+        }
+      }
+    },
+    {
+      "name": "set: one side drops the whole list, the other edits it: conflict",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assigneeTeams = [\"team_one\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assigneeTeams = [\"team_one\", \"team_two\"]"
+      ],
+      "expected": {
+        "conflicts": [
+          "assigneeTeams"
+        ]
+      }
+    },
+    {
+      "name": "set: a string list (person emails) merges as a set",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "emails = [\"robin@example.test\"]"
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "emails = [\"robin@example.test\", \"r@example.org\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "emails = []"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "firstName": "Robin",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "emails": [
+            "r@example.org"
+          ]
+        }
+      }
+    },
+    {
+      "name": "set: additions sort by code point of the value, not of its TOML quoting",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "tags = [\"x\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "tags = [\"x\", \"to do\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "tags = [\"x\", \"to\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "tags": [
+            "x",
+            "to",
+            "to do"
+          ]
+        }
+      }
+    },
+    {
+      "name": "latest: updatedAt takes the later instant, whichever side has it",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-03T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.000Z",
+        "urgent = true"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-03T09:00:00.000Z",
+          "urgent": true
+        }
+      }
+    },
+    {
+      "name": "latest: instants, not text \u2014 a whole second beats an earlier millisecond",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:01Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.999Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-02T09:00:01.000Z"
+        }
+      }
+    },
+    {
+      "name": "latest: a quoted and a bare timestamp compare as instants",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = \"2026-10-03T00:00:00.000Z\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T23:59:59.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-03T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "scalar: a declared date written quoted is the same date, not a change (the schema types it bare)",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-05"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = \"2026-10-05\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-09"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "name": "Plan the trip",
+          "status": "open",
+          "dueDate": "2026-10-09"
+        },
+        "rendered": [
+          "format = \"poutine.task.v1\"",
+          "id = \"task_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "name = \"Plan the trip\"",
+          "status = \"open\"",
+          "dueDate = 2026-10-09",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "latest: offsets compare as instants",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = \"2026-10-02T10:00:00+02:00\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-02T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "latest: the same instant with and without milliseconds picks one value on both devices",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-02T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "earliest: createdAt keeps the earliest (both devices created the object)",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-09-30T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-09-30T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "latest: person external.fetchedAt keeps the later fetch; other table keys merge key by key",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-01T09:00:00.000Z",
+        "etag = \"e1\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-03T09:00:00.000Z",
+        "etag = \"e2\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-02T09:00:00.000Z",
+        "etag = \"e1\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "firstName": "Robin",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "external.source": "directory",
+          "external.fetchedAt": "2026-10-03T09:00:00.000Z",
+          "external.etag": "e2"
+        }
+      }
+    },
+    {
+      "name": "latest: the same instant as a bare date and a quoted string keeps one form on both devices",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = \"2026-10-03T00:00:00.000Z\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-03T00:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "firstName": "Robin",
+          "external.source": "directory",
+          "external.fetchedAt": "2026-10-03T00:00:00.000Z"
+        },
+        "rendered": [
+          "format = \"poutine.person.v1\"",
+          "id = \"person_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "firstName = \"Robin\"",
+          "",
+          "[external]",
+          "source = \"directory\"",
+          "fetchedAt = 2026-10-03T00:00:00.000Z",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "fields: a table key both sides changed differently conflicts on its dotted name",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "etag = \"e1\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "etag = \"e2\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "etag = \"e3\""
+      ],
+      "expected": {
+        "conflicts": [
+          "external.etag"
+        ]
+      }
+    },
+    {
+      "name": "clock group: both sides moved the listening position: the later listen takes all of it",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 0",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-03T09:00:00.000Z",
+        "listenedUnit = \"u2\"",
+        "listenedSentence = 3",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.000Z",
+        "listenedUnit = \"u3\"",
+        "listenedSentence = 5",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "listenedAt": "2026-10-03T09:00:00.000Z",
+          "listenedUnit": "u2",
+          "listenedSentence": 3,
+          "notebook": "Notebook"
+        }
+      }
+    },
+    {
+      "name": "clock group: the later listen wins even when it left a member out",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 4",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-03T09:00:00.000Z",
+        "listenedUnit = \"u2\"",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 9",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "listenedAt": "2026-10-03T09:00:00.000Z",
+          "listenedUnit": "u2",
+          "notebook": "Notebook"
+        }
+      }
+    },
+    {
+      "name": "clock group: equal clocks: the larger member values win on both devices",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 0",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.000Z",
+        "listenedUnit = \"u2\"",
+        "listenedSentence = 3",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.000Z",
+        "listenedUnit = \"u2\"",
+        "listenedSentence = 7",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "listenedAt": "2026-10-02T09:00:00.000Z",
+          "listenedUnit": "u2",
+          "listenedSentence": 7,
+          "notebook": "Notebook"
+        }
+      }
+    },
+    {
+      "name": "clock group: the clock compares instants (whole second vs milliseconds)",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 0",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:01Z",
+        "listenedUnit = \"u2\"",
+        "listenedSentence = 1",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.999Z",
+        "listenedUnit = \"u3\"",
+        "listenedSentence = 2",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "listenedAt": "2026-10-02T09:00:01.000Z",
+          "listenedUnit": "u2",
+          "listenedSentence": 1,
+          "notebook": "Notebook"
+        }
+      }
+    },
+    {
+      "name": "clock group: moved on one side only: merges field by field with the other side's edits",
+      "kind": "study",
+      "path": "study/study_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 0",
+        "+++",
+        "Notebook"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-02T09:00:00.000Z",
+        "listenedUnit = \"u2\"",
+        "listenedSentence = 2",
+        "+++",
+        "Notebook"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.study.v1\"",
+        "id = \"study_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "slug = \"softmax\"",
+        "listenedAt = 2026-10-01T09:00:00.000Z",
+        "listenedUnit = \"u1\"",
+        "listenedSentence = 0",
+        "known = true",
+        "+++",
+        "Notebook"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.study.v1",
+          "id": "study_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "slug": "softmax",
+          "listenedAt": "2026-10-02T09:00:00.000Z",
+          "listenedUnit": "u2",
+          "listenedSentence": 2,
+          "known": true,
+          "notebook": "Notebook"
+        }
+      }
+    },
+    {
+      "name": "unknown field: kept when one side changed it",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"red\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"red\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"blue\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "color": "blue"
+        }
+      }
+    },
+    {
+      "name": "unknown field: added by one side is kept",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "estimate = 3"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "estimate": 3
+        }
+      }
+    },
+    {
+      "name": "unknown field: both sides changed it differently: conflict, never dropped",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"red\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"green\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"blue\""
+      ],
+      "expected": {
+        "conflicts": [
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "unknown field: a bare date one side quoted is a change (the type is the value: bare is a date, quoted is text)",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = 2026-10-05"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"2026-10-05\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = 2026-10-05"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "name": "Plan the trip",
+          "status": "done",
+          "color": "2026-10-05"
+        },
+        "rendered": [
+          "format = \"poutine.task.v1\"",
+          "id = \"task_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "name = \"Plan the trip\"",
+          "status = \"done\"",
+          "color = \"2026-10-05\"",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "unknown field: a quoted date text one side made bare is a change",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"2026-10-05T10:00:00.000Z\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = 2026-10-05T10:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "color = \"2026-10-05T10:00:00.000Z\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "name": "Plan the trip",
+          "status": "done",
+          "color": "2026-10-05T10:00:00.000Z"
+        },
+        "rendered": [
+          "format = \"poutine.task.v1\"",
+          "id = \"task_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "name = \"Plan the trip\"",
+          "status = \"done\"",
+          "color = 2026-10-05T10:00:00.000Z",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "unknown table: merges key by key",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[meta]",
+        "color = \"red\"",
+        "size = \"M\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[meta]",
+        "color = \"blue\"",
+        "size = \"M\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[meta]",
+        "color = \"red\"",
+        "size = \"L\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "open",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "meta.color": "blue",
+          "meta.size": "L"
+        }
+      }
+    },
+    {
+      "name": "several fields: concurrent edits to different fields all merge",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "assignees = [\"person_a\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-02T09:00:00.000Z",
+        "assignees = [\"person_a\", \"person_b\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-03T09:00:00.000Z",
+        "urgent = true",
+        "assignees = [\"person_a\", \"person_c\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "name": "Plan the trip",
+          "status": "done",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-03T09:00:00.000Z",
+          "urgent": true,
+          "assignees": [
+            "person_a",
+            "person_b",
+            "person_c"
+          ]
+        }
+      }
+    },
+    {
+      "name": "several fields: every conflicting field is reported",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"open\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-05"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"done\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-06",
+        "urgent = true"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan the trip\"",
+        "status = \"new\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "dueDate = 2026-10-07"
+      ],
+      "expected": {
+        "conflicts": [
+          "dueDate",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "multi-line string: lines that look like keys and headers stay one value",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nx = 1\n[x]\nupdatedAt = 1999-01-01T00:00:00Z'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden plot\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nx = 1\n[x]\nupdatedAt = 1999-01-01T00:00:00Z'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''\nx = 2\n[x]\nupdatedAt = 1999-01-01T00:00:00Z'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden plot",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "x = 2\n[x]\nupdatedAt = 1999-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "fields: a top-level key one side added lands above the first [table], never inside it",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robyn\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "jobTitle = \"Chef\"",
+        "",
+        "[external]",
+        "source = \"directory\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "firstName": "Robyn",
+          "jobTitle": "Chef",
+          "external.source": "directory"
+        },
+        "rendered": [
+          "format = \"poutine.person.v1\"",
+          "id = \"person_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "firstName = \"Robyn\"",
+          "jobTitle = \"Chef\"",
+          "",
+          "[external]",
+          "source = \"directory\"",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "fields: a key one side added to an existing [table] lands inside that table (one header)",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "",
+        "[meta]",
+        "color = \"red\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robyn\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "",
+        "[meta]",
+        "color = \"red\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "fetchedAt = 2026-10-02T09:00:00.000Z",
+        "",
+        "[meta]",
+        "color = \"red\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "firstName": "Robyn",
+          "external.source": "directory",
+          "external.fetchedAt": "2026-10-02T09:00:00.000Z",
+          "meta.color": "red"
+        },
+        "rendered": [
+          "format = \"poutine.person.v1\"",
+          "id = \"person_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "firstName = \"Robyn\"",
+          "",
+          "[external]",
+          "source = \"directory\"",
+          "fetchedAt = 2026-10-02T09:00:00.000Z",
+          "",
+          "[meta]",
+          "color = \"red\"",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "fields: a table neither side's file has yet is added at the end, once",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robyn\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[external]",
+        "source = \"directory\"",
+        "etag = \"e1\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.person.v1",
+          "id": "person_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "firstName": "Robyn",
+          "external.source": "directory",
+          "external.etag": "e1"
+        },
+        "rendered": [
+          "format = \"poutine.person.v1\"",
+          "id = \"person_m1\"",
+          "createdAt = 2026-10-01T09:00:00.000Z",
+          "updatedAt = 2026-10-01T09:00:00.000Z",
+          "firstName = \"Robyn\"",
+          "",
+          "[external]",
+          "etag = \"e1\"",
+          "source = \"directory\"",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "unicode: a re-normalized spelling (NFC to NFD) is a change, so both sides changed it: conflict",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"caf\u00e9@example.test\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"cafe\u0301@example.test\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"cafe@example.test\""
+      ],
+      "expected": {
+        "conflicts": [
+          "primaryEmail"
+        ]
+      }
+    },
+    {
+      "name": "unicode: two canonically equivalent spellings of a new value are different values: conflict on both devices",
+      "kind": "person",
+      "path": "person/person_m1.toml",
+      "base": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"x@example.test\""
+      ],
+      "ours": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"caf\u00e9@example.test\""
+      ],
+      "theirs": [
+        "format = \"poutine.person.v1\"",
+        "id = \"person_m1\"",
+        "firstName = \"Robin\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "primaryEmail = \"cafe\u0301@example.test\""
+      ],
+      "expected": {
+        "conflicts": [
+          "primaryEmail"
+        ]
+      }
+    },
+    {
+      "name": "unicode: text fields compare scalar by scalar too (NFC and NFD of a new title conflict)",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "name = \"x\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "name = \"caf\u00e9\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "name = \"cafe\u0301\""
+      ],
+      "expected": {
+        "conflicts": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "unicode: a set keeps both spellings, in code-point order, identical on both devices",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\", \"caf\u00e9\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\", \"cafe\u0301\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "labels": [
+            "x",
+            "cafe\u0301",
+            "caf\u00e9"
+          ],
+          "name": "Plan"
+        }
+      }
+    },
+    {
+      "name": "unicode: set additions sort by code point, not UTF-16 unit (U+FF5E before an astral emoji), identical on both devices",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\"]"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\", \"\ud83d\ude00\"]"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "labels = [\"x\", \"\uff5e\"]"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "labels": [
+            "x",
+            "\uff5e",
+            "\ud83d\ude00"
+          ],
+          "name": "Plan"
+        }
+      }
+    },
+    {
+      "name": "scalar: an enum both sides moved to different values conflicts (status new to open vs done)",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "status = \"new\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "status = \"open\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "status = \"done\""
+      ],
+      "expected": {
+        "conflicts": [
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "default: a field the base lacked is its schema default (absent pinned, ours false, theirs true: true)",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = true"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": true
+        }
+      }
+    },
+    {
+      "name": "default: a side that dropped a field holds its default (base true, ours dropped, theirs false: false)",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = true"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": false
+        }
+      }
+    },
+    {
+      "name": "default: one side writes the default explicitly, the other leaves it absent: the written value is kept",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "archived = false"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "archived": false
+        }
+      }
+    },
+    {
+      "name": "fields: a table one side made a plain value while the other added a key to it: conflict, nothing dropped",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[meta]",
+        "a = \"x\""
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "meta = \"s\""
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_m1\"",
+        "name = \"Plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[meta]",
+        "a = \"x\"",
+        "b = \"y\""
+      ],
+      "expected": {
+        "conflicts": [
+          "meta",
+          "meta.b"
+        ]
+      }
+    },
+    {
+      "name": "markdown body: a whitespace-only line edit (a trailing-space hard break) is kept when the other side edited elsewhere",
+      "kind": "note",
+      "path": "note/note_m1.md",
+      "base": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first line",
+        "second line",
+        "third line"
+      ],
+      "ours": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first line  ",
+        "second line",
+        "third line"
+      ],
+      "theirs": [
+        "+++",
+        "format = \"poutine.note.v1\"",
+        "id = \"note_m1\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "+++",
+        "first line",
+        "second line",
+        "third line, edited"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.note.v1",
+          "id": "note_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "body": "first line  \nsecond line\nthird line, edited"
+        }
+      }
+    },
+    {
+      "name": "text: a whitespace-only line edit inside a multi-line field is kept when the other side edited elsewhere",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "Beds",
+        "Paths",
+        "Shed'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "Beds",
+        "  Paths",
+        "Shed'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "Beds",
+        "Paths",
+        "Shed and fence'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "Beds\n  Paths\nShed and fence"
+        }
+      }
+    },
+    {
+      "name": "crlf: files with CRLF line ends on both sides merge field by field",
+      "kind": "task",
+      "path": "task/task_m1.toml",
+      "base": [
+        "format = \"poutine.task.v1\"\r",
+        "id = \"task_m1\"\r",
+        "createdAt = 2026-10-01T09:00:00.000Z\r",
+        "updatedAt = 2026-10-01T09:00:00.000Z\r",
+        "name = \"Plan the trip\"\r",
+        "status = \"open\"\r"
+      ],
+      "ours": [
+        "format = \"poutine.task.v1\"\r",
+        "id = \"task_m1\"\r",
+        "createdAt = 2026-10-01T09:00:00.000Z\r",
+        "updatedAt = 2026-10-01T09:00:00.000Z\r",
+        "name = \"Plan the trip\"\r",
+        "status = \"done\"\r"
+      ],
+      "theirs": [
+        "format = \"poutine.task.v1\"\r",
+        "id = \"task_m1\"\r",
+        "createdAt = 2026-10-01T09:00:00.000Z\r",
+        "updatedAt = 2026-10-01T09:00:00.000Z\r",
+        "name = \"Plan the long trip\"\r",
+        "status = \"open\"\r"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.task.v1",
+          "id": "task_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "name": "Plan the long trip",
+          "status": "done"
+        }
+      }
+    },
+    {
+      "name": "text: a field over the size cap is not diffed: both sides changed it: conflict",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "expand": {
+        "@BIG@": {
+          "text": "lorem ",
+          "times": 180000
+        }
+      },
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first",
+        "@BIG@",
+        "last'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first, edited",
+        "@BIG@",
+        "last'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first",
+        "@BIG@",
+        "last, edited'''"
+      ],
+      "expected": {
+        "conflicts": [
+          "description"
+        ]
+      }
+    },
+    {
+      "name": "text: a field just under the size cap still merges line by line",
+      "kind": "project",
+      "path": "project/project_m1.toml",
+      "expand": {
+        "@BIG@": {
+          "text": "lorem ",
+          "times": 1000
+        }
+      },
+      "base": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first",
+        "@BIG@",
+        "last'''"
+      ],
+      "ours": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first, edited",
+        "@BIG@",
+        "last'''"
+      ],
+      "theirs": [
+        "format = \"poutine.project.v1\"",
+        "id = \"project_m1\"",
+        "name = \"Garden\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "description = '''",
+        "first",
+        "@BIG@",
+        "last, edited'''"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.project.v1",
+          "id": "project_m1",
+          "name": "Garden",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "description": "first, edited\nlorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem \nlast, edited"
+        }
+      }
+    },
+    {
+      "name": "log + clock group: two devices review one card offline: both reviews stay in the log and the later review takes the whole schedule",
+      "kind": "card",
+      "path": "card/card_m1.toml",
+      "base": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "dueDate = \"2026-10-05\"",
+        "intervalDays = 3",
+        "repetitions = 1",
+        "lapses = 0",
+        "lastReviewedAt = 2026-10-02T09:00:00.000Z",
+        "fsrsStability = 3.173",
+        "fsrsDifficulty = 5.28",
+        "fsrsState = \"review\"",
+        "fsrsLastReview = 2026-10-02T09:00:00.000Z",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"}]\""
+      ],
+      "ours": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "dueDate = \"2026-10-13\"",
+        "intervalDays = 10",
+        "repetitions = 2",
+        "lapses = 0",
+        "lastReviewedAt = 2026-10-03T09:00:00.000Z",
+        "fsrsStability = 10.25",
+        "fsrsDifficulty = 5.27",
+        "fsrsState = \"review\"",
+        "fsrsLastReview = 2026-10-03T09:00:00.000Z",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"},{\\\"at\\\":\\\"2026-10-03T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"}]\""
+      ],
+      "theirs": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "dueDate = \"2026-10-04\"",
+        "intervalDays = 1",
+        "repetitions = 0",
+        "lapses = 1",
+        "lastReviewedAt = 2026-10-03T21:00:00.000Z",
+        "fsrsStability = 1.5",
+        "fsrsDifficulty = 7.1",
+        "fsrsState = \"relearning\"",
+        "fsrsLastReview = 2026-10-03T21:00:00.000Z",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"},{\\\"at\\\":\\\"2026-10-03T21:00:00.000Z\\\",\\\"grade\\\":\\\"again\\\"}]\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.card.v1",
+          "id": "card_m1",
+          "front": "Q?",
+          "back": "A",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": false,
+          "archived": false,
+          "dueDate": "2026-10-04",
+          "intervalDays": 1,
+          "repetitions": 0,
+          "lapses": 1,
+          "lastReviewedAt": "2026-10-03T21:00:00.000Z",
+          "fsrsStability": 1.5,
+          "fsrsDifficulty": 7.1,
+          "fsrsState": "relearning",
+          "fsrsLastReview": "2026-10-03T21:00:00.000Z",
+          "reviewLog": "[{\"at\":\"2026-10-02T09:00:00.000Z\",\"grade\":\"good\"},{\"at\":\"2026-10-03T09:00:00.000Z\",\"grade\":\"good\"},{\"at\":\"2026-10-03T21:00:00.000Z\",\"grade\":\"again\"}]"
+        }
+      }
+    },
+    {
+      "name": "log: a review log one side cannot read conflicts instead of being written over",
+      "kind": "card",
+      "path": "card/card_m1.toml",
+      "base": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"}]\""
+      ],
+      "ours": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"not json\""
+      ],
+      "theirs": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":\\\"good\\\"},{\\\"at\\\":\\\"2026-10-03T21:00:00.000Z\\\",\\\"grade\\\":\\\"again\\\"}]\""
+      ],
+      "expected": {
+        "conflicts": [
+          "reviewLog"
+        ]
+      }
+    },
+    {
+      "name": "log: a card review log one side appended to merges as that side's log",
+      "kind": "card",
+      "path": "card/card_m1.toml",
+      "base": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":3}]\""
+      ],
+      "ours": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":3},{\\\"at\\\":\\\"2026-10-03T09:00:00.000Z\\\",\\\"grade\\\":4}]\""
+      ],
+      "theirs": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m1\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "reviewLog = \"[{\\\"at\\\":\\\"2026-10-02T09:00:00.000Z\\\",\\\"grade\\\":3}]\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.card.v1",
+          "id": "card_m1",
+          "front": "Q?",
+          "back": "A",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": false,
+          "archived": false,
+          "reviewLog": "[{\"at\":\"2026-10-02T09:00:00.000Z\",\"grade\":3},{\"at\":\"2026-10-03T09:00:00.000Z\",\"grade\":4}]"
+        }
+      }
+    },
+    {
+      "name": "rows: rows added on both sides and a row removed on one merge row by row",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\"",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false"
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_4\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Pack light\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the venue",
+              "urgent": false
+            },
+            {
+              "rowId": "row_3",
+              "type": "task",
+              "height": 72,
+              "title": "Book the train",
+              "urgent": false
+            },
+            {
+              "rowId": "row_4",
+              "type": "note",
+              "height": 72,
+              "urgent": false,
+              "body": "Pack light"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: different rows edited on each side both keep their edit",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue today\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the big map\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the venue today",
+              "urgent": false
+            },
+            {
+              "rowId": "row_2",
+              "type": "note",
+              "height": 72,
+              "urgent": false,
+              "body": "Bring the big map"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: one row both sides edited in different fields merges inside the row",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = true",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the hall\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the hall",
+              "urgent": true
+            },
+            {
+              "rowId": "row_2",
+              "type": "note",
+              "height": 72,
+              "urgent": false,
+              "body": "Bring the map"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: one row title both sides edited in different words merges word by word",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue about chairs\"",
+        "urgent = false"
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the old venue about chairs\"",
+        "urgent = false"
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue about tables\"",
+        "urgent = false"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the old venue about tables",
+              "urgent": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: a row field both sides changed differently conflicts on the rows field",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 88",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 96",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "expected": {
+        "conflicts": [
+          "rows"
+        ]
+      }
+    },
+    {
+      "name": "rows: a row removed on one side and edited on the other conflicts",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the hall\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "expected": {
+        "conflicts": [
+          "rows"
+        ]
+      }
+    },
+    {
+      "name": "rows: a reorder on one side keeps the other side's edit",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\"",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false"
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring two maps\"",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_3",
+              "type": "task",
+              "height": 72,
+              "title": "Book the train",
+              "urgent": false
+            },
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the venue",
+              "urgent": false
+            },
+            {
+              "rowId": "row_2",
+              "type": "note",
+              "height": 72,
+              "urgent": false,
+              "body": "Bring two maps"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: crossing reorders merge into one order, the same on both devices",
+      "kind": "paper",
+      "path": "paper/paper_m1.toml",
+      "base": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\"",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false"
+      ],
+      "ours": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\"",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false"
+      ],
+      "theirs": [
+        "format = \"poutine.paper.v1\"",
+        "id = \"paper_m1\"",
+        "date = 2026-10-01",
+        "name = \"Trip plan\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[rows]]",
+        "rowId = \"row_1\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Call the venue\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_3\"",
+        "type = \"task\"",
+        "height = 72",
+        "title = \"Book the train\"",
+        "urgent = false",
+        "",
+        "[[rows]]",
+        "rowId = \"row_2\"",
+        "type = \"note\"",
+        "height = 72",
+        "urgent = false",
+        "body = \"Bring the map\""
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.paper.v1",
+          "id": "paper_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "date": "2026-10-01",
+          "name": "Trip plan",
+          "rows": [
+            {
+              "rowId": "row_2",
+              "type": "note",
+              "height": 72,
+              "urgent": false,
+              "body": "Bring the map"
+            },
+            {
+              "rowId": "row_1",
+              "type": "task",
+              "height": 72,
+              "title": "Call the venue",
+              "urgent": false
+            },
+            {
+              "rowId": "row_3",
+              "type": "task",
+              "height": 72,
+              "title": "Book the train",
+              "urgent": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rows: task suggestions match by title: each side adds one, and an assignee set merges inside a suggestion",
+      "kind": "transcript",
+      "path": "transcript/transcript_m1.toml",
+      "base": [
+        "format = \"poutine.transcript.v1\"",
+        "id = \"transcript_m1\"",
+        "name = \"Standup\"",
+        "date = 2026-10-01",
+        "participants = []",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[taskSuggestions]]",
+        "title = \"Send the notes\"",
+        "assignees = [\"person_robin\"]",
+        "urgent = false"
+      ],
+      "ours": [
+        "format = \"poutine.transcript.v1\"",
+        "id = \"transcript_m1\"",
+        "name = \"Standup\"",
+        "date = 2026-10-01",
+        "participants = []",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[taskSuggestions]]",
+        "title = \"Send the notes\"",
+        "assignees = [\"person_robin\",  \"person_alex\"]",
+        "urgent = false",
+        "",
+        "[[taskSuggestions]]",
+        "title = \"Book a room\"",
+        "assignees = []",
+        "urgent = false"
+      ],
+      "theirs": [
+        "format = \"poutine.transcript.v1\"",
+        "id = \"transcript_m1\"",
+        "name = \"Standup\"",
+        "date = 2026-10-01",
+        "participants = []",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "",
+        "[[taskSuggestions]]",
+        "title = \"Send the notes\"",
+        "assignees = [\"person_robin\",  \"person_sam\"]",
+        "urgent = false",
+        "",
+        "[[taskSuggestions]]",
+        "title = \"Order lunch\"",
+        "assignees = []",
+        "urgent = true"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.transcript.v1",
+          "id": "transcript_m1",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "name": "Standup",
+          "date": "2026-10-01",
+          "participants": [],
+          "taskSuggestions": [
+            {
+              "title": "Send the notes",
+              "assignees": [
+                "person_robin",
+                "person_alex",
+                "person_sam"
+              ],
+              "urgent": false
+            },
+            {
+              "title": "Book a room",
+              "assignees": [],
+              "urgent": false
+            },
+            {
+              "title": "Order lunch",
+              "assignees": [],
+              "urgent": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "clock group: both devices got a card wrong: the later check takes the answer and its time",
+      "kind": "card",
+      "path": "card/card_m2.toml",
+      "base": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"(A)\"",
+        "lastWrongAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"(B, T)\"",
+        "lastWrongAt = 2026-10-02T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"(B, V)\"",
+        "lastWrongAt = 2026-10-03T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.card.v1",
+          "id": "card_m2",
+          "front": "Q?",
+          "back": "A",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": false,
+          "archived": false,
+          "lastWrongAnswer": "(B, V)",
+          "lastWrongAt": "2026-10-03T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "clock group: a later right answer's emptied wrong answer beats an older wrong one",
+      "kind": "card",
+      "path": "card/card_m2.toml",
+      "base": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"(A)\"",
+        "lastWrongAt = 2026-10-01T09:00:00.000Z"
+      ],
+      "ours": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"\"",
+        "lastWrongAt = 2026-10-03T09:00:00.000Z"
+      ],
+      "theirs": [
+        "format = \"poutine.card.v1\"",
+        "id = \"card_m2\"",
+        "front = \"Q?\"",
+        "back = \"A\"",
+        "createdAt = 2026-10-01T09:00:00.000Z",
+        "updatedAt = 2026-10-01T09:00:00.000Z",
+        "pinned = false",
+        "archived = false",
+        "lastWrongAnswer = \"(B, V)\"",
+        "lastWrongAt = 2026-10-02T09:00:00.000Z"
+      ],
+      "expected": {
+        "merged": {
+          "format": "poutine.card.v1",
+          "id": "card_m2",
+          "front": "Q?",
+          "back": "A",
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-01T09:00:00.000Z",
+          "pinned": false,
+          "archived": false,
+          "lastWrongAnswer": "",
+          "lastWrongAt": "2026-10-03T09:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'date', list: true },
+    { fts: true, key: 'device', list: true },
+    { key: 'answers', list: true },
+    { key: 'correct', list: true },
+    { key: 'pages', list: true },
+    { key: 'solved', list: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [],
+  joins: [],
+  kind: 'learnday',
+  listRow: { relatedPreviewRows: [] },
+  title: { firstLine: true }
+}

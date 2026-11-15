@@ -1,0 +1,106 @@
+/* iPhone: remove Mac-style card chrome from workspace panels */
+.app-shell[data-device-class="iphone"] .workspace-panel-card {
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-shell[data-device-class="ipad"] .settings-panel,
+.app-shell[data-device-class="iphone"] .settings-panel {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-shell[data-device-class="ipad"] .settings-content,
+.app-shell[data-device-class="iphone"] .settings-content {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell[data-device-class="ipad"] .settings-section,
+.app-shell[data-device-class="iphone"] .settings-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell[data-device-class="ipad"] .settings-section :is(.settings-card-grid, .backend-options, .settings-action-list),
+.app-shell[data-device-class="iphone"] .settings-section :is(.settings-card-grid, .backend-options, .settings-action-list) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell[data-device-class="ipad"] .settings-section :is(.vault-button, .settings-text-input, .settings-select, .dictatable-control, .eval-config-toml-editor),
+.app-shell[data-device-class="iphone"] .settings-section :is(.vault-button, .settings-text-input, .settings-select, .dictatable-control, .eval-config-toml-editor) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* iPad: the Settings vault chooser takes taps across the field height (it was 42 pt). */
+.app-shell[data-device-class="ipad"] .settings-section .vault-button {
+  min-height: var(--density-input-height);
+}
+
+.app-shell[data-device-class="iphone"] .git-repo-archive-row {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.app-shell[data-device-class="iphone"] .git-repo-archive-row .button-base {
+  width: 100%;
+  justify-content: center;
+}
+
+/* iPhone: sticky nav-bar-style header for detail panels and chat */
+.app-shell[data-device-class="iphone"] .phone-title-row {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--density-touch-target);
+  /* left-pad to clear the fixed hamburger button while keeping the title left aligned. */
+  padding: 0 var(--space-1) 0 calc(var(--button-nav-size) + var(--space-1));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-soft, rgba(0,0,0,.08));
+  gap: var(--space-1);
+}
+
+.app-shell[data-device-class="iphone"] .phone-title-text {
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-section-title-weight);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--type-color-primary);
+}
+
+.app-shell[data-device-class="iphone"] .phone-action-bar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+/* The link count stays with More actions at the row's end, same order as the desktop header. */
+.app-shell[data-device-class="iphone"] .phone-title-row > .shared-panel-header-trailing {
+  margin-inline-start: auto;
+}
+
+.app-shell[data-device-class="iphone"] .phone-title-row > .shared-panel-header-trailing > .phone-action-bar {
+  margin-inline-start: 0;
+}
+
+.app-shell[data-device-class="iphone"] .phone-action-close-button {
+  flex: 0 0 var(--button-nav-size);
+}

@@ -1,0 +1,48 @@
+# Poutine's own Electron rules (SEC-1), run with p/default by scripts/semgrep-check.mjs. They cover the
+# webPreferences, openExternal and remote-load items of the Electron security checklist that
+# src/tests/electron-security.test.ts does not pin for every window. electron.js beside this file is
+# the fixture `semgrep --test config/semgrep-rules` checks them against (scripts/semgrep-check.test.mjs).
+rules:
+  - id: poutine.electron.insecure-web-preferences
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      A renderer gets Node, loses its sandbox or isolation, or loosens web security. Every window and
+      view stays sandboxed, context-isolated and without Node integration or <webview> (SEC-1).
+    paths:
+      exclude: ['*.test.ts', '*.test.tsx', '*.test.mjs']
+    pattern-either:
+      - pattern: '{..., nodeIntegration: true, ...}'
+      - pattern: '{..., nodeIntegrationInSubFrames: true, ...}'
+      - pattern: '{..., nodeIntegrationInWorker: true, ...}'
+      - pattern: '{..., contextIsolation: false, ...}'
+      - pattern: '{..., sandbox: false, ...}'
+      - pattern: '{..., webSecurity: false, ...}'
+      - pattern: '{..., allowRunningInsecureContent: true, ...}'
+      - pattern: '{..., webviewTag: true, ...}'
+      - pattern: '{..., experimentalFeatures: true, ...}'
+      - pattern: '{..., enableBlinkFeatures: $FEATURES, ...}'
+
+  - id: poutine.electron.shell-open-external
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      shell.openExternal hands a URL to the OS. Open it through the externalOpener
+      (electron/externalOpen.ts), the one owner, which the navigation guard and the callers' checks feed.
+    paths:
+      exclude: ['*.test.ts', '*.test.tsx', '*.test.mjs']
+    pattern: shell.openExternal(...)
+
+  - id: poutine.electron.remote-load-url
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      A window or view loads a remote page by literal URL. App windows load only the app entry;
+      remote pages belong in the in-app browser's own session (electron/browserSessionPolicy.ts).
+    paths:
+      exclude: ['*.test.ts', '*.test.tsx', '*.test.mjs']
+    patterns:
+      - pattern: $TARGET.loadURL($URL, ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: ^['"`]https?://

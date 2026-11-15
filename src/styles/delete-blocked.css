@@ -1,0 +1,69 @@
+/* DeleteBlockedDialog: a CenteredPopup (size lg) holding grouped rows of what links a blocked delete. */
+.delete-blocked-group {
+  margin-top: var(--space-2);
+}
+
+.delete-blocked-heading {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  color: var(--muted, inherit);
+}
+
+.delete-blocked-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delete-blocked-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.delete-blocked-scroll {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.delete-blocked-window {
+  position: relative;
+}
+
+.delete-blocked-window > .delete-blocked-row {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+}
+
+.delete-blocked-group-row {
+  font-weight: var(--type-section-title-weight);
+}
+
+.delete-blocked-tag,
+.delete-blocked-note,
+.delete-blocked-holder {
+  color: var(--muted, inherit);
+  font-size: var(--type-meta-size);
+}
+
+.delete-blocked-live {
+  margin-block: var(--space-2) 0;
+}
+
+.app-shell[data-device-class="iphone"] .delete-blocked-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+
+.app-shell[data-device-class="iphone"] .delete-blocked-row {
+  min-height: 44px;
+}
+
+.app-shell[data-device-class="iphone"] .delete-blocked-scroll {
+  max-height: none;
+}

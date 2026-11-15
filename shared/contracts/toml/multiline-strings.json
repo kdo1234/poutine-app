@@ -1,0 +1,65 @@
+{
+  "$comment": "TOML multi-line strings as TS writes them (src/domain/tomlReader.ts tomlStringValue, D6: a canonical multi-line value is a spec literal string key = '''\\n...''' closing on its last line; one holding ''', a control character or a +++ line is one escaped basic string). Every TOML 1.0 reader (smol-toml in TS and, through JavaScriptCore, in Swift) reads `encoded` as `value`, ONE field value spanning lines, never several keys/headers (the conflict inbox writes a kept value through the same engine: shared/contracts/merge/field-writes.json). TS: src/domain/tomlSharedContract.test.ts; Swift: TomlMultilineMergeTests.",
+  "cases": [
+    {
+      "name": "two lines",
+      "value": "line one\nline two",
+      "encoded": "'''\nline one\nline two'''"
+    },
+    {
+      "name": "content lines that look like keys",
+      "value": "x = 1\nupdatedAt = 1999-01-01T00:00:00Z",
+      "encoded": "'''\nx = 1\nupdatedAt = 1999-01-01T00:00:00Z'''"
+    },
+    {
+      "name": "content lines that look like table headers",
+      "value": "[x]\n[[y]]\nplain",
+      "encoded": "'''\n[x]\n[[y]]\nplain'''"
+    },
+    {
+      "name": "a comment-like line",
+      "value": "# not a comment\nend",
+      "encoded": "'''\n# not a comment\nend'''"
+    },
+    {
+      "name": "quoted words",
+      "value": "a \"quoted\" word\nb",
+      "encoded": "'''\na \"quoted\" word\nb'''"
+    },
+    {
+      "name": "backslashes are kept raw",
+      "value": "C:\\path\\to\nnext",
+      "encoded": "'''\nC:\\path\\to\nnext'''"
+    },
+    {
+      "name": "blank lines inside",
+      "value": "first\n\nthird",
+      "encoded": "'''\nfirst\n\nthird'''"
+    },
+    {
+      "name": "an embedded triple double quote stays as written",
+      "value": "embedded \"\"\" triple\nend",
+      "encoded": "'''\nembedded \"\"\" triple\nend'''"
+    },
+    {
+      "name": "a triple single quote falls back to a basic string",
+      "value": "it is '''quoted'''\nnext",
+      "encoded": "\"it is '''quoted'''\\nnext\""
+    },
+    {
+      "name": "a control character falls back to a basic string",
+      "value": "bell \u0007\nnext",
+      "encoded": "\"bell \\u0007\\nnext\""
+    },
+    {
+      "name": "a +++ line falls back to a basic string",
+      "value": "above\n+++\nbelow",
+      "encoded": "\"above\\n+++\\nbelow\""
+    },
+    {
+      "name": "a value ending in a quote",
+      "value": "first\nlast's'",
+      "encoded": "'''\nfirst\nlast's''''"
+    }
+  ]
+}

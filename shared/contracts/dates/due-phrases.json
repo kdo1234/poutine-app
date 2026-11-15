@@ -1,0 +1,1580 @@
+{
+  "$comment": "Due-phrase resolution: TS normalizeDueDatePhrase(phrase, currentDate) (src/eval/datePolicy.ts) and Swift digitalPageNormalizeDueDatePhrase (DigitalPaperPage.swift) must both give dueDate (absent when none) and reason. Weeks are Monday-based and the calendar is Gregorian whatever the locale first weekday: Swift runs every case with a Sunday-first and a Monday-first calendar. TS: src/eval/datePolicy.test.ts; Swift: DateAbbreviationContractTests.",
+  "dueDateCases": [
+    {
+      "name": "2026-05-14 today",
+      "phrase": "today",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-14 EOD",
+      "phrase": "EOD",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-14 COB",
+      "phrase": "COB",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-14 tomorrow",
+      "phrase": "tomorrow",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-14 this week",
+      "phrase": "this week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-14 end of this week",
+      "phrase": "end of this week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-14 by the end of the week",
+      "phrase": "by the end of the week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-14 next week",
+      "phrase": "next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-22",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-14 by next week",
+      "phrase": "by next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-22",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-14 end of next week",
+      "phrase": "end of next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-22",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-14 by Friday",
+      "phrase": "by Friday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 Friday of this week",
+      "phrase": "Friday of this week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 Thursday of this week",
+      "phrase": "Thursday of this week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-14 next Friday",
+      "phrase": "next Friday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-22",
+      "reason": "next friday"
+    },
+    {
+      "name": "2026-05-14 Sunday next week",
+      "phrase": "Sunday next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-24",
+      "reason": "next sunday"
+    },
+    {
+      "name": "2026-05-14 Monday of next week",
+      "phrase": "Monday of next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-18",
+      "reason": "next monday"
+    },
+    {
+      "name": "2026-05-14 this weekend",
+      "phrase": "this weekend",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-17",
+      "reason": "this weekend -> coming Sunday"
+    },
+    {
+      "name": "2026-05-14 next weekend",
+      "phrase": "next weekend",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-24",
+      "reason": "next weekend -> Sunday of next week"
+    },
+    {
+      "name": "2026-05-14 early next week",
+      "phrase": "early next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-18",
+      "reason": "early next week -> next Monday"
+    },
+    {
+      "name": "2026-05-14 mid next week",
+      "phrase": "mid next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-20",
+      "reason": "mid next week -> next Wednesday"
+    },
+    {
+      "name": "2026-05-14 late next week",
+      "phrase": "late next week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-22",
+      "reason": "late next week -> next Friday"
+    },
+    {
+      "name": "2026-05-14 in 2 days",
+      "phrase": "in 2 days",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-16",
+      "reason": "2 calendar days"
+    },
+    {
+      "name": "2026-05-14 in a week",
+      "phrase": "in a week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-21",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-14 within a week",
+      "phrase": "within a week",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-21",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-14 on the 18th",
+      "phrase": "on the 18th",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-18",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-14 by the 20th",
+      "phrase": "by the 20th",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-20",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-14 on May 20",
+      "phrase": "on May 20",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-14 by May 20",
+      "phrase": "by May 20",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-14 May 3rd, 2027",
+      "phrase": "May 3rd, 2027",
+      "currentDate": "2026-05-14",
+      "dueDate": "2027-05-03",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-14 the 5th of June",
+      "phrase": "the 5th of June",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-06-05",
+      "reason": "explicit day-of-month date"
+    },
+    {
+      "name": "2026-05-14 2026-07-04",
+      "phrase": "2026-07-04",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-07-04",
+      "reason": "explicit iso date"
+    },
+    {
+      "name": "2026-05-14 end of this month",
+      "phrase": "end of this month",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-31",
+      "reason": "end of month"
+    },
+    {
+      "name": "2026-05-14 by next month",
+      "phrase": "by next month",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-06-30",
+      "reason": "end of next month"
+    },
+    {
+      "name": "2026-05-14 tod",
+      "phrase": "tod",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-14 tom",
+      "phrase": "tom",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-14 fri",
+      "phrase": "fri",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 next tue",
+      "phrase": "next tue",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-19",
+      "reason": "next tuesday"
+    },
+    {
+      "name": "2026-05-14 tommorow",
+      "phrase": "tommorow",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-14 thurday",
+      "phrase": "thurday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-14",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-14 frday",
+      "phrase": "frday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 by mondy",
+      "phrase": "by mondy",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-18",
+      "reason": "this monday"
+    },
+    {
+      "name": "2026-05-14 sunday",
+      "phrase": "sunday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-17",
+      "reason": "this sunday"
+    },
+    {
+      "name": "2026-05-14 saturday",
+      "phrase": "saturday",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-16",
+      "reason": "this saturday"
+    },
+    {
+      "name": "2026-05-17 today",
+      "phrase": "today",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-17 EOD",
+      "phrase": "EOD",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-17 COB",
+      "phrase": "COB",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-17 tomorrow",
+      "phrase": "tomorrow",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-17 this week",
+      "phrase": "this week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-17 end of this week",
+      "phrase": "end of this week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-17 by the end of the week",
+      "phrase": "by the end of the week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-17 next week",
+      "phrase": "next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-17 by next week",
+      "phrase": "by next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-17 end of next week",
+      "phrase": "end of next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-17 by Friday",
+      "phrase": "by Friday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-17 Friday of this week",
+      "phrase": "Friday of this week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-17 Thursday of this week",
+      "phrase": "Thursday of this week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-21",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-17 next Friday",
+      "phrase": "next Friday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "next friday"
+    },
+    {
+      "name": "2026-05-17 Sunday next week",
+      "phrase": "Sunday next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-24",
+      "reason": "next sunday"
+    },
+    {
+      "name": "2026-05-17 Monday of next week",
+      "phrase": "Monday of next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "next monday"
+    },
+    {
+      "name": "2026-05-17 this weekend",
+      "phrase": "this weekend",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "this weekend -> coming Sunday"
+    },
+    {
+      "name": "2026-05-17 next weekend",
+      "phrase": "next weekend",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-24",
+      "reason": "next weekend -> Sunday of next week"
+    },
+    {
+      "name": "2026-05-17 early next week",
+      "phrase": "early next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "early next week -> next Monday"
+    },
+    {
+      "name": "2026-05-17 mid next week",
+      "phrase": "mid next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-20",
+      "reason": "mid next week -> next Wednesday"
+    },
+    {
+      "name": "2026-05-17 late next week",
+      "phrase": "late next week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "late next week -> next Friday"
+    },
+    {
+      "name": "2026-05-17 in 2 days",
+      "phrase": "in 2 days",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-19",
+      "reason": "2 calendar days"
+    },
+    {
+      "name": "2026-05-17 in a week",
+      "phrase": "in a week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-24",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-17 within a week",
+      "phrase": "within a week",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-24",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-17 on the 18th",
+      "phrase": "on the 18th",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-17 by the 20th",
+      "phrase": "by the 20th",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-20",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-17 on May 20",
+      "phrase": "on May 20",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-17 by May 20",
+      "phrase": "by May 20",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-17 May 3rd, 2027",
+      "phrase": "May 3rd, 2027",
+      "currentDate": "2026-05-17",
+      "dueDate": "2027-05-03",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-17 the 5th of June",
+      "phrase": "the 5th of June",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-06-05",
+      "reason": "explicit day-of-month date"
+    },
+    {
+      "name": "2026-05-17 2026-07-04",
+      "phrase": "2026-07-04",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-07-04",
+      "reason": "explicit iso date"
+    },
+    {
+      "name": "2026-05-17 end of this month",
+      "phrase": "end of this month",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-31",
+      "reason": "end of month"
+    },
+    {
+      "name": "2026-05-17 by next month",
+      "phrase": "by next month",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-06-30",
+      "reason": "end of next month"
+    },
+    {
+      "name": "2026-05-17 tod",
+      "phrase": "tod",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-17 tom",
+      "phrase": "tom",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-17 fri",
+      "phrase": "fri",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-17 next tue",
+      "phrase": "next tue",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-19",
+      "reason": "next tuesday"
+    },
+    {
+      "name": "2026-05-17 tommorow",
+      "phrase": "tommorow",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-17 thurday",
+      "phrase": "thurday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-21",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-17 frday",
+      "phrase": "frday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-17 by mondy",
+      "phrase": "by mondy",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-18",
+      "reason": "this monday"
+    },
+    {
+      "name": "2026-05-17 sunday",
+      "phrase": "sunday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-17",
+      "reason": "this sunday"
+    },
+    {
+      "name": "2026-05-17 saturday",
+      "phrase": "saturday",
+      "currentDate": "2026-05-17",
+      "dueDate": "2026-05-23",
+      "reason": "this saturday"
+    },
+    {
+      "name": "2026-05-18 today",
+      "phrase": "today",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-18 EOD",
+      "phrase": "EOD",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-18 COB",
+      "phrase": "COB",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-18 tomorrow",
+      "phrase": "tomorrow",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-19",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-18 this week",
+      "phrase": "this week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-18 end of this week",
+      "phrase": "end of this week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-18 by the end of the week",
+      "phrase": "by the end of the week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-05-18 next week",
+      "phrase": "next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-18 by next week",
+      "phrase": "by next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-18 end of next week",
+      "phrase": "end of next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-29",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-05-18 by Friday",
+      "phrase": "by Friday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-18 Friday of this week",
+      "phrase": "Friday of this week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-18 Thursday of this week",
+      "phrase": "Thursday of this week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-21",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-18 next Friday",
+      "phrase": "next Friday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-29",
+      "reason": "next friday"
+    },
+    {
+      "name": "2026-05-18 Sunday next week",
+      "phrase": "Sunday next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-31",
+      "reason": "next sunday"
+    },
+    {
+      "name": "2026-05-18 Monday of next week",
+      "phrase": "Monday of next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-25",
+      "reason": "next monday"
+    },
+    {
+      "name": "2026-05-18 this weekend",
+      "phrase": "this weekend",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-24",
+      "reason": "this weekend -> coming Sunday"
+    },
+    {
+      "name": "2026-05-18 next weekend",
+      "phrase": "next weekend",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-31",
+      "reason": "next weekend -> Sunday of next week"
+    },
+    {
+      "name": "2026-05-18 early next week",
+      "phrase": "early next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-25",
+      "reason": "early next week -> next Monday"
+    },
+    {
+      "name": "2026-05-18 mid next week",
+      "phrase": "mid next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-27",
+      "reason": "mid next week -> next Wednesday"
+    },
+    {
+      "name": "2026-05-18 late next week",
+      "phrase": "late next week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-29",
+      "reason": "late next week -> next Friday"
+    },
+    {
+      "name": "2026-05-18 in 2 days",
+      "phrase": "in 2 days",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-20",
+      "reason": "2 calendar days"
+    },
+    {
+      "name": "2026-05-18 in a week",
+      "phrase": "in a week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-25",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-18 within a week",
+      "phrase": "within a week",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-25",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-05-18 on the 18th",
+      "phrase": "on the 18th",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-18 by the 20th",
+      "phrase": "by the 20th",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-20",
+      "reason": "day-of-month in current month"
+    },
+    {
+      "name": "2026-05-18 on May 20",
+      "phrase": "on May 20",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-18 by May 20",
+      "phrase": "by May 20",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-18 May 3rd, 2027",
+      "phrase": "May 3rd, 2027",
+      "currentDate": "2026-05-18",
+      "dueDate": "2027-05-03",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-05-18 the 5th of June",
+      "phrase": "the 5th of June",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-06-05",
+      "reason": "explicit day-of-month date"
+    },
+    {
+      "name": "2026-05-18 2026-07-04",
+      "phrase": "2026-07-04",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-07-04",
+      "reason": "explicit iso date"
+    },
+    {
+      "name": "2026-05-18 end of this month",
+      "phrase": "end of this month",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-31",
+      "reason": "end of month"
+    },
+    {
+      "name": "2026-05-18 by next month",
+      "phrase": "by next month",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-06-30",
+      "reason": "end of next month"
+    },
+    {
+      "name": "2026-05-18 tod",
+      "phrase": "tod",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "today"
+    },
+    {
+      "name": "2026-05-18 tom",
+      "phrase": "tom",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-19",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-18 fri",
+      "phrase": "fri",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-18 next tue",
+      "phrase": "next tue",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-26",
+      "reason": "next tuesday"
+    },
+    {
+      "name": "2026-05-18 tommorow",
+      "phrase": "tommorow",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-19",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-05-18 thurday",
+      "phrase": "thurday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-21",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-05-18 frday",
+      "phrase": "frday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-22",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-18 by mondy",
+      "phrase": "by mondy",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-18",
+      "reason": "this monday"
+    },
+    {
+      "name": "2026-05-18 sunday",
+      "phrase": "sunday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-24",
+      "reason": "this sunday"
+    },
+    {
+      "name": "2026-05-18 saturday",
+      "phrase": "saturday",
+      "currentDate": "2026-05-18",
+      "dueDate": "2026-05-23",
+      "reason": "this saturday"
+    },
+    {
+      "name": "2026-12-31 today",
+      "phrase": "today",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "today"
+    },
+    {
+      "name": "2026-12-31 EOD",
+      "phrase": "EOD",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "today"
+    },
+    {
+      "name": "2026-12-31 COB",
+      "phrase": "COB",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "today"
+    },
+    {
+      "name": "2026-12-31 tomorrow",
+      "phrase": "tomorrow",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-12-31 this week",
+      "phrase": "this week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-12-31 end of this week",
+      "phrase": "end of this week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-12-31 by the end of the week",
+      "phrase": "by the end of the week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-12-31 next week",
+      "phrase": "next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-08",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-12-31 by next week",
+      "phrase": "by next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-08",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-12-31 end of next week",
+      "phrase": "end of next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-08",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-12-31 by Friday",
+      "phrase": "by Friday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-12-31 Friday of this week",
+      "phrase": "Friday of this week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-12-31 Thursday of this week",
+      "phrase": "Thursday of this week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-12-31 next Friday",
+      "phrase": "next Friday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-08",
+      "reason": "next friday"
+    },
+    {
+      "name": "2026-12-31 Sunday next week",
+      "phrase": "Sunday next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-10",
+      "reason": "next sunday"
+    },
+    {
+      "name": "2026-12-31 Monday of next week",
+      "phrase": "Monday of next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-04",
+      "reason": "next monday"
+    },
+    {
+      "name": "2026-12-31 this weekend",
+      "phrase": "this weekend",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-03",
+      "reason": "this weekend -> coming Sunday"
+    },
+    {
+      "name": "2026-12-31 next weekend",
+      "phrase": "next weekend",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-10",
+      "reason": "next weekend -> Sunday of next week"
+    },
+    {
+      "name": "2026-12-31 early next week",
+      "phrase": "early next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-04",
+      "reason": "early next week -> next Monday"
+    },
+    {
+      "name": "2026-12-31 mid next week",
+      "phrase": "mid next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-06",
+      "reason": "mid next week -> next Wednesday"
+    },
+    {
+      "name": "2026-12-31 late next week",
+      "phrase": "late next week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-08",
+      "reason": "late next week -> next Friday"
+    },
+    {
+      "name": "2026-12-31 in 2 days",
+      "phrase": "in 2 days",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-02",
+      "reason": "2 calendar days"
+    },
+    {
+      "name": "2026-12-31 in a week",
+      "phrase": "in a week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-07",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-12-31 within a week",
+      "phrase": "within a week",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-07",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-12-31 on the 18th",
+      "phrase": "on the 18th",
+      "currentDate": "2026-12-31",
+      "reason": "ambiguous day-of-month"
+    },
+    {
+      "name": "2026-12-31 by the 20th",
+      "phrase": "by the 20th",
+      "currentDate": "2026-12-31",
+      "reason": "ambiguous day-of-month"
+    },
+    {
+      "name": "2026-12-31 on May 20",
+      "phrase": "on May 20",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-12-31 by May 20",
+      "phrase": "by May 20",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-12-31 May 3rd, 2027",
+      "phrase": "May 3rd, 2027",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-05-03",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-12-31 the 5th of June",
+      "phrase": "the 5th of June",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-06-05",
+      "reason": "explicit day-of-month date"
+    },
+    {
+      "name": "2026-12-31 2026-07-04",
+      "phrase": "2026-07-04",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-07-04",
+      "reason": "explicit iso date"
+    },
+    {
+      "name": "2026-12-31 end of this month",
+      "phrase": "end of this month",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "end of month"
+    },
+    {
+      "name": "2026-12-31 by next month",
+      "phrase": "by next month",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-31",
+      "reason": "end of next month"
+    },
+    {
+      "name": "2026-12-31 tod",
+      "phrase": "tod",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "today"
+    },
+    {
+      "name": "2026-12-31 tom",
+      "phrase": "tom",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-12-31 fri",
+      "phrase": "fri",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-12-31 next tue",
+      "phrase": "next tue",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-05",
+      "reason": "next tuesday"
+    },
+    {
+      "name": "2026-12-31 tommorow",
+      "phrase": "tommorow",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-12-31 thurday",
+      "phrase": "thurday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2026-12-31",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-12-31 frday",
+      "phrase": "frday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-01",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-12-31 by mondy",
+      "phrase": "by mondy",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-04",
+      "reason": "this monday"
+    },
+    {
+      "name": "2026-12-31 sunday",
+      "phrase": "sunday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-03",
+      "reason": "this sunday"
+    },
+    {
+      "name": "2026-12-31 saturday",
+      "phrase": "saturday",
+      "currentDate": "2026-12-31",
+      "dueDate": "2027-01-02",
+      "reason": "this saturday"
+    },
+    {
+      "name": "2026-02-28 today",
+      "phrase": "today",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "today"
+    },
+    {
+      "name": "2026-02-28 EOD",
+      "phrase": "EOD",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "today"
+    },
+    {
+      "name": "2026-02-28 COB",
+      "phrase": "COB",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "today"
+    },
+    {
+      "name": "2026-02-28 tomorrow",
+      "phrase": "tomorrow",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-02-28 this week",
+      "phrase": "this week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-02-28 end of this week",
+      "phrase": "end of this week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-02-28 by the end of the week",
+      "phrase": "by the end of the week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this week -> coming Friday"
+    },
+    {
+      "name": "2026-02-28 next week",
+      "phrase": "next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-13",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-02-28 by next week",
+      "phrase": "by next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-13",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-02-28 end of next week",
+      "phrase": "end of next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-13",
+      "reason": "next week -> end of next week"
+    },
+    {
+      "name": "2026-02-28 by Friday",
+      "phrase": "by Friday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-02-28 Friday of this week",
+      "phrase": "Friday of this week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-02-28 Thursday of this week",
+      "phrase": "Thursday of this week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-05",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-02-28 next Friday",
+      "phrase": "next Friday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "next friday"
+    },
+    {
+      "name": "2026-02-28 Sunday next week",
+      "phrase": "Sunday next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-08",
+      "reason": "next sunday"
+    },
+    {
+      "name": "2026-02-28 Monday of next week",
+      "phrase": "Monday of next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-02",
+      "reason": "next monday"
+    },
+    {
+      "name": "2026-02-28 this weekend",
+      "phrase": "this weekend",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-01",
+      "reason": "this weekend -> coming Sunday"
+    },
+    {
+      "name": "2026-02-28 next weekend",
+      "phrase": "next weekend",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-08",
+      "reason": "next weekend -> Sunday of next week"
+    },
+    {
+      "name": "2026-02-28 early next week",
+      "phrase": "early next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-02",
+      "reason": "early next week -> next Monday"
+    },
+    {
+      "name": "2026-02-28 mid next week",
+      "phrase": "mid next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-04",
+      "reason": "mid next week -> next Wednesday"
+    },
+    {
+      "name": "2026-02-28 late next week",
+      "phrase": "late next week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "late next week -> next Friday"
+    },
+    {
+      "name": "2026-02-28 in 2 days",
+      "phrase": "in 2 days",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-02",
+      "reason": "2 calendar days"
+    },
+    {
+      "name": "2026-02-28 in a week",
+      "phrase": "in a week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-07",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-02-28 within a week",
+      "phrase": "within a week",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-07",
+      "reason": "seven calendar days"
+    },
+    {
+      "name": "2026-02-28 on the 18th",
+      "phrase": "on the 18th",
+      "currentDate": "2026-02-28",
+      "reason": "ambiguous day-of-month"
+    },
+    {
+      "name": "2026-02-28 by the 20th",
+      "phrase": "by the 20th",
+      "currentDate": "2026-02-28",
+      "reason": "ambiguous day-of-month"
+    },
+    {
+      "name": "2026-02-28 on May 20",
+      "phrase": "on May 20",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-02-28 by May 20",
+      "phrase": "by May 20",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-05-20",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-02-28 May 3rd, 2027",
+      "phrase": "May 3rd, 2027",
+      "currentDate": "2026-02-28",
+      "dueDate": "2027-05-03",
+      "reason": "explicit month date"
+    },
+    {
+      "name": "2026-02-28 the 5th of June",
+      "phrase": "the 5th of June",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-06-05",
+      "reason": "explicit day-of-month date"
+    },
+    {
+      "name": "2026-02-28 2026-07-04",
+      "phrase": "2026-07-04",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-07-04",
+      "reason": "explicit iso date"
+    },
+    {
+      "name": "2026-02-28 end of this month",
+      "phrase": "end of this month",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "end of month"
+    },
+    {
+      "name": "2026-02-28 by next month",
+      "phrase": "by next month",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-31",
+      "reason": "end of next month"
+    },
+    {
+      "name": "2026-02-28 tod",
+      "phrase": "tod",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "today"
+    },
+    {
+      "name": "2026-02-28 tom",
+      "phrase": "tom",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-02-28 fri",
+      "phrase": "fri",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-02-28 next tue",
+      "phrase": "next tue",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-03",
+      "reason": "next tuesday"
+    },
+    {
+      "name": "2026-02-28 tommorow",
+      "phrase": "tommorow",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-01",
+      "reason": "tomorrow"
+    },
+    {
+      "name": "2026-02-28 thurday",
+      "phrase": "thurday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-05",
+      "reason": "this thursday"
+    },
+    {
+      "name": "2026-02-28 frday",
+      "phrase": "frday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-06",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-02-28 by mondy",
+      "phrase": "by mondy",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-02",
+      "reason": "this monday"
+    },
+    {
+      "name": "2026-02-28 sunday",
+      "phrase": "sunday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-03-01",
+      "reason": "this sunday"
+    },
+    {
+      "name": "2026-02-28 saturday",
+      "phrase": "saturday",
+      "currentDate": "2026-02-28",
+      "dueDate": "2026-02-28",
+      "reason": "this saturday"
+    },
+    {
+      "name": "2026-05-14 ASAP",
+      "phrase": "ASAP",
+      "currentDate": "2026-05-14",
+      "reason": "vague timing"
+    },
+    {
+      "name": "2026-05-14 soon",
+      "phrase": "soon",
+      "currentDate": "2026-05-14",
+      "reason": "vague timing"
+    },
+    {
+      "name": "2026-05-14 next few days",
+      "phrase": "next few days",
+      "currentDate": "2026-05-14",
+      "reason": "vague timing"
+    },
+    {
+      "name": "2026-05-14 end of sprint",
+      "phrase": "end of sprint",
+      "currentDate": "2026-05-14",
+      "reason": "vague timing"
+    },
+    {
+      "name": "2026-05-14 on the 3rd",
+      "phrase": "on the 3rd",
+      "currentDate": "2026-05-14",
+      "reason": "ambiguous day-of-month"
+    },
+    {
+      "name": "2026-05-14 gibberish words",
+      "phrase": "gibberish words",
+      "currentDate": "2026-05-14",
+      "reason": "unresolved evidence"
+    },
+    {
+      "name": "2026-05-14 fri then a no-break space",
+      "phrase": "fri\u00a0",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 fri between a no-break space and a tab",
+      "phrase": "\u00a0fri\t",
+      "currentDate": "2026-05-14",
+      "dueDate": "2026-05-15",
+      "reason": "this friday"
+    },
+    {
+      "name": "2026-05-14 fri after a byte order mark is not a word (the trim set is ASCII whitespace and no-break space)",
+      "phrase": "\ufefffri",
+      "currentDate": "2026-05-14",
+      "reason": "unresolved evidence"
+    },
+    {
+      "name": "2026-05-14 fri after a next-line character is not a word",
+      "phrase": "\u0085fri",
+      "currentDate": "2026-05-14",
+      "reason": "unresolved evidence"
+    },
+    {
+      "name": "2026-05-14 an ideographic space does not split a word",
+      "phrase": "fri\u3000next",
+      "currentDate": "2026-05-14",
+      "reason": "unresolved evidence"
+    },
+    {
+      "name": "2026-05-14 (empty)",
+      "phrase": "",
+      "currentDate": "2026-05-14",
+      "reason": "missing evidence"
+    }
+  ]
+}

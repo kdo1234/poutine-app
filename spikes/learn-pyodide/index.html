@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Pyodide spike (S1)</title>
+</head>
+<body>
+<h1>Pyodide spike (S1)</h1>
+<p>Results appear below as JSON once all phases finish. This also
+<code>console.log</code>s the JSON (for Electron's console-message capture)
+and POSTs it to <code>/results</code> (for the Node http server used by the
+iOS Safari run) — both are best-effort and failures are swallowed.</p>
+<pre id="results">running...</pre>
+<script>
+// indexURL for the vendored Pyodide build, relative to this page.
+// spikes/learn-pyodide/index.html -> ../../public/pyodide/
+const INDEX_URL = new URL("../../public/pyodide/", location.href).href;
+
+function makeWorker() {
+  const w = new Worker("worker.js", { type: "module" });
+  w.onerror = (ev) => console.error("worker error:", ev.message, ev.filename, ev.lineno);
+  return w;
+}
+window.addEventListener("unhandledrejection", (ev) => {
+  console.error("unhandledrejection:", String(ev.reason && ev.reason.stack || ev.reason));
+});
+window.addEventListener("error", (ev) => {
+  console.error("window error:", ev.message, ev.filename, ev.lineno);
+});
+
+function report(results) {
+  const text = JSON.stringify(results, null, 2);
+  document.getElementById("results").textContent = text;
+  console.log("PYODIDE_SPIKE_RESULT " + JSON.stringify(results));
+  window.__PYODIDE_SPIKE_RESULT__ = results;
+  fetch("/results", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: text,
+  }).catch(() => {
+    /* no local server in this run (e.g. file://) — fine, ignore */
+  });
+}
+
+async function main() {
+  const pageIsolated = self.crossOriginIsolated === true;
+  const hasSAB = typeof SharedArrayBuffer !== "undefined";
+  const interruptBuffer = pageIsolated && hasSAB ? new SharedArrayBuffer(4) : null;
+
+  const worker1 = makeWorker();
+  const fullResult = await new Promise((resolve, reject) => {
+    worker1.onmessage = (ev) => {
+      const msg = ev.data;
+      if (msg.type === "interruptBufferReady") {
+        // Fire the interrupt ~300ms after the infinite loop should have
+        // started, by writing SIGINT (2) directly into shared memory.
+        // No postMessage needed — that's the point of the SAB interrupt.
+        setTimeout(() => {
+          Atomics.store(new Int32Array(interruptBuffer), 0, 2);
+        }, 300);
+      } else if (msg.type === "full") {
+        resolve(msg.result);
+      } else if (msg.type === "error") {
+        reject(new Error(msg.message));
+      }
+    };
+    worker1.postMessage({
+      cmd: "init",
+      mode: "full",
+      indexURL: INDEX_URL,
+      interruptBuffer,
+    });
+  }).catch((err) => ({ error: String(err) }));
+  worker1.terminate();
+
+  // Fallback timing: terminate() + fresh worker + reload to ready, with a
+  // warm HTTP/wasm-compile cache (this is the 2nd load in the same page).
+  const t0 = performance.now();
+  const worker2 = makeWorker();
+  const readyMs = await new Promise((resolve, reject) => {
+    worker2.onmessage = (ev) => {
+      const msg = ev.data;
+      if (msg.type === "ready") resolve(performance.now() - t0);
+      else if (msg.type === "error") reject(new Error(msg.message));
+    };
+    worker2.postMessage({ cmd: "init", mode: "ready-only", indexURL: INDEX_URL });
+  }).catch((err) => null);
+  worker2.terminate();
+
+  report({
+    pageCrossOriginIsolated: pageIsolated,
+    sharedArrayBufferAvailable: hasSAB,
+    ...fullResult,
+    workerTerminateReloadReadyMs: readyMs,
+  });
+}
+
+main().catch((err) => {
+  report({ error: String(err && err.stack || err) });
+});
+</script>
+</body>
+</html>

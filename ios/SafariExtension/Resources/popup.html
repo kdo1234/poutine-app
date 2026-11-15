@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save to Poutine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, sans-serif;
+      font-size: 15px;
+      background: #fff;
+      color: #1c1c1e;
+      width: 300px;
+      padding: 16px;
+    }
+    h1 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+    .url {
+      font-size: 12px;
+      color: #6e6e73;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    label { font-size: 13px; font-weight: 500; display: block; margin-bottom: 4px; }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid #d1d1d6;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+    textarea {
+      height: 72px;
+      resize: none;
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #007aff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .status { margin-top: 10px; font-size: 13px; color: #34c759; text-align: center; }
+    .error { color: #ff3b30; }
+  </style>
+</head>
+<body>
+  <h1>Save to Poutine</h1>
+  <div class="url" id="pageUrl"></div>
+  <label for="taskTitle">Task title</label>
+  <input id="taskTitle" type="text" placeholder="Save as a task..." autocomplete="off">
+  <label>Note (optional)</label>
+  <textarea id="noteText" placeholder="Add a note..."></textarea>
+  <button id="saveBtn">Save to Poutine</button>
+  <div class="status" id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "desktop": {
+      "command": "node",
+      "args": ["scripts/run-computer-use-mcp.mjs", "mcp"]
+    }
+  }
+}

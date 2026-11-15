@@ -1,0 +1,19 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { answers: 0, archived: false, correct: 0, device: '', pages: 0, pinned: false, solved: 0 },
+  fields: {
+    answers: 'scalar',
+    archived: 'scalar',
+    correct: 'scalar',
+    createdAt: 'earliest',
+    date: 'scalar',
+    device: 'scalar',
+    id: 'scalar',
+    pages: 'scalar',
+    pinned: 'scalar',
+    solved: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

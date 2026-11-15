@@ -1,0 +1,71 @@
+{
+  bodyField: null,
+  clockGroups: [
+    {
+      clock: 'fsrsLastReview',
+      members: [
+        'dueDate',
+        'intervalDays',
+        'repetitions',
+        'lapses',
+        'lastReviewedAt',
+        'fsrsStability',
+        'fsrsDifficulty',
+        'fsrsState',
+        'fsrsLastReview'
+      ],
+      name: 'review'
+    },
+    { clock: 'lastWrongAt', members: [ 'lastWrongAnswer', 'lastWrongAt' ], name: 'lastWrong' }
+  ],
+  defaults: {
+    archived: false,
+    buriedUntil: '',
+    cardType: '',
+    dueDate: '',
+    fsrsDifficulty: 0,
+    fsrsLastReview: '',
+    fsrsStability: 0,
+    fsrsState: '',
+    intervalDays: 0,
+    lapses: 0,
+    lastReviewedAt: '',
+    lastWrongAnswer: '',
+    lastWrongAt: '',
+    learnRef: '',
+    pinned: false,
+    repetitions: 0,
+    sourceAnchor: '',
+    sourceId: '',
+    suspended: false
+  },
+  fields: {
+    archived: 'scalar',
+    back: 'text',
+    buriedUntil: 'scalar',
+    cardType: 'scalar',
+    createdAt: 'earliest',
+    dueDate: 'scalar',
+    front: 'text',
+    fsrsDifficulty: 'scalar',
+    fsrsLastReview: 'scalar',
+    fsrsStability: 'scalar',
+    fsrsState: 'scalar',
+    id: 'scalar',
+    intervalDays: 'scalar',
+    lapses: 'scalar',
+    lastReviewedAt: 'scalar',
+    lastWrongAnswer: 'scalar',
+    lastWrongAt: 'scalar',
+    learnRef: 'scalar',
+    pinned: 'scalar',
+    repetitions: 'scalar',
+    reviewLog: 'log',
+    sourceAnchor: 'scalar',
+    sourceId: 'scalar',
+    suspended: 'scalar',
+    tags: 'set',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

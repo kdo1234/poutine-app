@@ -1,0 +1,17 @@
+doc = "Backups."
+
+[[setting]]
+key = "customBackupFolderPath"
+store = "app"
+type = "text"
+nullable = true
+normalize = "trimmedTextOrNull"
+removable = true
+writer = "main"
+
+[[setting]]
+key = "gitBackupSnoozedUntil"
+store = "app"
+type = "number"
+nullable = true
+normalize = "positiveEpochMs"

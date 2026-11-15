@@ -1,0 +1,7 @@
+# The pack's identity (docs/learn/pack-contract.md). Everything else about the pack — its version,
+# what it requires from the app, its size — is computed by the build. Nothing here is a version
+# number to maintain by hand.
+
+id = "ai"
+title = "How AI works"
+description = "How today's AI models work, the hardware they run on, and the software apps are built with: 238 pages you can read, see and run."

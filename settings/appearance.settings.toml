@@ -1,0 +1,36 @@
+doc = "The Appearance and preferences group's table-drawn sections, in their screen order."
+
+[[section]]
+id = "theme"
+title = "Appearance"
+group = "appearance"
+order = 10
+keys = ["theme"]
+
+[[section]]
+id = "density"
+title = "Density"
+group = "appearance"
+order = 20
+keys = ["layoutDensity"]
+
+[[section]]
+id = "textSize"
+title = "Text Size Offset %"
+group = "appearance"
+order = 30
+keys = ["fontScalePercent"]
+
+[[section]]
+id = "undoNotices"
+title = "Undo Notices"
+group = "appearance"
+order = 40
+keys = ["noticeTimeoutSeconds"]
+
+[[section]]
+id = "datesAndLearn"
+title = "Dates and Learn"
+group = "appearance"
+order = 50
+keys = ["weekStart", "learnDayStartHour"]

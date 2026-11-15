@@ -1,0 +1,79 @@
+{
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "format": "poutine.paperInk.v2",
+  "layout": "grid",
+  "headerCells": [
+    {
+      "extractedText": "2026-01-01",
+      "key": "date",
+      "recognitionStatus": "recognized",
+      "strokes": [],
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "extractedText": "Contract grid",
+      "key": "name",
+      "recognitionStatus": "recognized",
+      "strokes": [],
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "pageId": "paper_contract_grid",
+  "rows": [
+    {
+      "cells": [
+        {
+          "extractedText": "Ship it",
+          "key": "title",
+          "recognitionStatus": "recognized",
+          "strokes": [],
+          "updatedAt": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "endOffset": 88,
+      "height": 88,
+      "id": "row_contract_1",
+      "objectId": "task_contract_1",
+      "savedObjectFields": {
+        "title": "Ship it"
+      },
+      "startOffset": 0,
+      "type": "task"
+    }
+  ],
+  "tableLayout": {
+    "columns": [
+      {
+        "key": "type",
+        "label": "Type",
+        "minimumWidth": 75,
+        "width": 87
+      },
+      {
+        "key": "title",
+        "label": "Title/Body",
+        "minimumWidth": 240,
+        "width": 480
+      },
+      {
+        "key": "assignee",
+        "label": "Assignee",
+        "minimumWidth": 120,
+        "width": 161
+      },
+      {
+        "key": "dueDate",
+        "label": "Due Date",
+        "minimumWidth": 120,
+        "width": 152
+      },
+      {
+        "key": "urgent",
+        "label": "Urgent",
+        "minimumWidth": 61,
+        "width": 70
+      }
+    ]
+  },
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}

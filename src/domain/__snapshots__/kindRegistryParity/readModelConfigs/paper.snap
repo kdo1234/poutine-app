@@ -1,0 +1,39 @@
+{
+  alias: 'pa',
+  fields: [
+    { key: 'id', list: true },
+    { dateKind: 'date-only', filter: true, key: 'date', list: true, row: 'string', sort: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { filter: true, key: 'projectId', list: true },
+    { filter: true, key: 'taskId', list: true },
+    {
+      key: 'participants',
+      reason: 'multi-value person reference represented by paper_participants',
+      storage: 'excluded'
+    },
+    {
+      key: 'layout',
+      reason: 'layout subtype only matters when opening the page editor; loaded from the paper object',
+      storage: 'excluded'
+    },
+    {
+      key: 'rows',
+      reason: 'paper previews and lists use linked objects/scalar fields; full rows load from the paper object when opened',
+      storage: 'excluded'
+    },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  globalSearch: { meta: { field: 'date', orPath: true } },
+  indexOverrides: [
+    { columns: [ 'projectId' ] },
+    { columns: [ 'taskId' ] },
+    { columns: [ 'date' ] },
+    { columns: [ 'personId', 'paperId' ], join: 'participants' }
+  ],
+  joins: [ 'participants' ],
+  kind: 'paper',
+  listRow: { relatedPreviewRows: [ 'participants', 'projectId', 'taskId' ] }
+}

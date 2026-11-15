@@ -1,0 +1,27 @@
+{
+  bodyField: 'body',
+  clockGroups: [],
+  defaults: { archived: false, pinned: false, sequence: 0 },
+  fields: {
+    archived: 'scalar',
+    body: 'text',
+    createdAt: 'earliest',
+    id: 'scalar',
+    mergedIds: 'set',
+    people: 'set',
+    pinned: 'scalar',
+    projectId: 'scalar',
+    sequence: 'scalar',
+    sourceChatId: 'scalar',
+    sourceChatMessageId: 'scalar',
+    sourceId: 'scalar',
+    sourcePaperId: 'scalar',
+    sourcePaperRowId: 'scalar',
+    sourceQuoteText: 'text',
+    tags: 'set',
+    taskId: 'scalar',
+    transcriptId: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

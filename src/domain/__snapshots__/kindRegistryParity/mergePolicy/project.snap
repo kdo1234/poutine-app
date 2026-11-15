@@ -1,0 +1,20 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { archived: false, favorite: false, pinned: false, system: false },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    description: 'text',
+    favorite: 'scalar',
+    id: 'scalar',
+    members: 'set',
+    name: 'text',
+    ownerId: 'scalar',
+    parentProjectId: 'scalar',
+    pinned: 'scalar',
+    system: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

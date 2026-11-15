@@ -1,0 +1,36 @@
+version: 1
+appGroupId: group.app.poutine.mobile
+# Rule: a voice/typed capture becomes a task (title =
+# first sentence, full text in a linked note); "Make note" converts it.
+defaultObjectKind: task
+modes:
+  text:
+    label: Text
+    systemImageName: square.and.pencil
+    inputSurface: text
+    requiresUserInput: true
+  voice:
+    label: Voice
+    systemImageName: mic
+    inputSurface: voice
+    requiresUserInput: false
+# Quick add tokens (docs/quick-add-design.md). A trigger counts only when no letter, digit, `_`
+# or the trigger itself comes before it: `a@b.com`, `C#`, `x^2` and `issue#4` are not tokens.
+# Dates are read in code (src/domain/quickAddTokens.ts); `*` before a date makes it explicit.
+# What a quick-add trigger picks: `@` a person (the task's assignees, a note's people), `^` a
+# project. Code reads the kind here and never branches on a kind name (KIND-2).
+quickAddTriggers:
+  "@": person
+  "^": project
+parsedFields:
+  person:
+    pattern: "(?<![\\p{L}\\p{N}_@])@(\\p{L}[\\p{L}\\p{N}_]*)(?:'s)?"
+  project:
+    pattern: "(?<![\\p{L}\\p{N}_^])\\^(\\p{L}[\\p{L}\\p{N}_-]*)"
+  tags:
+    pattern: "(?<![\\p{L}\\p{N}_#&])#(\\p{L}[\\p{L}\\p{N}_/-]*)"
+  urgency:
+    pattern: "(?<![\\p{L}\\p{N}_])(?:urgent|asap|critical)(?![\\p{L}\\p{N}_])"
+    caseInsensitive: true
+  urgentMark:
+    pattern: "(?<!\\S)!(?!\\S)"

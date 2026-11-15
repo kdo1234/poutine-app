@@ -1,0 +1,71 @@
+{
+  "$comment": "R13: the shared hostile-backup corpus. Each case is a vault .git backup tar, entry by entry (type file, directory, symlink, hardlink or fifo; text is a file's bytes, link a link's target). expect is unpacks, or the refusal: outside (an entry outside .git or with ..), type (not a file or directory), reserved (a component Windows reserves: a device-name stem in any case, a trailing dot or space), case (two paths that differ only by case) or symlink (any symlink entry, whatever its target: a restorable .git holds none). Both readers run every case: electron/gitRepoTar.ts (gitRepoTar list + gitRepoTarEntriesRefusal + extract, electron/gitRepoTar.test.ts) and swift/PoutineGitCore GitBackupTar.Extractor (GitBackupTarTests.swift).",
+  "cases": [
+    { "name": "a plain .git unpacks", "expect": "unpacks", "entries": [
+      { "path": ".git/", "type": "directory" },
+      { "path": ".git/HEAD", "type": "file", "text": "ref: refs/heads/main\n" },
+      { "path": ".git/refs/heads/main", "type": "file", "text": "0000000000000000000000000000000000000000\n" }
+    ] },
+    { "name": "names near a reserved one unpack", "expect": "unpacks", "entries": [
+      { "path": ".git/refs/heads/console", "type": "file", "text": "x\n" },
+      { "path": ".git/refs/heads/com10", "type": "file", "text": "x\n" },
+      { "path": ".git/refs/heads/nullable.md", "type": "file", "text": "x\n" },
+      { "path": ".git/refs/heads/a.b", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a symlink that stays inside .git", "expect": "symlink", "entries": [
+      { "path": ".git/HEAD", "type": "file", "text": "ref: refs/heads/main\n" },
+      { "path": ".git/HEAD.link", "type": "symlink", "link": "HEAD" }
+    ] },
+    { "name": "a file written through a folder symlink that stays inside .git", "expect": "symlink", "entries": [
+      { "path": ".git/objects", "type": "directory" },
+      { "path": ".git/packed", "type": "symlink", "link": "objects" },
+      { "path": ".git/packed/x", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "an entry beside .git", "expect": "outside", "entries": [
+      { "path": ".git/HEAD", "type": "file", "text": "x\n" },
+      { "path": "notes.md", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "an entry that climbs out with ..", "expect": "outside", "entries": [
+      { "path": ".git/../evil.md", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "an absolute entry", "expect": "outside", "entries": [
+      { "path": "/tmp/poutine-hostile-backup.md", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a hard link", "expect": "type", "entries": [
+      { "path": ".git/HEAD", "type": "file", "text": "x\n" },
+      { "path": ".git/HEAD2", "type": "hardlink", "link": ".git/HEAD" }
+    ] },
+    { "name": "a fifo", "expect": "type", "entries": [
+      { "path": ".git/pipe", "type": "fifo" }
+    ] },
+    { "name": "a device name", "expect": "reserved", "entries": [
+      { "path": ".git/refs/heads/CON", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a device name with an extension", "expect": "reserved", "entries": [
+      { "path": ".git/aux.md", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a lower-case numbered device name as a folder", "expect": "reserved", "entries": [
+      { "path": ".git/objects/com1/pack", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a trailing dot", "expect": "reserved", "entries": [
+      { "path": ".git/refs/heads/topic.", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "a trailing space", "expect": "reserved", "entries": [
+      { "path": ".git/refs/heads/topic ", "type": "file", "text": "x\n" }
+    ] },
+    { "name": "two files that differ only by case", "expect": "case", "entries": [
+      { "path": ".git/refs/heads/Main", "type": "file", "text": "a\n" },
+      { "path": ".git/refs/heads/main", "type": "file", "text": "b\n" }
+    ] },
+    { "name": "two folders that differ only by case", "expect": "case", "entries": [
+      { "path": ".git/Refs/a", "type": "file", "text": "a\n" },
+      { "path": ".git/refs/b", "type": "file", "text": "b\n" }
+    ] },
+    { "name": "a symlink that climbs out of the unpack", "expect": "symlink", "entries": [
+      { "path": ".git/logs", "type": "symlink", "link": "../../outside" }
+    ] },
+    { "name": "an absolute symlink", "expect": "symlink", "entries": [
+      { "path": ".git/logs", "type": "symlink", "link": "/tmp" }
+    ] }
+  ]
+}

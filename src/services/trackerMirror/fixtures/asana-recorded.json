@@ -1,0 +1,643 @@
+{
+  "about": "Asana REST API 1.0 exchanges for the J3 connector, in the documented request/response shapes (https://developers.asana.com/reference). Hand-recorded from the API reference \u2014 never captured from, or replayed against, a real Asana. asanaConnector.fixtures.test.ts replays them in order and checks every request the connector sends.",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/projects/1204000000000001",
+        "query": {
+          "opt_fields": "name"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "gid": "1204000000000001",
+            "resource_type": "project",
+            "name": "Website relaunch"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/projects/1204000000000001",
+        "query": {
+          "opt_fields": "name,workspace"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "gid": "1204000000000001",
+            "resource_type": "project",
+            "name": "Website relaunch",
+            "workspace": {
+              "gid": "1203000000000001",
+              "resource_type": "workspace",
+              "name": "Acme"
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/projects/1204000000000001/sections",
+        "query": {
+          "opt_fields": "name",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1204000000000011",
+              "resource_type": "section",
+              "name": "To do"
+            },
+            {
+              "gid": "1204000000000012",
+              "resource_type": "section",
+              "name": "Doing"
+            },
+            {
+              "gid": "1204000000000013",
+              "resource_type": "section",
+              "name": "Done"
+            }
+          ],
+          "next_page": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/projects/1204000000000001/custom_field_settings",
+        "query": {
+          "opt_fields": "custom_field.name,custom_field.resource_subtype,custom_field.enum_options.name,custom_field.enum_options.enabled",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1204000000000020",
+              "resource_type": "custom_field_setting",
+              "custom_field": {
+                "gid": "1204000000000021",
+                "resource_type": "custom_field",
+                "name": "Team",
+                "resource_subtype": "enum",
+                "enum_options": [
+                  {
+                    "gid": "1204000000000022",
+                    "resource_type": "enum_option",
+                    "name": "Engineering",
+                    "enabled": true
+                  },
+                  {
+                    "gid": "1204000000000023",
+                    "resource_type": "enum_option",
+                    "name": "Design",
+                    "enabled": true
+                  }
+                ]
+              }
+            },
+            {
+              "gid": "1204000000000024",
+              "resource_type": "custom_field_setting",
+              "custom_field": {
+                "gid": "1204000000000025",
+                "resource_type": "custom_field",
+                "name": "Estimate",
+                "resource_subtype": "number"
+              }
+            }
+          ],
+          "next_page": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/workspaces/1203000000000001/teams",
+        "query": {
+          "opt_fields": "name",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1202000000000031",
+              "resource_type": "team",
+              "name": "Engineering"
+            },
+            {
+              "gid": "1202000000000032",
+              "resource_type": "team",
+              "name": "Design"
+            }
+          ],
+          "next_page": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/tasks",
+        "query": {
+          "project": "1204000000000001",
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "errors": [
+            {
+              "message": "You have made too many requests recently. Please, be chill.",
+              "help": "For more information on API status codes and how to handle them, read the docs on errors: https://developers.asana.com/docs/errors"
+            }
+          ]
+        },
+        "headers": {
+          "retry-after": "2"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/tasks",
+        "query": {
+          "project": "1204000000000001",
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1206000000000101",
+              "resource_type": "task",
+              "name": "Plan the launch",
+              "notes": "Kick-off notes",
+              "completed": false,
+              "due_on": "2026-10-02",
+              "modified_at": "2026-09-20T08:15:00.000Z",
+              "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000101",
+              "assignee": {
+                "gid": "1201000000000051",
+                "resource_type": "user",
+                "email": "ana@example.com",
+                "name": "Ana Silva"
+              },
+              "tags": [
+                {
+                  "gid": "1205000000000041",
+                  "resource_type": "tag",
+                  "name": "infra"
+                }
+              ],
+              "memberships": [
+                {
+                  "project": {
+                    "gid": "1204000000000001",
+                    "resource_type": "project"
+                  },
+                  "section": {
+                    "gid": "1204000000000012",
+                    "name": "Doing",
+                    "resource_type": "section"
+                  }
+                }
+              ],
+              "external": null,
+              "custom_fields": [
+                {
+                  "gid": "1204000000000021",
+                  "resource_type": "custom_field",
+                  "enum_value": {
+                    "gid": "1204000000000022",
+                    "resource_type": "enum_option",
+                    "name": "Engineering"
+                  }
+                }
+              ]
+            },
+            {
+              "gid": "1206000000000102",
+              "resource_type": "task",
+              "name": "Old chore",
+              "notes": "",
+              "completed": true,
+              "due_on": null,
+              "modified_at": "2026-09-21T09:00:00.000Z",
+              "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000102",
+              "assignee": null,
+              "tags": [
+                {
+                  "gid": "1205000000000043",
+                  "resource_type": "tag",
+                  "name": "Archived"
+                }
+              ],
+              "memberships": [
+                {
+                  "project": {
+                    "gid": "1204000000000001",
+                    "resource_type": "project"
+                  },
+                  "section": {
+                    "gid": "1204000000000011",
+                    "name": "To do",
+                    "resource_type": "section"
+                  }
+                }
+              ],
+              "external": null,
+              "custom_fields": [
+                {
+                  "gid": "1204000000000021",
+                  "resource_type": "custom_field",
+                  "enum_value": null
+                }
+              ]
+            }
+          ],
+          "next_page": {
+            "offset": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJib3JkZXJfcmFuayI6IjEyMyJ9.fixture",
+            "path": "/tasks?project=1204000000000001&limit=100&offset=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJib3JkZXJfcmFuayI6IjEyMyJ9.fixture",
+            "uri": "https://app.asana.com/api/1.0/tasks?project=1204000000000001&limit=100&offset=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJib3JkZXJfcmFuayI6IjEyMyJ9.fixture"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/tasks",
+        "query": {
+          "project": "1204000000000001",
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name",
+          "limit": "100",
+          "offset": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJib3JkZXJfcmFuayI6IjEyMyJ9.fixture"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1206000000000103",
+              "resource_type": "task",
+              "name": "Write the post",
+              "notes": "",
+              "completed": false,
+              "due_on": null,
+              "modified_at": "2026-09-22T10:30:00.000Z",
+              "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000103",
+              "assignee": null,
+              "tags": [],
+              "memberships": [
+                {
+                  "project": {
+                    "gid": "1204000000000001",
+                    "resource_type": "project"
+                  },
+                  "section": {
+                    "gid": "1204000000000013",
+                    "name": "Done",
+                    "resource_type": "section"
+                  }
+                }
+              ],
+              "external": null,
+              "custom_fields": [
+                {
+                  "gid": "1204000000000021",
+                  "resource_type": "custom_field",
+                  "enum_value": null
+                }
+              ]
+            }
+          ],
+          "next_page": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/workspaces/1203000000000001/tags",
+        "query": {
+          "opt_fields": "name",
+          "limit": "100"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "gid": "1205000000000041",
+              "resource_type": "tag",
+              "name": "infra"
+            },
+            {
+              "gid": "1205000000000042",
+              "resource_type": "tag",
+              "name": "release"
+            },
+            {
+              "gid": "1205000000000043",
+              "resource_type": "tag",
+              "name": "Archived"
+            }
+          ],
+          "next_page": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/1.0/tasks",
+        "query": {
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name"
+        },
+        "body": {
+          "data": {
+            "name": "Ship it",
+            "notes": "From Poutine",
+            "due_on": "2026-10-05",
+            "completed": false,
+            "assignee": "ana@example.com",
+            "custom_fields": {
+              "1204000000000021": "1204000000000022"
+            },
+            "projects": [
+              "1204000000000001"
+            ],
+            "memberships": [
+              {
+                "project": "1204000000000001",
+                "section": "1204000000000012"
+              }
+            ],
+            "tags": [
+              "1205000000000042"
+            ],
+            "external": {
+              "gid": "poutine:task_ship",
+              "data": "task_ship"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "gid": "1206000000000104",
+            "resource_type": "task",
+            "name": "Ship it",
+            "notes": "From Poutine",
+            "completed": false,
+            "due_on": "2026-10-05",
+            "modified_at": "2026-09-27T10:00:00.000Z",
+            "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000104",
+            "assignee": {
+              "gid": "1201000000000051",
+              "resource_type": "user",
+              "email": "ana@example.com",
+              "name": "Ana Silva"
+            },
+            "tags": [
+              {
+                "gid": "1205000000000042",
+                "resource_type": "tag",
+                "name": "release"
+              }
+            ],
+            "memberships": [
+              {
+                "project": {
+                  "gid": "1204000000000001",
+                  "resource_type": "project"
+                },
+                "section": {
+                  "gid": "1204000000000012",
+                  "name": "Doing",
+                  "resource_type": "section"
+                }
+              }
+            ],
+            "external": {
+              "gid": "poutine:task_ship",
+              "data": "task_ship",
+              "resource_type": "external"
+            },
+            "custom_fields": [
+              {
+                "gid": "1204000000000021",
+                "resource_type": "custom_field",
+                "enum_value": {
+                  "gid": "1204000000000022",
+                  "resource_type": "enum_option",
+                  "name": "Engineering"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/tasks/1206000000000104",
+        "query": {
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "gid": "1206000000000104",
+            "resource_type": "task",
+            "name": "Ship it",
+            "notes": "From Poutine",
+            "completed": false,
+            "due_on": "2026-10-05",
+            "modified_at": "2026-09-27T10:00:00.000Z",
+            "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000104",
+            "assignee": {
+              "gid": "1201000000000051",
+              "resource_type": "user",
+              "email": "ana@example.com",
+              "name": "Ana Silva"
+            },
+            "tags": [
+              {
+                "gid": "1205000000000042",
+                "resource_type": "tag",
+                "name": "release"
+              }
+            ],
+            "memberships": [
+              {
+                "project": {
+                  "gid": "1204000000000001",
+                  "resource_type": "project"
+                },
+                "section": {
+                  "gid": "1204000000000012",
+                  "name": "Doing",
+                  "resource_type": "section"
+                }
+              }
+            ],
+            "external": {
+              "gid": "poutine:task_ship",
+              "data": "task_ship",
+              "resource_type": "external"
+            },
+            "custom_fields": [
+              {
+                "gid": "1204000000000021",
+                "resource_type": "custom_field",
+                "enum_value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/1.0/tasks/1206000000000104/addTag",
+        "body": {
+          "data": {
+            "tag": "1205000000000043"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/1.0/tasks/1206000000000104",
+        "body": {
+          "data": {
+            "completed": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "gid": "1206000000000104",
+            "resource_type": "task",
+            "name": "Ship it"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/1.0/tasks/1206000000000104",
+        "query": {
+          "opt_fields": "name,notes,completed,due_on,modified_at,permalink_url,assignee.email,assignee.name,tags.name,memberships.project.gid,memberships.section.name,external.gid,external.data,custom_fields.enum_value.name,custom_fields.multi_enum_values.name"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "gid": "1206000000000104",
+            "resource_type": "task",
+            "name": "Ship it",
+            "notes": "From Poutine",
+            "completed": true,
+            "due_on": "2026-10-05",
+            "modified_at": "2026-09-27T10:00:06.000Z",
+            "permalink_url": "https://app.asana.com/0/1204000000000001/1206000000000104",
+            "assignee": {
+              "gid": "1201000000000051",
+              "resource_type": "user",
+              "email": "ana@example.com",
+              "name": "Ana Silva"
+            },
+            "tags": [
+              {
+                "gid": "1205000000000042",
+                "resource_type": "tag",
+                "name": "release"
+              },
+              {
+                "gid": "1205000000000043",
+                "resource_type": "tag",
+                "name": "Archived"
+              }
+            ],
+            "memberships": [
+              {
+                "project": {
+                  "gid": "1204000000000001",
+                  "resource_type": "project"
+                },
+                "section": {
+                  "gid": "1204000000000012",
+                  "name": "Doing",
+                  "resource_type": "section"
+                }
+              }
+            ],
+            "external": {
+              "gid": "poutine:task_ship",
+              "data": "task_ship",
+              "resource_type": "external"
+            },
+            "custom_fields": [
+              {
+                "gid": "1204000000000021",
+                "resource_type": "custom_field",
+                "enum_value": null
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+/* The icon reserve applies only when a leading icon precedes the field; an icon-less field keeps its own padding. */
+.schema-icon-control > :where(:not(input, textarea, select):first-child) ~ :is(input, textarea, select) {
+  padding-inline-start: calc(var(--icon-inline-size) + var(--space-2));
+}
+
+.dictatable-text-control input {
+  padding-block: 0;
+}
+
+.dictatable-control .multiline-textarea {
+  padding-inline-end: 66px;
+}
+
+.reference-input-control input {
+  padding-inline-end: var(--space-2-5);
+}
+
+.reference-picker {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  display: grid;
+  gap: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel, #211b15);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+.reference-picker-popover {
+  position: fixed;
+  z-index: var(--z-context-menu, 2000);
+  top: auto;
+  inset-inline-end: auto;
+  bottom: auto;
+  width: max-content;
+  min-width: var(--reference-picker-anchor-width, 100%);
+  background: var(--panel, #211b15);
+}
+
+.dynamic-picker-menu {
+  display: grid;
+  gap: var(--space-0-5);
+  max-height: 220px;
+  overflow: auto;
+  padding: var(--space-1);
+}
+
+.reference-picker-list {
+  position: static;
+  width: 100%;
+  min-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.reference-result-list {
+  position: static;
+  width: 100%;
+  min-width: 0;
+}
+
+.dynamic-picker-option {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+}
+
+.reference-result-list .dynamic-picker-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+
+.reference-result-list .object-reference-display {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--space-2);
+  color: inherit;
+}
+
+.reference-result-list .object-reference-display svg {
+  flex: 0 0 auto;
+}
+
+.reference-result-list .object-reference-display span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dynamic-picker-option:focus-visible,
+.dynamic-picker-option.is-selected {
+  color: var(--accent-strong);
+}
+
+@media (hover: hover) {
+  .dynamic-picker-option:hover {
+    color: var(--accent-strong);
+  }
+}
+
+.dynamic-picker-option-empty {
+  color: var(--type-color-secondary);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .dynamic-picker-option-empty:hover {
+    background: transparent;
+    color: var(--type-color-secondary);
+  }
+}
+
+.reference-picker-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--button-menu-row-height);
+  padding: var(--space-1-5) var(--space-2);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-tight);
+}
+
+.reference-picker-row:focus-visible,
+.reference-picker-row.is-selected {
+  color: var(--accent-strong);
+}
+
+@media (hover: hover) {
+  .reference-picker-row:hover {
+    color: var(--accent-strong);
+  }
+}
+
+.reference-picker-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-emphasis-weight);
+  line-height: var(--type-line-single);
+}
+
+.reference-picker-avatar-action {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.reference-picker-avatar-generic {
+  color: var(--type-color-secondary);
+}
+
+.reference-picker-row-main {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.reference-picker-row-title,
+.reference-picker-row-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reference-picker-row-title {
+  font-weight: var(--type-section-title-weight);
+}
+
+.reference-picker-row-subtitle,
+.reference-picker-row-badge {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-row-title-weight);
+}
+
+.reference-picker-row-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.reference-picker-row-check {
+  color: var(--accent);
+}
+
+.reference-picker-row-create {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  color: var(--accent);
+}
+
+.reference-picker-sheet-header {
+  display: none;
+}
+
+.app-shell[data-device-class="ipad"] .reference-picker,
+.app-shell[data-device-class="iphone"] .reference-picker {
+  --reference-picker-sheet-drag-offset: 0px;
+  --motion-sheet-offset-y: var(--reference-picker-sheet-drag-offset);
+  position: fixed;
+  z-index: 1900;
+  inset: auto var(--mobile-safe-area-right) var(--mobile-scroll-end-inset) var(--mobile-safe-area-left);
+  display: grid;
+  width: auto;
+  min-width: 0;
+  max-height: min(70vh, 520px);
+  border-color: var(--border-soft);
+  border-radius: 16px 16px 0 0;
+  background: var(--panel);
+  box-shadow: 0 -18px 48px color-mix(in srgb, var(--text) 24%, transparent);
+  transition: bottom var(--mobile-keyboard-transition-duration) var(--motion-ease-standard);
+}
+
+.app-shell[data-device-class="ipad"] .reference-picker[data-dragging="true"],
+.app-shell[data-device-class="iphone"] .reference-picker[data-dragging="true"] {
+  transition: none;
+}
+
+.app-shell[data-device-class="ipad"] .reference-picker-sheet-header,
+.app-shell[data-device-class="iphone"] .reference-picker-sheet-header {
+  display: grid;
+  grid-template-columns: var(--button-action-size) minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.reference-picker-sheet-close {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-action-size);
+  height: var(--button-action-size);
+  padding: 0;
+  border-radius: 999px;
+}
+
+.reference-picker-sheet-close :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+}
+
+.reference-picker-sheet-title {
+  align-self: center;
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.reference-picker-sheet-search {
+  grid-column: 1 / -1;
+}
+
+/* The desktop popover's own search field (a chip set's chooser, whose typing field is hidden): the
+   same margin on both sides, and no say in the popover's width (the rows set it; contain keeps the
+   input's default size out of the popover's max-content width). */
+.reference-picker-popover .reference-picker-search {
+  box-sizing: border-box;
+  width: calc(100% - 8px);
+  margin: var(--space-1) var(--space-1) var(--space-1-5);
+  contain: inline-size;
+}
+
+.app-shell[data-device-class="ipad"] .reference-picker-list,
+.app-shell[data-device-class="iphone"] .reference-picker-list {
+  max-height: min(48vh, 390px);
+  padding: var(--space-1-5);
+}
+
+.app-shell[data-device-class="ipad"] .reference-picker-row,
+.app-shell[data-device-class="iphone"] .reference-picker-row {
+  min-height: var(--button-menu-row-height);
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: 10px;
+}

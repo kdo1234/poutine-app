@@ -1,0 +1,17 @@
+{
+  "$comment": "The iOS device index's performance targets (READ-6; docs/technical-guide.md \"The iOS owner\"). `swift`: the macOS-host Swift tests (swift/PoutineIndexCore/Tests/PoutineIndexEngineTests/DeviceIndexPerformanceTests.swift, in `npm run swift:test`), through the real JavaScriptCore engine and the dispatcher. `swift.rebuildMaxMs` is process CPU time for the rebuild (user plus system across the task's threads; time the process was descheduled is not included), still the measured cost with 3-5x headroom. `swift.listPageP95MaxMs` is the p95 of the process CPU time of each list-page read, for the same reason (a wall-clock p95 missed it by 0.13 ms beside a parallel gate lane). The other `swift` caps stay wall time. `simulator`: the iPad simulator gate (`npm run ios:index:probe`, scripts/ios-index-probe.mjs) over DeviceIndexSimulatorProbe's report; those caps, including `simulator.rebuildMaxMs`, stay wall time. Each cap is the measured number with 3-5x headroom, so a loaded machine still passes and a regression of the engine's order of cost does not; lower a cap when the engine gets faster, never raise one to make a slow change pass.",
+  "swift": {
+    "seededTasks": 2000,
+    "rebuildMaxMs": 12000,
+    "listPageRows": 50,
+    "listPageReads": 200,
+    "listPageP95MaxMs": 15,
+    "walMaxBytes": 6000000
+  },
+  "simulator": {
+    "seededTasks": 2000,
+    "rebuildMaxMs": 6000,
+    "listPageP50MaxMs": 12,
+    "listPageP95MaxMs": 25
+  }
+}

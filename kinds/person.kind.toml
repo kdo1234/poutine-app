@@ -1,0 +1,386 @@
+# People (docs/people-email-keyed.md): one TOML file per person in person/, format
+# poutine.person.v1; the email-keyed contact fields are optional fields of it, normalized by
+# src/domain/personRecord.ts. Name-based editor state, PersonObjectPanel save and merge
+# orchestrators, and People list filters and counts stay in kind modules.
+
+kind = "person"
+labelSingular = "Person"
+labelPlural = "People"
+lucideIcon = "users"
+objectIcon = "user"           # the object kind icon (ObjectKindIcon); navigation uses lucideIcon
+sfSymbol = "person"
+storage = "toml"
+pluralId = "people"
+
+[navigation]
+listSfSymbol = "person.2"
+showInSidebar = true
+sidebarOrder = 20
+commandOrder = 50
+
+[actions]
+swipe = ["newTask", "newNote", "pin"]
+contextMenu = ["open", "copyLink", "pin", "archive", "chat", "merge", "delete"]
+
+[[panel.relatedSections]]
+id = "projects"
+title = "Projects"
+objectType = "project"
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Tasks"
+objectType = "task"
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes"
+objectType = "note"
+
+[[panel.relatedSections]]
+id = "transcripts"
+title = "Transcripts"
+objectType = "transcript"
+
+[[panel.relatedSections]]
+id = "sources"
+title = "Sources"
+objectType = "source"
+
+[list]
+readModelFilterFields = ["archive", "hasOpenTasks", "hasUrgentOpenTasks", "projectRole", "hasTranscripts", "hasNotes", "hasOverdueTasks"]
+sortColumns = { name = "name", updated = "updatedAt", activity = "activity" }
+filterControl = "person"
+titleField = "firstName"
+filterOption = true
+countMeta = [
+  { id = "tasks", singular = "task", icon = "task" },
+  { id = "projects", singular = "project", icon = "project" },
+  { id = "transcripts", singular = "transcript", icon = "transcript" },
+]
+presenceFilters = [
+  { key = "hasOpenTasks", label = "Has open tasks", ariaLabelSuffix = "has open tasks filter" },
+  { key = "hasUrgentOpenTasks", label = "Has urgent open tasks", ariaLabelSuffix = "has urgent open tasks filter" },
+  { key = "projectRole", label = "Project role", ariaLabelSuffix = "project participant member owner filter" },
+  { key = "hasTranscripts", label = "Has transcripts", ariaLabelSuffix = "has transcripts filter" },
+  { key = "hasNotes", label = "Has notes", ariaLabelSuffix = "has notes filter" },
+  { key = "hasOverdueTasks", label = "Has overdue tasks", ariaLabelSuffix = "has overdue tasks filter" },
+]
+sortChoices = [
+  { value = "name", label = "Name" },
+  { value = "updated", label = "Updated" },
+  { value = "activity", label = "Most active" },
+]
+relatedSectionControls = { task = ["archive", "status", "priority", "project", "due", "sort", "direction"] }
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[readModel]
+alias = "pe"
+
+[[readModel.indexes]]
+columns = ["lastName", "firstName"]
+
+[readModel.title]
+fields = ["firstName", "lastName"]
+join = " "
+
+[readModel.listOrder]
+defaultSort = "name"
+defaultSortDirection = "asc"
+fallbackField = "firstName"
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "hasOpenTasks", "hasUrgentOpenTasks", "projectRole", "hasTranscripts", "hasNotes", "hasOverdueTasks"]
+sorts = ["createdAt", "updatedAt", "firstName", "lastName", "name", "activity"]
+columns = ["name", "updatedAt"]
+contextFilters = ["today"]
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+# As the target of reference fields: a reference field can create one from the typed text
+# (createFrom). Reference drafts hold its id (KIND-3), so a rename rewrites no draft.
+[referenceTarget]
+creatable = true
+createFrom = "namedDraft"
+
+[[fields]]
+key = "firstName"
+panelLabel = "First"
+dictation = false
+icon = "letterF"
+combine = "first"
+blank = ""
+trim = true
+merge = "text"
+type = "text"
+required = true
+filterable = true
+sortable = true
+
+[[fields]]
+key = "lastName"
+panelLabel = "Last"
+dictation = false
+icon = "letterL"
+combine = "first"
+trim = true
+merge = "text"
+type = "text"
+filterable = true
+sortable = true
+
+[[fields]]
+key = "favorite"
+icon = "favorite"
+combine = "any"
+type = "boolean"
+required = true
+filterable = true
+
+# Contact fields (people-email-keyed.md §2.2): optional, omitted when empty so a person without
+# them keeps a byte-identical file (src/domain/personRecord.ts). They are not generic panel
+# form fields (panelHidden): the person panel owns how they are edited and shown.
+[[fields]]
+key = "emails"
+panelLabel = "Contact"
+slot = "after"
+widget = "personContact"
+widgetFields = ["emails", "primaryEmail", "phones", "organization", "jobTitle", "external"]
+combine = "survivor"
+writer = "machine"
+aiWritable = true
+aiVisible = true
+doc = "Normalized addresses (src/domain/personEmail.ts), set-merged across devices."
+type = "tags"
+optional = true
+readModelColumn = false
+
+[[fields]]
+key = "primaryEmail"
+combine = "survivor"
+writer = "machine"
+aiWritable = true
+aiVisible = false
+doc = "Normalized; always one of `emails` (repaired on load and save)."
+type = "text"
+optional = true
+order = 41
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "phones"
+combine = "survivor"
+writer = "machine"
+aiWritable = true
+aiVisible = true
+type = "tags"
+optional = true
+order = 42
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "organization"
+combine = "survivor"
+writer = "machine"
+aiWritable = true
+aiVisible = true
+merge = "text"
+type = "text"
+optional = true
+order = 43
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "jobTitle"
+combine = "survivor"
+writer = "machine"
+aiWritable = true
+aiVisible = true
+merge = "text"
+type = "text"
+label = "Title"
+optional = true
+order = 44
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "mergedIds"
+combine = "survivor"
+writer = "machine"
+aiVisible = false
+type = "tags"
+label = "Merged IDs"
+doc = "Ids (person_...) of the person records merged into this one."
+optional = true
+order = 45
+panelHidden = true
+readModelColumn = false
+
+# Provenance clock (people-email-keyed): two devices that fetched the same directory
+# entry keep the later fetch.
+[[fields]]
+key = "external"
+combine = "survivor"
+writer = "machine"
+aiVisible = false
+typeName = "PersonExternalProvenance"
+merge = { keys = { fetchedAt = "latest" } }
+type = "table"
+label = "External source"
+order = 46
+panelHidden = true
+doc = "Flat provenance table for externally managed fields (source, externalId, fetchedAt, managedFields, etag); unknown flat keys are preserved."
+readModelColumn = false
+
+[code]
+record = "src/domain/personRecord.ts"
+app = "src/app/kindHooks/person.app.ts"
+ui = "src/app/kindHooks/person.ui.ts"
+readModel = "src/services/readModel/kindListSql/person.listSql.ts"
+panel = "src/components/PersonObjectPanel.tsx"
+indexExtras = "src/services/readModel/personIndex.ts"
+hooks = ["createObject", "save", "saveRoute", "rowDockItem", "editorState", "panelArg", "recordChooser", "openNamedDraft"]
+# Kind-owned modules (KIND-2): their per-kind branches are this kind's own behaviour;
+# the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/kindHooks/person.save.ts",
+  "src/services/readModel/personIndex.ts",
+  "src/app/personPanelModel.ts",
+  "src/components/PersonObjectPanel.tsx",
+  "src/app/orchestrators/personOrchestrators.ts",
+]
+
+[capture]
+swiftConstants = true
+
+[[list.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "projectRole"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasTranscripts"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasNotes"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasOverdueTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","name","activity"]
+default = "name"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "asc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "projectRole"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasTranscripts"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasNotes"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasOverdueTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "today"
+type = "string"
+context = true
+
+[[readModel.computed]]
+key = "name"
+type = "string"
+required = true
+sortable = true
+
+[[readModel.computed]]
+key = "activityCount"
+type = "number"
+
+[[readModel.computed]]
+key = "taskCount"
+type = "number"
+
+[[readModel.computed]]
+key = "projectCount"
+type = "number"
+
+[[readModel.computed]]
+key = "transcriptCount"
+type = "number"
+
+[[readModel.computed]]
+key = "activity"
+type = "number"
+sortable = true
+rowless = true

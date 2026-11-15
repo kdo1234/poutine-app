@@ -1,0 +1,200 @@
+format = "poutine.task_extraction_eval_config.v1"
+createdAt = "2026-05-13T00:11:01.403Z"
+updatedAt = "2026-05-17T00:19:54.844Z"
+judgePrompt = """
+Compare only candidate task title pairs.
+Each candidate pair contains one expected title and one actual title that did not match exactly after normalization.
+Return JSON only with key titleMatches.
+titleMatches must be an array of objects: { "expectedIndex": number, "actualIndex": number, "score": number }.
+score is semantic title equivalence from 0 to 1. Use 1 only for equivalent task titles.
+Omit weak or uncertain matches.
+
+Candidate title pairs JSON:
+{{titlePairsJson}}
+"""
+firstExtractorPrompt = """
+As a project manager:
+
+1. Identify actionable tasks from meeting notes by checking if they involve doing, reviewing, researching, evaluating, defining, deciding, delivering, updating, finalizing, answering, comparing, or preparing something.
+2. Exclude filler content and vague discussion.
+3. For each task:
+   - **title:** Concise verb phrase describing the work.
+   - **assignees:** YAML array of person slugs from query_people only, even when there is only one assignee.
+   - **dueDateEvidence:** Exact deadline phrase from the input, if one exists.
+   - **dueDate:** YYYY-MM-DD only when dueDateEvidence can be resolved by the date policy using current_date or its weekday; do not resolve vague dates like "soon" or "ASAP".
+   - **urgent:** true only for explicit high-priority language such as critical, urgent, must happen immediately, or very high priority; otherwise false.
+4. Return YAML only as a top-level array. Return [] if no actionable tasks are found.
+
+Ensure all concrete assigned work items are extracted, even if they lack urgency or deadlines.
+Map first names to person slugs and create concise accountable titles.
+Ignore filler, greetings, weather, coffee, weekend chatter, and general commentary that do not assign or describe work.
+
+### Date Policy
+{{datePolicy}}
+
+### People Context
+{{peopleToolContext}}
+"""
+initialExtractorPromptRequest = """
+You are writing instructions for a disciplined project manager who extracts actions, follow-ups, tasks, and todos from live meetings to drive accountability, successful outcomes, and progress.
+
+Write a prompt that extracts high-confidence tasks from a human discussion input.
+A task can be valid with or without a due date, and with or without urgency, as long as it is a concrete assigned or assignable work item.
+Return only reusable extraction guidance for a plain LLM call.
+
+### Output Contract
+Do not include markdown fences, sample YAML, headings, examples, wrapper text, or any output schema that conflicts with the runtime contract.
+The runtime contract is fixed elsewhere: YAML only, top-level array only, no tasks: wrapper, fields exactly title, assignees, dueDateEvidence, dueDate, urgent.
+
+### Runtime Context
+The extractor will be used by a plain LLM call only. It has no scripting, templating, regex engine, code execution, parser, function calling, or hidden processing environment.
+Write natural-language extraction instructions that the LLM can follow directly from the input text and provided context.
+
+### Extraction Requirements
+Extract every clear task, including tasks that do not have a deadline or urgency.
+For every task with a deadline phrase, extract dueDateEvidence as the exact phrase from the input.
+Omit dueDate unless dueDateEvidence gives a specific date or a resolvable relative date.
+Use current_date.date and current_date.weekday as the only date anchor.
+Keep urgency separate from dueDate.
+Set assignees to [] unless explicit or strongly implied, and return [] if no task is high confidence.
+Resolve assignees using query_people. Use person IDs/slugs from query_people.items[].id, never person display names.
+
+### Runtime Contract
+{{runtimeContract}}
+
+### Date Policy
+{{datePolicy}}
+
+### People Context
+{{peopleToolContext}}
+
+### Sample Eval Pairs
+{{samplePairs}}
+"""
+improveExtractorPromptRequest = """
+You are a senior programme manager responsible for the quality and accuracy of project managers who extract actions, follow-ups, tasks, and todos from live meeting notes.
+Your job is not to extract tasks directly. Your job is to improve the written instructions used by those project managers so their work becomes more accurate, complete, consistent, and accountable.
+You are accountable for measurable improvements in recall, precision, title quality, assignee accuracy, due date accuracy, and urgency accuracy.
+
+### Goal
+Generate {{candidateCount}} materially different challenger extractor prompts using the eval evidence below.
+Each candidate should test a distinct strategy. Do not make cosmetic wording changes only.
+Do not copy the source prompt. Every Full prompt must differ structurally from the source prompt and from every other candidate.
+
+### Output Contract
+Return exactly {{candidateCount}} candidate sections in this format:
+### Candidate 1
+Strategy: <one of the requested strategies>
+Patch summary:
+- <specific behavioral changes tied to observed failures>
+Full prompt:
+<complete revised extractor prompt>
+
+Repeat that structure for each candidate.
+The Full prompt is the only artifact Poutine will run. It must stand alone without the patch summary.
+
+### Requested Candidate Strategies
+{{candidateStrategies}}
+
+### Prompt Complexity Pressure
+{{promptComplexityPressure}}
+
+### Duplicate Prompt Notice
+{{duplicatePromptNotice}}
+
+### Date Policy
+{{datePolicy}}
+
+### Current Incumbent Prompt
+{{currentBestPromptSummary}}
+
+### Source Prompt To Improve
+{{sourcePrompt}}
+
+### Latest Prompt To Avoid Repeating
+{{latestPromptSummary}}
+{{latestPrompt}}
+
+### Compact Prompt Lineage
+{{compactPromptLineage}}
+
+### Representative Weak Results
+{{weakCases}}
+
+### Instructions
+Prioritize the highest-frequency failure categories from the weak results.
+Treat root cause as the primary diagnosis. If root cause is missed_all_tasks or missed_some_tasks, focus on recall and task admission rules before changing fields.
+If bad_due_dates appears on matched tasks, make dueDate extraction more deterministic before changing unrelated behavior.
+If missing_tasks appears, check whether the prompt accidentally requires a deadline or urgent wording before allowing a task.
+Keep clear assigned work items even when dueDate is omitted.
+Do not repeat any prior full prompt. A repeated prompt is invalid because it cannot improve the eval.
+Create candidates that cover the requested strategies. The run will screen each candidate and fully validate only the strongest challengers.
+Keep the prompt compact and operational. Prefer decision steps over examples.
+Do not include YAML examples that could be copied as output.
+"""
+runtimeContract = """
+{{extractorPrompt}}
+
+### Date Policy
+{{datePolicy}}
+
+### People Context
+{{peopleToolContext}}
+
+<discussion_input>
+{{input}}
+</discussion_input>
+"""
+datePolicy = """
+- Use current_date.date and current_date.weekday as the only anchor for relative due dates.
+- Resolve dates mechanically from current_date before writing dueDate. Do not guess from memory, calendar intuition, or nearby midweek dates.
+- Extract dueDateEvidence as the exact input phrase that states the deadline.
+- Set dueDate only when dueDateEvidence has a specific date or a clear relative date.
+- Interpret today, end of today, EOD, and COB as current_date.date.
+- Interpret tomorrow as the next calendar day.
+- Interpret this week, end of this week, end of the week, and by the end of the week as the coming Friday.
+- Interpret next week, by next week, end of next week, and by the end of next week as the Friday at the end of next week.
+- Interpret plain weekday names and phrases like by Friday as the next occurrence of that weekday.
+- Interpret this weekday and weekday of this week as the next occurrence of that weekday, including today; if that weekday has already passed in the current calendar week, roll forward to the following week.
+- Interpret next weekday as that weekday in the next Monday-Sunday week, not the nearest upcoming weekday and not a different weekday.
+- Interpret this weekend as the coming Sunday and next weekend as the Sunday after the coming Sunday; never resolve next weekend to Monday.
+- Interpret early next week as next Monday, mid next week as next Wednesday, and late next week as next Friday.
+- Interpret end of next week and by the end of next week as Friday of next week; never resolve end of next week to Wednesday.
+- If current_date.weekday is Saturday, early next week is two days later, next Thursday is five days later, next Friday/this Friday/Friday of this week is six days later, next weekend is eight days later, and end of next week is thirteen days later.
+- Interpret end of this month, by the end of the month, and end of the month as the last day of the current month.
+- Interpret next month, by next month, end of next month, and by the end of next month as the last day of next month.
+- Interpret in N days as N calendar days from current_date.date.
+- Interpret in a week and within a week as seven calendar days from current_date.date.
+- Interpret on the 18th and by the 20th as that day in the current month only when that day is today or later.
+- Interpret explicit month/day phrases such as on May 20 and by May 20 as that month/day in the current year unless a year is stated.
+- Omit dueDate for vague timing such as soon, ASAP, very soon, next few days, or end of sprint unless a separate resolvable date phrase is also stated.
+"""
+peopleToolContextTemplate = """
+Read-only query tool context for phase 3 task extraction.
+Use current_date.date and current_date.weekday as the only anchor when interpreting relative due dates.
+Use query_people items to resolve assignees. Query people by first name only. Assignees must be person slugs from query_people.items[].id.
+
+{{currentDateTool}}
+{{queryPeopleTool}}
+"""
+samplePairsTemplate = """
+<eval_pair_{{pairNumber}}>
+Input:
+{{input}}
+
+Expected output YAML:
+{{output}}
+</eval_pair_{{pairNumber}}>
+"""
+candidateStrategies = ["recall: capture every concrete assigned or assignable work item, including no-rush and no-deadline work", "precision: reject filler, commentary, and vague discussion without losing concrete work", "dates: preserve exact dueDateEvidence and resolve only policy-covered dates", "assignees and titles: map first names to person slugs and create concise accountable titles", "compact PM process: rewrite into a shorter disciplined project-manager checklist", "decision tree: turn the extraction rules into explicit admit/reject steps with field-specific checks"]
+evalScreeningPairCount = 10
+evalGenerationCount = 8
+evalCandidateCount = 6
+evalValidationCandidateCount = 4
+evalWorkerCount = 2
+evalTargetAccuracyPercent = 95
+evalMinImprovementPoints = 0.75
+evalRegressionPoints = 3
+evalPromptBloatMultiplier = 2
+modelComparisonValidationCount = 30
+modelComparisonWorkerCount = 2

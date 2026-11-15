@@ -1,0 +1,3 @@
+// Read as text by noRawShortcut.test.mjs and linted as a real source file: both lines are violations.
+export const rawAccelerator = { accelerator: 'CommandOrControl+Shift+W' }
+export const rawKeyTest = (event) => event.metaKey && event.key === 'k'

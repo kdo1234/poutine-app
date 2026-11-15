@@ -1,0 +1,1103 @@
+@media (hover: hover) {
+  .object-reference-link:hover {
+    color: var(--accent);
+  }
+}
+
+.linked-object-toggle {
+  position: relative;
+  gap: var(--space-1-5);
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--button-action-size);
+  padding: 0 var(--space-2-5);
+  border-radius: 999px;
+}
+
+.linked-object-toggle:disabled {
+  opacity: 0.45;
+}
+
+.linked-object-toggle[aria-pressed="true"] {
+  color: var(--button-selected-text);
+}
+
+.linked-object-count {
+  min-width: 0;
+  color: currentColor;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+  text-align: center;
+}
+
+.linked-object-toggle[aria-pressed="true"] .linked-object-count {
+  color: currentColor;
+}
+
+.linked-objects-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.aligned-linked-objects {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+  padding-top: var(--space-0-5);
+}
+
+.aligned-linked-object-group {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.linked-object-chip {
+  gap: var(--space-2);
+  min-width: 0;
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--space-3);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--type-color-primary);
+  text-align: start;
+}
+
+.linked-object-chip:focus-visible {
+  background: var(--accent-bg);
+}
+
+@media (hover: hover) {
+  .linked-object-chip:hover {
+    background: var(--accent-bg);
+  }
+}
+
+.linked-object-chip svg {
+  flex: 0 0 auto;
+  color: var(--field-icon);
+}
+
+.linked-object-chip span {
+  display: block;
+  min-width: 0;
+}
+
+.linked-object-chip strong,
+.linked-object-chip small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linked-object-chip strong {
+  font: inherit;
+  font-weight: var(--type-body-weight);
+}
+
+.linked-object-chip small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+}
+
+.chat-linked-object-chip {
+  font-size: var(--type-body-size);
+}
+
+.chat-linked-object-chip strong {
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.chat-linked-object-edit-group {
+  gap: var(--space-2);
+}
+
+.chat-linked-object-editable {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+  width: 100%;
+  max-width: min(100%, 520px);
+}
+
+.chat-linked-object-editable-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.chat-linked-object-editable-row > .chat-linked-object-chip {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Placed by .hover-action-inline (hover-actions.css): at the end of the row, beside the chip. */
+.chat-linked-object-edit-button {
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+}
+
+.app-shell[data-device-class="windows"] .chat-linked-object-editable-row[data-editing="true"] .chat-linked-object-edit-button,
+.app-shell[data-device-class="mac"] .chat-linked-object-editable-row[data-editing="true"] .chat-linked-object-edit-button,
+.app-shell[data-device-class="ipad"] .chat-linked-object-edit-button,
+.app-shell[data-device-class="iphone"] .chat-linked-object-edit-button {
+  display: none;
+}
+
+.chat-linked-object-editor {
+  display: grid;
+  gap: var(--space-1-5);
+  width: min(100%, 520px);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.chat-linked-object-editor:focus-within {
+  background: var(--field-bg-focus);
+}
+
+.chat-linked-object-editor-control {
+  display: block;
+  min-width: 0;
+}
+
+.chat-linked-object-editor textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--density-input-height) * 1.6);
+  resize: vertical;
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--type-color-field);
+  font: inherit;
+  font-size: var(--type-control-size);
+  line-height: var(--type-line-body);
+  padding: var(--space-2) var(--space-2-5);
+  outline: 0;
+}
+
+.chat-linked-object-editor textarea:focus {
+  background: transparent;
+}
+
+.chat-linked-object-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  justify-content: space-between;
+}
+
+.chat-linked-object-editor-error {
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+}
+
+.app-shell[data-device-class="iphone"] .chat-message-row {
+  display: block;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--space-neg-4) 0 18px 34px;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects .aligned-linked-object-group {
+  display: contents;
+}
+
+.app-shell[data-device-class="iphone"] .message.assistant + .chat-linked-objects {
+  margin-inline-start: 0;
+}
+
+.app-shell[data-device-class="iphone"] .linked-object-chip {
+  width: auto;
+  max-width: 100%;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer {
+  --chat-linked-drawer-dismiss-offset: 0px;
+  position: fixed;
+  top: var(--mobile-safe-area-top, 0px);
+  inset-inline-end: 0;
+  bottom: var(--mobile-visible-bottom-inset, 0px);
+  z-index: 42;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(86vw, 360px);
+  max-width: calc(100vw - 34px);
+  border-inline-start: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: -18px 0 34px color-mix(in srgb, var(--text) 18%, transparent);
+  transform: translateX(var(--chat-linked-drawer-dismiss-offset));
+  transition: transform var(--motion-panel) var(--motion-ease-standard);
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer[data-dragging="true"] {
+  transition: none;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer[data-motion-state="exiting"] {
+  transform: translateX(calc(100% + var(--chat-linked-drawer-dismiss-offset)));
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-header h2,
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-section h3 {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-body {
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-3);
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-section + .chat-linked-objects-drawer-section {
+  margin-top: 18px;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer-list {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-objects-drawer .chat-linked-object-chip {
+  width: 100%;
+}
+
+.app-shell[data-device-class="iphone"] .chat-linked-object-editable,
+.app-shell[data-device-class="iphone"] .chat-linked-object-editor {
+  width: 100%;
+  max-width: 100%;
+}
+
+.message-actions,
+.message-branches {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.message-branches {
+  justify-content: center;
+  width: 100%;
+}
+
+.message-actions {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  min-height: var(--button-inline-size);
+  margin-top: 0;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-ease-out);
+}
+
+.message.user .message-actions {
+  inset-inline-start: 34px;
+}
+
+.message:focus-within .message-actions {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .message:hover .message-actions {
+    opacity: 1;
+  }
+}
+
+.message-timestamp {
+  margin-inline-end: var(--space-0-5);
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+.message-timing {
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+.chat-model-switch {
+  margin-block: var(--space-2);
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+  text-align: center;
+}
+
+.message-reasoning-summary {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+}
+
+.chat-extracted-tasks {
+  display: grid;
+  gap: var(--space-2);
+  width: min(620px, 100%);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.chat-extracted-tasks-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.chat-extracted-tasks-header span {
+  margin-inline-end: auto;
+}
+
+.chat-extracted-tasks-header .button-base {
+  min-height: 26px;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+.message-actions button,
+.message-branches button {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  padding: 0;
+  line-height: var(--type-line-single);
+}
+
+.message-actions button svg,
+.message-branches button svg {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.message-actions[data-floating="true"] {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.message-edit-composer {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 520px);
+}
+
+.message.user .message-edit-composer {
+  margin-inline-start: 34px;
+}
+
+.message-edit-composer textarea {
+  min-height: 84px;
+  resize: vertical;
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--type-color-field);
+  font: inherit;
+  line-height: var(--type-line-prose);
+}
+
+.message-edit-composer textarea:focus {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.message-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 var(--space-1-5) var(--space-2) 0;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--row-bg);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.attachment-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.message-attachment-chip {
+  cursor: default;
+}
+
+/* A sent attachment the vault no longer has (deleted, or not synced to this device yet). */
+.message-attachment-chip.is-missing {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.message-attachment-chip .attachment-chip-status {
+  color: var(--type-color-secondary);
+  font-style: italic;
+}
+
+.tool-call {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2-5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--system-event-bg);
+}
+
+.tool-call div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tool-call div span {
+  margin-inline-start: auto;
+}
+
+.tool-call pre {
+  margin: 0;
+  overflow: auto;
+  font-size: var(--type-meta-size);
+  white-space: pre-wrap;
+}
+
+.assistant-viewport-footer {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: auto;
+  z-index: 80;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.assistant-composer-shell {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) var(--space-1-5) var(--space-1-5);
+  border-top: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.active-chat-panel .assistant-composer-shell {
+  padding: var(--space-2) 0 var(--screen-scroll-inset-inline) 0;
+}
+
+.assistant-composer-shell > :not(.chat-context-bar) {
+  pointer-events: auto;
+}
+
+.prompt-queue {
+  position: relative;
+  z-index: 85;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.prompt-queue-list {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--bg-2);
+}
+
+.prompt-queue-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-0-5);
+  min-width: 0;
+  min-height: 34px;
+  padding: var(--space-1-5) var(--space-1);
+  border-bottom: 1px solid transparent;
+  background: var(--panel);
+  color: var(--type-color-primary);
+}
+
+.prompt-queue-item:first-child {
+  border-radius: 10px 10px 0 0;
+}
+
+.prompt-queue-item:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.prompt-queue-item:first-child:last-child {
+  border-radius: 10px;
+}
+
+.prompt-queue-item[data-drop-target] {
+  z-index: 1;
+}
+
+.prompt-queue-item[data-drop-target="before"]::before,
+.prompt-queue-item[data-drop-target="after"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+}
+
+.prompt-queue-item[data-drop-target="before"]::before {
+  top: -1px;
+}
+
+.prompt-queue-item[data-drop-target="after"]::after {
+  bottom: -1px;
+}
+
+.prompt-queue-move-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.prompt-queue-text {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--button-inline-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-body);
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-queue-text-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.prompt-queue-text-value {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-queue-full-text-popover {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(100% + 6px);
+  z-index: 160;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(100vw - 16px);
+  max-height: 220px;
+  overflow: auto;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  box-shadow: 0 10px 24px var(--shadow);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-body);
+  white-space: pre-wrap;
+}
+
+.prompt-queue-text small {
+  margin-inline-start: var(--space-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-body-weight);
+}
+
+.prompt-queue-move-actions .button-base,
+.prompt-queue-drag-handle,
+.prompt-queue-item > .button-base:not(.prompt-queue-text) {
+  position: relative;
+  flex: 0 0 var(--button-inline-size);
+}
+
+.prompt-queue-drag-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.prompt-queue-drag-handle:active {
+  cursor: grabbing;
+}
+
+.composer-context-window-warning {
+  padding: 9px 11px;
+  border: 1px solid var(--overdue);
+  border-radius: 8px;
+  background: var(--overdue-bg);
+  color: var(--overdue);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+.composer-error-popover {
+  justify-self: flex-end;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--danger-bg);
+  color: color-mix(in srgb, var(--danger) 95%, var(--text));
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+  box-shadow: 0 8px 18px var(--shadow);
+}
+
+.prompt-queue-item[data-dragging="true"] {
+  background: color-mix(in srgb, var(--accent-bg) 62%, var(--panel));
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-text);
+}
+
+.chat-context-bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  max-width: 100%;
+  /* Clear of the composer's buttons on the same row: Attach on the left; Send, Record and
+     Pause queued (always shown), plus Stop while a reply runs, on the right. */
+  padding: 0 calc(var(--composer-button-edge, 6px) + (var(--composer-button-size, var(--button-inline-size)) + var(--composer-button-gap, 6px)) * var(--composer-trailing-buttons, 3)) 0 calc(var(--composer-button-edge, 6px) + var(--composer-button-size, var(--button-inline-size)) + var(--composer-button-gap, 6px));
+  pointer-events: auto;
+}
+
+.composer:has(> [data-composer-action="stop"]) {
+  --composer-trailing-buttons: 4;
+}
+
+/* A narrow composer (a chat in a third of the window) has no room for pills beside four
+   buttons: the pills take the full width and the buttons' row sits below them. */
+.composer {
+  container: composer / inline-size;
+}
+
+@container composer (max-width: 360px) {
+  .chat-context-bar {
+    padding: 0 var(--composer-button-edge, 6px) calc(var(--composer-button-size, var(--button-inline-size)) + var(--composer-button-edge, 6px));
+  }
+}
+
+.composer .chat-context-bar > div {
+  display: inline-grid;
+  /* A context pill shrinks (its value ellipsized) rather than running under the buttons. */
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  justify-items: center;
+  line-height: var(--type-line-single);
+  gap: var(--space-1);
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: var(--context-pill-bg);
+  color: var(--context-pill-text);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-body-weight);
+  pointer-events: auto;
+}
+
+.composer .chat-context-bar > div > svg {
+  display: block;
+  width: var(--composer-button-icon-size, var(--icon-inline-size));
+  height: var(--composer-button-icon-size, var(--icon-inline-size));
+  color: var(--button-icon);
+}
+
+/* A chat pill is its value alone: no dropdown chevron (the native select arrow). */
+.composer .chat-context-bar select {
+  appearance: none;
+  field-sizing: content;
+  width: fit-content;
+  max-width: min(120px, 100%);
+  min-width: 4ch;
+  text-overflow: ellipsis;
+  height: var(--composer-button-size, var(--button-inline-size));
+  border: 0;
+  outline: 0;
+  border-radius: 999px;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  color: var(--button-text);
+  font: inherit;
+  line-height: var(--type-line-single);
+  box-shadow: none;
+}
+
+/* D4f: the select drops its own outline; keyboard focus shows the shared field ring. */
+.composer .chat-context-bar select:focus-visible {
+  box-shadow: var(--field-focus-ring);
+}
+
+/* A pill's Remove button fills the pill's height: a 14 px target beside the select was too
+   small to hit (layout lint: hit target under 24 px and crowded). */
+.composer .chat-context-bar .button-base {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: var(--composer-button-size, var(--button-inline-size));
+  min-width: var(--composer-button-size, var(--button-inline-size));
+  height: var(--composer-button-size, var(--button-inline-size));
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0;
+  border-radius: 999px;
+}
+
+/* "Use <device model> here" is a label, not the pill's square remove button. */
+.composer .chat-context-bar > div.chat-context-device-model {
+  grid-template-columns: minmax(0, max-content);
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+}
+
+.composer .chat-context-bar > div.chat-context-device-model > .text-button {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0 var(--space-2);
+}
+
+/* The model's name is the pill's content: wider than the 120px the other context selects get. */
+.composer .chat-context-bar .model-pill :is(select, .model-pill-trigger) {
+  max-width: min(280px, 100%);
+}
+
+.model-pill-trigger {
+  field-sizing: content;
+  width: fit-content;
+  min-width: 4ch;
+  height: var(--composer-button-size, var(--button-inline-size));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--button-text);
+  font: inherit;
+  line-height: var(--type-line-single);
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.model-pill-trigger:focus-visible {
+  box-shadow: var(--field-focus-ring);
+}
+
+/* The chat model menu is ours, not the system select popup, so a row is only as wide as its
+   name and its setup line. "On this device" is the heading of the models that can run. */
+.model-picker-menu {
+  /* The surface of a menu (the chat context menu has the same): without it the list is transparent and sits under the messages. */
+  z-index: var(--z-context-menu, 2000);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: 0 10px 24px var(--shadow);
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 24px));
+  /* The list of every model is taller than a short window: it scrolls inside the height the popover gives it (ModelPicker caps it). */
+  overflow-y: auto;
+  padding: var(--space-1) 0;
+}
+
+.model-menu-filter {
+  /* The filter stays at the top while the model list scrolls under it. */
+  position: sticky;
+  top: calc(-1 * var(--space-1));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  min-width: 16rem;
+}
+
+.model-picker-menu .model-menu-no-match {
+  padding: var(--space-2) var(--space-3);
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+/* A sentence under a menu group (the agent pill's "offered no models"): wraps instead of widening the menu. */
+.model-menu-heading.model-menu-note {
+  max-width: 34ch;
+  white-space: normal;
+}
+
+.model-menu-heading {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+.model-picker-menu .button-menu-row {
+  width: max-content;
+  height: auto;
+  min-height: 0;
+  padding: var(--space-1) var(--space-3);
+  white-space: normal;
+}
+
+.model-menu-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.model-menu-check {
+  flex: none;
+  width: 1em;
+}
+
+.model-menu-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.model-menu-name,
+.model-menu-action {
+  white-space: nowrap;
+}
+
+.model-menu-action {
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+.model-menu-unavailable .model-menu-name {
+  color: var(--type-color-subtle);
+}
+
+/* The model pill stays one control tall, like the other context pills. The readiness dot
+   stays on the model's line. A not-ready model's setup button wraps under the name, and
+   only that row grows. */
+.composer .chat-context-bar > div:has(.model-pill) {
+  height: var(--composer-button-size, var(--button-inline-size));
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+.composer .chat-context-bar > div:has(.model-pill):has(.model-picker-setup) {
+  height: auto;
+  border-radius: 18px;
+}
+
+.composer .chat-context-bar .model-pill {
+  flex-wrap: nowrap;
+  align-items: center;
+  max-width: 100%;
+}
+
+.composer .chat-context-bar .model-pill:has(.model-picker-setup) {
+  flex-wrap: wrap;
+}
+
+.composer .chat-context-bar .model-pill > :not(.model-pill-dot):not(.model-picker-setup) {
+  min-width: 0;
+  max-width: calc(100% - 11px);
+}
+
+/* The coding agent's model and thinking pill ("Default", "Opus · High") is short: it is always shown
+   whole, never cut to an ellipsis, and the bar wraps it to the next line instead of squeezing it.
+   (More specific than the rule above, which lets the other pills shrink.) */
+.composer .chat-context-bar > div:has(.coding-agent-run-pill),
+.composer .chat-context-bar .model-pill.coding-agent-run-pill,
+.composer .chat-context-bar .model-pill.coding-agent-run-pill > .model-pill-trigger {
+  min-width: max-content;
+  max-width: none;
+}
+
+/* The name sits in the chip. The shared text button would otherwise be the square composer control. */
+.composer .chat-context-bar .model-pill > .model-pill-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  height: var(--composer-button-size, var(--button-inline-size));
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--button-text);
+  font: inherit;
+  line-height: var(--type-line-single);
+  overflow: hidden;
+}
+
+.model-pill-trigger .text-button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer .chat-context-bar .model-picker-setup {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.composer .chat-context-bar .model-picker-setup .button-base {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0 var(--space-2);
+  white-space: normal;
+  text-align: start;
+}
+
+/* The chat model pill (ModelPicker variant "pill"): a readiness dot, then the model's select. */
+.model-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.model-pill-dot {
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--success) 62%, var(--success-bg));
+}
+
+.app-shell[data-theme="dark"] .model-pill-dot {
+  background-color: var(--success);
+}
+
+.model-pill[data-ready="false"] .model-pill-dot {
+  background-color: var(--warning);
+}
+
+.model-picker {
+  display: contents;
+}
+
+.model-picker-setup {
+  color: var(--type-color-subtle);
+  font-size: var(--type-caption-size);
+}
+
+.message-attribution {
+  color: var(--type-color-subtle);
+}

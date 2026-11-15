@@ -1,0 +1,148 @@
+{
+  "$comment": "Semgrep p/default triage (scripts/semgrep-check.mjs, docs/security-scanning.md). A finding fails unless an entry names its rule and a glob its path matches. linePattern, when set, must also match the finding's source window, so a file name is not an allowlist. An entry that matches nothing fails as stale. Scan errors fail unless their type is tolerated here.",
+  "suppressions": [
+    {
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "paths": ["scripts/**", "tests/**", "src/test/**", "src/tests/**", "**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs"],
+      "reason": "Repo tooling and tests build patterns from repo files and fixtures, never from user input."
+    },
+    {
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "paths": ["src/**", "electron/**"],
+      "linePattern": "escapeRegExp",
+      "reason": "The variable part is escapeRegExp (src/domain/regExpEscape.ts) on the matched line or in the 15 lines above it. Another regexp in that file is not covered."
+    },
+    {
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "paths": ["src/**"],
+      "linePattern": "canonicalObjectIdSuffix|chatIdSource|\\$\\{prefixes\\}|\\\\\\\\n\\[ \\\\\\\\t>\\]\\{0,|```python|\\$\\{kind\\}",
+      "reason": "The interpolated part is an app constant: an id suffix or chat id, a kind prefix list, a column count, a python fence tag, or a fence word the parser just captured."
+    },
+    {
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "paths": ["src/**"],
+      "linePattern": "schema\\.pattern",
+      "reason": "The pattern is a JSON-schema pattern from the app's own chat tool catalog, not from a model or a vault."
+    },
+    {
+      "rule": "python.lang.security.audit.exec-detected.exec-detected",
+      "paths": ["sandbox/poutine_learn_kernel/bootstrap.py", "python/learn/lab.py"],
+      "reason": "The Learn kernel runs the learner's own notebook code; that is its job, inside the sandbox profile."
+    },
+    {
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "paths": ["sandbox/poutine_learn_kernel/bootstrap.py"],
+      "reason": "The Learn kernel evaluates the learner's own notebook expression; that is its job, inside the sandbox profile."
+    },
+    {
+      "rule": "python.lang.security.audit.exec-detected.exec-detected",
+      "paths": ["python/learn/test_*.py", "src/learn/notebook/__fixtures__/**"],
+      "reason": "Python tests and fixtures exec fixed snippets of their own."
+    },
+    {
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "paths": ["python/learn/minitorch/tests/**", "packs/ai/python/tests/**"],
+      "reason": "Python tests eval expressions their own fixtures hold (arithmetic answers, repr round trips)."
+    },
+    {
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "paths": ["packs/ai/python/tests/lesson_backends.py"],
+      "reason": "Imports each name of the test's own fixed MODULES list."
+    },
+    {
+      "rule": "javascript.lang.security.insecure-object-assign.insecure-object-assign",
+      "paths": ["scripts/native-nightly.mjs"],
+      "reason": "Merges a step's status into the report entry the script built; no parsed input is assigned."
+    },
+    {
+      "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+      "paths": ["scripts/lib/ollamaSmoke.mjs", "src/test/networkGuard.test.ts"],
+      "reason": "Plain HTTP to Ollama on 127.0.0.1, where Ollama serves no TLS."
+    },
+    {
+      "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token",
+      "paths": ["src/services/trackerMirror/fixtures/asana-recorded.json"],
+      "reason": "Asana border_rank pagination offsets in a recorded fixture (payload {\"border_rank\":\"123\"}, signature \"fixture\"), not credentials."
+    },
+    {
+      "rule": "javascript.lang.security.audit.prototype-pollution.prototype-pollution-loop.prototype-pollution-loop",
+      "paths": ["src/domain/objectThreeWayMerge.ts"],
+      "reason": "Each segment is written with Object.defineProperty as an own property, so __proto__ never reaches a prototype."
+    },
+    {
+      "rule": "javascript.lang.security.audit.incomplete-sanitization.incomplete-sanitization",
+      "paths": ["**/*.test.ts", "**/*.test.tsx"],
+      "reason": "Test helpers drop one marker character (a cursor '|', a '%'); nothing is sanitised."
+    },
+    {
+      "rule": "javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "paths": ["electron/rendererCsp.test.ts"],
+      "reason": "The CSP test looks for the built page's own script tag."
+    },
+    {
+      "rule": "javascript.lang.security.audit.spawn-shell-true.spawn-shell-true",
+      "paths": ["scripts/lib/mutation-check.mjs"],
+      "reason": "Runs the test command line the developer typed after `--`, a shell command by design."
+    },
+    {
+      "rule": "java.android.security.exported_activity.exported_activity",
+      "paths": ["android/app/src/main/AndroidManifest.xml"],
+      "reason": "MainActivity is the MAIN/LAUNCHER activity, which Android requires to be exported."
+    },
+    {
+      "rule": "javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket",
+      "paths": ["scripts/lib/devToolsPort.test.mjs"],
+      "linePattern": "DevTools listening on ws:[/]{2}",
+      "reason": "Fixture lines of Chromium's stderr: the DevTools endpoint is a plain loopback WebSocket by design, and the test only parses its port."
+    },
+    {
+      "rule": "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions",
+      "paths": ["scripts/run/test_*.py", "scripts/run/testfixture.py"],
+      "linePattern": "os\\.chmod\\(.*, 0o755\\)",
+      "reason": "The run-tool tests make fixture scripts and hooks executable inside their temporary directory; nothing outside it is touched."
+    },
+    {
+      "rule": "javascript.audit.detect-replaceall-sanitization.detect-replaceall-sanitization",
+      "paths": ["src/domain/untrustedBlock.ts"],
+      "linePattern": "replaceAll\\('<', '&lt;'\\)",
+      "reason": "Prompt framing, not HTML escaping: the value goes to a model inside a tagged block, and escaping `<` is what stops it opening or closing a tag (X3). The text is never rendered as HTML."
+    }
+  ],
+  "toleratedErrors": [
+    {
+      "type": "PartialParsing",
+      "paths": ["android/gradlew"],
+      "reason": "Gradle's generated wrapper (upstream): Semgrep's bash grammar skips lines 74 and 180 (a nested ${...%...} expansion, `for arg do`); the rest is scanned."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["scripts/dev/wait-for.sh"],
+      "reason": "Semgrep's bash grammar cannot parse the main loop and skips lines 15-58, most of the script: a dev wait tool, never shipped (gitleaks still scans it)."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["scripts/heavy-run.sh"],
+      "reason": "Semgrep's bash grammar cannot parse the script body and skips lines 20-141, most of it: the dev heavy-command slot runner, never shipped (gitleaks still scans it)."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["scripts/git-hooks/commit-msg"],
+      "reason": "Semgrep's bash grammar skips two `case` lines (50 and 64) with `|` patterns; the rest of the hook is scanned."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["scripts/run/claude-brief.sh"],
+      "reason": "Semgrep's bash grammar cannot parse the script body and skips lines 8-47, most of it: a run-folder dev script, never shipped (gitleaks still scans it)."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["ios/PoutinePlugins/Sources/PoutinePlugins/PoutineHomeArrival.swift"],
+      "reason": "Semgrep's Swift grammar skips lines 138-139 (`continuation.finish()` before a `catch`); the rest of the file is scanned."
+    },
+    {
+      "type": "PartialParsing",
+      "paths": ["src/vite-env.d.ts"],
+      "reason": "An ambient global declaration file, types only: its inline import() types cannot become top-level imports without making it a module."
+    }
+  ]
+}

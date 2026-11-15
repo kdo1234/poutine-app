@@ -1,0 +1,122 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`session reads over the device index are one SQL query > answers "my tasks" with each vault's own current user, as the merge did 1`] = `
+[
+  "vault_personal:task_b",
+  "vault_shared:task_mine_work",
+  "vault_personal:task_mine",
+  "vault_personal:task_same",
+  "vault_shared:task_same",
+  "vault_shared:task_d",
+  "vault_shared:task_c",
+  "vault_personal:task_a",
+]
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"note","page":{"limit":50,"offset":0}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:note_home",
+  ],
+  "totalCount": 1,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"task","page":{"limit":3,"offset":0}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:task_b",
+    "vault_shared:task_other",
+    "vault_shared:task_mine_work",
+  ],
+  "totalCount": 9,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"task","page":{"limit":3,"offset":3}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:task_mine",
+    "vault_personal:task_same",
+    "vault_shared:task_same",
+  ],
+  "totalCount": 9,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"task","page":{"limit":50,"offset":0}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:task_b",
+    "vault_shared:task_other",
+    "vault_shared:task_mine_work",
+    "vault_personal:task_mine",
+    "vault_personal:task_same",
+    "vault_shared:task_same",
+    "vault_shared:task_d",
+    "vault_shared:task_c",
+    "vault_personal:task_a",
+  ],
+  "totalCount": 9,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"task","search":"sync","page":{"limit":50,"offset":0}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:task_b",
+    "vault_shared:task_d",
+    "vault_shared:task_c",
+  ],
+  "totalCount": 3,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > lists {"kind":"task","sort":[{"field":"name","direction":"asc"}],"page":{"limit":50,"offset":0}} in the merge's order, rows tagged with their vault 1`] = `
+{
+  "rows": [
+    "vault_personal:task_b",
+    "vault_shared:task_d",
+    "vault_personal:task_mine",
+    "vault_shared:task_mine_work",
+    "vault_personal:task_same",
+    "vault_shared:task_same",
+    "vault_shared:task_c",
+    "vault_shared:task_other",
+    "vault_personal:task_a",
+  ],
+  "totalCount": 9,
+}
+`;
+
+exports[`session reads over the device index are one SQL query > searches every vault in one query, in the merge's order 1`] = `
+[
+  "vault_shared:task_d",
+  "vault_personal:task_b",
+  "vault_shared:task_c",
+  "vault_personal:note_home",
+]
+`;
+
+exports[`session reads over the device index are one SQL query > searches every vault in one query, in the merge's order 2`] = `
+[
+  "vault_shared:task_d",
+  "vault_personal:task_b",
+]
+`;
+
+exports[`session reads over the device index are one SQL query > searches every vault in one query, in the merge's order 3`] = `
+[
+  "vault_shared:task_c",
+  "vault_personal:note_home",
+]
+`;
+
+exports[`session reads over the device index are one SQL query > searches every vault in one query, in the merge's order 4`] = `
+[
+  "vault_personal:note_home",
+  "vault_shared:task_d",
+  "vault_personal:task_b",
+  "vault_shared:task_c",
+]
+`;

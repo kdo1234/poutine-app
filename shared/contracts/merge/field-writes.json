@@ -1,0 +1,135 @@
+{
+  "$comment": "How the conflict inbox applies a kept side of a field conflict (keep local, keep remote, an edited value): through the one merge engine's writeVaultObjectField (src/domain/vaultFileMerge.ts; SYNC-2), never by editing TOML lines in Swift. Run by src/domain/objectFieldWriteContract.test.ts against the TS engine and by the Swift MergeContractTests through the JavaScriptCore bridge (the inbox's own path). text is the object file as lines (joined with \\n plus a final newline; null = the file is missing); field is the field as a conflict names it ($body for a Markdown body); expected is the value the conflict recorded for the side the file holds now (omitted = no check; null = that side lacked the field); value is the chosen value as TOML text (a body's text; null removes the field). result.text is the written file as lines; result.status stale/unwritable means nothing is written. A value keeps its TOML type (STORE-4): a number, boolean, array, table or literal string is never re-typed as a string.",
+  "cases": [
+    {
+      "name": "a number stays a number",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "priority = 2"],
+      "field": "priority",
+      "expected": "2",
+      "value": "5",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "priority = 5"] }
+    },
+    {
+      "name": "a boolean stays a boolean",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "done = false"],
+      "field": "done",
+      "expected": "false",
+      "value": "true",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "done = true"] }
+    },
+    {
+      "name": "an array is added as an array",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\""],
+      "field": "labels",
+      "expected": null,
+      "value": "[\"a\", \"b\"]",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "labels = [\"a\", \"b\"]"] }
+    },
+    {
+      "name": "a literal string stays the same string",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "", "[external]", "etag = \"e1\""],
+      "field": "external.etag",
+      "expected": "\"e1\"",
+      "value": "'e2'",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "", "[external]", "etag = \"e2\""] }
+    },
+    {
+      "name": "an inline table's key keeps the table",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "meta = { a = 1 }"],
+      "field": "meta.a",
+      "expected": "1",
+      "value": "2",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "", "[meta]", "a = 2"] }
+    },
+    {
+      "name": "a quoted date kept for a declared date field is written as the bare date the schema types it",
+      "path": "task/task_1.toml",
+      "text": [
+        "format = \"poutine.task.v1\"",
+        "id = \"task_1\"",
+        "status = \"open\"",
+        "title = \"T\"",
+        "dueDate = 2026-10-05"
+      ],
+      "field": "dueDate",
+      "expected": "2026-10-05",
+      "value": "\"2026-10-09\"",
+      "result": {
+        "status": "written",
+        "text": [
+          "format = \"poutine.task.v1\"",
+          "id = \"task_1\"",
+          "status = \"open\"",
+          "dueDate = 2026-10-09",
+          "title = \"T\""
+        ]
+      }
+    },
+    {
+      "name": "null removes the field",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\"", "labels = [\"a\"]"],
+      "field": "labels",
+      "expected": "[\"a\"]",
+      "value": null,
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\""] }
+    },
+    {
+      "name": "a text that is no TOML value is a string",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\""],
+      "field": "status",
+      "value": "plain words",
+      "result": { "status": "written", "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"plain words\"", "title = \"T\""] }
+    },
+    {
+      "name": "markdown: keep remote body",
+      "path": "note/note_1.md",
+      "text": ["+++", "format = \"poutine.note.v1\"", "id = \"note_1\"", "title = \"N\"", "+++", "local body"],
+      "field": "$body",
+      "expected": "local body\n",
+      "value": "remote body\n",
+      "result": { "status": "written", "text": ["+++", "format = \"poutine.note.v1\"", "id = \"note_1\"", "title = \"N\"", "+++", "remote body"] }
+    },
+    {
+      "name": "markdown: a frontmatter field keeps the body",
+      "path": "note/note_1.md",
+      "text": ["+++", "format = \"poutine.note.v1\"", "id = \"note_1\"", "title = \"N\"", "+++", "local body"],
+      "field": "title",
+      "expected": "\"N\"",
+      "value": "\"Remote\"",
+      "result": { "status": "written", "text": ["+++", "format = \"poutine.note.v1\"", "id = \"note_1\"", "title = \"Remote\"", "+++", "local body"] }
+    },
+    {
+      "name": "stale: the field changed after the conflict was recorded",
+      "path": "task/task_1.toml",
+      "text": ["format = \"poutine.task.v1\"", "id = \"task_1\"", "status = \"open\"", "title = \"T\""],
+      "field": "status",
+      "expected": "\"blocked\"",
+      "value": "\"done\"",
+      "result": { "status": "stale" }
+    },
+    {
+      "name": "stale: a body record holding a whole file (an older build) is not this body",
+      "path": "note/note_1.md",
+      "text": ["+++", "format = \"poutine.note.v1\"", "id = \"note_1\"", "title = \"N\"", "+++", "local body"],
+      "field": "$body",
+      "expected": "+++\nformat = \"poutine.note.v1\"\nid = \"note_1\"\ntitle = \"N\"\n+++\nlocal body\n",
+      "value": "remote",
+      "result": { "status": "stale" }
+    },
+    {
+      "name": "unwritable: a file the engine can't read",
+      "path": "note/note_1.md",
+      "text": ["no frontmatter here"],
+      "field": "$body",
+      "value": "x",
+      "result": { "status": "unwritable" }
+    }
+  ]
+}

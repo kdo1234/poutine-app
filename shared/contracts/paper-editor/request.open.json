@@ -1,0 +1,22 @@
+{
+  "$comment": "Open the native editor. Sent as a WebKit message (no action key) or through the open / openPage / openPaper plugin methods. layout is the paper's current layout in the panel (the unsaved draft included); native uses it unless an inked sidecar already fixes the layout. modelId is the on-device (mlx) model the app has selected, omitted for any other; the editors' title and body cleanup uses it when it is resident or installed.",
+  "methods": [
+    "open",
+    "openPage",
+    "openPaper"
+  ],
+  "payload": {
+    "vaultId": "vault_contract",
+    "paperId": "paper_contract_grid",
+    "mode": "edit",
+    "title": "Contract grid",
+    "currentUserId": "person_contract_me",
+    "layout": "grid",
+    "modelId": "mlx-community/Qwen3.5-2B-4bit"
+  },
+  "result": {
+    "ok": true,
+    "canEdit": true,
+    "paperId": "paper_contract_grid"
+  }
+}

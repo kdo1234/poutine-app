@@ -1,0 +1,41 @@
+{
+  alias: 'tr',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { dateKind: 'date-only', filter: true, key: 'date', list: true, row: 'string', sort: true },
+    { filter: true, key: 'projectId', list: true },
+    { filter: true, key: 'taskId', list: true },
+    {
+      key: 'participants',
+      reason: 'multi-value person reference represented by transcript_participants',
+      storage: 'excluded'
+    },
+    { fts: true, key: 'transcript', list: true },
+    {
+      key: 'taskSuggestions',
+      reason: 'large generated suggestion list loaded from the transcript object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'speechSegments',
+      reason: 'speech-journal bookkeeping read from the transcript object by the recovery, never listed',
+      storage: 'excluded'
+    },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  globalSearch: { meta: { field: 'date', orPath: true } },
+  indexOverrides: [
+    { columns: [ 'projectId' ] },
+    { columns: [ 'taskId' ] },
+    { columns: [ 'date' ] },
+    { columns: [ 'personId', 'transcriptId' ], join: 'participants' }
+  ],
+  joins: [ 'participants' ],
+  kind: 'transcript',
+  listRow: { relatedPreviewRows: [ 'participants', 'projectId', 'taskId' ] },
+  title: { untitledLabel: 'Untitled' }
+}

@@ -1,0 +1,27 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineFoundationModels.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineFoundationModels",
+  "methods": {
+    "availability": {
+      "response": [
+        {
+          "available": true,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "respond": {
+      "request": [
+        {
+          "prompt": "prompt-sample"
+        }
+      ],
+      "response": [
+        {
+          "text": "text-sample"
+        }
+      ]
+    }
+  },
+  "events": {}
+}

@@ -1,0 +1,153 @@
+{
+  "$comment": "What opening a vault does with its marker (settings/vault-format.json; IN10/D8). writable: the vault opens and a missing marker is stamped. read-only: an unknown marker format, an unknown requiredFormats entry, an object or vault format newer than this build, or a minAppVersion above it; the vault mounts read-only (every write throws) with readOnlyMessage, {formats} the comma-joined list. stampedMarker: the exact bytes both platforms stamp (equal bytes never conflict in sync). refused: an object or vault format older than this build; the vault does not open, with refusedMessage. Run by src/domain/vaultFormat.test.ts and PoutineVaultFormatMarkerTests.swift. Cases assume vault format poutine.vaultFormat.v2 and understood formats poutine.paperInk.v1/v2. markerBytes: the exact bytes of a marker, JSON.stringify(marker, null, 2) and a final newline with keys in the order format, minAppVersion, requiredFormats; every Swift marker writer (PoutineVaultFormatMarker.encodedJSON) writes them.",
+  "readOnlyMessage": "Saved by a different Poutine version (format {formats}). Update Poutine.",
+  "refusedMessage": "Made by an older Poutine; start a new vault.",
+  "stampedMarker": "{\n  \"format\": \"poutine.vaultFormat.v2\",\n  \"requiredFormats\": []\n}\n",
+  "cases": [
+    {
+      "name": "no marker",
+      "marker": null,
+      "expect": "writable"
+    },
+    {
+      "name": "this build's marker",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\"}",
+      "expect": "writable"
+    },
+    {
+      "name": "understood object formats",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"requiredFormats\":[\"poutine.paperInk.v2\"]}",
+      "expect": "writable"
+    },
+    {
+      "name": "an older app version floor",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"minAppVersion\":\"0.0.1\"}",
+      "appVersion": "0.1.0",
+      "expect": "writable"
+    },
+    {
+      "name": "a newer vault format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v3\"}",
+      "expect": "read-only",
+      "formats": [
+        "poutine.vaultFormat.v3"
+      ]
+    },
+    {
+      "name": "an unknown marker format",
+      "marker": "{\"format\":\"acme.vault\"}",
+      "expect": "read-only",
+      "formats": [
+        "acme.vault"
+      ]
+    },
+    {
+      "name": "a marker without a format",
+      "marker": "{\"requiredFormats\":[]}",
+      "expect": "read-only",
+      "formats": [
+        "unknown marker format"
+      ]
+    },
+    {
+      "name": "an unreadable marker",
+      "marker": "not json",
+      "expect": "read-only",
+      "formats": [
+        "unreadable settings/vault-format.json"
+      ]
+    },
+    {
+      "name": "an unknown required format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"requiredFormats\":[\"poutine.future.v9\"]}",
+      "expect": "read-only",
+      "formats": [
+        "poutine.future.v9"
+      ]
+    },
+    {
+      "name": "a newer object format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"requiredFormats\":[\"poutine.paperInk.v3\"]}",
+      "expect": "read-only",
+      "formats": [
+        "poutine.paperInk.v3"
+      ]
+    },
+    {
+      "name": "a newer app version floor",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"minAppVersion\":\"9.0.0\"}",
+      "appVersion": "0.1.0",
+      "expect": "read-only",
+      "formats": [
+        "app 9.0.0"
+      ]
+    },
+    {
+      "name": "an older vault format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v0\"}",
+      "expect": "refused"
+    },
+    {
+      "name": "the previous vault format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v1\"}",
+      "expect": "refused"
+    },
+    {
+      "name": "an older object format",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"requiredFormats\":[\"poutine.paperInk.v0\"]}",
+      "expect": "refused"
+    },
+    {
+      "name": "retired page ink v1",
+      "marker": "{\"format\":\"poutine.vaultFormat.v2\",\"requiredFormats\":[\"poutine.paperInk.v1\"]}",
+      "expect": "refused"
+    },
+    {
+      "name": "older wins over newer",
+      "marker": "{\"format\":\"poutine.vaultFormat.v0\",\"requiredFormats\":[\"poutine.future.v9\"]}",
+      "expect": "refused"
+    }
+  ],
+  "markerBytes": [
+    {
+      "name": "the open stamp",
+      "marker": {
+        "format": "poutine.vaultFormat.v2",
+        "requiredFormats": []
+      },
+      "text": "{\n  \"format\": \"poutine.vaultFormat.v2\",\n  \"requiredFormats\": []\n}\n"
+    },
+    {
+      "name": "a paper vault",
+      "marker": {
+        "format": "poutine.vaultFormat.v2",
+        "requiredFormats": [
+          "poutine.paper.v1"
+        ]
+      },
+      "text": "{\n  \"format\": \"poutine.vaultFormat.v2\",\n  \"requiredFormats\": [\n    \"poutine.paper.v1\"\n  ]\n}\n"
+    },
+    {
+      "name": "two required formats and an app floor",
+      "marker": {
+        "format": "poutine.vaultFormat.v2",
+        "minAppVersion": "0.4.2",
+        "requiredFormats": [
+          "poutine.paper.v1",
+          "poutine.ink.v2"
+        ]
+      },
+      "text": "{\n  \"format\": \"poutine.vaultFormat.v2\",\n  \"minAppVersion\": \"0.4.2\",\n  \"requiredFormats\": [\n    \"poutine.paper.v1\",\n    \"poutine.ink.v2\"\n  ]\n}\n"
+    },
+    {
+      "name": "text JSON escapes",
+      "marker": {
+        "format": "a\"b\\c/dé\n\u0001",
+        "requiredFormats": [
+          "tab\there"
+        ]
+      },
+      "text": "{\n  \"format\": \"a\\\"b\\\\c/dé\\n\\u0001\",\n  \"requiredFormats\": [\n    \"tab\\there\"\n  ]\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutinePeopleDirectory.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutinePeopleDirectory",
+  "methods": {
+    "tokenStatus": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample"
+        }
+      ],
+      "response": [
+        {
+          "saved": true,
+          "origin": "origin-sample"
+        }
+      ]
+    },
+    "setToken": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample",
+          "origin": "origin-sample",
+          "token": "token-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "origin": "origin-sample"
+        }
+      ]
+    },
+    "deleteToken": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "lookup": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample",
+          "urlTemplate": "urlTemplate-sample",
+          "email": "email-sample",
+          "headers": {
+            "key": "headers-sample"
+          },
+          "authHeader": "authHeader-sample",
+          "authScheme": "authScheme-sample",
+          "timeoutMs": 1.5
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "reason": "invalid-config",
+          "status": 1.5,
+          "origin": "origin-sample",
+          "bodyText": "bodyText-sample"
+        }
+      ]
+    }
+  },
+  "events": {}
+}

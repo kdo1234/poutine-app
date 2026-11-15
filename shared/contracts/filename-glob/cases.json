@@ -1,0 +1,21 @@
+{
+  "$comment": "filenameMatchesGlob (electron/vaultGitExclusions.ts) and GitRefPolicy.pathMatchesVaultGitExclusion. A case matches when one segment (path split on a slash and on a backslash) of path matches pattern. Compared as UTF-16 code units after Unicode lowercase, not graphemes and not canonical equivalence. An empty piece between stars matches at the current index, so a**b matches ab. TS: electron/vaultGitExclusions.test.ts. Swift: VaultGitExclusionsTests.",
+  "cases": [
+    {"name": "consecutive stars are an empty piece", "path": "ab", "pattern": "a**b", "matches": true},
+    {"name": "a run of stars matches one character", "path": "a", "pattern": "**", "matches": true},
+    {"name": "three stars match one character", "path": "a", "pattern": "***", "matches": true},
+    {"name": "consecutive stars still need both ends", "path": "ac", "pattern": "a**b", "matches": false},
+    {"name": "a star run matches inside a folder", "path": "note/ab", "pattern": "a**b", "matches": true},
+    {"name": "a filename glob", "path": "draft.local-backup", "pattern": "*.local-backup", "matches": true},
+    {"name": "a filename glob in either case", "path": "Draft.LOCAL-BACKUP", "pattern": "*.local-backup", "matches": true},
+    {"name": "the glob is the suffix, not the word", "path": "local-backup.md", "pattern": "*.local-backup", "matches": false},
+    {"name": "precomposed e acute matches its own star", "path": "éfoo", "pattern": "é*", "matches": true},
+    {"name": "a combining acute is not precomposed e acute", "path": "e\u0301foo", "pattern": "é*", "matches": false},
+    {"name": "a combining acute matches its own star", "path": "e\u0301foo", "pattern": "e\u0301*", "matches": true},
+    {"name": "dotted capital i matches a txt glob", "path": "İ.txt", "pattern": "*.txt", "matches": true},
+    {"name": "dotted capital i does not end with i", "path": "İ", "pattern": "*i", "matches": false},
+    {"name": "a backslash separates segments like a slash", "path": "x\\foo.bak", "pattern": "foo*", "matches": true},
+    {"name": "a backslash ends a segment on the left too", "path": "foo\\x", "pattern": "*foo", "matches": true},
+    {"name": "a backslash does not join two segments", "path": "a\\b", "pattern": "a*b", "matches": false}
+  ]
+}

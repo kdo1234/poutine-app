@@ -1,0 +1,15 @@
+{
+  "$comment": "The system Inbox project (src/domain/inboxProject.ts inboxProjectRecord; Swift PoutineCapture InboxProject). Both sides are tested against these values; `fields` are the TOML fields besides format/id/createdAt/updatedAt. The schema field is `members`.",
+  "id": "project_inbox",
+  "name": "Inbox",
+  "format": "poutine.project.v1",
+  "fields": {
+    "name": "Inbox",
+    "description": "",
+    "favorite": false,
+    "members": [],
+    "pinned": true,
+    "archived": false,
+    "system": true
+  }
+}

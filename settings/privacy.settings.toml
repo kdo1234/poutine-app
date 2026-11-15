@@ -1,0 +1,22 @@
+doc = "What this device may send off itself."
+
+[[setting]]
+key = "browserHistoryToolConsent"
+store = "app"
+type = "boolean"
+default = false
+
+[[setting]]
+key = "remoteEmbeddingConsentHost"
+store = "app"
+type = "text"
+nullable = true
+normalize = "trimmedTextOrNull"
+
+[[setting]]
+key = "peopleDirectoryConsentByVault"
+store = "app"
+type = "map"
+mapKey = "vault"
+valueType = "textList"
+writeMode = "entries"

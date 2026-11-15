@@ -1,0 +1,690 @@
+# Tasks: the to-do kind (status new/open/done, assignees and owning teams, due date,
+# urgency, recurrence, links to a project, parent task, transcript, source quote, chat
+# message or paper row). The most custom kind: its orchestrators (create from chat
+# suggestions, merge, clone, recurrence, snooze), editor state, status-aware list filters
+# (shared/poutine-rules/rules/task-list.yaml), dock rows and panel are hand-written and
+# listed under [handWritten]; the schema, read-model config and rules come from here.
+
+kind = "task"
+pluralId = "tasks"
+labelSingular = "Task"
+labelPlural = "Tasks"
+lucideIcon = "list-todo"
+objectIcon = "task-status"      # the object kind icon (ObjectKindIcon); navigation draws it too
+sfSymbol = "square"
+storage = "toml"
+
+[navigation]
+listSfSymbol = "list.bullet.clipboard"
+showInSidebar = true
+sidebarOrder = 40
+commandOrder = 20
+
+[actions]
+swipe = ["toggleDone", "toggleUrgent", "pin"]
+actionBar = ["pin", "archive", "id", "copyLink", "undoField", "snoozeTomorrow", "history", "chat", "clone", "raw", "delete"]
+contextMenu = ["open", "copyLink", "done", "urgent", "pin", "archive", "snoozeTomorrow", "chat", "merge", "delete", "deleteSeries"]
+linkedMenu = ["editInline", "open", "done", "urgent", "delete"]
+
+[panel]
+chatContextDefaults = { projectId = "projectId" }
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Subtasks"
+objectType = "task"
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes about this task"
+objectType = "note"
+
+# Body links (a promoted checklist line), not the note's "Belongs to task" field.
+[[panel.relatedSections]]
+id = "in-notes"
+title = "In notes"
+objectType = "note"
+backlinks = true
+action = "Show in note"
+
+[[panel.relatedSections]]
+id = "transcripts"
+title = "Transcripts"
+objectType = "transcript"
+
+[[panel.relatedSections]]
+id = "sources"
+title = "Sources"
+objectType = "source"
+
+[list]
+readModelFilterFields = ["archive", "mode", "status", "due", "priority", "projectId", "sourceId", "sourcePaperId", "assigneeId"]
+sortColumns = { updated = "updatedAt", due = "dueDate", title = "name" }
+bundled = false
+directDraftSave = true
+filterControl = "task"
+titleField = "name"
+multilineRows = true
+filterOption = true
+countMeta = [
+  { id = "subtasks", singular = "subtask", icon = "task" },
+]
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "due", label = "Due date" },
+  { value = "title", label = "Title" },
+]
+relatedFilterControls = ["archive", "status", "priority", "project", "assignee", "due", "sort", "direction"]
+relatedFilterDefaults = { mode = "list" }
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "status"
+when = "record.status != ''"
+
+[[preview]]
+id = "dueDate"
+when = "record.status != ''"
+
+[[preview]]
+id = "updatedAt"
+when = "has(record.updatedAt)"
+
+[[preview]]
+id = "urgent"
+when = "record.urgent == true"
+
+[[preview]]
+id = "assignees"
+when = "size(record.assignees) > 0"
+
+[[preview]]
+id = "project"
+when = "record.projectId != ''"
+
+[[preview]]
+id = "tags"
+when = "size(record.tags) > 0"
+
+[readModel]
+alias = "t"
+relatedPreviewRows = ["assignees", "projectId"]
+equalityFilters = ["sourcePaperId", "sourceChatId", "sourceChatMessageId"]
+columnOrder = ["name", "status", "sequence", "assignees", "assigneeTeams", "dueDate", "urgent", "projectId", "parentTaskId", "transcriptId", "sourceId", "sourceQuoteText", "sourceChatId", "sourceChatMessageId", "sourcePaperId", "sourcePaperRowId", "completedAt", "recurrence", "recurrenceSourceId", "recurrenceSuccessorDate", "tags"]
+
+[[readModel.indexes]]
+columns = ["projectId", "sequence"]
+
+[[readModel.indexes]]
+columns = ["sourceChatId", "sourceChatMessageId"]
+
+[[readModel.indexes]]
+columns = ["sourcePaperId", "sourcePaperRowId"]
+
+[[readModel.indexes]]
+join = "assignees"
+columns = ["personId", "taskId"]
+
+[readModel.title]
+fallback = "empty"
+
+[readModel.listOrder]
+priorityDesc = ["urgent"]
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "assigneeId", "dueDate", "dueFrom", "dueTo", "due", "mode", "parentTaskId", "sourceId", "sourcePaperId", "sourceChatId", "sourceChatMessageId", "priority", "projectId", "transcriptId", "status", "hasRecurrence", "recurrenceSourceId", "archive"]
+sorts = ["createdAt", "updatedAt", "dueDate", "name", "status", "sequence"]
+columns = ["name", "dueDate", "status"]
+contextFilters = ["today", "currentUserId"]
+
+# On the calendar (src/app/calendarIndexRows.ts), dated by this field.
+[calendar]
+dateField = "dueDate"
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+# As the target of reference fields: a reference field can create one from the typed text
+# (createFrom). Reference drafts hold its id (KIND-3), so a rename rewrites no draft.
+[referenceTarget]
+creatable = true
+
+[[fields]]
+key = "name"
+slot = "title"
+inline = true
+fullWidth = true
+focusWhen = "new"
+showError = true
+icon = "title"
+combine = "survivor"
+blank = ""
+merge = "text"
+type = "text"
+required = true
+filterable = true
+sortable = true
+
+[[fields]]
+key = "sequence"
+panelHidden = true
+aiVisible = true
+combine = "survivor"
+aiWritable = false
+writer = "machine"
+type = "number"
+sortable = true
+
+[[fields]]
+key = "status"
+showError = true
+icon = "status"
+combine = "survivor"
+typeName = "TaskStatus"
+type = "select"
+options = ["new", "open", "done", "skipped"]
+required = true
+statusIcons = { new = "Square", open = "SquareDot", done = "SquareCheck", skipped = "SquareMinus" }
+statusSymbols = { new = "square", open = "dot.square", done = "checkmark.square", skipped = "minus.square" }
+whenUnarchived = { from = "skipped", to = "open" }
+filterable = true
+sortable = true
+
+[[fields]]
+key = "assignees"
+slot = "after"
+whenEmpty = "absent"
+combine = "union"
+type = "people"
+join = true
+
+# Teams that own the task (teams.ts); omitted from the file when empty.
+[[fields]]
+key = "assigneeTeams"
+slot = "after"
+panelLabel = "Teams"
+widget = "taskTeams"
+combine = "union"
+whenEmpty = "absent"
+doc = "Teams that own the task: it shows in every transitive member's \"my tasks\"; Claim adds the person to `assignees` and keeps the team."
+type = "references"
+label = "Assigned teams"
+refKind = "team"
+optional = true
+order = 41
+join = true
+row = false
+
+[[fields]]
+key = "dueDate"
+showError = true
+icon = "due"
+whenEmpty = "absent"
+type = "date"
+order = 50
+filterable = true
+sortable = true
+row = "string"
+
+[[fields]]
+key = "urgent"
+icon = "urgent"
+combine = "any"
+type = "boolean"
+required = true
+filterable = true
+
+[[fields]]
+key = "projectId"
+slot = "location"
+widget = "projectLocation"
+showError = true
+whenEmpty = "absent"
+type = "reference"
+label = "Project"
+refKind = "project"
+filterable = true
+
+[[fields]]
+key = "parentTaskId"
+slot = "after"
+widget = "taskParent"
+icon = "letterP"
+combine = "survivor"
+whenEmpty = "absent"
+type = "reference"
+label = "Parent task"
+refKind = "task"
+filterable = true
+
+[[fields]]
+key = "transcriptId"
+slot = "after"
+inline = true
+showWhen = "has(record.transcriptId)"
+showError = true
+whenEmpty = "absent"
+type = "reference"
+label = "Transcript"
+refKind = "transcript"
+order = 85
+filterable = true
+
+[[fields]]
+key = "sourceId"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "reference"
+label = "Source"
+refKind = "source"
+order = 86
+showInList = false
+filterable = true
+
+[[fields]]
+key = "sourceQuoteText"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+combine = "append"
+writer = "machine"
+type = "longtext"
+order = 87
+storage = "excluded"
+storageReason = "large source quote loaded from the task object when needed"
+
+[[fields]]
+key = "sourceChatId"
+showWhen = "has(record.sourceChatId)"
+slot = "after"
+widget = "sourceChatRef"
+widgetFields = ["sourceChatId", "sourceChatMessageId"]
+combine = "survivor"
+aiWritable = false
+aiVisible = false
+writer = "machine"
+type = "reference"
+label = "From chat"
+idPrefix = "chat"
+order = 39
+row = false
+
+[[fields]]
+key = "sourceChatMessageId"
+panelHidden = true
+aiVisible = true
+combine = "survivor"
+aiWritable = false
+writer = "machine"
+type = "text"
+label = "From chat message"
+optional = true
+order = 90
+searchable = false
+row = false
+
+[[fields]]
+key = "sourcePaperId"
+panelHidden = true
+aiVisible = true
+combineGroup = "paperSource"
+writer = "machine"
+type = "reference"
+label = "Source paper"
+refKind = "paper"
+order = 91
+showInList = false
+
+[[fields]]
+key = "sourcePaperRowId"
+panelHidden = true
+aiVisible = true
+combineGroup = "paperSource"
+aiWritable = false
+writer = "machine"
+type = "text"
+label = "Source paper row"
+optional = true
+order = 92
+showInList = false
+searchable = false
+
+[[fields]]
+key = "completedAt"
+showWhen = "record.status == 'done'"
+showError = true
+icon = "completed"
+combine = "survivor"
+draftCodec = "dateOnly"
+whenEmpty = "absent"
+type = "date"
+label = "Completed"
+order = 93
+showInList = false
+sortable = true
+
+[[fields]]
+key = "recurrence"
+whenEmpty = "absent"
+combine = "survivor"
+clone = false
+type = "text"
+order = 94
+format = "recurrence"
+placeholder = "daily, weekdays, weekly:mon,thu, monthly:15, every:3, yearly"
+filterable = true
+searchable = false
+row = false
+
+[[fields]]
+key = "recurrenceSourceId"
+panelHidden = true
+aiVisible = true
+combine = "survivor"
+aiWritable = false
+writer = "machine"
+type = "reference"
+label = "Recurrence source"
+refKind = "task"
+order = 95
+filterable = true
+row = false
+
+[[fields]]
+key = "recurrenceSuccessorDate"
+readOnly = true
+showWhen = "has(record.recurrence) && has(record.recurrenceSuccessorDate)"
+combine = "survivor"
+aiWritable = false
+aiVisible = false
+doc = "Due date of the occurrence this task already generated (scheduler bookkeeping): a deleted successor is then not recreated."
+writer = "machine"
+type = "date"
+label = "Next occurrence generated"
+order = 96
+dateKind = "date-only"
+row = false
+
+# The status a linked note or report checkbox checked the task from (src/app/noteCheckboxProjection.ts):
+# unchecking on any device restores it, then clears it. A task that leaves done another way drops it
+# (src/domain/taskRecord.ts), so it never outlives the check.
+[[fields]]
+key = "statusBeforeCheck"
+combine = "survivor"
+aiWritable = false
+aiVisible = false
+doc = "The status a linked note or report checkbox checked this task from (S27): unchecking restores it on any device; cleared by the uncheck."
+writer = "machine"
+type = "select"
+options = ["new", "open", "skipped"]
+optional = true
+label = "Status before check"
+order = 97
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "tags"
+slot = "after"
+combine = "union"
+whenEmpty = "absent"
+type = "tags"
+label = "Tags"
+doc = "Tags (lower case; tags are case-insensitive). `#tag` in quick add and Promote fills it; Learn card tags are separate."
+optional = true
+order = 75
+join = true
+
+[code]
+record = "src/domain/taskRecord.ts"
+app = "src/app/kindHooks/task.app.ts"
+ui = "src/app/kindHooks/task.ui.tsx"
+readModel = "src/services/readModel/kindListSql/task.listSql.ts"
+panel = "src/components/TaskObjectPanel.tsx"
+hooks = ["createObject", "extras", "planDelete", "isValid", "prepareSave", "requestExtras", "afterPersist", "editorState", "calendarRowFilters", "calendarFilterExtra", "naturalSearch", "relatedFilterControls", "dockRowDrag", "searchPreviewDockItem", "relatedDockItem"]
+# Kind-owned modules (KIND-2): their per-kind branches are this kind's own behaviour;
+# the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/taskPanelModel.ts",
+  "src/components/TaskObjectPanel.tsx",
+  "src/app/taskTabContextActions.tsx",
+  "src/app/orchestrators/taskOrchestrators.ts",
+  "src/domain/inlineTaskScope.ts",
+  "src/domain/taskChecklistDrop.ts",
+  "src/domain/taskNoteEmbeds.ts",
+]
+
+[[saveTransforms]]
+id = "setCompletedAtWhenDone"
+when = "record.status == 'done' && record.completedAt == ''"
+set = { completedAt = "$today" }
+
+[[saveTransforms]]
+id = "clearCompletedAtWhenNotDone"
+when = "record.status != 'done'"
+clear = ["completedAt"]
+
+[[saveTransforms]]
+id = "assignCurrentUserWhenInProgress"
+when = "record.status == 'open' && size(record.assignees) == 0 && size(record.assigneeTeams) == 0 && currentUserId != ''"
+appendUnique = { assignees = "$currentUserId" }
+
+[capture]
+swiftConstants = true
+label = "Task"
+titleFallbacks = { text = "Inbox task", voice = "Voice task" }
+defaults = { pinned = false, sequence = 0, status = "new", assignees = [], urgent = false, projectId = "project_inbox" }
+
+[[list.filters]]
+key = "mode"
+type = "enum"
+options = ["project","today","list","next","waiting","board","calendar"]
+default = "list"
+
+[[list.filters]]
+key = "status"
+type = "enum"
+options = ["all","skipped","new","open","done","notDone"]
+default = "notDone"
+
+[[list.filters]]
+key = "due"
+type = "enum"
+options = ["all","overdue","today","upcoming","none"]
+default = "all"
+
+[[list.filters]]
+key = "priority"
+type = "enum"
+options = ["all","urgent"]
+default = "all"
+
+[[list.filters]]
+key = "projectId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "sourceId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "sourcePaperId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "sourceChatId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "sourceChatMessageId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "assigneeId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "tag"
+type = "string"
+optional = true
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["title","updated","due"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "assigneeId"
+type = "string"
+
+[[readModel.filters]]
+key = "tag"
+type = "string"
+doc = "One tag, any case (the tags join is lower case)."
+
+[[readModel.filters]]
+key = "dueDate"
+type = "string"
+
+[[readModel.filters]]
+key = "dueFrom"
+type = "string"
+
+[[readModel.filters]]
+key = "dueTo"
+type = "string"
+
+[[readModel.filters]]
+key = "due"
+type = "enum"
+options = ["all","overdue","today","upcoming","none"]
+
+[[readModel.filters]]
+key = "mode"
+type = "enum"
+options = ["project","today","list","next","waiting"]
+viewOptions = ["list","today","next","waiting","project"]
+
+[[readModel.filters]]
+key = "parentTaskId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourcePaperId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceChatId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceChatMessageId"
+type = "string"
+
+[[readModel.filters]]
+key = "priority"
+type = "enum"
+options = ["all","urgent"]
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[readModel.filters]]
+key = "projectIds"
+type = "string[]"
+doc = "This project and, when Include subprojects is on, its descendants (A4)."
+
+[[readModel.filters]]
+key = "transcriptId"
+type = "string"
+
+[[readModel.filters]]
+key = "status"
+type = "string"
+viewOptions = ["all","notDone","new","open","done","skipped"]
+
+[[readModel.filters]]
+key = "hasRecurrence"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "recurrenceSourceId"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "today"
+type = "string"
+context = true
+
+[[readModel.filters]]
+key = "currentUserId"
+type = "string"
+context = true
+
+[[readModel.filters]]
+key = "vaultCurrentUserIds"
+type = "record"
+doc = "A session read (several vaults): each vault's own current user where it differs from `currentUserId` (a person has a different id in every vault), so \"my tasks\" answers in every vault in one query (READ-1); '' for a vault with no current user, which then has no \"mine\" rows. Set by the device index transport."
+context = true
+
+[[readModel.computed]]
+key = "assignees"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "project"
+type = "ref"
+
+[[readModel.computed]]
+key = "openSubtaskCount"
+type = "number"
+
+[[readModel.computed]]
+key = "tags"
+type = "string[]"
+doc = "Lower-case, sorted (the page's tags join)."
+
+# Recurring occurrences are task_<root>_<yyyymmdd> (recurringSuccessorId), longer than a random id.
+[id]
+shape = "^task_[A-Za-z0-9_]+$"

@@ -1,0 +1,410 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"' ],
+        totalCount: 1
+      }
+    },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"source_web"',
+          'source_alpha#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"source_alpha"',
+          'source_file#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"source_file"',
+          'source_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"source_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"Archived document" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"Roadmap document" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | ASC:"" | ASC:"source_web"',
+          'source_file#0 DESC:0 | ASC:"" | ASC:"source_file"',
+          'source_archived#0 DESC:0 | ASC:"Archived document" | ASC:"source_archived"',
+          'source_alpha#0 DESC:0 | ASC:"Roadmap document" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"" | ASC:"source_web"',
+          'source_alpha#0 DESC:0 | DESC:"Roadmap document" | ASC:"source_alpha"',
+          'source_archived#0 DESC:0 | DESC:"Archived document" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"" | ASC:"source_file"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"',
+          'source_file#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    mediaType: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"'
+        ],
+        totalCount: 2
+      }
+    },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"' ],
+        totalCount: 4
+      }
+    },
+    projectId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"' ],
+        totalCount: 1
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"',
+          'source_file#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'source_web#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"source_web"',
+          'source_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"source_archived"',
+          'source_file#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"source_file"',
+          'source_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"source_alpha"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    source_alpha: [
+      {
+        archived: false,
+        canonicalUri: 'https://example.test/roadmap.pdf',
+        chatId: undefined,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        fields: {
+          archived: 0,
+          canonicalUri: 'https://example.test/roadmap.pdf',
+          chatId: null,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          id: 'source_alpha',
+          mediaType: 'pdf',
+          name: 'Roadmap document',
+          originalFileName: 'roadmap.pdf',
+          pageCount: 12,
+          path: 'source/source_alpha.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          taskId: null,
+          updatedAt: '2026-06-02T10:30:00.000Z',
+          uri: 'https://example.test/roadmap.pdf'
+        },
+        id: 'source_alpha',
+        kind: 'source',
+        mediaType: 'pdf',
+        name: 'Roadmap document',
+        originalFileName: 'roadmap.pdf',
+        pageCount: 12,
+        path: 'source/source_alpha.toml',
+        people: [],
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        task: undefined,
+        taskId: undefined,
+        title: 'Roadmap document',
+        updatedAt: '2026-06-02T10:30:00.000Z',
+        uri: 'https://example.test/roadmap.pdf'
+      }
+    ],
+    source_archived: [
+      {
+        archived: true,
+        canonicalUri: undefined,
+        chatId: undefined,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        fields: {
+          archived: 1,
+          canonicalUri: '',
+          chatId: null,
+          createdAt: '2026-06-05T10:00:00.000Z',
+          id: 'source_archived',
+          mediaType: 'web',
+          name: 'Archived document',
+          originalFileName: '',
+          pageCount: null,
+          path: 'source/source_archived.toml',
+          pinned: 0,
+          projectId: null,
+          taskId: null,
+          updatedAt: '2026-06-05T10:30:00.000Z',
+          uri: 'https://example.test/archived'
+        },
+        id: 'source_archived',
+        kind: 'source',
+        mediaType: 'web',
+        name: 'Archived document',
+        originalFileName: undefined,
+        pageCount: undefined,
+        path: 'source/source_archived.toml',
+        people: [],
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        task: undefined,
+        taskId: undefined,
+        title: 'Archived document',
+        updatedAt: '2026-06-05T10:30:00.000Z',
+        uri: 'https://example.test/archived'
+      }
+    ],
+    source_file: [
+      {
+        archived: false,
+        canonicalUri: undefined,
+        chatId: undefined,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        fields: {
+          archived: 0,
+          canonicalUri: '',
+          chatId: null,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          id: 'source_file',
+          mediaType: 'text',
+          name: '',
+          originalFileName: 'notes.txt',
+          pageCount: null,
+          path: 'source/source_file.toml',
+          pinned: 0,
+          projectId: null,
+          taskId: null,
+          updatedAt: '2026-06-04T10:30:00.000Z',
+          uri: ''
+        },
+        id: 'source_file',
+        kind: 'source',
+        mediaType: 'text',
+        name: '',
+        originalFileName: 'notes.txt',
+        pageCount: undefined,
+        path: 'source/source_file.toml',
+        people: [],
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        task: undefined,
+        taskId: undefined,
+        title: 'notes.txt',
+        updatedAt: '2026-06-04T10:30:00.000Z',
+        uri: ''
+      }
+    ],
+    source_web: [
+      {
+        archived: false,
+        canonicalUri: undefined,
+        chatId: undefined,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        fields: {
+          archived: 0,
+          canonicalUri: '',
+          chatId: null,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          id: 'source_web',
+          mediaType: 'web',
+          name: '',
+          originalFileName: '',
+          pageCount: null,
+          path: 'source/source_web.toml',
+          pinned: 1,
+          projectId: null,
+          taskId: null,
+          updatedAt: '2026-06-03T10:30:00.000Z',
+          uri: 'https://example.test/launch'
+        },
+        id: 'source_web',
+        kind: 'source',
+        mediaType: 'web',
+        name: '',
+        originalFileName: undefined,
+        pageCount: undefined,
+        path: 'source/source_web.toml',
+        people: [],
+        pinned: true,
+        project: undefined,
+        projectId: undefined,
+        task: undefined,
+        taskId: undefined,
+        title: 'https://example.test/launch',
+        updatedAt: '2026-06-03T10:30:00.000Z',
+        uri: 'https://example.test/launch'
+      }
+    ]
+  }
+}

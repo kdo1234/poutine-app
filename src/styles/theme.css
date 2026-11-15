@@ -1,0 +1,426 @@
+.app-shell {
+  --bg: #fbf8f1;
+  --bg-2: #fcfaf5;
+  --panel: #fffefa;
+  --panel-2: #f3efe6;
+  --panel-3: #eee7da;
+  --row-bg: #f3efe6;
+  --row-hover: #eee7da;
+  --row-selected: #ffffff;
+  --hover: #eee7da;
+  --button-hover: #eee7da;
+  --button-active: #e6dccd;
+  --button-bg: #fffefa;
+  --button-text: #6f5f49;
+  --button-ink: var(--button-text);
+  --button-icon: #6f5f49;
+  --button-text-hover: #5f503d;
+  --button-border: var(--border);
+  --button-hover-bg: var(--button-hover);
+  --button-hover-border: var(--border-strong);
+  --button-hover-text: var(--button-text-hover);
+  --button-hover-icon: var(--button-text-hover);
+  --button-active-bg: var(--button-active);
+  --button-active-border: var(--button-hover-border);
+  --button-active-text: var(--button-hover-text);
+  --button-active-icon: var(--button-hover-icon);
+  --button-selected-bg: var(--accent-bg);
+  --button-selected-border: var(--accent);
+  --button-selected-text: var(--accent-text);
+  --button-selected-icon: var(--accent-text);
+  --button-disabled-bg: var(--disabled-bg);
+  --button-disabled-border: var(--border-soft);
+  --button-disabled-text: var(--muted-2);
+  --button-disabled-icon: var(--muted-2);
+  --button-disabled-opacity: .55;
+  --button-danger-bg: var(--button-bg);
+  --button-danger-border: color-mix(in srgb, var(--danger) 40%, var(--border));
+  --button-danger-text: var(--danger-text);
+  --button-danger-icon: var(--danger-text);
+  --button-danger-hover-bg: color-mix(in srgb, var(--danger-bg) 70%, var(--button-bg));
+  --button-danger-hover-border: var(--danger-text);
+  --button-danger-hover-text: var(--danger-text);
+  --button-danger-hover-icon: var(--danger-text);
+  /* button-error (a NoticeCard's action): a danger-tinted fill whose label is the danger text
+     darkened toward --text, so it keeps 4.5:1 on the tint at rest and on hover. */
+  --button-error-bg: color-mix(in srgb, var(--danger-bg) 88%, var(--danger-text) 12%);
+  --button-error-hover-bg: color-mix(in srgb, var(--danger-bg) 78%, var(--danger-text) 22%);
+  --button-error-text: color-mix(in srgb, var(--danger-text) 75%, var(--text));
+  --button-radius: 7px;
+  --button-pill-radius: 999px;
+  --button-border-width: 1px;
+  --button-gap: 6px;
+  --button-text-padding-inline: var(--density-field-gap);
+  --button-press-transform: translateY(1px) scale(.995);
+  --button-icon-weight: 1.8;
+  --button-icon-weight-hover: var(--button-icon-weight);
+  --button-icon-weight-active: var(--button-icon-weight);
+  --button-icon-weight-selected: var(--button-icon-weight);
+  --button-icon-weight-danger: var(--button-icon-weight);
+  --button-icon-weight-disabled: var(--button-icon-weight);
+  --button-icon-weight-recording: var(--button-icon-weight);
+  --button-icon-weight-toolbar: var(--button-icon-weight);
+  --button-icon-weight-markdown-toolbar: 1.2;
+  --accent-soft: var(--accent-bg);
+  --destructive: var(--danger-text);
+  --border: #d6c8b6;
+  --border-soft: #dccfbd;
+  --border-strong: #a08663;
+  --divider: #cbb89f;
+  --text: #1f1a14;
+  --text-muted: #6f665a;
+  --muted: #6f665a;
+  --muted-2: #6f675e;
+  --placeholder: #6f675e;
+  --accent: #1264d3;
+  --accent-strong: #1f6fd1;
+  --accent-bg: #eaf3ff;
+  --accent-text: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --accent-hover: #1f6fd1;
+  --field-bg: color-mix(in srgb, var(--panel) 82%, var(--panel-2));
+  --field-bg-focus: color-mix(in srgb, var(--panel) 94%, var(--accent-bg));
+  --field-border: #a4855d;
+  --field-border-focus: var(--accent);
+  --field-radius: 7px;
+  /* The box of a form checkbox (schema boolean, Urgent flag). */
+  --checkbox-radius: 4px;
+  --field-padding-inline: 8px;
+  --field-padding-block: 0px;
+  --field-focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  --field-text: #1e1913;
+  --field-placeholder: #70675d;
+  --search-field-bg: color-mix(in srgb, var(--panel-2) 72%, transparent);
+  --search-field-bg-focus: color-mix(in srgb, var(--panel) 88%, var(--accent-bg));
+  --textarea-min-height: 88px;
+  --choice-field-bg: transparent;
+  --choice-field-bg-focus: transparent;
+  --input-bg: transparent;
+  --chat-row-bg: var(--row-bg);
+  --chat-row-hover-bg: var(--row-hover);
+  --chat-row-active-bg: var(--row-selected);
+  --composer-user-bg: var(--row-bg);
+  --list-header-pill-gap: 4px;
+  --working-indicator: #000;
+  --danger: #b91c1c;
+  --success: #166534;
+  --warning: #a94e08;
+  --danger-bg: #fee2e2;
+  --urgent: #ba3e0b;
+  --urgent-bg: #fff1e7;
+  --overdue: #92400e;
+  --overdue-bg: #fef3c7;
+  --success-bg: #dcfce7;
+  --info: #1d4ed8;
+  --info-bg: #eaf3ff;
+  --task-progress: #0f756d;
+  --task-progress-bg: #ccfbf1;
+  /* Categorical chart palette (poutine-view bar/line/pie series, finding 5):
+     dedicated tokens, not the semantic status colors above — those repeat
+     hues (several oranges/browns) and are unrelated to "category N" meaning. */
+  --chart-1: #2563eb;
+  --chart-2: #d07206;
+  --chart-3: #059669;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
+  --chart-6: #0891b2;
+  --chart-7: #5e980c;
+  --chart-8: #c026d3;
+  --shadow: rgb(68 45 20 / 14%);
+  --sidebar-bg: #f3efe6;
+  --sidebar-brand: #5a371f;
+  --sidebar-label: #3f2f1f;
+  --disabled-bg: #ebe4d8;
+  --text-soft: #6f665a;
+  --user-message-bg: #f3efe6;
+  --user-message-text: #1f1a14;
+  --context-pill-bg: var(--panel-2);
+  --context-pill-text: var(--text-soft);
+  --system-event-bg: var(--panel-2);
+  --markdown-bg: #fffefa;
+  --markdown-text: #211b14;
+  --markdown-link: #1d4ed8;
+  --inline-code-bg: rgb(43 34 24 / 8%);
+  --code-bg: rgb(43 34 24 / 6%);
+  --table-border: rgb(88 75 59 / 22%);
+  --quote-border: rgb(88 75 59 / 30%);
+  --recording: #0f756d;
+  --recording-bg: #0f766e;
+  --recording-soft-bg: #ccfbf1;
+  --recording-text: #0f3f3a;
+  --danger-border: #f5a3a3;
+  --danger-text: #b91c1c;
+  --repair-highlight-bg: #fde68a;
+  --syntax-comment: #71675b;
+  --syntax-keyword: #0369a1;
+  --syntax-atom: #a21caf;
+  --syntax-number: #a94e08;
+  --syntax-string: #166534;
+  --syntax-property: #1d4ed8;
+  --syntax-punctuation: #5b5045;
+  --app-font-scale: 1;
+  --type-page-title-weight: 600;
+  --type-panel-title-weight: 600;
+  --type-section-title-weight: 600;
+  --type-row-title-weight: 500;
+  --type-body-weight: 400;
+  --type-meta-weight: 400;
+  --type-control-weight: 400;
+  --type-strong-weight: 650;
+  --type-emphasis-weight: 750;
+  --type-line-tight: 1.2;
+  --type-line-single: 1;
+  --type-line-compact: 1.15;
+  --type-line-heading: 1.25;
+  --type-line-body: 1.4;
+  --type-line-prose: 1.45;
+  --type-code-line-height: 1.45;
+  --type-color-primary: var(--text);
+  --type-color-secondary: var(--text-soft);
+  --type-color-muted: var(--muted);
+  --type-color-subtle: var(--muted-2);
+  --type-color-control: var(--button-text);
+  --type-color-control-hover: var(--button-text-hover);
+  --type-color-field: var(--field-text);
+  --type-color-danger: var(--danger-text);
+  --type-color-on-accent: var(--accent-contrast);
+  --button-inline-size: 24px;
+  --button-action-size: 28px;
+  --button-toolbar-size: 28px;
+  --button-nav-size: 28px;
+  --button-menu-row-height: 28px;
+  --button-text-min-height: max(var(--density-input-height, 28px), calc(var(--type-control-size) * 1.8));
+  --icon-inline-size: 12px;
+  --icon-action-size: 14px;
+  --icon-x-size: 18px;
+  --icon-toolbar-size: 14px;
+  --icon-nav-size: 14px;
+  --icon-meta-size: 12px;
+  --utility-heading-color: var(--type-color-secondary);
+  --utility-heading-size: var(--type-section-title-size);
+  --utility-body-size: var(--type-body-size);
+  --utility-heading-weight: var(--type-section-title-weight);
+  --utility-heading-line-height: var(--type-line-heading);
+  --utility-heading-block-padding: 4px 0;
+  /* In-panel editor chrome (the sticky Markdown toolbar, the note outline affordance): above
+     the editor content, below hover layers and the panel's More actions menu (1590/1600). */
+  --z-editor-chrome: 1300;
+  --z-hover-action-layer: 1400;
+  /* iPhone slide-out menu: above page chrome (note toolbars 1300, hover layers 1400), below menus. */
+  --z-phone-drawer-backdrop: 1500;
+  --z-phone-drawer: 1501;
+  --z-panel-action-menu-anchor: 1590;
+  --z-panel-action-menu: 1600;
+  --z-context-menu: 2000;
+  --z-markdown-insert-popover: 2200;
+  --z-modal: 10000;
+  /* --z-lock is on :root, after this block: the lock screen is not inside .app-shell. */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-neg-0-5: -2px;
+  --space-neg-1: -4px;
+  --space-neg-1-5: -6px;
+  --space-neg-4: -16px;
+  --popup-width-sm: 360px;
+  --popup-width-md: 560px;
+  --popup-width-lg: 720px;
+  --popup-radius: 10px;
+  --popup-shadow: 0 18px 48px color-mix(in srgb, var(--text) 22%, transparent);
+  --panel-content-inset: 10px;
+  --panel-content-top: 12px;
+  --scaled-sidebar-width: var(--sidebar-width, 160px);
+  --collapsed-sidebar-width: 44px;
+  display: grid;
+  grid-template-columns: var(--scaled-sidebar-width) minmax(0, 1fr);
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--bg);
+  font-size: calc(100% * var(--app-font-scale));
+  user-select: text;
+  -webkit-user-select: text;
+  transition: grid-template-columns var(--motion-standard) var(--motion-ease-standard);
+}
+
+/* The lock screen is a sibling of .app-shell, so a token on .app-shell would not reach it.
+   .app-shell does not create a stacking context, so this value is compared with portaled
+   modals (--z-modal) and the hover tooltip (panels.css). It stays above both. */
+:root {
+  --z-lock: 2147483647;
+}
+
+.app-shell[data-theme="dark"] {
+  --bg: #17130f;
+  --bg-2: #1d1812;
+  --panel: #211b15;
+  --panel-2: #2b241c;
+  --panel-3: #342b22;
+  --row-bg: #2b241c;
+  --row-hover: #342b22;
+  --row-selected: #211b15;
+  --hover: #342b22;
+  --button-hover: #342b22;
+  --button-active: #403528;
+  --button-bg: #211b15;
+  --button-text: #c9b79f;
+  --button-icon: #c9b79f;
+  --button-text-hover: #f0dfc8;
+  --button-danger-hover-bg: color-mix(in srgb, var(--danger-bg) 68%, var(--button-bg));
+  --border: #5b4b39;
+  --border-soft: #4d3f30;
+  --border-strong: #816b51;
+  --divider: #725e47;
+  --text: #f5eadb;
+  --text-muted: #c5b6a3;
+  --muted: #c5b6a3;
+  --muted-2: #a99884;
+  --placeholder: #a99884;
+  --accent: #6aa8ff;
+  --accent-strong: #8bbcff;
+  --accent-bg: #1d344f;
+  --accent-text: #d7e9ff;
+  --accent-contrast: #07111f;
+  --accent-hover: #8bbcff;
+  --field-text: #f5eadb;
+  --field-placeholder: #a99884;
+  --field-bg: color-mix(in srgb, var(--panel) 78%, var(--panel-2));
+  --field-bg-focus: color-mix(in srgb, var(--panel) 92%, var(--accent-bg));
+  --field-border: #816b51;
+  --search-field-bg: color-mix(in srgb, var(--panel-2) 76%, transparent);
+  --search-field-bg-focus: color-mix(in srgb, var(--panel) 88%, var(--accent-bg));
+  --chat-row-active-bg: #211b15;
+  --working-indicator: #f5eadb;
+  --danger-bg: #4b1d1d;
+  --urgent-bg: #4a2718;
+  --overdue-bg: #4b3815;
+  --success-bg: #18351f;
+  --info-bg: #1d344f;
+  --task-progress-bg: #153b36;
+  /* Lighten status-pill foregrounds for readable contrast on the dark pill
+     backgrounds above (date / overdue / urgent etc.); the light-mode values
+     are dark ink meant for light pills and were unreadable here. */
+  --danger: #ff9d9d;
+  --urgent: #fb923c;
+  --overdue: #fbbf24;
+  --success: #86efac;
+  --warning: #fbbf24;
+  --info: #9cc9ff;
+  --task-progress: #5eddd0;
+  /* Categorical chart palette (finding 5), brightened for the dark panel.
+     Charts used to reuse --warning/--overdue/etc. for series colors; those
+     two are literally the same hex in dark mode (#fbbf24), which is exactly
+     the bug this dedicated palette avoids. */
+  --chart-1: #60a5fa;
+  --chart-2: #fbbf24;
+  --chart-3: #34d399;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+  --chart-6: #22d3ee;
+  --chart-7: #a3e635;
+  --chart-8: #e879f9;
+  --shadow: rgb(0 0 0 / 42%);
+  --sidebar-bg: #211b15;
+  --sidebar-brand: #e4c8a8;
+  --sidebar-label: #dfc9ad;
+  --disabled-bg: #30281f;
+  --text-soft: #c5b6a3;
+  --user-message-bg: #2b241c;
+  --user-message-text: #f5eadb;
+  --markdown-bg: #211b15;
+  --markdown-text: #f5eadb;
+  --markdown-link: #9cc9ff;
+  --inline-code-bg: rgb(255 239 213 / 12%);
+  --code-bg: rgb(255 239 213 / 9%);
+  --table-border: rgb(232 210 180 / 25%);
+  --quote-border: rgb(232 210 180 / 34%);
+  --recording: #5eead4;
+  --recording-bg: #128b82;
+  --recording-soft-bg: #153b36;
+  --recording-text: #ccfbf1;
+  --danger-border: #9f4e4e;
+  --danger-text: #ffb4b4;
+  --repair-highlight-bg: #604d18;
+  --syntax-comment: #b0a18f;
+  --syntax-keyword: #8cc8ff;
+  --syntax-atom: #efb2ff;
+  --syntax-number: #f0c27b;
+  --syntax-string: #8ee0a1;
+  --syntax-property: #9dc5ff;
+  --syntax-punctuation: #d2c3b0;
+}
+
+/* Increase Contrast (A11-3, D3): one block per theme, so it out-specifies nothing by accident.
+   Muted text reaches 7:1 and every border token 3:1 on the page and panel surfaces
+   (src/styles/themeContrast.test.ts). */
+@media (prefers-contrast: more) {
+  .app-shell[data-theme="light"] {
+    --muted: #564f46;
+    --muted-2: #554f48;
+    --placeholder: #554f48;
+    --border: #a4855d;
+    --border-soft: #a58457;
+    --divider: #a58459;
+  }
+
+  .app-shell[data-theme="dark"] {
+    --muted: #c5b6a3;
+    --muted-2: #bbae9e;
+    --placeholder: #bbae9e;
+    --border: #816b51;
+    --border-soft: #826a51;
+    --divider: #826b51;
+  }
+}
+
+/* Reduce Transparency (A11-13, D13): the one rule. Every translucent blurred surface reads these
+   tokens with its translucent look as the fallback, so under the setting it is the opaque panel
+   with no blur (src/styles/themeContrast.test.ts). WKWebView may not report the query. */
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell {
+    --reduced-transparency-surface: var(--panel);
+    --reduced-transparency-border: var(--button-border);
+    --reduced-transparency-filter: none;
+  }
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: var(--collapsed-sidebar-width) minmax(0, 1fr);
+}
+
+.main-area {
+  grid-column: 2;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-area > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.sidebar,
+.active-chat-panel {
+  min-height: 0;
+}
+
+.sidebar {
+  --sidebar-inline-inset: 13px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 58px 0 0;
+  border-inline-end: 1px solid var(--divider);
+  background: var(--sidebar-bg);
+  overflow: hidden;
+}

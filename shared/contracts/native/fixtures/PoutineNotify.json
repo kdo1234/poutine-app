@@ -1,0 +1,88 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineNotify.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineNotify",
+  "methods": {
+    "requestPermission": {
+      "response": [
+        {
+          "granted": true
+        }
+      ]
+    },
+    "getPermissionState": {
+      "response": [
+        {
+          "status": "status-sample",
+          "granted": true
+        }
+      ]
+    },
+    "setLockState": {
+      "request": [
+        {
+          "locked": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "schedule": {
+      "request": [
+        {
+          "title": "title-sample",
+          "body": "body-sample",
+          "id": "id-sample",
+          "at": "at-sample",
+          "badge": 2,
+          "extra": {
+            "key": {
+              "sample": "value"
+            }
+          },
+          "sound": "sound-sample"
+        }
+      ],
+      "response": [
+        {
+          "id": "id-sample"
+        }
+      ]
+    },
+    "cancel": {
+      "request": [
+        {
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "cancelAll": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "listPending": {
+      "response": [
+        {
+          "notifications": [
+            {
+              "id": "id-sample",
+              "title": "title-sample",
+              "body": "body-sample"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "events": {}
+}

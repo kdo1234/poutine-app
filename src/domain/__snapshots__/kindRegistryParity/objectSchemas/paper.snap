@@ -1,0 +1,174 @@
+{
+  calendar: { dateField: 'date' },
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'paper',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'date',
+      label: 'Date',
+      type: 'date',
+      ui: { control: 'date', lineMode: '<undefined>', order: 10, placeholder: '<undefined>', showError: true }
+    },
+    {
+      default: '',
+      key: 'name',
+      label: 'Name',
+      type: 'string',
+      ui: {
+        control: 'text',
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 9,
+        panelLabel: 'Paper Name',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      idPrefix: 'project',
+      key: 'projectId',
+      label: 'Project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 19,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'location',
+        widget: 'projectLocation'
+      }
+    },
+    {
+      idPrefix: 'task',
+      key: 'taskId',
+      label: 'Task',
+      references: 'task',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 29,
+        panelLabel: 'Linked task',
+        placeholder: '<undefined>',
+        readOnly: true,
+        slot: 'after',
+        widget: 'linkedObject'
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'participants',
+      label: 'Participants',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 39,
+        placeholder: '<undefined>',
+        readOnly: true,
+        slot: 'after',
+        widget: 'readOnlyPeople'
+      }
+    },
+    {
+      default: 'grid',
+      enumValues: [ 'grid', 'freeform' ],
+      key: 'layout',
+      label: 'Layout',
+      type: 'enum',
+      ui: {
+        control: 'select',
+        lineMode: '<undefined>',
+        order: 55,
+        placeholder: '<undefined>',
+        platforms: [ 'desktop', 'ipad' ],
+        showWhen: 'size(record.rows) == 0'
+      }
+    },
+    {
+      default: [],
+      key: 'rows',
+      label: 'Rows',
+      type: 'paperRow[]',
+      ui: {
+        control: 'textarea',
+        lineMode: '<undefined>',
+        order: 60,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.paper.v1',
+  kind: 'paper',
+  referenceLabelDateField: 'date',
+  sandboxWritable: true,
+  tableName: 'papers',
+  vaultDirectory: 'paper'
+}

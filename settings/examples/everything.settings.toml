@@ -1,0 +1,110 @@
+doc = "One example of every settings attribute. The generator does not read this file."
+area = "everything"
+
+[file]
+path = "settings/everything.yaml"
+format = "yaml"
+primaryClock = "exampleVaultLabel"
+
+[[setting]]
+key = "exampleFlag"
+store = "app"
+type = "boolean"
+default = true
+doc = "A boolean that names every screen attribute."
+label = "Example flag"
+ariaLabel = "Example flag"
+help = "Turns the example on."
+className = "example-flag"
+group = "appearance"
+order = 10
+control = "toggle"
+showWhen = "platform == desktop"
+disabledWhen = "exampleMode != 'dense'"
+commit = "blur"
+labelFrom = "weekStartOptionLabel"
+beforeSet = "requestNotificationPermission"
+onChange = "setWeekStartOverride"
+
+[[setting]]
+key = "exampleMode"
+store = "app"
+type = "enum"
+options = ["dense", "medium", "comfy"]
+default = "dense"
+optionLabels = { dense = "Dense", medium = "Medium", comfy = "Comfy" }
+optionAriaLabels = { dense = "Dense spacing", medium = "Medium spacing", comfy = "Comfy spacing" }
+computedDefault = "layoutDensityForDeviceClass"
+
+[[setting]]
+key = "exampleCount"
+store = "app"
+type = "integer"
+min = 0
+max = 10
+clamp = true
+default = 0
+
+[[setting]]
+key = "exampleRatio"
+store = "app"
+type = "number"
+min = 0
+max = 2
+default = 1
+
+[[setting]]
+key = "exampleNote"
+store = "app"
+type = "text"
+default = ""
+nullable = true
+removable = true
+normalize = "trimmedText"
+
+[[setting]]
+key = "exampleTags"
+store = "app"
+type = "list"
+itemType = "text"
+default = ["a"]
+
+[[setting]]
+key = "exampleLog"
+store = "app"
+type = "map"
+mapKey = "logId"
+valueType = "record"
+entryRequires = ["kind"]
+writeMode = "entries"
+default = {}
+
+[[setting]]
+key = "exampleNative"
+store = "app"
+type = "custom"
+parser = "selectedModel"
+writer = "native"
+owner = "swift"
+platforms = ["iphone"]
+shellState = true
+native = true
+writeMode = "add"
+
+[[setting]]
+key = "exampleVaultLabel"
+store = "vault"
+type = "text"
+default = "ok"
+writer = "renderer"
+merge = "scalar"
+validate = "text"
+
+[[section]]
+id = "everything-look"
+title = "Look"
+group = "appearance"
+order = 1
+platforms = ["desktop", "ipad"]
+keys = ["exampleFlag", "exampleMode"]
+extra = "Shown on the example screen."

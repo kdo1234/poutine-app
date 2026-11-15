@@ -1,0 +1,34 @@
+import { readFileSync } from 'node:fs'
+import { afterAll, describe, expect, it } from 'vitest'
+import { socketSandbox, tool } from './daemon-test-helpers.mjs'
+
+// Slow (kind: e2e): starts a real sourcekit-lsp and indexes swift/PoutineGitCore. Listed in scripts/lib/slowTests.mjs.
+const { sockDir, stopDaemons } = socketSandbox('swiftrefs-sock-')
+afterAll(stopDaemons)
+
+describe('swiftrefs against swift/PoutineGitCore', () => {
+  it('has the example symbol its lookups rely on', () => {
+    const src = readFileSync('swift/PoutineGitCore/Sources/PoutineGitCore/InPlaceGitRestore.swift', 'utf8')
+    expect(src, 'RestoreSymlinkWalk was renamed or removed: point this test at another public Swift type').toMatch(/public struct RestoreSymlinkWalk\b/)
+  })
+
+  it('finds a public symbol definition and its references', () => {
+    const r = tool('swiftrefs').run(['RestoreSymlinkWalk', '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir }, 280000)
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('definition: swift/PoutineGitCore/')
+  }, 300000)
+
+  it('answers several names under headers, and --find lists matching symbols with kind and line', () => {
+    const run = (args) => tool('swiftrefs').run([...args, '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir }, 280000)
+    const several = run(['RestoreSymlinkWalk', 'NoSuchSwiftSymbolAtAll'])
+    expect(several.status).toBe(1)
+    expect(several.stdout).toContain('== RestoreSymlinkWalk\ndefinition: swift/PoutineGitCore/')
+    expect(several.stdout).toContain('== NoSuchSwiftSymbolAtAll\nswiftrefs: no Swift symbol "NoSuchSwiftSymbolAtAll"')
+    const hit = run(['--find', '^restoresymlink'])
+    expect(hit.status).toBe(0)
+    expect(hit.stdout).toMatch(/Swift symbols match \/\^restoresymlink\/i:\n {2}RestoreSymlinkWalk {2}\w+ {2}swift\/PoutineGitCore\/\S+:\d+/)
+    const miss = run(['--find', 'zzNoSuchSwiftName'])
+    expect(miss.status).toBe(1)
+    expect(miss.stdout).toContain('no Swift symbol matches /zzNoSuchSwiftName/i')
+  }, 300000)
+})

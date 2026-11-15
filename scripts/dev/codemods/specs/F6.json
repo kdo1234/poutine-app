@@ -1,0 +1,7 @@
+{
+  "project": {
+    "ownerId": { "slot": "after" },
+    "members": { "slot": "after" },
+    "parentProjectId": { "slot": "location", "widget": "parentProjectLocation" }
+  }
+}

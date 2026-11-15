@@ -1,0 +1,229 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineSpeech.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineSpeech",
+  "methods": {
+    "requestPermission": {
+      "response": [
+        {
+          "granted": true,
+          "speechStatus": "speechStatus-sample",
+          "missing": "missing-sample"
+        }
+      ]
+    },
+    "getPermissionState": {
+      "response": [
+        {
+          "speech": "speech-sample",
+          "microphone": "microphone-sample",
+          "canRecord": true,
+          "speechRequired": true
+        }
+      ]
+    },
+    "startRecording": {
+      "request": [
+        {
+          "language": "language-sample",
+          "requireOnDevice": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "stopRecordingAndTranscribe": {
+      "request": [
+        {
+          "language": "language-sample",
+          "requireOnDevice": true,
+          "retryId": "retryId-sample",
+          "retryOwnerId": "retryOwnerId-sample"
+        }
+      ],
+      "response": [
+        {
+          "text": "text-sample",
+          "accepted": true,
+          "confidence": 1.5,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "startStreaming": {
+      "request": [
+        {
+          "language": "language-sample",
+          "requireOnDevice": true,
+          "recordingId": "recordingId-sample",
+          "ownerId": "ownerId-sample",
+          "retryId": "retryId-sample",
+          "retryOwnerId": "retryOwnerId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "engine": "engine-sample"
+        }
+      ]
+    },
+    "stopStreaming": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "retryRecordedTranscription": {
+      "request": [
+        {
+          "retryId": "retryId-sample"
+        }
+      ],
+      "response": [
+        {
+          "text": "text-sample",
+          "accepted": true,
+          "confidence": 1.5,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "discardRecordedTranscription": {
+      "request": [
+        {
+          "retryId": "retryId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "failedRecordedTranscriptions": {
+      "request": [
+        {
+          "retryOwnerId": "retryOwnerId-sample"
+        }
+      ],
+      "response": [
+        {
+          "items": [
+            {
+              "retryId": "retryId-sample",
+              "createdAt": "createdAt-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "getEngineAvailability": {
+      "request": [
+        {
+          "language": "language-sample"
+        }
+      ],
+      "response": [
+        {
+          "engine": "engine-sample",
+          "state": "state-sample",
+          "languages": [
+            "languages-sample"
+          ],
+          "managedBySystem": true,
+          "reasonCode": "reasonCode-sample"
+        }
+      ]
+    },
+    "prepareEngine": {
+      "request": [
+        {
+          "language": "language-sample",
+          "consentToSystemDownload": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "pendingTranscriptJournal": {
+      "response": [
+        {
+          "segments": [
+            {
+              "recordingId": "recordingId-sample",
+              "ownerId": "ownerId-sample",
+              "index": 1.5,
+              "text": "text-sample",
+              "recordedAt": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "acknowledgeTranscriptJournal": {
+      "request": [
+        {
+          "recordingId": "recordingId-sample",
+          "throughIndex": 1.5
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "transcriptionResult": [
+      {
+        "text": "text-sample",
+        "isFinal": true,
+        "confidence": 1.5,
+        "recordingId": "recordingId-sample",
+        "segmentIndex": 1.5
+      }
+    ],
+    "transcriptionError": [
+      {
+        "message": "message-sample",
+        "fatal": true
+      }
+    ],
+    "audioLevel": [
+      {
+        "level": 1.5,
+        "averagePower": 1.5,
+        "peakPower": 1.5
+      }
+    ],
+    "permissionGranted": [
+      {}
+    ],
+    "recordingState": [
+      {
+        "state": "state-sample",
+        "message": "message-sample"
+      }
+    ],
+    "engineProgress": [
+      {
+        "phase": "phase-sample",
+        "fraction": 1.5
+      }
+    ],
+    "microphoneState": [
+      {
+        "state": "state-sample",
+        "kind": "kind-sample"
+      }
+    ]
+  }
+}

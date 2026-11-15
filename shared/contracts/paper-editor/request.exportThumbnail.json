@@ -1,0 +1,5 @@
+{
+  "methods": ["exportThumbnail"],
+  "payload": { "paperId": "paper_contract_grid" },
+  "result": { "thumbnailPath": "paper/paper_contract_grid.thumb.webp" }
+}

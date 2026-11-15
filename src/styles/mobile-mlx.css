@@ -1,0 +1,81 @@
+/* ── MLX on-device model manager (iOS settings) ──────────────────────── */
+
+.mlx-model-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mlx-model-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--space-2-5) var(--space-3);
+  /* Match the shared list-row look (dock/chat rows): darker row background, no border. */
+  background: var(--chat-row-bg);
+  border: 0;
+  border-radius: 7px;
+}
+
+.mlx-model-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.mlx-model-name {
+  font-size: var(--type-body-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-primary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mlx-model-id {
+  font-size: var(--type-meta-size);
+  color: var(--type-color-secondary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mlx-model-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1-5);
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.mlx-model-actions .text-button {
+  width: 100%;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.mlx-model-used-label {
+  display: block;
+  color: var(--type-color-secondary);
+  font-size: var(--type-code-size);
+  line-height: var(--type-line-heading);
+  text-align: start;
+}
+
+.mlx-model-state-text {
+  display: block;
+  /* States can carry a file path ("… helper is not built at /Users/…"): break it anywhere. */
+  overflow-wrap: anywhere;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-heading);
+  text-align: start;
+}

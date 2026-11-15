@@ -1,0 +1,5 @@
+--swiftversion 6.0
+--indent 2
+--linebreaks lf
+--maxwidth none
+--rules consecutiveBlankLines,consecutiveSpaces,duplicateImports,linebreakAtEndOfFile,linebreaks,semicolons,trailingSpace

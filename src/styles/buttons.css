@@ -1,0 +1,523 @@
+/*
+Button role contract:
+- component JSX should emit one of the shared roles below (`button-icon-*`,
+  `button-text`, or `button-menu-row`) plus semantic state classes
+  (`button-selected`, `button-danger`) when needed.
+- feature CSS may position buttons, set layout gaps, or constrain width, but
+  normal border/background/color/hover/active/disabled/icon sizing and icon
+  weight belongs here.
+*/
+
+.button-base,
+.sidebar nav a {
+  --button-current-icon-weight: var(--button-icon-weight);
+  --button-position-transform: translate(0, 0);
+
+  box-sizing: border-box;
+  border: var(--button-border-width) solid var(--button-border);
+  border-radius: var(--button-radius);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-out),
+    border-color var(--motion-fast) var(--motion-ease-out),
+    color var(--motion-fast) var(--motion-ease-out),
+    transform var(--motion-press) var(--motion-ease-out);
+  transform: var(--button-position-transform);
+  will-change: transform;
+  -webkit-app-region: no-drag;
+}
+
+/* Gate hover behind a real pointer. On touch (iOS WebKit) :hover sticks after a tap
+   until you tap elsewhere, which left tapped buttons — e.g. the sidebar nav — stuck on
+   the hover background. (hover: none) on touch skips this entirely; press feedback comes
+   from :active below, which clears on release. */
+@media (hover: hover) {
+  .button-base:hover:not(:disabled),
+  .sidebar nav a:hover {
+    --button-current-icon-weight: var(--button-icon-weight-hover);
+
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+  }
+}
+
+.button-base:active:not(:disabled),
+.sidebar nav a:active {
+  --button-current-icon-weight: var(--button-icon-weight-active);
+
+  border-color: var(--button-active-border);
+  background: var(--button-active-bg);
+  color: var(--button-active-text);
+  transform: var(--button-position-transform) var(--button-press-transform);
+}
+
+.button-base:disabled,
+.button-menu-row:disabled {
+  --button-current-icon-weight: var(--button-icon-weight-disabled);
+
+  cursor: default;
+  color: var(--button-disabled-text);
+  opacity: var(--button-disabled-opacity);
+  transform: var(--button-position-transform);
+}
+
+.button-base :is(svg, .lucide),
+.button-menu-row :is(svg, .lucide),
+.phone-overflow-item :is(svg, .lucide) {
+  color: currentColor;
+  stroke-width: var(--button-current-icon-weight, var(--button-icon-weight));
+}
+
+.button-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-inline-size);
+  min-width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  min-height: var(--button-inline-size);
+  padding: 0;
+  line-height: var(--type-line-single);
+}
+
+/* iPhone and iPad: inline icon buttons stay 36 pt to fit inside 44 pt fields and chips, but
+   take taps across 44 pt+ (Apple HIG) through an invisible hit-slop. :where() keeps the
+   position rule at zero specificity so a component that positions its button (absolute)
+   still wins. */
+:where(.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .button-icon-inline) {
+  position: relative;
+}
+
+.app-shell[data-device-class="ipad"] .button-icon-inline::after,
+.app-shell[data-device-class="iphone"] .button-icon-inline::after {
+  position: absolute;
+  inset: -5px;
+  content: '';
+}
+
+.button-icon-inline :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.button-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-action-size);
+  min-width: var(--button-action-size);
+  height: var(--button-action-size);
+  min-height: var(--button-action-size);
+  padding: 0;
+  line-height: var(--type-line-single);
+}
+
+.button-icon-action :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+}
+
+.button-icon-toolbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-toolbar-size);
+  min-width: var(--button-toolbar-size);
+  height: var(--button-toolbar-size);
+  min-height: var(--button-toolbar-size);
+  padding: 0;
+}
+
+.button-icon-toolbar :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-toolbar-size);
+  height: var(--icon-toolbar-size);
+}
+
+.text-button,
+.button-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--button-gap) * .75);
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+}
+
+/* iPhone and iPad: a short text button ('All', 'OK') is still a 44 pt wide touch target. */
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) :is(.text-button, .button-text) {
+  min-width: var(--density-touch-target);
+}
+
+.text-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.text-button-icon :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-action-size);
+  height: var(--icon-action-size);
+}
+
+.text-button-label {
+  min-width: 0;
+}
+
+.button-danger {
+  --button-current-icon-weight: var(--button-icon-weight-danger);
+
+  border-color: var(--button-danger-border);
+  background: var(--button-danger-bg);
+  color: var(--button-danger-text);
+}
+
+@media (hover: hover) {
+  .button-danger:hover:not(:disabled) {
+    --button-current-icon-weight: var(--button-icon-weight-danger);
+
+    border-color: var(--button-danger-hover-border);
+    background: var(--button-danger-hover-bg);
+    color: var(--button-danger-hover-text);
+  }
+}
+
+.button-error {
+  --button-current-icon-weight: var(--button-icon-weight-danger);
+
+  border-color: color-mix(in srgb, var(--danger-text) 38%, var(--danger-border));
+  background: var(--button-error-bg);
+  color: var(--button-error-text);
+}
+
+@media (hover: hover) {
+  .button-error:hover:not(:disabled) {
+    --button-current-icon-weight: var(--button-icon-weight-danger);
+
+    border-color: var(--type-color-danger);
+    background: var(--button-error-hover-bg);
+    color: var(--button-error-text);
+  }
+}
+
+.button-error:active:not(:disabled) {
+  background: color-mix(in srgb, var(--danger-bg) 68%, var(--danger-text) 32%);
+}
+
+.button-subtle,
+.text-button-subtle {
+  border-color: transparent;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .button-subtle:hover:not(:disabled),
+  .text-button-subtle:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+  }
+}
+
+.button-subtle:active:not(:disabled),
+.text-button-subtle:active:not(:disabled) {
+  border-color: var(--button-active-border);
+  background: var(--button-active-bg);
+  color: var(--button-active-text);
+}
+
+/* A clicked button does not keep a focus look; keyboard focus (:focus-visible) still
+   shows the shared ring — dropping it too left keyboard users with no visible focus on
+   the Settings vault chooser and the chat Send button. */
+.button-no-sticky-focus:focus:not(:focus-visible) {
+  border-color: var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-text);
+  box-shadow: none;
+  outline: 0;
+}
+
+.button-chip {
+  border-color: transparent;
+  border-radius: var(--button-pill-radius);
+  background: transparent;
+  color: var(--button-text);
+  box-shadow: none;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .button-chip:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--accent);
+    transform: none;
+  }
+}
+
+.button-chip:active:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  transform: none;
+}
+
+.button-x {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* X buttons are a semantic close/remove/dismiss modifier that can be paired with
+   icon button roles. Normal inline X buttons use the dedicated X size token; chip
+   remove buttons intentionally keep their compact chip icon size. */
+.button-icon-inline.button-x:not(.button-chip) :is(svg, .lucide) {
+  width: var(--icon-x-size);
+  height: var(--icon-x-size);
+}
+
+@media (hover: hover) {
+  .button-x:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+  }
+}
+
+.button-x:active:not(:disabled) {
+  border-color: var(--button-active-border);
+  background: var(--button-active-bg);
+  color: var(--button-active-text);
+}
+
+.button-option {
+  border-color: var(--button-border);
+  background: var(--panel);
+  color: var(--type-color-primary);
+}
+
+@media (hover: hover) {
+  .button-option:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+  }
+}
+
+.button-option:active:not(:disabled) {
+  border-color: var(--button-selected-border);
+  background: var(--button-selected-bg);
+  color: var(--button-selected-text);
+}
+
+.button-option small {
+  color: var(--type-color-secondary);
+}
+
+.button-option em {
+  color: var(--type-color-subtle);
+}
+
+/* In the note toolbar too: its own button colors would otherwise win over .button-recording. */
+.button-recording,
+.markdown-body-mdxeditor .mdxeditor-toolbar button.button-recording {
+  --button-current-icon-weight: var(--button-icon-weight-recording);
+
+  border-color: var(--recording);
+  background: var(--recording-soft-bg);
+  color: var(--recording-text);
+}
+
+@media (hover: hover) {
+  .button-recording:hover:not(:disabled) {
+    --button-current-icon-weight: var(--button-icon-weight-recording);
+
+    border-color: var(--recording);
+    background: var(--recording-soft-bg);
+    color: var(--recording-text);
+  }
+}
+
+.button-recording:active:not(:disabled) {
+  --button-current-icon-weight: var(--button-icon-weight-recording);
+
+  border-color: var(--recording);
+  background: var(--recording-soft-bg);
+  color: var(--recording-text);
+}
+
+.button-tab {
+  border: 0;
+  border-bottom: var(--button-border-width) solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--type-color-secondary);
+}
+
+@media (hover: hover) {
+  .button-tab:hover:not(:disabled) {
+    border-bottom-color: var(--button-hover-border);
+    background: transparent;
+    color: var(--button-hover-text);
+  }
+}
+
+.button-tab.button-selected,
+.button-tab.active {
+  border-bottom-color: var(--button-selected-border);
+  background: transparent;
+  color: var(--button-selected-text);
+}
+
+.button-tab:active:not(:disabled) {
+  background: transparent;
+  transform: none;
+}
+
+.button-selected,
+.markdown-body-mdxeditor .mdxeditor-toolbar button[data-state="on"],
+.markdown-body-mdxeditor .mdxeditor-toolbar button[aria-pressed="true"] {
+  --button-current-icon-weight: var(--button-icon-weight-selected);
+
+  border-color: var(--button-selected-border);
+  background: var(--button-selected-bg);
+  color: var(--button-selected-text);
+}
+
+.button-disabled-selected:disabled,
+.button-disabled-selected[aria-disabled="true"] {
+  --button-current-icon-weight: var(--button-icon-weight-disabled);
+
+  border-color: var(--button-disabled-border);
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+  opacity: var(--button-disabled-opacity);
+}
+
+.button-borderless {
+  border-color: transparent;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .button-borderless:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--button-hover-bg);
+  }
+}
+
+.button-borderless:active:not(:disabled) {
+  border-color: transparent;
+  background: var(--button-active-bg);
+}
+
+.button-borderless.button-selected,
+.button-borderless.button-recording {
+  border-color: transparent;
+  background: transparent;
+  color: var(--button-selected-text);
+}
+
+.button-borderless.button-no-sticky-focus:focus,
+.button-borderless.button-no-sticky-focus:focus-visible {
+  border-color: transparent;
+  background: transparent;
+}
+
+.button-build-status {
+  border-color: var(--button-border);
+  background: var(--panel-2);
+  color: var(--sidebar-label, var(--button-text));
+}
+
+.button-build-status-dev {
+  border-color: var(--dev-build-border, #7b342d);
+  background: var(--dev-build-bg, rgba(143, 58, 50, 0.12));
+  color: var(--dev-build-text, #8f3a32);
+}
+
+.app-shell[data-theme="dark"] .button-build-status-dev {
+  border-color: var(--dev-build-border-dark, #9a5148);
+  background: var(--dev-build-bg-dark, rgba(143, 58, 50, 0.18));
+  color: var(--dev-build-text-dark, #d08a7f);
+}
+
+.button-menu-row,
+.phone-overflow-item {
+  --button-current-icon-weight: var(--button-icon-weight);
+
+  display: grid;
+  align-items: center;
+  min-height: var(--button-menu-row-height);
+  padding: 0 var(--button-text-padding-inline);
+  border: 0;
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-control-size);
+  text-align: start;
+}
+
+.phone-overflow-item {
+  color: var(--type-color-primary);
+}
+
+.phone-overflow-item-icon {
+  color: var(--type-color-secondary);
+}
+
+.phone-overflow-item:active {
+  --button-current-icon-weight: var(--button-icon-weight-hover);
+
+  background: var(--button-hover-bg);
+  color: var(--button-hover-text);
+}
+
+/* A combobox's highlighted option (the field's aria-activedescendant, comboboxKeys.ts B6): focus
+   stays in the field, so the highlight is drawn like a hovered row. */
+.button-menu-row[role='option'][aria-selected='true']:not(:disabled) {
+  --button-current-icon-weight: var(--button-icon-weight-hover);
+
+  background: var(--button-hover-bg);
+  color: var(--button-hover-text);
+}
+
+@media (hover: hover) {
+  .button-menu-row:hover:not(:disabled),
+  .phone-overflow-item:hover:not(:disabled) {
+    --button-current-icon-weight: var(--button-icon-weight-hover);
+
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+  }
+}
+
+.button-menu-row-danger,
+.phone-overflow-item-danger {
+  --button-current-icon-weight: var(--button-icon-weight-danger);
+
+  color: var(--button-danger-text);
+}
+
+.button-menu-row-danger .menu-item-icon,
+.phone-overflow-item-danger .phone-overflow-item-icon {
+  color: var(--button-danger-icon);
+}
+
+/* Forced colours (X7): a selected or pressed button keeps a visible system-colour edge, since
+   its background state is dropped. */
+@media (forced-colors: active) {
+  .app-shell :is(.button-selected, [aria-pressed="true"]) {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+}

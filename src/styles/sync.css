@@ -1,0 +1,833 @@
+/* Establish a size container so children (e.g. device-row buttons) can respond
+   to the panel's own width via @container queries rather than the device class. */
+.sync-panel {
+  container-type: inline-size;
+  container-name: sync-panel;
+}
+
+.sync-refresh-paired-devices-button {
+  width: var(--density-input-height);
+  min-width: var(--density-input-height);
+  height: var(--density-input-height);
+}
+
+.sync-auto-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* Match the panel's body text (muted, --utility-body-size) instead of the
+     larger/darker control size, so the checkbox labels read consistently with
+     the rest of the screen (notably on iPhone, where control-size is 16px). */
+  color: var(--type-color-secondary);
+  font-size: var(--utility-body-size);
+}
+
+.sync-auto-toggle-row input {
+  margin: 0;
+}
+
+/* iPhone and iPad: the checkbox's label row is its touch target (it was 22 pt tall). */
+.app-shell[data-device-class="ipad"] .sync-auto-toggle-row,
+.app-shell[data-device-class="iphone"] .sync-auto-toggle-row {
+  min-height: var(--density-touch-target);
+}
+
+/* Unified device list: filter bar + rows (details left, actions right). */
+.sync-device-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.sync-device-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.sync-device-list {
+  display: grid;
+  /* No row gap: the symmetric top/bottom padding on each row is the only
+     spacing, so the divider sits evenly between two rows (a grid gap would
+     add space on just one side of the border). */
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sync-device-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+/* No divider trailing the last row in the list. */
+.sync-device-row:last-child {
+  border-bottom: none;
+}
+
+.sync-device-row-main {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+/* Device name is the prominent top line. */
+.sync-device-row-name {
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-size: var(--utility-body-size);
+  font-weight: var(--type-section-title-weight);
+  overflow-wrap: anywhere;
+}
+
+/* Device ID: a secondary line styled like normal page text (not bold/oversized)
+   so it reads consistently with the rest of the screen. It wraps on its dashes
+   (a ZWSP is inserted after each dash in deviceIdWithDashBreaks) — keep
+   word-break normal so it does not break mid-segment. */
+.sync-device-row-id {
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-size: var(--utility-body-size);
+  font-weight: var(--type-body-weight);
+  font-variant-numeric: tabular-nums;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Device Info: the muted details line (name · state · last seen). */
+.sync-device-row-info {
+  min-width: 0;
+  color: var(--type-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Keep the device details line and the panel's muted text (e.g. "No sync
+   conflicts.") at the panel's body size instead of the smaller <small>/meta
+   size, so they read consistently with the rest of the screen. */
+.sync-device-row-info,
+.sync-panel .settings-muted {
+  font-size: var(--utility-body-size);
+}
+
+/* Buttons inherit the normal action-button look from .settings-action-list;
+   this just right-aligns them in the row's right cell. */
+.sync-device-row-actions {
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+/* When the panel itself is narrow (true for any iPhone in portrait, and for a
+   narrow split panel on a Mac), stack the Sync/Pair/Unpair buttons vertically
+   in the right cell instead of side-by-side. Driven by the panel's own width
+   (container query), not the device class. */
+@container sync-panel (max-width: 460px) {
+  .sync-device-row-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sync-device-row-actions .button-base {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.sync-pair-popup-copy {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+/* Conflict resolve dialog: one per object, lists each conflicting field with a
+   Local/Remote choice. Wider than the pair modal to fit the value previews. */
+.sync-conflict-modal {
+  max-height: 80vh;
+}
+
+/* A dropped-fields entry's removed lines (SD5): the file text Restore writes back. */
+.sync-conflict-removed-lines {
+  max-height: 40vh;
+  margin: 0;
+  overflow: auto;
+  color: var(--type-color-primary);
+  font: inherit;
+  font-size: var(--type-control-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sync-conflict-field-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sync-conflict-field-diff {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.sync-conflict-field-diff > strong {
+  color: var(--type-color-primary);
+  font-size: var(--type-control-size);
+}
+
+.sync-conflict-diff {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+/* Each option stacks a header row (radio + side label) over an editable value. */
+.sync-conflict-diff-option {
+  display: grid;
+  gap: var(--space-1-5);
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--field-border, var(--border));
+  border-radius: var(--field-radius);
+  background: var(--field-bg, var(--panel));
+  cursor: pointer;
+}
+
+.sync-conflict-diff-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.sync-conflict-diff-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sync-conflict-diff-input .sync-conflict-diff-textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--type-meta-size);
+}
+
+.sync-conflict-diff-option.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.sync-conflict-diff-option.is-newer .sync-conflict-diff-side {
+  color: var(--accent);
+  font-weight: var(--type-section-title-weight);
+}
+
+/* Count badge on the Conflict Inbox heading (awareness). */
+.sync-conflict-count {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  min-width: 18px;
+  padding: 0 var(--space-1-5);
+  border-radius: 9px;
+  background: var(--danger);
+  color: var(--panel);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  text-align: center;
+}
+
+/* A4: conflict-count badge on the Sync nav item (desktop sidebar + phone menu), so a
+   non-zero count is visible without opening the Sync panel. */
+.nav-conflict-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  padding: 0 var(--space-1-5);
+  border-radius: 8px;
+  background: var(--danger);
+  color: var(--panel);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-single);
+}
+
+.sync-conflict-undo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-size: var(--type-meta-size);
+}
+
+.sync-conflict-undo .button-base {
+  margin-inline-start: auto;
+}
+
+.sync-conflict-undo .button-base + .button-base {
+  margin-inline-start: 0;
+}
+
+.sync-conflict-diff-side {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  min-width: 48px;
+}
+
+.sync-conflict-diff-option code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+}
+
+/* Read-only pairing-code display: centred, large, monospaced digits. */
+.sync-pair-code-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-width: 0;
+}
+
+.sync-pair-code-input input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sync-panel .settings-section h2,
+.sync-panel .settings-section h3 {
+  color: var(--type-color-secondary);
+  font-size: var(--utility-heading-size);
+  font-weight: var(--utility-heading-weight);
+}
+
+.sync-panel .settings-status-card :is(svg, .lucide) {
+  color: var(--button-icon);
+}
+
+.sync-event-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* No row gap: symmetric row padding is the only spacing, so the divider sits
+     evenly above and below each item (a grid gap would land on one side only). */
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sync-event-row {
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+/* No divider trailing the last event in the feed. */
+.sync-event-row:last-child {
+  border-bottom: none;
+}
+
+.sync-event-row time {
+  display: block;
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sync-conflict-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* One mounted vault's part of the Conflict Inbox (named only when the window mounts several). */
+.sync-conflict-vault {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.sync-conflict-vault-name {
+  margin: var(--space-2) 0 0;
+}
+
+.sync-conflict-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+  padding: var(--space-2-5) 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+/* Equal breathing room above and below each divider (10px row padding both sides),
+   and no trailing divider under the last conflict. */
+.sync-conflict-row:last-child {
+  border-bottom: none;
+}
+
+.sync-conflict-summary {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: min(100%, 220px);
+  flex: 1 1 220px;
+}
+
+.sync-conflict-summary strong {
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-weight: var(--type-body-weight);
+  overflow-wrap: anywhere;
+}
+
+.sync-conflict-explanation {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sync-conflict-field-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.sync-conflict-field-summary div,
+.sync-conflict-field-row {
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.sync-conflict-field-summary dt {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  text-transform: uppercase;
+}
+
+.sync-conflict-field-summary dd {
+  margin: var(--space-0-5) 0 0;
+  color: var(--type-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.sync-conflict-field-list {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.sync-conflict-field-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.sync-conflict-field-row strong {
+  font-weight: var(--type-section-title-weight);
+}
+
+.sync-conflict-field-row span {
+  min-width: 0;
+  color: var(--type-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.sync-conflict-decision-row,
+.sync-conflict-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.local-integrity-panel {
+  display: grid;
+  gap: var(--density-section-gap);
+}
+
+.local-integrity-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.local-integrity-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.local-integrity-status > div {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.local-integrity-status strong {
+  color: var(--type-color-primary);
+  font-weight: var(--type-section-title-weight);
+}
+
+.local-integrity-error {
+  margin: 0;
+  color: var(--type-color-danger);
+}
+
+.local-integrity-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-2);
+}
+
+.local-integrity-summary-card {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2-5);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.local-integrity-summary-card span {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.local-integrity-summary-card strong {
+  color: var(--type-color-primary);
+  font-size: var(--type-section-title-size);
+}
+
+.local-integrity-findings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.local-integrity-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.local-integrity-group h2 {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-section-title-size);
+}
+
+.local-integrity-group ul {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.local-integrity-finding {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-inline-start: 3px solid var(--muted);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.local-integrity-finding.is-error {
+  border-inline-start-color: var(--type-color-danger);
+}
+
+.local-integrity-finding.is-warning {
+  border-inline-start-color: var(--warning);
+}
+
+.local-integrity-finding strong {
+  color: var(--type-color-primary);
+  font-weight: var(--type-section-title-weight);
+}
+
+.local-integrity-finding span {
+  color: var(--type-color-secondary);
+}
+
+.local-integrity-finding code {
+  color: var(--type-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.sync-pairing-section {
+  display: grid;
+  gap: var(--density-field-gap);
+}
+
+.sync-pairing-role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--density-field-gap);
+  /* Each card owns its own height. Without this, grid's default align-items:
+     stretch makes both cards match the tallest in the row, so expanding one
+     card also grows the collapsed sibling. */
+  align-items: start;
+}
+
+.sync-pairing-role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2-5);
+  border-radius: 8px;
+  background: var(--row-bg);
+}
+
+/* Collapsible disclosure header for the 1st/2nd Device cards: heading + one-line
+   summary on the left, expand/collapse chevron on the right. The whole header is
+   the tap target. */
+.sync-pairing-role-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sync-pairing-role-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sync-pairing-role-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sync-pairing-role-heading h3 {
+  margin: 0;
+}
+
+.sync-pairing-role-chevron {
+  flex: 0 0 auto;
+  margin-top: var(--space-0-5);
+  color: var(--type-color-secondary);
+}
+
+.sync-pairing-role-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.sync-pair-disabled-reasons {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.sync-pair-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) 0;
+  color: var(--type-color-secondary);
+  font-size: var(--utility-body-size);
+  font-weight: var(--utility-heading-weight);
+  line-height: var(--type-line-body);
+}
+
+.sync-pair-status-progress::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  animation: sync-pair-waiting-pulse var(--motion-pulse) var(--motion-ease-out) infinite;
+}
+
+@keyframes sync-pair-waiting-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+    opacity: .72;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
+  }
+}
+
+.sync-pair-status-success {
+  color: var(--accent);
+}
+
+.sync-pair-status-error {
+  color: var(--type-color-danger);
+}
+
+.sync-pairing-role-card p {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--utility-body-size);
+  line-height: var(--type-line-body);
+}
+
+.sync-pairing-code-panel {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.sync-pairing-code-panel span {
+  color: var(--type-color-secondary);
+  font-size: var(--utility-body-size);
+  font-weight: var(--utility-heading-weight);
+}
+
+.sync-pairing-code-panel strong {
+  color: var(--type-color-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-page-title-size);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* QrCode (src/components/QrCode.tsx): always dark modules on white, whatever the
+   theme, so a camera can read it; the 4-module quiet zone is inside the SVG. */
+.qr-code {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 6px;
+}
+
+.qr-code .qr-code-background {
+  fill: #fff;
+}
+
+.qr-code .qr-code-modules {
+  fill: #000;
+}
+
+.sync-pairing-qr {
+  max-inline-size: 240px;
+  justify-self: center;
+}
+
+.sync-pairing-code-panel p {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--utility-body-size);
+  line-height: var(--type-line-body);
+}
+
+/* "Syncing…" feedback on the per-device Sync button: spin its refresh icon. */
+@keyframes sync-row-spin { to { transform: rotate(360deg); } }
+.sync-device-row-actions button.is-syncing svg {
+  animation: sync-row-spin var(--motion-progress-spin) var(--motion-ease-linear) infinite;
+}
+
+/* "Newer" badge on the more-recently-edited side in the resolve dialog. */
+.sync-conflict-newer-badge {
+  display: inline-block;
+  margin-inline-start: var(--space-1-5);
+  padding: 0 var(--space-1-5);
+  border-radius: 8px;
+  background: var(--accent, #2d7ef7);
+  color: var(--type-color-on-accent);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-strong-weight);
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Connection-state badge in the device row (#13). */
+.sync-device-state {
+  display: inline-block;
+  padding: 0 var(--space-1-5);
+  border-radius: 7px;
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-strong-weight);
+  background: var(--panel-2, var(--panel));
+  color: var(--type-color-muted);
+}
+.sync-device-state-connected { background: color-mix(in srgb, var(--success, #2e9e5b) 22%, transparent); color: var(--success, #2e9e5b); }
+.sync-device-state-reachable { background: color-mix(in srgb, var(--accent, #2d7ef7) 18%, transparent); color: var(--accent, #2d7ef7); }
+.sync-device-state-pairable { background: color-mix(in srgb, var(--accent, #2d7ef7) 18%, transparent); color: var(--accent, #2d7ef7); }
+.sync-device-state-unreachable { color: var(--danger, #c0392b); }
+
+/* Inline "why Sync is disabled" reason, spanning the full device row (#13). */
+.sync-device-row-reason {
+  grid-column: 1 / -1;
+  margin-top: var(--space-0-5);
+}
+
+/* Persistent sync status (SyncStatusIndicator) in the sidebar / iPhone menu. */
+.sync-status-indicator {
+  justify-self: start;
+  max-width: 100%;
+  font-size: var(--type-meta-size);
+  color: var(--type-color-muted);
+}
+.sync-status-indicator.is-error {
+  color: var(--type-color-danger);
+}
+
+/* J4-1 Join (merge) / Keep separate choice above the LAN sync panel (VaultJoinPrompt). */
+.vault-join-prompt {
+  display: grid;
+  gap: var(--density-field-gap);
+}
+
+.vault-join-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+/* The offline indicator (OfflineIndicator, D2) beside the sync status in the sidebar / iPhone menu. */
+.offline-indicator {
+  justify-self: start;
+}

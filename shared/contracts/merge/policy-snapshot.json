@@ -1,0 +1,1559 @@
+{
+  "fallback": {
+    "bodyField": null,
+    "clockGroups": [],
+    "defaults": {},
+    "fields": {
+      "createdAt": "earliest",
+      "updatedAt": "latest"
+    },
+    "rows": {}
+  },
+  "files": {
+    "settings/settings.yaml": {
+      "fields": {
+        "createdAt": "earliest",
+        "learnCourseChoice": "latest",
+        "name": "primary",
+        "vaultId": "primary"
+      },
+      "format": "yaml",
+      "primaryClock": "createdAt"
+    }
+  },
+  "kinds": {
+    "card": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [
+          {
+            "clock": "fsrsLastReview",
+            "members": [
+              "dueDate",
+              "intervalDays",
+              "repetitions",
+              "lapses",
+              "lastReviewedAt",
+              "fsrsStability",
+              "fsrsDifficulty",
+              "fsrsState",
+              "fsrsLastReview"
+            ],
+            "name": "review"
+          },
+          {
+            "clock": "lastWrongAt",
+            "members": [
+              "lastWrongAnswer",
+              "lastWrongAt"
+            ],
+            "name": "lastWrong"
+          }
+        ],
+        "defaults": {
+          "archived": false,
+          "buriedUntil": "",
+          "cardType": "",
+          "dueDate": "",
+          "fsrsDifficulty": 0,
+          "fsrsLastReview": "",
+          "fsrsStability": 0,
+          "fsrsState": "",
+          "intervalDays": 0,
+          "lapses": 0,
+          "lastReviewedAt": "",
+          "lastWrongAnswer": "",
+          "lastWrongAt": "",
+          "learnRef": "",
+          "pinned": false,
+          "repetitions": 0,
+          "sourceAnchor": "",
+          "sourceId": "",
+          "suspended": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "back": "text",
+          "buriedUntil": "scalar",
+          "cardType": "scalar",
+          "createdAt": "earliest",
+          "dueDate": "scalar",
+          "front": "text",
+          "fsrsDifficulty": "scalar",
+          "fsrsLastReview": "scalar",
+          "fsrsStability": "scalar",
+          "fsrsState": "scalar",
+          "id": "scalar",
+          "intervalDays": "scalar",
+          "lapses": "scalar",
+          "lastReviewedAt": "scalar",
+          "lastWrongAnswer": "scalar",
+          "lastWrongAt": "scalar",
+          "learnRef": "scalar",
+          "pinned": "scalar",
+          "repetitions": "scalar",
+          "reviewLog": "log",
+          "sourceAnchor": "scalar",
+          "sourceId": "scalar",
+          "suspended": "scalar",
+          "tags": "set",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "front",
+          "type": "text"
+        },
+        {
+          "key": "back",
+          "type": "text"
+        },
+        {
+          "key": "sourceId",
+          "type": "string"
+        },
+        {
+          "key": "intervalDays",
+          "type": "number"
+        },
+        {
+          "key": "repetitions",
+          "type": "number"
+        },
+        {
+          "key": "dueDate",
+          "type": "date"
+        },
+        {
+          "key": "lastReviewedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "suspended",
+          "type": "boolean"
+        },
+        {
+          "key": "cardType",
+          "type": "string"
+        },
+        {
+          "key": "learnRef",
+          "type": "string"
+        },
+        {
+          "key": "lapses",
+          "type": "number"
+        },
+        {
+          "key": "fsrsStability",
+          "type": "number"
+        },
+        {
+          "key": "fsrsDifficulty",
+          "type": "number"
+        },
+        {
+          "key": "fsrsState",
+          "type": "string"
+        },
+        {
+          "key": "fsrsLastReview",
+          "type": "datetime"
+        },
+        {
+          "key": "reviewLog",
+          "type": "text"
+        },
+        {
+          "key": "tags",
+          "type": "string[]"
+        },
+        {
+          "key": "buriedUntil",
+          "type": "date"
+        },
+        {
+          "key": "sourceAnchor",
+          "type": "string"
+        },
+        {
+          "key": "lastWrongAnswer",
+          "type": "string"
+        },
+        {
+          "key": "lastWrongAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    "learnday": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "answers": 0,
+          "archived": false,
+          "correct": 0,
+          "device": "",
+          "pages": 0,
+          "pinned": false,
+          "solved": 0
+        },
+        "fields": {
+          "answers": "scalar",
+          "archived": "scalar",
+          "correct": "scalar",
+          "createdAt": "earliest",
+          "date": "scalar",
+          "device": "scalar",
+          "id": "scalar",
+          "pages": "scalar",
+          "pinned": "scalar",
+          "solved": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "date",
+          "type": "string"
+        },
+        {
+          "key": "device",
+          "type": "string"
+        },
+        {
+          "key": "answers",
+          "type": "number"
+        },
+        {
+          "key": "correct",
+          "type": "number"
+        },
+        {
+          "key": "pages",
+          "type": "number"
+        },
+        {
+          "key": "solved",
+          "type": "number"
+        }
+      ]
+    },
+    "learnpack": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false,
+          "version": ""
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "id": "scalar",
+          "installedAt": "scalar",
+          "packId": "scalar",
+          "pinned": "scalar",
+          "updatedAt": "latest",
+          "version": "scalar"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "packId",
+          "type": "string"
+        },
+        {
+          "key": "version",
+          "type": "string"
+        },
+        {
+          "key": "installedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    "note": {
+      "policy": {
+        "bodyField": "body",
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false,
+          "sequence": 0
+        },
+        "fields": {
+          "archived": "scalar",
+          "body": "text",
+          "createdAt": "earliest",
+          "id": "scalar",
+          "mergedIds": "set",
+          "people": "set",
+          "pinned": "scalar",
+          "projectId": "scalar",
+          "sequence": "scalar",
+          "sourceChatId": "scalar",
+          "sourceChatMessageId": "scalar",
+          "sourceId": "scalar",
+          "sourcePaperId": "scalar",
+          "sourcePaperRowId": "scalar",
+          "sourceQuoteText": "text",
+          "tags": "set",
+          "taskId": "scalar",
+          "transcriptId": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "body",
+          "type": "text"
+        },
+        {
+          "key": "sequence",
+          "type": "number"
+        },
+        {
+          "key": "taskId",
+          "type": "id"
+        },
+        {
+          "key": "people",
+          "type": "id[]"
+        },
+        {
+          "key": "projectId",
+          "type": "id"
+        },
+        {
+          "key": "transcriptId",
+          "type": "id"
+        },
+        {
+          "key": "sourceId",
+          "type": "id"
+        },
+        {
+          "key": "sourceQuoteText",
+          "type": "text"
+        },
+        {
+          "key": "sourceChatId",
+          "type": "id"
+        },
+        {
+          "key": "sourceChatMessageId",
+          "type": "string"
+        },
+        {
+          "key": "sourcePaperId",
+          "type": "id"
+        },
+        {
+          "key": "sourcePaperRowId",
+          "type": "string"
+        },
+        {
+          "key": "mergedIds",
+          "type": "string[]"
+        },
+        {
+          "key": "tags",
+          "type": "string[]"
+        }
+      ]
+    },
+    "paper": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "layout": "grid",
+          "pinned": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "date": "scalar",
+          "id": "scalar",
+          "layout": "scalar",
+          "name": "text",
+          "participants": "set",
+          "pinned": "scalar",
+          "projectId": "scalar",
+          "rows": "rows",
+          "taskId": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {
+          "rows": {
+            "fields": {
+              "body": "text",
+              "title": "text"
+            },
+            "key": "rowId"
+          }
+        }
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "date",
+          "type": "date"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "projectId",
+          "type": "id"
+        },
+        {
+          "key": "taskId",
+          "type": "id"
+        },
+        {
+          "key": "participants",
+          "type": "id[]"
+        },
+        {
+          "key": "layout",
+          "type": "enum"
+        },
+        {
+          "key": "rows",
+          "type": "paperRow[]"
+        }
+      ]
+    },
+    "person": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "favorite": false,
+          "pinned": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "emails": "set",
+          "external.fetchedAt": "latest",
+          "favorite": "scalar",
+          "firstName": "text",
+          "id": "scalar",
+          "jobTitle": "text",
+          "lastName": "text",
+          "mergedIds": "set",
+          "organization": "text",
+          "phones": "set",
+          "pinned": "scalar",
+          "primaryEmail": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "firstName",
+          "type": "string"
+        },
+        {
+          "key": "lastName",
+          "type": "string"
+        },
+        {
+          "key": "favorite",
+          "type": "boolean"
+        },
+        {
+          "key": "emails",
+          "type": "string[]"
+        },
+        {
+          "key": "primaryEmail",
+          "type": "string"
+        },
+        {
+          "key": "phones",
+          "type": "string[]"
+        },
+        {
+          "key": "organization",
+          "type": "string"
+        },
+        {
+          "key": "jobTitle",
+          "type": "string"
+        },
+        {
+          "key": "mergedIds",
+          "type": "string[]"
+        },
+        {
+          "key": "external",
+          "type": "table"
+        }
+      ]
+    },
+    "project": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "favorite": false,
+          "pinned": false,
+          "system": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "description": "text",
+          "favorite": "scalar",
+          "id": "scalar",
+          "members": "set",
+          "name": "text",
+          "ownerId": "scalar",
+          "parentProjectId": "scalar",
+          "pinned": "scalar",
+          "system": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "description",
+          "type": "text"
+        },
+        {
+          "key": "favorite",
+          "type": "boolean"
+        },
+        {
+          "key": "ownerId",
+          "type": "id"
+        },
+        {
+          "key": "members",
+          "type": "id[]"
+        },
+        {
+          "key": "parentProjectId",
+          "type": "id"
+        },
+        {
+          "key": "system",
+          "type": "boolean"
+        }
+      ]
+    },
+    "report": {
+      "policy": {
+        "bodyField": "body",
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false,
+          "status": "ok"
+        },
+        "fields": {
+          "approvalNote": "scalar",
+          "archived": "scalar",
+          "body": "text",
+          "createdAt": "earliest",
+          "durationMs": "scalar",
+          "generatedAt": "scalar",
+          "id": "scalar",
+          "model": "scalar",
+          "occurrence": "scalar",
+          "pinned": "scalar",
+          "reads": "set",
+          "routineId": "scalar",
+          "status": "scalar",
+          "title": "text",
+          "trigger": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "title",
+          "type": "string"
+        },
+        {
+          "key": "body",
+          "type": "text"
+        },
+        {
+          "key": "routineId",
+          "type": "id"
+        },
+        {
+          "key": "generatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "status",
+          "type": "enum"
+        },
+        {
+          "key": "trigger",
+          "type": "enum"
+        },
+        {
+          "key": "occurrence",
+          "type": "datetime"
+        },
+        {
+          "key": "approvalNote",
+          "type": "string"
+        },
+        {
+          "key": "model",
+          "type": "string"
+        },
+        {
+          "key": "durationMs",
+          "type": "number"
+        },
+        {
+          "key": "reads",
+          "type": "string[]"
+        }
+      ]
+    },
+    "routine": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "actionType": "prompt",
+          "archived": false,
+          "cron": "0 5 * * *",
+          "enabled": false,
+          "missedRun": "run",
+          "model": "",
+          "modelBaseUrl": "",
+          "pinned": false,
+          "runsOnDeviceId": "",
+          "writeApproval": "queue"
+        },
+        "fields": {
+          "actionType": "scalar",
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "cron": "scalar",
+          "enabled": "scalar",
+          "enabledAt": "scalar",
+          "id": "scalar",
+          "missedRun": "scalar",
+          "model": "scalar",
+          "modelBaseUrl": "scalar",
+          "modelProvider": "scalar",
+          "name": "text",
+          "pinned": "scalar",
+          "prompt": "text",
+          "reads": "set",
+          "runRequestedAt": "scalar",
+          "runsOnDeviceId": "scalar",
+          "updatedAt": "latest",
+          "writeApproval": "scalar"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "cron",
+          "type": "string"
+        },
+        {
+          "key": "enabled",
+          "type": "boolean"
+        },
+        {
+          "key": "actionType",
+          "type": "enum"
+        },
+        {
+          "key": "prompt",
+          "type": "text"
+        },
+        {
+          "key": "modelProvider",
+          "type": "enum"
+        },
+        {
+          "key": "model",
+          "type": "string"
+        },
+        {
+          "key": "modelBaseUrl",
+          "type": "string"
+        },
+        {
+          "key": "enabledAt",
+          "type": "datetime"
+        },
+        {
+          "key": "runsOnDeviceId",
+          "type": "string"
+        },
+        {
+          "key": "writeApproval",
+          "type": "enum"
+        },
+        {
+          "key": "missedRun",
+          "type": "enum"
+        },
+        {
+          "key": "reads",
+          "type": "string[]"
+        },
+        {
+          "key": "runRequestedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    "source": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [
+          {
+            "clock": "extractionExtractedAt",
+            "members": [
+              "extractionStatus",
+              "extractionReason",
+              "extractionExtractor",
+              "extractionExtractedAt",
+              "extractedTextPath"
+            ],
+            "name": "extraction"
+          }
+        ],
+        "defaults": {
+          "archived": false,
+          "assetPath": "",
+          "byteSize": 0,
+          "canonicalUri": "",
+          "contentHash": "",
+          "mediaType": "web",
+          "mimeType": "",
+          "originalFileName": "",
+          "pinned": false,
+          "readableExtractor": "",
+          "readableHtmlPath": "",
+          "readableMarkdownPath": "",
+          "screenshotHash": "",
+          "screenshotPath": "",
+          "screenshotThumbPath": "",
+          "uri": ""
+        },
+        "fields": {
+          "archived": "scalar",
+          "assetPath": "scalar",
+          "byteSize": "scalar",
+          "canonicalUri": "scalar",
+          "chatId": "scalar",
+          "contentHash": "scalar",
+          "createdAt": "earliest",
+          "extractedTextPath": "scalar",
+          "extractionExtractedAt": "scalar",
+          "extractionExtractor": "scalar",
+          "extractionReason": "scalar",
+          "extractionStatus": "scalar",
+          "id": "scalar",
+          "mediaType": "scalar",
+          "mimeType": "scalar",
+          "name": "text",
+          "originalFileName": "scalar",
+          "pageCount": "scalar",
+          "pages": "rows",
+          "people": "set",
+          "pinned": "scalar",
+          "projectId": "scalar",
+          "readableExtractedAt": "scalar",
+          "readableExtractor": "scalar",
+          "readableHtmlPath": "scalar",
+          "readableMarkdownPath": "scalar",
+          "readableText": "text",
+          "screenshotHash": "scalar",
+          "screenshotPath": "scalar",
+          "screenshotThumbPath": "scalar",
+          "taskId": "scalar",
+          "updatedAt": "latest",
+          "uri": "scalar"
+        },
+        "rows": {
+          "pages": {
+            "clockGroups": [
+              {
+                "clock": "ocrAt",
+                "members": [
+                  "ocrStatus",
+                  "ocrEngine",
+                  "ocrReason",
+                  "ocrAt"
+                ],
+                "name": "ocr"
+              }
+            ],
+            "fields": {
+              "height": "scalar",
+              "width": "scalar"
+            },
+            "key": "id",
+            "removalWins": true
+          }
+        }
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "mediaType",
+          "type": "enum"
+        },
+        {
+          "key": "uri",
+          "type": "string"
+        },
+        {
+          "key": "projectId",
+          "type": "id"
+        },
+        {
+          "key": "canonicalUri",
+          "type": "string"
+        },
+        {
+          "key": "contentHash",
+          "type": "string"
+        },
+        {
+          "key": "originalFileName",
+          "type": "string"
+        },
+        {
+          "key": "mimeType",
+          "type": "string"
+        },
+        {
+          "key": "byteSize",
+          "type": "number"
+        },
+        {
+          "key": "taskId",
+          "type": "id"
+        },
+        {
+          "key": "people",
+          "type": "id[]"
+        },
+        {
+          "key": "chatId",
+          "type": "id"
+        },
+        {
+          "key": "readableExtractor",
+          "type": "string"
+        },
+        {
+          "key": "readableExtractedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "readableHtmlPath",
+          "type": "string"
+        },
+        {
+          "key": "readableMarkdownPath",
+          "type": "string"
+        },
+        {
+          "key": "readableText",
+          "type": "text"
+        },
+        {
+          "key": "extractionStatus",
+          "type": "enum"
+        },
+        {
+          "key": "extractionReason",
+          "type": "string"
+        },
+        {
+          "key": "extractionExtractor",
+          "type": "string"
+        },
+        {
+          "key": "extractionExtractedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "extractedTextPath",
+          "type": "string"
+        },
+        {
+          "key": "screenshotHash",
+          "type": "string"
+        },
+        {
+          "key": "screenshotPath",
+          "type": "string"
+        },
+        {
+          "key": "screenshotThumbPath",
+          "type": "string"
+        },
+        {
+          "key": "assetPath",
+          "type": "string"
+        },
+        {
+          "key": "pages",
+          "type": "sourcePage[]"
+        },
+        {
+          "key": "pageCount",
+          "type": "number"
+        }
+      ]
+    },
+    "study": {
+      "policy": {
+        "bodyField": "notebook",
+        "clockGroups": [
+          {
+            "clock": "listenedAt",
+            "members": [
+              "listenedAt",
+              "listenedUnit",
+              "listenedSentence"
+            ],
+            "name": "listened"
+          }
+        ],
+        "defaults": {
+          "archived": false,
+          "known": false,
+          "pinned": false,
+          "state": "in-progress"
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "doneAt": "scalar",
+          "id": "scalar",
+          "known": "scalar",
+          "listenedAt": "scalar",
+          "listenedSentence": "scalar",
+          "listenedUnit": "scalar",
+          "notebook": "text",
+          "pinned": "scalar",
+          "slug": "scalar",
+          "startedAt": "scalar",
+          "state": "scalar",
+          "upNextAt": "scalar",
+          "upNextReadLater": "scalar",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "slug",
+          "type": "string"
+        },
+        {
+          "key": "state",
+          "type": "enum"
+        },
+        {
+          "key": "known",
+          "type": "boolean"
+        },
+        {
+          "key": "startedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "doneAt",
+          "type": "datetime"
+        },
+        {
+          "key": "notebook",
+          "type": "text"
+        },
+        {
+          "key": "upNextAt",
+          "type": "datetime"
+        },
+        {
+          "key": "upNextReadLater",
+          "type": "boolean"
+        },
+        {
+          "key": "listenedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "listenedUnit",
+          "type": "string"
+        },
+        {
+          "key": "listenedSentence",
+          "type": "number"
+        }
+      ]
+    },
+    "task": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false,
+          "recurrence": "",
+          "sequence": 0,
+          "status": "new",
+          "urgent": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "assigneeTeams": "set",
+          "assignees": "set",
+          "completedAt": "scalar",
+          "createdAt": "earliest",
+          "dueDate": "scalar",
+          "id": "scalar",
+          "name": "text",
+          "parentTaskId": "scalar",
+          "pinned": "scalar",
+          "projectId": "scalar",
+          "recurrence": "scalar",
+          "recurrenceSourceId": "scalar",
+          "recurrenceSuccessorDate": "scalar",
+          "sequence": "scalar",
+          "sourceChatId": "scalar",
+          "sourceChatMessageId": "scalar",
+          "sourceId": "scalar",
+          "sourcePaperId": "scalar",
+          "sourcePaperRowId": "scalar",
+          "sourceQuoteText": "text",
+          "status": "scalar",
+          "statusBeforeCheck": "scalar",
+          "tags": "set",
+          "transcriptId": "scalar",
+          "updatedAt": "latest",
+          "urgent": "scalar"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "sequence",
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "type": "enum"
+        },
+        {
+          "key": "assignees",
+          "type": "id[]"
+        },
+        {
+          "key": "assigneeTeams",
+          "type": "id[]"
+        },
+        {
+          "key": "dueDate",
+          "type": "date"
+        },
+        {
+          "key": "urgent",
+          "type": "boolean"
+        },
+        {
+          "key": "projectId",
+          "type": "id"
+        },
+        {
+          "key": "parentTaskId",
+          "type": "id"
+        },
+        {
+          "key": "transcriptId",
+          "type": "id"
+        },
+        {
+          "key": "sourceId",
+          "type": "id"
+        },
+        {
+          "key": "sourceQuoteText",
+          "type": "text"
+        },
+        {
+          "key": "sourceChatId",
+          "type": "id"
+        },
+        {
+          "key": "sourceChatMessageId",
+          "type": "string"
+        },
+        {
+          "key": "sourcePaperId",
+          "type": "id"
+        },
+        {
+          "key": "sourcePaperRowId",
+          "type": "string"
+        },
+        {
+          "key": "completedAt",
+          "type": "date"
+        },
+        {
+          "key": "recurrence",
+          "type": "string"
+        },
+        {
+          "key": "recurrenceSourceId",
+          "type": "id"
+        },
+        {
+          "key": "recurrenceSuccessorDate",
+          "type": "date"
+        },
+        {
+          "key": "statusBeforeCheck",
+          "type": "enum"
+        },
+        {
+          "key": "tags",
+          "type": "string[]"
+        }
+      ]
+    },
+    "team": {
+      "policy": {
+        "bodyField": "description",
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "description": "text",
+          "id": "scalar",
+          "leads": "set",
+          "members": "set",
+          "name": "text",
+          "pinned": "scalar",
+          "subteams": "set",
+          "updatedAt": "latest"
+        },
+        "rows": {}
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "members",
+          "type": "id[]"
+        },
+        {
+          "key": "leads",
+          "type": "id[]"
+        },
+        {
+          "key": "subteams",
+          "type": "id[]"
+        },
+        {
+          "key": "description",
+          "type": "text"
+        }
+      ]
+    },
+    "transcript": {
+      "policy": {
+        "bodyField": null,
+        "clockGroups": [],
+        "defaults": {
+          "archived": false,
+          "pinned": false
+        },
+        "fields": {
+          "archived": "scalar",
+          "createdAt": "earliest",
+          "date": "scalar",
+          "id": "scalar",
+          "name": "text",
+          "participants": "set",
+          "pinned": "scalar",
+          "projectId": "scalar",
+          "taskId": "scalar",
+          "taskSuggestions": "rows",
+          "transcript": "text",
+          "updatedAt": "latest"
+        },
+        "rows": {
+          "taskSuggestions": {
+            "fields": {
+              "assignees": "set"
+            },
+            "key": "title"
+          }
+        }
+      },
+      "fields": [
+        {
+          "key": "id",
+          "type": "id"
+        },
+        {
+          "key": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime"
+        },
+        {
+          "key": "pinned",
+          "type": "boolean"
+        },
+        {
+          "key": "archived",
+          "type": "boolean"
+        },
+        {
+          "key": "name",
+          "type": "string"
+        },
+        {
+          "key": "date",
+          "type": "date"
+        },
+        {
+          "key": "projectId",
+          "type": "id"
+        },
+        {
+          "key": "taskId",
+          "type": "id"
+        },
+        {
+          "key": "participants",
+          "type": "id[]"
+        },
+        {
+          "key": "transcript",
+          "type": "text"
+        },
+        {
+          "key": "taskSuggestions",
+          "type": "taskSuggestion[]"
+        },
+        {
+          "key": "speechSegments",
+          "type": "table"
+        }
+      ]
+    }
+  }
+}

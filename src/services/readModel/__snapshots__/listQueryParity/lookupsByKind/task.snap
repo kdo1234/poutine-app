@@ -1,0 +1,36 @@
+{
+  byIds: [
+    'task/task_archived | Archived alpha task | 2026-06-10T10:00:00.000Z | 2026-06-10T10:30:00.000Z | task/task_archived.toml | task/task_archived.toml',
+    'task/task_chat | From chat | 2026-06-09T10:00:00.000Z | 2026-06-09T10:30:00.000Z | task/task_chat.toml | task/task_chat.toml',
+    'task/task_child | Child subtask | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | task/task_child.toml | task/task_child.toml',
+    'task/task_done | Done thing | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | task/task_done.toml | task/task_done.toml',
+    'task/task_future | Launch alpha | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | task/task_future.toml | task/task_future.toml',
+    'task/task_grandchild | Grandchild subtask | 2026-06-08T10:00:00.000Z | 2026-06-08T10:30:00.000Z | task/task_grandchild.toml | task/task_grandchild.toml',
+    'task/task_nodue | Unassigned chore | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | task/task_nodue.toml | task/task_nodue.toml',
+    'task/task_overdue | Write SQL read model | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_overdue.toml | task/task_overdue.toml',
+    'task/task_tie | Tie breaker | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | task/task_tie.toml | task/task_tie.toml',
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml'
+  ],
+  candidates: [
+    { id: 'task_chat', title: 'From chat' },
+    { id: 'task_grandchild', title: 'Grandchild subtask' },
+    { id: 'task_child', title: 'Child subtask' },
+    { id: 'task_done', title: 'Done thing' },
+    { id: 'task_nodue', title: 'Unassigned chore' },
+    { id: 'task_future', title: 'Launch alpha' },
+    { id: 'task_today', title: 'Review roadmap plan' },
+    { id: 'task_overdue', title: 'Write SQL read model' },
+    { id: 'task_tie', title: 'Tie breaker' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { archived: false, pinned: false, version: '' },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    id: 'scalar',
+    installedAt: 'scalar',
+    packId: 'scalar',
+    pinned: 'scalar',
+    updatedAt: 'latest',
+    version: 'scalar'
+  },
+  rows: {}
+}

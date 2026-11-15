@@ -1,0 +1,33 @@
+{
+  "$comment": "RESTORE-DRILL: the HEAD tree of the Mac-written archive beside it. electron/restoreDrill.test.ts and ios GitRepoArchiveStoreTests restore it and compare.",
+  "files": {
+    ".config/tracked-hidden.md": {
+      "sha256": "dffa59fa2a679ae964fb2e686bd5ec112641e2b6ad490f59e053adecb1fa1454",
+      "exec": false
+    },
+    ".gitignore": {
+      "sha256": "5a6f84722cd4abd5966b0664d4d280b83a9ccf275a2c0d344ff2614709fc0710",
+      "exec": false
+    },
+    "attachment/empty.dat": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exec": false
+    },
+    "attachment/photo 1.bin": {
+      "sha256": "4e441a3533bb2c10cd5649981d395744213e09a336746b5a3458fee4057205ec",
+      "exec": false
+    },
+    "b.md": {
+      "sha256": "f5ee9dfd8b665325a793c4906decce9e0752314c61137f264fcb944d6a31db8a",
+      "exec": false
+    },
+    "note/café ☕ 日本語 ü.md": {
+      "sha256": "e9131e429505100bf814631c74ed21da608687b4c5a448cd42710f13e7fa5e3a",
+      "exec": false
+    },
+    "scripts/run.sh": {
+      "sha256": "299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9cbba",
+      "exec": true
+    }
+  }
+}

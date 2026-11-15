@@ -1,0 +1,7 @@
+{
+  directory: 'study',
+  fileExtension: 'md',
+  idPattern: '<regexp ^study_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'study',
+  kind: 'study'
+}

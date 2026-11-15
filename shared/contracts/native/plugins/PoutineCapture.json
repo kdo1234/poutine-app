@@ -1,0 +1,90 @@
+{
+  "plugin": "PoutineCapture",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineCapturePlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "permission-microphone": "Microphone access is denied."
+  },
+  "types": {
+    "CaptureTarget": "'task' | 'note' | 'source'",
+    "CaptureRow": {
+      "id": "string",
+      "createdAt": "number",
+      "source": "string",
+      "target": "CaptureTarget",
+      "state": "'recording' | 'pending' | 'saved' | 'failed'",
+      "title": "string",
+      "text": "string",
+      "url?": "string",
+      "hasAudio": "boolean",
+      "attachmentCount": "integer",
+      "attempts": "integer",
+      "lastError?": "string",
+      "lastErrorCode?": "string",
+      "notice?": "string",
+      "objectId?": "string",
+      "vaultRoot?": "string"
+    },
+    "CaptureVault": { "root": "string", "name": "string", "currentUserId?": "string" },
+    "DeepLink": { "url": "string", "path": "string", "query": "string" },
+    "RecordingState": {
+      "state": "'idle' | 'recording' | 'paused' | 'saving'",
+      "id?": "string",
+      "elapsed": "number",
+      "level": "number",
+      "message?": "string"
+    }
+  },
+  "methods": {
+    "captureText": {
+      "doc": "Saves typed text to the capture outbox (durable before it resolves), then processes it into the capture vault. A task capture also answers the id its task will have, for the Created notice's Open and Undo.",
+      "request": { "text": "string", "target?": "'task' | 'note'", "projectId?": "string" },
+      "response": { "id": "string", "taskId?": "string" }
+    },
+    "startRecording": {
+      "doc": "Press to start: records straight into the outbox; auto-stops after 10 s of silence or at 2 min.",
+      "request": { "target?": "'task' | 'note'" },
+      "requestOptional": true,
+      "response": { "id": "string" }
+    },
+    "stopRecording": {
+      "doc": "Press to stop: the recording is saved to the outbox (≤ 300 ms) and transcribed on this device.",
+      "response": { "id?": "string" }
+    },
+    "cancelRecording": { "response": { "ok": "true" } },
+    "getRecordingState": { "response": "RecordingState" },
+    "listCaptures": { "response": { "captures": "CaptureRow[]" } },
+    "processCaptures": {
+      "response": { "saved": "string[]", "failed": "integer", "waitingForUnlock": "boolean", "waitingForVault": "boolean" }
+    },
+    "makeNote": { "request": { "id": "string" }, "response": { "ok": "true" } },
+    "discardCapture": { "request": { "id": "string" }, "response": { "ok": "true" } },
+    "getCaptureSettings": {
+      "response": { "captureVaultRoot?": "string", "lastUsedVaultRoot?": "string", "resolvedVaultRoot?": "string", "vaults": "CaptureVault[]" }
+    },
+    "setCaptureSettings": {
+      "doc": "Sets the Capture vault; an empty root follows the last-used vault.",
+      "request": { "captureVaultRoot": "string" },
+      "response": { "ok": "true" }
+    },
+    "setCaptureContext": {
+      "doc": "This web view's vaults, for the Capture vault setting. Native merges every web view's (one context owner per process) and publishes each vault's projects for the Share sheet from the device index.",
+      "request": { "vaults": "CaptureVault[]", "lastUsedVaultRoot?": "string" },
+      "response": { "ok": "true" }
+    },
+    "takeDeepLinks": {
+      "doc": "The poutine:// links queued for this web view (oldest first; the queue is emptied). Taken when the page starts and on each poutineDeepLinkPending DOM event, so a cold-launch link waits for the page.",
+      "response": { "links": "DeepLink[]" }
+    },
+    "setOpenVault": {
+      "doc": "The vault this web view's page has open (an empty id: none), so a poutine://object link naming a vault opens in a window showing that vault (ScenePresentationTarget).",
+      "request": { "vaultId": "string" },
+      "response": { "ok": "true" }
+    }
+  },
+  "events": {
+    "recordingState": "RecordingState",
+    "capturesChanged": {}
+  }
+}

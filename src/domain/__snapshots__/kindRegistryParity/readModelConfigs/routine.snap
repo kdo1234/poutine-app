@@ -1,0 +1,29 @@
+{
+  alias: 'sc',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { key: 'cron', list: true },
+    { filter: true, key: 'enabled', list: true },
+    { filter: true, key: 'actionType', list: true },
+    { fts: true, key: 'prompt', list: true, row: false },
+    { key: 'modelProvider', list: true, row: false },
+    { key: 'model', list: true, row: false },
+    { key: 'modelBaseUrl', list: true, row: false },
+    { key: 'enabledAt', list: true, row: false },
+    { key: 'runsOnDeviceId', list: true, row: false },
+    { key: 'writeApproval', row: false },
+    { key: 'missedRun', row: false },
+    { key: 'reads', list: true, row: false },
+    { key: 'runRequestedAt', list: true, row: false },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [ { columns: [ 'enabled' ] } ],
+  joins: [],
+  kind: 'routine',
+  listRow: { relatedPreviewRows: [] },
+  title: { searchFallback: 'empty' }
+}

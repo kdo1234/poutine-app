@@ -1,0 +1,205 @@
+/*
+ * Learn feedback (docs/ui-component-strategy.md, "Learn Feedback"): the celebration burst and the
+ * answer-streak chip. Timing uses motion tokens; reduced motion keeps only a fading label.
+ */
+
+.learn-celebration {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.learn-celebration-dots {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.learn-celebration-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  animation: learn-celebration-fly var(--motion-celebrate) var(--motion-ease-out) forwards;
+}
+
+.learn-celebration-dot:nth-child(3n) { background: var(--success); }
+.learn-celebration-dot:nth-child(3n + 1) { background: var(--warning); }
+
+.learn-celebration-label {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: var(--type-row-title-size);
+  animation: learn-celebration-pop var(--motion-celebrate) var(--motion-ease-out) forwards;
+}
+
+@keyframes learn-celebration-fly {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateX(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--motion-celebrate-distance)) scale(0.4); }
+}
+
+@keyframes learn-celebration-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  20% { opacity: 1; transform: scale(1.05); }
+  75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.learn-streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes learn-celebration-fade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* A surface that shows celebrations positions them over itself. */
+.learn-feedback-host {
+  position: relative;
+}
+
+/* Daily progress card (ActivityCard): goal meter, daily streak, and the year heatmap. */
+.learn-activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  padding: var(--density-field-gap) var(--space-2-5);
+  border: 1px solid var(--border-soft, var(--border));
+  border-radius: 10px;
+}
+
+.learn-activity-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  flex-wrap: wrap;
+}
+
+/* A TextButton: 44 pt tall on iPhone and iPad (--button-text-min-height), the dense row on the Mac. */
+.learn-activity-toggle {
+  font-weight: 600;
+}
+
+.learn-activity-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  flex: 1;
+  min-width: 120px;
+  font-size: var(--type-meta-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-activity-goal-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.learn-activity-goal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--motion-panel) var(--motion-ease-out);
+}
+
+.learn-activity-goal[data-met='true'] .learn-activity-goal-bar > span {
+  background: var(--success);
+}
+
+.learn-activity-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* Narrow screens scroll the year sideways. The scroller is not the control: WebKit sends no
+   click for a tap on a scroll container's own background (see ActivityCard). */
+.learn-activity-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-0-5);
+}
+
+/* The whole grid is the one tap/keyboard control (see ActivityCard); the squares are visuals.
+   The padding keeps the selected square's outline, and taps just outside a square, on the grid. */
+.learn-activity-grid {
+  display: flex;
+  gap: var(--space-1);
+  width: max-content;
+  padding: var(--space-1);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.learn-activity-grid:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.learn-activity-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.learn-activity-cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.learn-activity-cell[data-level='1'] { background: color-mix(in srgb, var(--success) 30%, transparent); }
+.learn-activity-cell[data-level='2'] { background: color-mix(in srgb, var(--success) 55%, transparent); }
+.learn-activity-cell[data-level='3'] { background: color-mix(in srgb, var(--success) 80%, transparent); }
+.learn-activity-cell[data-level='4'] { background: var(--success); }
+.learn-activity-cell[data-future='true'] { visibility: hidden; }
+.learn-activity-cell[data-today='true'] { outline: 1px solid var(--text-muted, var(--muted-2)); outline-offset: 1px; }
+.learn-activity-cell[aria-selected='true'] { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.learn-activity-detail,
+.learn-activity-note {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+.learn-activity-note {
+  color: var(--text-muted, var(--muted-2));
+}
+
+/* Settings → Learn sounds and haptics. */
+.learn-feedback-settings-volume {
+  align-items: center;
+}
+
+.learn-feedback-settings-label,
+.learn-feedback-settings-value {
+  font-size: var(--type-meta-size);
+  font-variant-numeric: tabular-nums;
+}

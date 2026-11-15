@@ -1,0 +1,316 @@
+/* Hide Mac-only chrome on iPhone */
+.app-shell {
+  --mobile-safe-area-top: 0px;
+  --mobile-safe-area-left: 0px;
+  --mobile-safe-area-right: 0px;
+  --mobile-safe-area-bottom: 0px;
+  --mobile-scroll-end-inset: 0px;
+  --mobile-scroll-end-padding: 0px;
+  --mobile-scroll-base-bottom-padding: 0px;
+  --mobile-scroll-inline-padding: var(--panel-content-inset);
+  --mobile-scroll-start-padding: var(--panel-content-top);
+  --screen-scroll-safe-bottom: var(--mobile-safe-area-bottom);
+  --screen-scroll-keyboard-bottom: var(--mobile-visible-bottom-inset, 0px);
+  --screen-scroll-end-padding: max(var(--screen-scroll-inset-bottom), var(--mobile-scroll-end-padding));
+  --phone-menu-inset: 12px;
+  --phone-menu-item-inset: 8px;
+  --phone-menu-row-gap: 4px;
+  --phone-menu-touch-target: var(--density-touch-target);
+  --phone-menu-icon-button-size: var(--button-nav-size);
+  --phone-overflow-row-height: var(--button-menu-row-height);
+}
+
+.app-shell[data-device-class="ipad"],
+.app-shell[data-device-class="iphone"] {
+  --mobile-safe-area-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-area-left: env(safe-area-inset-left, 0px);
+  --mobile-safe-area-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-visible-bottom-inset: var(--keyboard-height, 0px);
+  --mobile-keyboard-transition-duration: var(--motion-panel);
+  --mobile-scroll-end-inset: max(var(--mobile-visible-bottom-inset), var(--mobile-safe-area-bottom));
+  --mobile-scroll-end-padding: calc(var(--mobile-scroll-end-inset) + 16px);
+  --screen-scroll-safe-bottom: var(--mobile-safe-area-bottom);
+  --screen-scroll-keyboard-bottom: var(--mobile-visible-bottom-inset);
+  --screen-scroll-end-padding: max(var(--screen-scroll-inset-bottom), var(--mobile-scroll-end-padding));
+}
+
+.app-shell[data-device-class="ipad"] .main-area,
+.app-shell[data-device-class="iphone"] .main-area {
+  padding-inline-start: var(--mobile-safe-area-left);
+  padding-inline-end: var(--mobile-safe-area-right);
+}
+
+.app-shell[data-device-class="ipad"] .main-area {
+  padding-top: var(--mobile-safe-area-top);
+}
+
+.app-shell[data-device-class="ipad"].sidebar-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.app-shell[data-device-class="ipad"] .sidebar-collapse-button {
+  top: calc(var(--mobile-safe-area-top) + 8px);
+  inset-inline-start: calc(var(--mobile-safe-area-left) + var(--scaled-sidebar-width, var(--sidebar-width, 160px)) + var(--space-2));
+  z-index: 45;
+  width: var(--density-touch-target);
+  height: var(--density-touch-target);
+}
+
+/* iPad in a narrow window (ipadCompactSidebar.ts): the content keeps the whole width and
+   the sidebar opens over it from its button instead of squeezing it to ~115 pt. */
+.app-shell[data-device-class="ipad"][data-compact-width="true"] {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.app-shell[data-device-class="ipad"][data-compact-width="true"]:not(.sidebar-collapsed) .sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 44;
+  width: min(var(--scaled-sidebar-width, var(--sidebar-width, 260px)), calc(100vw - var(--density-touch-target) - 16px));
+  box-shadow: 0 0 32px var(--shadow);
+}
+
+.app-shell[data-device-class="ipad"].sidebar-collapsed .sidebar-collapse-button {
+  inset-inline-start: calc(var(--mobile-safe-area-left) + var(--space-2));
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-list {
+  min-height: calc(var(--density-touch-target) + 8px);
+  padding-inline-start: 0;
+}
+
+/* The sidebar button floats over the start of the first group's tab strip. The room for it
+   is kept on the strip's non-scrolling host: as padding of the scrolling list it scrolled
+   away with the tabs, and a tab scrolled along ended under the button (random UI walk,
+   iPad seed 11). */
+.app-shell[data-device-class="ipad"] .workspace-tab-group[data-primary-workspace-group="true"] .workspace-tab-scroll-host {
+  padding-inline-start: calc(var(--density-touch-target) + 18px);
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-group[data-primary-workspace-group="true"] .workspace-tab-list {
+  padding-inline-start: 0;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-group:not([data-primary-workspace-group="true"]) .workspace-tab-list {
+  padding-inline-start: 14px;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel,
+.app-shell[data-device-class="iphone"] .workspace-tab-panel {
+  padding: 0;
+}
+
+.app-shell[data-device-class="ipad"] .sidebar nav .sidebar-app-mode-row .button-base,
+.app-shell[data-device-class="ipad"] .sidebar nav .app-mode-toggle-button {
+  overflow: visible;
+  padding: 0;
+}
+
+/* Keyboard focus (:focus-visible) highlights the sidebar button on every input type.
+   It must NOT trigger on a touch/mouse tap, so plain :focus is excluded. */
+.app-shell[data-device-class="ipad"] .sidebar nav .button-base:focus-visible:not(:disabled):not(.app-mode-toggle-button.is-advanced):not(.pin-window-button.is-pinned),
+.app-shell[data-device-class="iphone"] .sidebar nav .button-base:focus-visible:not(:disabled):not(.app-mode-toggle-button.is-advanced):not(.pin-window-button.is-pinned) {
+  border-color: var(--border);
+  background: var(--panel-2);
+  color: var(--sidebar-label);
+  outline: none;
+  box-shadow: none;
+}
+
+/* Hover highlight only with a real pointer. On touch (iOS) :hover sticks after a tap and
+   left the button stuck on var(--panel-2); (hover: hover) excludes touch, where the press
+   is shown by :active and clears on release. */
+@media (hover: hover) {
+  .app-shell[data-device-class="ipad"] .sidebar nav .button-base:hover:not(:disabled):not(.app-mode-toggle-button.is-advanced):not(.pin-window-button.is-pinned),
+  .app-shell[data-device-class="iphone"] .sidebar nav .button-base:hover:not(:disabled):not(.app-mode-toggle-button.is-advanced):not(.pin-window-button.is-pinned) {
+    border-color: var(--border);
+    background: var(--panel-2);
+    color: var(--sidebar-label);
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tabs.is-panel-expanded .workspace-tab-panel {
+  padding-top: var(--mobile-safe-area-top);
+  scroll-padding-top: var(--mobile-safe-area-top);
+}
+
+.app-shell[data-device-class="ipad"] :is(.screen-scroll, .messages, .screen-subscroll[data-safe-area="true"], .phone-slide-menu-items),
+.app-shell[data-device-class="iphone"] :is(.screen-scroll, .messages, .screen-subscroll[data-safe-area="true"], .phone-slide-menu-items) {
+  scroll-padding-bottom: var(--mobile-scroll-end-padding);
+}
+
+.app-shell[data-device-class="ipad"] :is(.messages, .screen-subscroll[data-safe-area="true"], .phone-slide-menu-items),
+.app-shell[data-device-class="iphone"] :is(.messages, .screen-subscroll[data-safe-area="true"], .phone-slide-menu-items) {
+  padding-bottom: max(var(--mobile-scroll-base-bottom-padding), var(--mobile-scroll-end-padding));
+}
+
+.app-shell[data-device-class="ipad"] :is(.messages),
+.app-shell[data-device-class="iphone"] :is(.messages) {
+  --mobile-scroll-base-bottom-padding: 26px;
+}
+
+.app-shell[data-device-class="ipad"] .active-chat-panel .messages,
+.app-shell[data-device-class="iphone"] .active-chat-panel .messages {
+  --mobile-scroll-base-bottom-padding: var(--screen-scroll-inset-bottom);
+}
+
+.app-shell[data-device-class="ipad"] :is(.screen-scroll-tool),
+.app-shell[data-device-class="iphone"] :is(.screen-scroll-tool) {
+  --mobile-scroll-base-bottom-padding: 14px;
+}
+
+.app-shell[data-device-class="ipad"] :is(.screen-scroll-scroll),
+.app-shell[data-device-class="iphone"] :is(.screen-scroll-scroll) {
+  --mobile-scroll-base-bottom-padding: 12px;
+}
+
+.app-shell[data-device-class="ipad"] .panel-list-content-calendar,
+.app-shell[data-device-class="iphone"] .panel-list-content-calendar {
+  --calendar-panel-content-gap: 4px;
+  --calendar-grid-start-gap: 0px;
+
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: visible;
+  /* The fill height (so the calendar fills the scroller and the grid can stretch its rows) and the
+     flex column are owned by .panel-list-content.panel-list-content-calendar in dock-list.css, which
+     is specificity-boosted to win the cascade on every platform. */
+}
+
+.app-shell[data-device-class="ipad"] .panel-list-content-calendar .calendar-grid,
+.app-shell[data-device-class="iphone"] .panel-list-content-calendar .calendar-grid {
+  overflow: visible;
+}
+
+/* iPhone calendar: unlike Mac/iPad (which take a visible inline-inset bottom space
+   from dock-list.css), the iPhone keeps the day cells extending to the screen bottom
+   with NO pinned bottom strip. Override the uniform rule back to 0 on the scroller and
+   carry the end inset as scrollable spacing inside the scroll content instead, so the
+   grid fills to the bottom at rest and the inset is revealed on scroll. (0,4,0) beats
+   the uniform dock-list rule. */
+.app-shell[data-device-class="iphone"] .screen-scroll-list:has(> .panel-list-content-calendar) {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+.app-shell[data-device-class="iphone"] .panel-list-content.panel-list-content-calendar {
+  min-height: calc(100% + var(--screen-scroll-end-padding));
+  padding-bottom: var(--screen-scroll-end-padding);
+}
+
+.app-shell[data-device-class="ipad"] .panel-body-fit-content,
+.app-shell[data-device-class="iphone"] .panel-body-fit-content {
+  scroll-padding-bottom: 0;
+  overflow-y: visible;
+  align-self: start;
+  height: auto;
+}
+
+.app-shell[data-device-class="ipad"] .workspace-tab-panel:has(.panel-body-fit-content) > .workspace-panel-card,
+.app-shell[data-device-class="iphone"] .workspace-tab-panel:has(.panel-body-fit-content) > .workspace-panel-card {
+  height: auto;
+  align-self: start;
+}
+
+.app-shell[data-device-class="ipad"] :is(
+  .panel-body-list > .main-dock-list,
+  .panel-body-list > .object-list-panel > .main-dock-list,
+  .panel-body-list > .inner-list-scroll,
+  .panel-body-list > .object-list-panel > .inner-list-scroll,
+  .object-form > .inner-list-scroll
+),
+.app-shell[data-device-class="iphone"] :is(
+  .panel-body-list > .main-dock-list,
+  .panel-body-list > .object-list-panel > .main-dock-list,
+  .panel-body-list > .inner-list-scroll,
+  .panel-body-list > .object-list-panel > .inner-list-scroll,
+  .object-form > .inner-list-scroll
+) {
+  padding-top: 0;
+  padding-inline-start: 0;
+  padding-inline-end: 0;
+}
+
+.app-shell[data-device-class="ipad"] .active-chat-panel .assistant-thread-viewport,
+.app-shell[data-device-class="iphone"] .active-chat-panel .assistant-thread-viewport {
+  --chat-composer-edge-offset: 0px;
+}
+
+.app-shell[data-device-class="ipad"] .active-chat-panel .assistant-composer-shell,
+.app-shell[data-device-class="iphone"] .active-chat-panel .assistant-composer-shell {
+  padding-bottom: 0;
+  padding-inline-end: 0;
+  padding-inline-start: 0;
+  background: transparent;
+}
+
+.app-shell[data-device-class="ipad"] .composer,
+.app-shell[data-device-class="iphone"] .composer {
+  --composer-button-size: var(--button-action-size);
+  --composer-button-icon-size: var(--icon-action-size);
+}
+
+.keyboard-avoiding-panel {
+  min-height: 0;
+  min-width: 0;
+}
+
+.keyboard-avoiding-panel-chat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.app-shell[data-device-class="ipad"] .keyboard-avoiding-panel,
+.app-shell[data-device-class="iphone"] .keyboard-avoiding-panel {
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  scroll-padding-bottom: var(--mobile-scroll-end-padding);
+}
+
+.app-shell[data-device-class="ipad"] .keyboard-avoiding-panel:is(.keyboard-avoiding-panel-form, .keyboard-avoiding-panel-editor, .keyboard-avoiding-panel-tool),
+.app-shell[data-device-class="iphone"] .keyboard-avoiding-panel:is(.keyboard-avoiding-panel-form, .keyboard-avoiding-panel-editor, .keyboard-avoiding-panel-tool) {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: max(var(--mobile-scroll-base-bottom-padding), var(--mobile-scroll-end-padding));
+}
+
+body.native-ios-chrome .app-shell-phone .screen-scroll-tool {
+  padding-bottom: calc(var(--mobile-scroll-end-padding) + 22px);
+}
+
+.app-shell[data-device-class="ipad"] :is(.phone-slide-menu-items),
+.app-shell[data-device-class="iphone"] :is(.phone-slide-menu-items) {
+  --mobile-scroll-base-bottom-padding: 4px;
+}
+
+.app-shell-phone .sidebar,
+.app-shell-phone .sidebar-collapse-button,
+.app-shell-phone .workspace-tab-strip,
+.app-shell-phone .workspace-group-resize-handle,
+.app-shell-phone .workspace-split-handle,
+.app-shell-phone .workspace-fullscreen-button,
+.app-shell-phone .window-pin-button {
+  display: none !important;
+}
+
+/* iPhone and iPad: a list row is at least a 44 pt tap target. A row with only a title (a team or
+   report without meta pills) was 36 pt (random UI walk, iPhone seed 15). The same row on iPad is
+   32 pt for the frames before the read model returns a project's task counts (the person panel's
+   "Product launch" row, FLAKE-AB). */
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .dock-row {
+  min-height: 44px;
+  align-content: center;
+}
+
+/* iPad: an expanded panel hides the tab strip, whose top band also held the floating sidebar
+   button; the band stays, so the panel's toolbar (a list's New button) is not under the
+   button (random UI walk, iPad seed 17). */
+.app-shell[data-device-class="ipad"] .workspace-tabs.is-panel-expanded .workspace-tab-group.is-expanded-group {
+  padding-top: calc(var(--density-touch-target) + var(--space-2));
+}

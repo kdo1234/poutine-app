@@ -1,0 +1,468 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"' ],
+        totalCount: 1
+      }
+    },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"' ],
+        totalCount: 1
+      }
+    },
+    'search:tan': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"transcript_alpha"',
+          'transcript_nodate#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"transcript_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"transcript_beta"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:date:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | ASC:0 | ASC:"2026-06-12" | ASC:"transcript_beta"',
+          'transcript_archived#0 DESC:0 | ASC:0 | ASC:"2026-06-01" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | ASC:0 | ASC:"2026-06-03" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | ASC:0 | ASC:"2026-06-10" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:date:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-12" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-10" | ASC:"transcript_alpha"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-01" | ASC:"transcript_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-12" | ASC:"Beta sync" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-10" | ASC:"Roadmap transcript" | ASC:"transcript_alpha"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03" | ASC:"" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-01" | ASC:"Archived transcript" | ASC:"transcript_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | ASC:"Beta sync" | ASC:"transcript_beta"',
+          'transcript_nodate#0 DESC:0 | ASC:"" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | ASC:"Archived transcript" | ASC:"transcript_archived"',
+          'transcript_alpha#0 DESC:0 | ASC:"Roadmap transcript" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"Beta sync" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | DESC:"Roadmap transcript" | ASC:"transcript_alpha"',
+          'transcript_archived#0 DESC:0 | DESC:"Archived transcript" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"" | ASC:"transcript_nodate"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"',
+          'transcript_nodate#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"' ],
+        totalCount: 1
+      }
+    },
+    dateFrom: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 3
+      }
+    },
+    dateTo: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 3
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    hasOpenTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    hasUrgentOpenTasks: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"' ],
+        totalCount: 4
+      }
+    },
+    participantId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"' ],
+        totalCount: 1
+      }
+    },
+    projectId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"',
+          'transcript_nodate#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    taskId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"' ],
+        totalCount: 1
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'transcript_beta#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"transcript_beta"',
+          'transcript_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"transcript_archived"',
+          'transcript_nodate#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"transcript_nodate"',
+          'transcript_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"transcript_alpha"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    transcript_alpha: [
+      {
+        archived: false,
+        bodyLength: 31,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        date: '2026-06-10',
+        excerpt: 'Roadmap discussion about launch',
+        fields: {
+          archived: 0,
+          body_length: '31',
+          createdAt: '2026-06-02T10:00:00.000Z',
+          date: '2026-06-10',
+          excerpt: 'Roadmap discussion about launch',
+          id: 'transcript_alpha',
+          name: 'Roadmap transcript',
+          path: 'transcript/transcript_alpha.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          taskId: 'task_overdue',
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'transcript_alpha',
+        kind: 'transcript',
+        name: 'Roadmap transcript',
+        participants: [ { exists: true, id: 'person_riley', name: 'Riley Tan' } ],
+        path: 'transcript/transcript_alpha.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        task: { exists: true, id: 'task_overdue', name: 'Write SQL read model' },
+        taskId: 'task_overdue',
+        title: 'Roadmap transcript',
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    transcript_archived: [
+      {
+        archived: true,
+        bodyLength: 0,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        date: '2026-06-01',
+        excerpt: '',
+        fields: {
+          archived: 1,
+          body_length: '0',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          date: '2026-06-01',
+          excerpt: '',
+          id: 'transcript_archived',
+          name: 'Archived transcript',
+          path: 'transcript/transcript_archived.toml',
+          pinned: 0,
+          projectId: null,
+          taskId: null,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'transcript_archived',
+        kind: 'transcript',
+        name: 'Archived transcript',
+        participants: [],
+        path: 'transcript/transcript_archived.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        task: undefined,
+        taskId: undefined,
+        title: 'Archived transcript',
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    transcript_beta: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        date: '2026-06-12',
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          date: '2026-06-12',
+          excerpt: '',
+          id: 'transcript_beta',
+          name: 'Beta sync',
+          path: 'transcript/transcript_beta.toml',
+          pinned: 1,
+          projectId: 'project_beta',
+          taskId: null,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'transcript_beta',
+        kind: 'transcript',
+        name: 'Beta sync',
+        participants: [],
+        path: 'transcript/transcript_beta.toml',
+        pinned: true,
+        project: { exists: true, id: 'project_beta', name: 'Beta Project' },
+        projectId: 'project_beta',
+        task: undefined,
+        taskId: undefined,
+        title: 'Beta sync',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ],
+    transcript_nodate: [
+      {
+        archived: false,
+        bodyLength: 20,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        date: '',
+        excerpt: 'Unrelated discussion',
+        fields: {
+          archived: 0,
+          body_length: '20',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          date: '',
+          excerpt: 'Unrelated discussion',
+          id: 'transcript_nodate',
+          name: '',
+          path: 'transcript/transcript_nodate.toml',
+          pinned: 0,
+          projectId: null,
+          taskId: null,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'transcript_nodate',
+        kind: 'transcript',
+        name: '',
+        participants: [ { exists: true, id: 'person_mira', name: 'Mira Singh' } ],
+        path: 'transcript/transcript_nodate.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        task: undefined,
+        taskId: undefined,
+        title: 'transcript_nodate',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ]
+  }
+}

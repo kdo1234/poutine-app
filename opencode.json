@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "fireworks-ai/accounts/fireworks/models/kimi-k3",
+  "default_agent": "coordinator",
+  "instructions": ["AGENTS.md"],
+  "provider": {
+    "fireworks-ai": {
+      "options": {
+        "apiKey": "{env:FIREWORKS_API_KEY}"
+      }
+    },
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "qwen3.8-poutine": {
+          "name": "Qwen3.8 27B MXFP8 (local)",
+          "tool_call": true,
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "external_directory": {
+      "*": "deny"
+    }
+  }
+}

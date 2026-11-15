@@ -1,0 +1,18 @@
+{
+  bodyField: 'description',
+  clockGroups: [],
+  defaults: { archived: false, pinned: false },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    description: 'text',
+    id: 'scalar',
+    leads: 'set',
+    members: 'set',
+    name: 'text',
+    pinned: 'scalar',
+    subteams: 'set',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

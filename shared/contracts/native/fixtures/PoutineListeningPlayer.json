@@ -1,0 +1,192 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineListeningPlayer.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineListeningPlayer",
+  "methods": {
+    "load": {
+      "request": [
+        {
+          "program": {
+            "sample": "value"
+          },
+          "audioBaseUrl": "audioBaseUrl-sample",
+          "autoplay": true,
+          "resume": {
+            "programId": "programId-sample",
+            "chapterIndex": 2,
+            "segmentIndex": 2,
+            "sentenceIndex": 2
+          }
+        }
+      ],
+      "response": [
+        {
+          "status": "idle",
+          "awaitingAnswer": true,
+          "programId": "programId-sample",
+          "chapterIndex": 2,
+          "chapterCount": 2,
+          "segmentIndex": 2,
+          "sentenceIndex": 2,
+          "segmentElapsedMs": 2,
+          "chapterElapsedMs": 2,
+          "chapterDurationMs": 2,
+          "chapterTitle": "chapterTitle-sample",
+          "chapterKind": "concept",
+          "segmentTitle": "segmentTitle-sample",
+          "segmentKind": "speech",
+          "cardId": "cardId-sample",
+          "usesSystemVoice": true,
+          "rate": 1.5,
+          "pendingEventCount": 2
+        }
+      ]
+    },
+    "command": {
+      "request": [
+        {
+          "name": "play"
+        }
+      ],
+      "response": [
+        {
+          "status": "idle",
+          "awaitingAnswer": true,
+          "programId": "programId-sample",
+          "chapterIndex": 2,
+          "chapterCount": 2,
+          "segmentIndex": 2,
+          "sentenceIndex": 2,
+          "segmentElapsedMs": 2,
+          "chapterElapsedMs": 2,
+          "chapterDurationMs": 2,
+          "chapterTitle": "chapterTitle-sample",
+          "chapterKind": "concept",
+          "segmentTitle": "segmentTitle-sample",
+          "segmentKind": "speech",
+          "cardId": "cardId-sample",
+          "usesSystemVoice": true,
+          "rate": 1.5,
+          "pendingEventCount": 2
+        }
+      ]
+    },
+    "setSpeed": {
+      "request": [
+        {
+          "rate": 1.5
+        }
+      ],
+      "response": [
+        {
+          "status": "idle",
+          "awaitingAnswer": true,
+          "programId": "programId-sample",
+          "chapterIndex": 2,
+          "chapterCount": 2,
+          "segmentIndex": 2,
+          "sentenceIndex": 2,
+          "segmentElapsedMs": 2,
+          "chapterElapsedMs": 2,
+          "chapterDurationMs": 2,
+          "chapterTitle": "chapterTitle-sample",
+          "chapterKind": "concept",
+          "segmentTitle": "segmentTitle-sample",
+          "segmentKind": "speech",
+          "cardId": "cardId-sample",
+          "usesSystemVoice": true,
+          "rate": 1.5,
+          "pendingEventCount": 2
+        }
+      ]
+    },
+    "state": {
+      "response": [
+        {
+          "status": "idle",
+          "awaitingAnswer": true,
+          "programId": "programId-sample",
+          "chapterIndex": 2,
+          "chapterCount": 2,
+          "segmentIndex": 2,
+          "sentenceIndex": 2,
+          "segmentElapsedMs": 2,
+          "chapterElapsedMs": 2,
+          "chapterDurationMs": 2,
+          "chapterTitle": "chapterTitle-sample",
+          "chapterKind": "concept",
+          "segmentTitle": "segmentTitle-sample",
+          "segmentKind": "speech",
+          "cardId": "cardId-sample",
+          "usesSystemVoice": true,
+          "rate": 1.5,
+          "pendingEventCount": 2
+        }
+      ]
+    },
+    "drainEvents": {
+      "response": [
+        {
+          "events": [
+            {
+              "sample": "value"
+            }
+          ]
+        }
+      ]
+    },
+    "unload": {
+      "response": [
+        {
+          "status": "idle",
+          "awaitingAnswer": true,
+          "programId": "programId-sample",
+          "chapterIndex": 2,
+          "chapterCount": 2,
+          "segmentIndex": 2,
+          "sentenceIndex": 2,
+          "segmentElapsedMs": 2,
+          "chapterElapsedMs": 2,
+          "chapterDurationMs": 2,
+          "chapterTitle": "chapterTitle-sample",
+          "chapterKind": "concept",
+          "segmentTitle": "segmentTitle-sample",
+          "segmentKind": "speech",
+          "cardId": "cardId-sample",
+          "usesSystemVoice": true,
+          "rate": 1.5,
+          "pendingEventCount": 2
+        }
+      ]
+    }
+  },
+  "events": {
+    "stateChange": [
+      {
+        "status": "idle",
+        "awaitingAnswer": true,
+        "programId": "programId-sample",
+        "chapterIndex": 2,
+        "chapterCount": 2,
+        "segmentIndex": 2,
+        "sentenceIndex": 2,
+        "segmentElapsedMs": 2,
+        "chapterElapsedMs": 2,
+        "chapterDurationMs": 2,
+        "chapterTitle": "chapterTitle-sample",
+        "chapterKind": "concept",
+        "segmentTitle": "segmentTitle-sample",
+        "segmentKind": "speech",
+        "cardId": "cardId-sample",
+        "usesSystemVoice": true,
+        "rate": 1.5,
+        "pendingEventCount": 2
+      }
+    ],
+    "audioSessionState": [
+      {
+        "state": "free",
+        "kind": "recording"
+      }
+    ]
+  }
+}

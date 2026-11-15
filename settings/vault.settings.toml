@@ -1,0 +1,78 @@
+doc = "Which vault this device opens."
+
+[file]
+path = "settings/settings.yaml"
+format = "yaml"
+primaryClock = "createdAt"
+
+[[setting]]
+key = "vaultPath"
+store = "app"
+type = "text"
+nullable = true
+
+[[setting]]
+key = "recentVaults"
+store = "app"
+type = "list"
+itemType = "text"
+
+[[setting]]
+key = "vaults"
+store = "app"
+type = "custom"
+parser = "vaults"
+
+[[setting]]
+key = "lastActiveVaultId"
+store = "app"
+type = "custom"
+parser = "lastActiveVaultId"
+
+[[setting]]
+key = "format"
+store = "vault"
+type = "text"
+default = "poutine.settings.v1"
+validate = "text"
+
+[[setting]]
+key = "vaultId"
+store = "vault"
+type = "text"
+validate = "id"
+merge = "primary"
+
+[[setting]]
+key = "createdAt"
+store = "vault"
+type = "text"
+validate = "instant"
+merge = "earliest"
+
+[[setting]]
+key = "name"
+store = "vault"
+type = "text"
+validate = "text"
+merge = "primary"
+
+[[setting]]
+key = "systemPrompt"
+store = "vault"
+type = "text"
+default = ""
+validate = "text"
+
+[[setting]]
+key = "learnCourseChoice"
+store = "vault"
+type = "text"
+validate = "text"
+merge = "latest"
+
+[[setting]]
+key = "sharedVault"
+store = "vault"
+type = "boolean"
+validate = "boolean"

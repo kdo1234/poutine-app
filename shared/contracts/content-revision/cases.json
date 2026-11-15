@@ -1,0 +1,45 @@
+{
+  "$comment": "contentRevision (src/domain/contentRevision.ts): 64-bit FNV-1a over UTF-16 code units plus the length, base-36 length \"-\" 16 hex digits. The renderer sends it to the iOS write queue as a conditional write's expectedRevision, which the Swift VaultContentRevision compares with the file on disk (RULE-1). Run by src/domain/contentRevisionContract.test.ts and the Swift VaultWriteQueueContractTests.",
+  "cases": [
+    {
+      "name": "the empty file",
+      "text": "",
+      "revision": "0-811c9dc55ad1e806"
+    },
+    {
+      "name": "ASCII TOML",
+      "text": "format = \"poutine.task.v1\"\nid = \"task_a\"\ntitle = \"Draft\"\n",
+      "revision": "1l-85a448eabbc938f3"
+    },
+    {
+      "name": "one character changed",
+      "text": "format = \"poutine.task.v1\"\nid = \"task_a\"\ntitle = \"Drafts\"\n",
+      "revision": "1m-2cd6c3cf71625f74"
+    },
+    {
+      "name": "accents and BMP symbols count one UTF-16 unit each",
+      "text": "Café ☕ 日本\n",
+      "revision": "a-33cdeb96c8c59461"
+    },
+    {
+      "name": "an astral character counts two UTF-16 units",
+      "text": "𝄞 clef\n",
+      "revision": "8-3fffabe19e7617c6"
+    },
+    {
+      "name": "CRLF line endings",
+      "text": "line one\r\nline two\r\n",
+      "revision": "k-da0f73074ef0b590"
+    },
+    {
+      "name": "NFC é",
+      "text": "café",
+      "revision": "4-3308be7cd0b13917"
+    },
+    {
+      "name": "NFD é is a different text",
+      "text": "café",
+      "revision": "5-6d0969ebe70e3e86"
+    }
+  ]
+}

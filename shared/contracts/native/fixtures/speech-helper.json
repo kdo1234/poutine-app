@@ -1,0 +1,515 @@
+{
+  "$comment": "Generated from shared/contracts/native/speech-helper.json by scripts/generate-native-contracts.mjs: one stdin line per command and one stdout line per event kind, every field populated. The Swift helper tests decode and re-encode them; the TS tests type them.",
+  "commands": [
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "start"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "pcm"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "stop"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "cancel"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "availability"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "prepare"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "shutdown"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "llmAvailability"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "llmGenerate"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "llmCancel"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "recognizePage"
+    },
+    {
+      "id": "session-1",
+      "language": "en-US",
+      "partials": true,
+      "data": "AAABAAIA",
+      "consentToSystemDownload": true,
+      "prompt": "user: Summarize my day.",
+      "instructions": "You are a helpful assistant.",
+      "temperature": 0.7,
+      "maxTokens": 512,
+      "op": "op-1",
+      "command": "correctDocument"
+    }
+  ],
+  "events": [
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "ready"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "started"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "volatile"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "final"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "error"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "ended"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "availability"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "progress"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "prepared"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "token"
+    },
+    {
+      "id": "session-1",
+      "text": "Hello there.",
+      "markdown": "Hello there.",
+      "blocks": [
+        {
+          "text": "Hello there.",
+          "box": {
+            "x": 0.1,
+            "y": 0.2,
+            "w": 0.5,
+            "h": 0.05
+          },
+          "confidence": 0.98
+        }
+      ],
+      "data": "AAABAAIA",
+      "message": "Speech recognition failed.",
+      "fatal": true,
+      "code": "unknown",
+      "state": "ready",
+      "languages": [
+        "en-US"
+      ],
+      "managedBySystem": true,
+      "reason": "unavailable",
+      "reasonCode": "assets-needed",
+      "fraction": 0.5,
+      "version": 1,
+      "engine": "apple-speechanalyzer",
+      "kind": "done"
+    }
+  ]
+}

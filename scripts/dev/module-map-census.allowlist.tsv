@@ -1,0 +1,116 @@
+# file<TAB>name<TAB>reason. Guard: src/tests/moduleMapCensus.test.ts. Regenerate sites with node scripts/dev/module-map-census.mjs.
+src/services/agentRunContext.ts	runChats	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/codingAgentDrive.ts	liveCodexProcessSets	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/main.ts	appCommandReadyWebContents	bounded by live windows: deleted when the window closes
+electron/main.ts	browserHostsByWindowId	bounded by live windows: deleted when the window closes
+electron/main.ts	indexServicePortsByWebContents	bounded by live windows: deleted when the window closes
+electron/main.ts	indexServiceWindowVaults	bounded by live windows: deleted when the window closes
+electron/main.ts	lanSyncPairingInvitationWaiters	other: pairing waiters: deleted by lanSyncIpc when the invitation arrives or the wait times out
+electron/main.ts	lanSyncPendingCommands	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/main.ts	lastRemoteSyncStartedAt	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+electron/main.ts	lastSnapshotAt	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+electron/main.ts	liveWindows	bounded by live windows: deleted when the window closes
+electron/main.ts	mainIndexPortIds	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/main.ts	promptedConnectOrigins	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+electron/main.ts	remoteSyncPushTimers	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/main.ts	vaultRestoresInProgress	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/main.ts	windowSessionIds	bounded by live windows: deleted when the window closes
+electron/main.ts	windowsFlushingBeforeClose	bounded by live windows: deleted when the window closes
+electron/main.ts	writableStandaloneFilePaths	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/mlxServer.ts	pidsByModel	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+electron/repoWriteLock.ts	startCache	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+electron/workspaceGit.ts	chatExcludeCache	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+src/app/appNoticeStore.ts	announcementListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/app/appNoticeStore.ts	chatReplySaveRetries	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/appNoticeStore.ts	dismissed	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/appNoticeStore.ts	latestAppErrorByOperation	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/appNoticeStore.ts	linkedLineUndos	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/cloneSources.ts	sources	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/componentRowLinks.ts	listeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/app/deviceClass.ts	_deviceClassWaiters	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/app/kindBehaviors.ts	chatLabels	closed key set: ObjectKind
+src/app/kindBehaviors.ts	panelTitles	closed key set: ObjectKind
+src/app/morningApprovalDialog.ts	armed	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/noteAssetCleanup.ts	pendingByNote	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/noteCheckboxProjection.ts	claimRewriters	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/noteCheckboxProjection.ts	claims	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/noteDraftAssets.ts	createdByNote	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/noteFind.ts	controllers	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/openedDrafts.ts	opened	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/orchestrators/routinePanelVaults.ts	routinePanelVaults	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/pendingCardDrafts.ts	focusBack	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingCardDrafts.ts	pending	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingEditorCommits.ts	editors	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingLocalEdits.ts	idleClearTimers	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingLocalEdits.ts	pendingSince	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingSaves.ts	pending	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/pendingSaves.ts	scheduled	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/peopleDirectoryLookupStatus.ts	statuses	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/readModelListRows.ts	rowOmittedFieldsByKind	closed key set: ObjectKind
+src/app/remoteSyncAdapter.ts	earlyReplies	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/routineRunNow.ts	runnerByVault	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/syncConflictCount.ts	countByRoot	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/syncStatusStore.ts	trackedVaults	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/trackerMirrorControl.ts	syncNowByVault	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/app/vaultWatchReady.ts	readyPaths	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/app/workspacePanelDraft.ts	freeTextDraftFieldsCache	closed key set: ObjectKind
+src/components/AssistantChat.tsx	autosavedChatSignatures	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/components/holdAppInert.ts	holders	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/components/transientControlState.ts	transientBooleans	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/domain/appLocale.ts	numberFormats	closed key set: locale and format options
+src/domain/appLocale.ts	relativeFormats	closed key set: locale and unit
+src/domain/dateDisplay.ts	formatters	closed key set: locale and format options
+src/domain/dateKeys.ts	zonedClockFormatters	closed key set: IANA time zone
+src/domain/dateKeys.ts	zonedPartFormatters	closed key set: IANA time zone
+src/domain/deviceEditorModel.ts	deviceModelListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/domain/deviceEditorModel.ts	deviceModelStates	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/domain/gitBackupPathsBundleEntry.ts	sessions	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/domain/kindDraftFields.ts	saveFieldsCache	closed key set: ObjectKind
+src/domain/modelAvailability.ts	mlxCatalogListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/domain/networkReachability.ts	listeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/domain/objectYaml.ts	noTomlComments	closed key set: a constant, never written
+src/domain/powerState.ts	listeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/domain/recurringTaskMaterialization.ts	seriesBeingDeleted	other: chain roots whose series delete runs now: added and removed around the delete
+src/domain/ruleExpression.ts	fieldConditionTokens	closed key set: a constant, never written
+src/domain/settings/settingRegistries.ts	registeredParsers	closed key set: setting parser name
+src/eval/taskEvalHelpers.tsx	runningEvalFiles	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/learn/activity/activityEvents.ts	listeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/learn/kernel/kernel.worker.ts	namespaces	closed key set: kernel namespace names
+src/platform/capacitorPlatformApi.ts	connectOriginPrompts	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+src/platform/capacitorPlatformApi.ts	lanSyncEventSinks	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/platform/mobileKeyboardInsets.ts	subscribers	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/platform/poutineDeepLinkListeners.ts	listeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/platform/poutinePaperEditor.ts	nativePaperEditorSessions	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/apiKeys.ts	keyChangeListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/services/appSettingsPatch.ts	writeFailureListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/services/chatMessageSaveGate.ts	saves	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/chatProvider.ts	providers	closed key set: ProviderKind
+src/services/chatToolWrite.ts	expiredApprovalsByRun	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/chatToolWrite.ts	queuedApprovalsByRun	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/chatToolWrite.ts	runWritePolicies	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/chatVault.ts	chatThreadBaselines	other: per chat save baseline: an LRU would lose the conflict baseline, entries leave on chat delete
+src/services/chatVault.ts	messagesFileEndsWithNewline	bounded: boundedCache with a fixed size, no longer a bare new Map (checked by moduleMapCensus.test.ts)
+src/services/embeddingModelIdentity.ts	digestCache	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/engines/engineRegistry.ts	llm	closed key set: registered engine id
+src/services/engines/engineRegistry.ts	speech	closed key set: registered engine id
+src/services/localObjectMergeHints.ts	deletedLocallyByVault	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/services/localObjectMergeHints.ts	mergeHintsByVault	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/services/queuedWriteGrantStore.ts	ioByRoot	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/services/queuedWriteGrantStore.ts	roots	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/services/readModel/debug.ts	countersByVaultPath	other: debug counters per vault path: cleared by the reset call
+src/services/readModel/listSql.ts	listRowPlans	closed key set: ReadModelListKind
+src/services/readModel/schema.ts	storedSortKeys	closed key set: ReadModelListKind
+src/services/remoteImageCache.ts	inFlight	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/remoteImageCache.ts	indexes	bounded by mounted vaults: entry deleted when the vault unmounts or is released
+src/services/runtimeDiagnostics.ts	runtimeErrorNoticeListeners	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/services/scopedVaultReindex.ts	scopedReindexQueues	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/settingStore.ts	stores	closed key set: SettingKey
+src/services/vaultActivity.ts	waiters	bounded by live subscribers: each add has an unsubscribe that deletes it
+src/services/vaultIdentityService.ts	inFlightVaultIdentity	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/vaultObjectBaseRevisions.ts	baseTextByPath	other: per object save base: an LRU would lose the conflict base, entries leave on delete and vault close
+src/services/vaultObjectBaseRevisions.ts	observedPathsByObjectId	other: index of observedTextByPath, dropped with it
+src/services/vaultObjectBaseRevisions.ts	observedTextByPath	other: per observed object copy: dropped with the object, an LRU would lose a save base
+src/services/vaultSaveBoundary.ts	droppedByPath	other: unknown TOML segments per saved path: an LRU would lose user data, dropped on save and delete
+src/services/vaultSaveBoundary.ts	pathsWithRecordedConflicts	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/vaultSaveBoundary.ts	preferInAppPaths	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
+src/services/vaultWriteCoordinatorRegistry.ts	coordinators	other: one per open vault root, never evicted: dropping one would split a vault write queue

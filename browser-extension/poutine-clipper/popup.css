@@ -1,0 +1,274 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 420px;
+  min-width: 420px;
+  max-width: 420px;
+  max-height: 600px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #fbf8f1;
+  --panel: #fffefa;
+  --panel-2: #f3efe6;
+  --border: #d6c8b6;
+  --border-soft: #eee7da;
+  --text: #1f1a14;
+  --text-muted: #6f665a;
+  --brand: #5a371f;
+  --accent: #2f80ed;
+  --accent-hover: #1f6fd1;
+  --danger: #b91c1c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17130f;
+  --panel: #211b15;
+  --panel-2: #2b241c;
+  --border: #5b4b39;
+  --border-soft: #3f3428;
+  --text: #f5eadb;
+  --text-muted: #c5b6a3;
+  --brand: #e4c8a8;
+  --accent: #6aa8ff;
+  --accent-hover: #8bbcff;
+  --danger: #ffb4b4;
+}
+
+main {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand img {
+  width: 26px;
+  height: 26px;
+}
+
+h1 {
+  margin: 0;
+  color: var(--brand);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+small {
+  color: var(--text-muted);
+}
+
+label {
+  display: grid;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+section {
+  display: grid;
+  gap: 12px;
+}
+
+.server-settings {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+}
+
+.server-settings summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.server-settings label {
+  margin-top: 8px;
+}
+
+.server-settings input {
+  width: 112px;
+}
+
+input,
+textarea,
+select,
+button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) minmax(140px, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.checkbox-field {
+  display: grid;
+  grid-template-rows: auto 37px;
+  gap: 5px;
+  justify-items: start;
+}
+
+.checkbox-field input {
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+}
+
+.inline-checkbox {
+  display: flex;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.inline-checkbox span {
+  min-width: 0;
+}
+
+button {
+  min-height: 36px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#cancel {
+  grid-column: 1;
+  justify-self: start;
+}
+
+#save {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.save-icon {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.task-grid label:has(#owner) {
+  position: relative;
+}
+
+.owner-options {
+  position: absolute;
+  z-index: 2;
+  max-height: 180px;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.owner-options li {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.owner-options li:hover {
+  color: var(--accent-hover);
+}
+
+#owner.is-unresolved {
+  border-color: var(--danger);
+}
+
+.owner-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.save-error {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  margin-top: 2px;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: default;
+}

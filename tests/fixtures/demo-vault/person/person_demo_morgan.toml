@@ -1,0 +1,9 @@
+format = "poutine.person.v1"
+id = "person_demo_morgan"
+createdAt = 2026-09-01T09:00:00.000Z
+updatedAt = 2026-09-01T09:00:00.000Z
+pinned = false
+archived = false
+firstName = "Morgan"
+lastName = "Sample"
+favorite = false

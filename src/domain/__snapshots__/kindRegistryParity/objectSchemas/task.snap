@@ -1,0 +1,353 @@
+{
+  calendar: { dateField: 'dueDate' },
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'task',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'name',
+      label: 'Name',
+      required: true,
+      type: 'string',
+      ui: {
+        control: 'text',
+        focusWhen: 'new',
+        fullWidth: true,
+        icon: 'title',
+        inline: true,
+        lineMode: 'single-line',
+        order: 10,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'title'
+      }
+    },
+    {
+      default: 0,
+      key: 'sequence',
+      label: 'Sequence',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 20, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 'new',
+      enumValues: [ 'new', 'open', 'done', 'skipped' ],
+      key: 'status',
+      label: 'Status',
+      required: true,
+      type: 'enum',
+      ui: {
+        control: 'select',
+        icon: 'status',
+        lineMode: '<undefined>',
+        order: 30,
+        placeholder: '<undefined>',
+        showError: true,
+        statusOptions: {
+          done: { icon: 'SquareCheck', symbol: 'checkmark.square' },
+          new: { icon: 'Square', symbol: 'square' },
+          open: { icon: 'SquareDot', symbol: 'dot.square' },
+          skipped: { icon: 'SquareMinus', symbol: 'minus.square' }
+        }
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'assignees',
+      label: 'Assignees',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 40,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      idPrefix: 'team',
+      key: 'assigneeTeams',
+      label: 'Assigned teams',
+      references: 'team',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 41,
+        panelLabel: 'Teams',
+        placeholder: '<undefined>',
+        slot: 'after',
+        widget: 'taskTeams'
+      }
+    },
+    {
+      key: 'dueDate',
+      label: 'Due date',
+      type: 'date',
+      ui: {
+        control: 'date',
+        icon: 'due',
+        lineMode: '<undefined>',
+        order: 50,
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: false,
+      key: 'urgent',
+      label: 'Urgent',
+      required: true,
+      type: 'boolean',
+      ui: { control: 'checkbox', icon: 'urgent', lineMode: '<undefined>', order: 60, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'project',
+      key: 'projectId',
+      label: 'Project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 70,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'location',
+        widget: 'projectLocation'
+      }
+    },
+    {
+      idPrefix: 'task',
+      key: 'parentTaskId',
+      label: 'Parent task',
+      references: 'task',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        icon: 'letterP',
+        lineMode: '<undefined>',
+        order: 80,
+        placeholder: '<undefined>',
+        slot: 'after',
+        widget: 'taskParent'
+      }
+    },
+    {
+      idPrefix: 'transcript',
+      key: 'transcriptId',
+      label: 'Transcript',
+      references: 'transcript',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        inline: true,
+        lineMode: '<undefined>',
+        order: 85,
+        placeholder: '<undefined>',
+        showError: true,
+        showWhen: 'has(record.transcriptId)',
+        slot: 'after'
+      }
+    },
+    {
+      idPrefix: 'source',
+      key: 'sourceId',
+      label: 'Source',
+      references: 'source',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 86,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'sourceQuoteText',
+      label: 'Source quote text',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 87, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'chat',
+      key: 'sourceChatId',
+      label: 'From chat',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 39,
+        placeholder: '<undefined>',
+        showWhen: 'has(record.sourceChatId)',
+        slot: 'after',
+        widget: 'sourceChatRef',
+        widgetFields: [ 'sourceChatId', 'sourceChatMessageId' ]
+      }
+    },
+    {
+      key: 'sourceChatMessageId',
+      label: 'From chat message',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 90, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'paper',
+      key: 'sourcePaperId',
+      label: 'Source paper',
+      references: 'paper',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 91,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'sourcePaperRowId',
+      label: 'Source paper row',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 92, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'completedAt',
+      label: 'Completed',
+      type: 'date',
+      ui: {
+        control: 'date',
+        icon: 'completed',
+        lineMode: '<undefined>',
+        order: 93,
+        placeholder: '<undefined>',
+        showError: true,
+        showWhen: "record.status == 'done'"
+      }
+    },
+    {
+      default: '',
+      format: 'recurrence',
+      key: 'recurrence',
+      label: 'Recurrence',
+      type: 'string',
+      ui: {
+        control: 'text',
+        lineMode: 'single-line',
+        order: 94,
+        placeholder: 'daily, weekdays, weekly:mon,thu, monthly:15, every:3, yearly'
+      }
+    },
+    {
+      idPrefix: 'task',
+      key: 'recurrenceSourceId',
+      label: 'Recurrence source',
+      references: 'task',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 95,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'recurrenceSuccessorDate',
+      label: 'Next occurrence generated',
+      type: 'date',
+      ui: {
+        control: 'date',
+        lineMode: '<undefined>',
+        order: 96,
+        placeholder: '<undefined>',
+        readOnly: true,
+        showWhen: 'has(record.recurrence) && has(record.recurrenceSuccessorDate)'
+      }
+    },
+    {
+      enumValues: [ 'new', 'open', 'skipped' ],
+      key: 'statusBeforeCheck',
+      label: 'Status before check',
+      type: 'enum',
+      ui: { control: 'select', lineMode: '<undefined>', order: 97, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'tags',
+      label: 'Tags',
+      type: 'string[]',
+      ui: { control: 'tag-list', lineMode: '<undefined>', order: 75, placeholder: '<undefined>', slot: 'after' }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.task.v1',
+  kind: 'task',
+  referenceTarget: { creatable: true },
+  sandboxWritable: true,
+  tableName: 'tasks',
+  vaultDirectory: 'task'
+}

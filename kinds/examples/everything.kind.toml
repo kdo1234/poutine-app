@@ -1,0 +1,320 @@
+# Every key of the kind shape, once, with a real-looking value (plan/cards/toml-keys.md). It is read only through
+# --dir and by generate-kinds.test.mjs, which walks the key list and needs each path here. Keys that are leaving
+# (list deleteBlock, field onDelete) are not here.
+kind = "everything"
+labelSingular = "Everything"
+labelPlural = "Everythings"
+lucideIcon = "layers"
+objectIcon = "layers-2"
+sfSymbol = "square.stack"
+storage = "markdown"
+bodyField = "body"
+pluralId = "everythings"
+hasAssets = true
+assetDirectory = "files"
+referenceLabelDateField = "when"
+dragOut = "asset"
+idStrategy = "dated"
+userCreatable = true
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 90
+commandOrder = 90
+newCommandOrder = 91
+listSfSymbol = "square.stack.3d.up"
+advancedOnly = false
+
+[actions]
+actionBar = ["pin", "archive", "id", "copyLink", "history", "chat", "raw", "delete"]
+contextMenu = ["open", "copyLink", "pin", "archive", "chat", "delete"]
+linkedMenu = ["open"]
+swipe = ["pin"]
+
+[referenceTarget]
+creatable = true
+createFrom = "displayField"
+
+[sandbox]
+writable = true
+deletable = true
+
+[chat]
+createFields = ["title"]
+writable = true
+
+[cards]
+fromSelection = true
+
+[links]
+bodyBacklinks = true
+deleteBlockingFields = ["ownerId"]
+
+[calendar]
+dateField = "when"
+
+[capture]
+label = "Everything"
+titleFallbacks = { text = "Everything", voice = "Voice everything" }
+defaults = { text = "Quick note", voice = "Voice note" }
+swiftConstants = true
+
+[[saveTransforms]]
+id = "done-clears-recurrence"
+when = "record.status == 'done'"
+set = { reviewedAt = "now" }
+clear = ["recurrence"]
+appendUnique = { labels = "reviewed" }
+
+[merge.clockGroups.review]
+clock = "reviewedAt"
+members = ["status"]
+
+[code]
+app = "src/app/everything/everythingApp.ts"
+ui = "src/components/EverythingPanel.tsx"
+record = "src/domain/everythingRecord.ts"
+readModel = "src/services/readModel/everything.ts"
+indexExtras = "src/services/readModel/everythingIndex.ts"
+panel = "src/components/TaskObjectPanel.tsx"
+hooks = ["isValid"]
+modules = ["src/domain/everythingRecord.ts"]
+
+[id]
+shape = "^everything_\\d{8}_[a-z0-9]{6}$"
+
+[panel]
+chatContextDefaults = { ownerId = "ownerId" }
+chatContextExcerptKey = "body"
+indexedFallback = "persisted"
+
+[[panel.relatedSections]]
+id = "related-tasks"
+title = "Related tasks"
+objectType = "task"
+backlinks = true
+action = "navigate.tasks"
+
+[list]
+titleField = "title"
+readModelFilterFields = ["archive"]
+sortColumns = { title = "title" }
+bundled = false
+directDraftSave = true
+multilineRows = true
+filterOption = true
+searchDateStyle = "short"
+filterControl = "archive"
+relatedFilterControls = ["status"]
+relatedFilterDefaults = { status = "open" }
+relatedSectionControls = { related-tasks = ["status"] }
+
+[[list.sortChoices]]
+value = "title"
+label = "Title"
+
+[[list.countMeta]]
+id = "open"
+singular = "open"
+icon = "circle"
+
+[[list.createTemplates]]
+id = "blank"
+label = "Blank"
+
+[[list.presenceFilters]]
+key = "ownerId"
+label = "Has owner"
+ariaLabelSuffix = "with an owner"
+relatedControl = "owner"
+
+[[list.filters]]
+key = "status"
+type = "enum"
+options = ["open", "done"]
+default = "open"
+optional = false
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[poutineView]
+filters = ["status"]
+sorts = ["title"]
+columns = ["title", "status"]
+contextFilters = ["status"]
+
+[readModel]
+alias = "ev"
+relatedPreviewRows = ["title"]
+equalityFilters = ["status"]
+columnOrder = ["title", "status", "when"]
+
+[[readModel.indexes]]
+columns = ["status", "when"]
+join = "labels"
+
+[readModel.title]
+fields = ["title"]
+firstLine = true
+fallback = "Untitled"
+searchFallback = "body"
+searchFallbackText = "Untitled everything"
+join = "labels"
+untitledLabel = "Untitled everything"
+
+[readModel.listOrder]
+priorityDesc = ["pinned"]
+defaultSort = "when"
+defaultSortDirection = "desc"
+fallbackField = "updatedAt"
+
+[readModel.globalSearch]
+metaField = "status"
+metaOrPath = true
+relatedFields = ["ownerId"]
+matchedWhenReferenced = ["title"]
+
+[[readModel.filters]]
+key = "status"
+type = "enum"
+options = ["open", "done"]
+doc = "Open or done."
+context = true
+viewOptions = ["open", "done", "all"]
+
+[[readModel.computed]]
+key = "isOpen"
+type = "boolean"
+sortable = true
+required = true
+rowless = false
+doc = "True while the status is open."
+
+[[fields]]
+key = "title"
+type = "text"
+label = "Title"
+clearMatchingDraft = true
+doc = "What the thing is called."
+order = 10
+required = true
+placeholder = "Name it"
+singleLine = true
+showInList = true
+filterable = true
+sortable = true
+searchable = true
+row = "title"
+merge = "text"
+writer = "user"
+aiWritable = true
+aiVisible = true
+typeName = "EverythingTitle"
+combine = "first"
+combineGroup = "identity"
+clone = true
+icon = "title"
+slot = "title"
+panelLabel = "Name"
+inline = true
+fullWidth = true
+showError = true
+dictation = true
+focusWhen = "new"
+trim = true
+
+[[fields]]
+key = "body"
+markdown = true
+type = "longtext"
+widget = "markdownBody"
+
+[[fields]]
+key = "when"
+type = "date"
+optional = true
+sortable = true
+dateKind = "date-only"
+defaultFrom = "today"
+blank = "today"
+draftCodec = "dateOnly"
+showWhen = "record.status != ''"
+platforms = ["desktop", "ipad", "iphone"]
+
+[[fields]]
+key = "status"
+type = "select"
+options = ["open", "done"]
+default = "open"
+statusIcons = { open = "circle", done = "check" }
+statusSymbols = { open = "circle", done = "checkmark.circle" }
+whenUnarchived = { from = "done", to = "open" }
+optionLabels = { open = "Open", done = "Done" }
+
+[[fields]]
+key = "recurrence"
+type = "text"
+optional = true
+format = "recurrence"
+panelHidden = true
+aiVisible = false
+
+[[fields]]
+key = "ownerId"
+type = "reference"
+refKind = "person"
+idPrefix = "person"
+combine = "any"
+
+[[fields]]
+key = "labels"
+type = "tags"
+join = true
+items = "tags"
+whenEmpty = "absent"
+
+[[fields]]
+key = "relatedIds"
+type = "references"
+refKind = "task"
+join = true
+readModelColumn = false
+
+[[fields]]
+key = "reviewedAt"
+type = "datetime"
+optional = true
+writer = "machine"
+readOnly = true
+merge = "latest"
+defaultFrom = "now"
+combine = "latest"
+missingAs = ""
+
+[[fields]]
+key = "meta"
+type = "table"
+optional = true
+storage = "fts-only"
+storageReason = "free-form metadata stays searchable only"
+merge = { keys = { fetchedAt = "latest" } }
+keepDraftAfterSave = true
+
+[[fields]]
+key = "suggestions"
+type = "taskSuggestions"
+draftCodec = "suggestionText"
+merge = { rowKey = "title", fields = { assignees = "set" } }
+
+# A page list (an image source's pages): a removed page stays removed, the OCR fields move together.
+[[fields]]
+key = "pages"
+type = "sourcePages"
+merge = { rowKey = "id", removal = "wins", fields = { width = "scalar" }, clockGroups = { ocr = { clock = "ocrAt", members = ["ocrStatus", "ocrAt"] } } }
+
+[[fields]]
+key = "rows"
+type = "paperRows"
+merge = { rowKey = "rowId", fields = { title = "text", body = "text" } }

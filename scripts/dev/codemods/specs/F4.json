@@ -1,0 +1,7 @@
+{
+  "person": {
+    "firstName": { "panelLabel": "First" },
+    "lastName": { "panelLabel": "Last" },
+    "emails": { "panelHidden": null, "panelLabel": "Contact", "slot": "after", "widget": "personContact", "widgetFields": ["emails", "primaryEmail", "phones", "organization", "jobTitle", "external"] }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  bodyField: 'description',
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'team',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'name',
+      label: 'Name',
+      required: true,
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 10,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'members',
+      label: 'Members',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 20,
+        placeholder: 'Add members',
+        slot: 'after'
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'leads',
+      label: 'Leads',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 30,
+        placeholder: 'Add leads',
+        slot: 'after'
+      }
+    },
+    {
+      default: [],
+      idPrefix: 'team',
+      key: 'subteams',
+      label: 'Sub-teams',
+      references: 'team',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 40,
+        placeholder: '<undefined>',
+        slot: 'after',
+        widget: 'teamSubteams'
+      }
+    },
+    {
+      default: '',
+      key: 'description',
+      label: 'Description',
+      type: 'text',
+      ui: { control: 'textarea', dictation: false, lineMode: 'multiline', order: 50, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'md',
+  format: 'poutine.team.v1',
+  kind: 'team',
+  markdownDocument: true,
+  tableName: 'teams',
+  vaultDirectory: 'team'
+}

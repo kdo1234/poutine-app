@@ -1,0 +1,22 @@
+{
+  "format": "poutine.contract.people.directory-url-policy.v1",
+  "description": "Shared cases for the People directory lookup URL (PHASES-1-9-PLAN.md H2). The template must contain {email} outside the origin; the email is normalized, then percent-encoded like JavaScript encodeURIComponent (unreserved: A-Z a-z 0-9 - _ . ! ~ * ' ( )). https is required unless the host is loopback or on a private LAN (10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, fc00::/7, fe80::/10, *.local). User info in the URL is refused. The origin is what the device token is bound to and the only host a request may reach. TS: src/domain/peopleDirectoryConfig.ts; Swift: PoutineSyncCore PeopleDirectoryLookup.swift (PeopleDirectoryRequestPolicy).",
+  "cases": [
+    { "template": "https://directory.example.com/people?email={email}", "email": "Casey.Morgan@Example.com", "url": "https://directory.example.com/people?email=casey.morgan%40example.com", "origin": "https://directory.example.com" },
+    { "template": "https://directory.example.com/lookup/{email}/card", "email": "casey+work@example.com", "url": "https://directory.example.com/lookup/casey%2Bwork%40example.com/card", "origin": "https://directory.example.com" },
+    { "template": "https://directory.example.com:8443/v1/lookup?q={email}&fields=all", "email": "taylor@example.com", "url": "https://directory.example.com:8443/v1/lookup?q=taylor%40example.com&fields=all", "origin": "https://directory.example.com:8443" },
+    { "template": "http://127.0.0.1:8123/people?email={email}", "email": "taylor@example.com", "url": "http://127.0.0.1:8123/people?email=taylor%40example.com", "origin": "http://127.0.0.1:8123" },
+    { "template": "http://localhost:8123/people?email={email}", "email": "taylor@example.com", "url": "http://localhost:8123/people?email=taylor%40example.com", "origin": "http://localhost:8123" },
+    { "template": "http://192.168.1.20/people?email={email}", "email": "taylor@example.com", "url": "http://192.168.1.20/people?email=taylor%40example.com", "origin": "http://192.168.1.20" },
+    { "template": "http://10.0.0.5:9000/p/{email}", "email": "taylor@example.com", "url": "http://10.0.0.5:9000/p/taylor%40example.com", "origin": "http://10.0.0.5:9000" },
+    { "template": "http://directory.local/p?e={email}", "email": "taylor@example.com", "url": "http://directory.local/p?e=taylor%40example.com", "origin": "http://directory.local" },
+    { "template": "http://directory.example.com/people?email={email}", "email": "taylor@example.com", "reason": "insecure-http" },
+    { "template": "http://172.32.0.1/people?email={email}", "email": "taylor@example.com", "reason": "insecure-http" },
+    { "template": "https://{email}/people", "email": "taylor@example.com", "reason": "email-in-origin" },
+    { "template": "https://directory.example.com/people", "email": "taylor@example.com", "reason": "missing-placeholder" },
+    { "template": "ftp://directory.example.com/{email}", "email": "taylor@example.com", "reason": "unsupported-scheme" },
+    { "template": "https://user:secret@directory.example.com/{email}", "email": "taylor@example.com", "reason": "credentials-in-url" },
+    { "template": "not a url {email}", "email": "taylor@example.com", "reason": "invalid-url" },
+    { "template": "https://directory.example.com/people?email={email}", "email": "not an email", "reason": "invalid-email" }
+  ]
+}

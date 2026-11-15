@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Poutine Clipper</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img id="brand-icon" src="icons/icon.png" alt="">
+          <h1>Poutine</h1>
+        </div>
+        <small id="status" hidden></small>
+      </header>
+      <label>
+        Note Markdown
+        <textarea id="markdown" rows="8"></textarea>
+      </label>
+      <section>
+        <label>
+          Task (optional)
+          <input id="task-title" type="text" placeholder="Name">
+        </label>
+        <div class="task-grid">
+          <label class="checkbox-field">
+            Urgent
+            <input id="urgent" type="checkbox">
+          </label>
+          <label>
+            Due Date
+            <input id="due-date" type="date">
+          </label>
+          <label>
+            Owner
+            <input id="owner" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="owner-options" autocomplete="off" placeholder="Current user">
+            <ul id="owner-options" class="owner-options" role="listbox" aria-label="People" hidden></ul>
+            <small id="owner-error" class="owner-error" role="alert" hidden></small>
+          </label>
+        </div>
+      </section>
+      <details class="server-settings">
+        <summary>Local server</summary>
+        <label>
+          Port
+          <input id="server-port" type="number" inputmode="numeric" min="1" max="65535" placeholder="48735">
+        </label>
+        <label class="inline-checkbox">
+          <input id="save-port-default" type="checkbox">
+          <span>Save this port as the extension default</span>
+        </label>
+      </details>
+      <footer>
+        <button id="cancel" type="button">Cancel</button>
+        <button id="save" type="button"><span class="save-icon" aria-hidden="true">+</span> Save</button>
+        <div id="save-error" class="save-error" role="alert" hidden></div>
+      </footer>
+    </main>
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

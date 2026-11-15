@@ -1,0 +1,132 @@
+# What each placement can render is listed in scripts/poutine-rules.mjs (placementActions).
+actions:
+  open:
+    label: Open
+    icon: external-link
+    enableWhen: "true"
+  pin:
+    label: Pin
+    icon: pin
+    # Pin is always available: never hidden, never disabled.
+    showWhen: "true"
+    enableWhen: "true"
+  archive:
+    label: Archive
+    icon: archive
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  delete:
+    label: Delete
+    icon: trash
+    role: destructive
+    showWhen: "record.id != ''"
+    enableWhen: "canDelete == true"
+  deleteSeries:
+    label: Delete whole series
+    icon: trash
+    role: destructive
+    showWhen: "record.id != ''"
+    enableWhen: "canDelete == true"
+  clone:
+    label: Clone
+    icon: copy-plus
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  chat:
+    label: Chat
+    icon: message-square
+    showWhen: "record.id != ''"
+    enableWhen: "true"
+  history:
+    label: History
+    icon: git-commit-vertical
+    showWhen: "record.id != ''"
+    enableWhen: "record.filePath != ''"
+  raw:
+    label: Raw file
+    icon: file-code
+    showWhen: "true"
+    enableWhen: "true"
+  undoField:
+    label: Undo field change
+    icon: undo
+    showWhen: "true"
+    enableWhen: "capabilities.undoField == true"
+  snoozeTomorrow:
+    label: Snooze
+    icon: calendar-clock
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  id:
+    label: Copy ID
+    icon: number
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  copyLink:
+    label: Copy link to object
+    icon: link
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  # Kind command (report): the panel supplies the handler and its availability
+  # (`commands.copyToNote` on ObjectHeaderActionsOptions → `capabilities.copyToNote`).
+  copyToNote:
+    label: Copy to note
+    icon: file-plus
+    showWhen: "true"
+    enableWhen: "record.id != '' && capabilities.copyToNote == true"
+  # Kind commands (report): the run's routine, and this run beside the routine's previous run.
+  openRoutine:
+    label: Open routine
+    icon: calendar-clock
+    showWhen: "true"
+    enableWhen: "record.id != '' && capabilities.openRoutine == true"
+  compare:
+    label: Compare
+    icon: git-compare
+    showWhen: "true"
+    enableWhen: "record.id != '' && capabilities.compare == true"
+  # Context-menu kind commands: the menu supplies their handlers and state
+  # (`done` hides once the task is done, `urgent` disables once it is urgent,
+  # `merge` needs two or more selected objects of the kind, `editInline` a row that edits in place).
+  done:
+    label: Done
+    icon: check-circle
+    showWhen: "record.id != ''"
+    enableWhen: "true"
+  urgent:
+    label: Urgent
+    icon: flag
+    showWhen: "record.id != ''"
+    enableWhen: "true"
+  merge:
+    label: Merge
+    icon: merge
+    showWhen: "true"
+    enableWhen: "true"
+  editInline:
+    label: Edit inline
+    icon: pencil
+    showWhen: "true"
+    enableWhen: "true"
+  # Dock-row swipe actions (`swipe` placement). The list row supplies the handler;
+  # a new object created from a row references it (the new kind's field that refers to the row's kind).
+  newTask:
+    label: New Task
+    icon: list-todo
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  newNote:
+    label: New Note
+    icon: notebook-pen
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  toggleDone:
+    label: Done
+    icon: check-circle
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"
+  toggleUrgent:
+    label: Urgent
+    icon: flag
+    showWhen: "record.id != ''"
+    enableWhen: "record.id != ''"

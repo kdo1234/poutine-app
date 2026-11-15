@@ -1,0 +1,1664 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		21A2100000000000000000B1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A1 /* PrivacyInfo.xcprivacy */; };
+		21A2100000000000000000B2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A2 /* PrivacyInfo.xcprivacy */; };
+		21A2100000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A3 /* PrivacyInfo.xcprivacy */; };
+		21A2100000000000000000B4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A4 /* PrivacyInfo.xcprivacy */; };
+		21A2100000000000000000B5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A5 /* PrivacyInfo.xcprivacy */; };
+		21A2100000000000000000B6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21A2100000000000000000A6 /* PrivacyInfo.xcprivacy */; };
+		1C1A0000000000000000B111 /* HardwareKeyChords.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A0000000000000000B110 /* HardwareKeyChords.generated.swift */; };
+		1C1A0000000000000000B101 /* HardwareKeyCommandsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A0000000000000000B100 /* HardwareKeyCommandsUITests.swift */; };
+		A11D00000000000000000022 /* AccessibilityAuditSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11D00000000000000000024 /* AccessibilityAuditSupport.swift */; };
+		A11D00000000000000000023 /* AccessibilityAuditSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11D00000000000000000024 /* AccessibilityAuditSupport.swift */; };
+		A11D00000000000000000020 /* AccessibilityAuditUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11D00000000000000000021 /* AccessibilityAuditUITests.swift */; };
+		A11D00000000000000000001 /* PoutineWatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11D00000000000000000002 /* PoutineWatchUITests.swift */; };
+		0AE75D7B2FCA4FDD00F28BCC /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 0AE75D782FCA4FDD00F28BCC /* manifest.json */; };
+		0AE75D7C2FCA4FDD00F28BCC /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 0AE75D762FCA4FDD00F28BCC /* background.js */; };
+		0AE75D7D2FCA4FDD00F28BCC /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 0AE75D772FCA4FDD00F28BCC /* content.js */; };
+		0AE75D7E2FCA4FDD00F28BCC /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 0AE75D792FCA4FDD00F28BCC /* popup.html */; };
+		0AE75D7F2FCA4FDD00F28BCC /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 0AE75D7A2FCA4FDD00F28BCC /* popup.js */; };
+		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
+		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
+		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
+		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
+		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
+		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
+		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		AB120011BB220001CC330001 /* PoutineMobileCore in Frameworks */ = {isa = PBXBuildFile; productRef = AB120011BB220001CC330002 /* PoutineMobileCore */; };
+		AA110011BB220001CC330001 /* PoutinePlugins in Frameworks */ = {isa = PBXBuildFile; productRef = AA110011BB220001CC330002 /* PoutinePlugins */; };
+		BB220033CC440001 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB220033CC440004 /* SafariWebExtensionHandler.swift */; };
+		BB220033CC440003 /* PoutineSafariExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB220033CC440007 /* PoutineSafariExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C0DE0001E7BB000000000001 /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0001E7BB000000000002 /* AppUITests.swift */; };
+		1C1A00000000000000000061 /* QuickCaptureUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000060 /* QuickCaptureUITests.swift */; };
+		1C1A00000000000000000F01 /* OpenPanelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000F02 /* OpenPanelUITests.swift */; };
+		1C1A00000000000000000F11 /* BackupReminderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000F12 /* BackupReminderUITests.swift */; };
+		1C1A0000000000000000A001 /* IPhoneUsabilityTourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A0000000000000000A000 /* IPhoneUsabilityTourUITests.swift */; };
+		1C1A0000000000000000A011 /* AgentWalkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A0000000000000000A010 /* AgentWalkUITests.swift */; };
+		1C1A0000000000000000A021 /* ListeningUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A0000000000000000A020 /* ListeningUITests.swift */; };
+		1C1B0000000000000000A001 /* IPadUsabilityTourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B0000000000000000A000 /* IPadUsabilityTourUITests.swift */; };
+		DD770044EE880001FF990001 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD770044EE880001FF990002 /* AppShortcuts.swift */; };
+		DD800044EE880001FF990001 /* HardwareKeyCommands.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD800044EE880001FF990002 /* HardwareKeyCommands.generated.swift */; };
+		DD770044EE880002FF990001 /* PoutineWatchQuickCaptureBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD770044EE880002FF990002 /* PoutineWatchQuickCaptureBridge.swift */; };
+		EE110055FF220001AA330001 /* PluginRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE110055FF220001AA330002 /* PluginRegistration.swift */; };
+		EE110055FF220002AA330001 /* PoutineBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE110055FF220002AA330002 /* PoutineBridgeViewController.swift */; };
+		EE110055FF220003AA330001 /* PoutineRootNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE110055FF220003AA330002 /* PoutineRootNavigationController.swift */; };
+		EE110055FF220004AA330001 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE110055FF220004AA330002 /* SceneDelegate.swift */; };
+		1C1A00000000000000000002 /* CaptureAppIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000001 /* CaptureAppIntegration.swift */; };
+		1C1A00000000000000000004 /* CaptureComposerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000003 /* CaptureComposerViewController.swift */; };
+		1C1A00000000000000000006 /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000005 /* CaptureIntents.swift */; };
+		1C1A00000000000000000007 /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000005 /* CaptureIntents.swift */; };
+		1C1A00000000000000000009 /* PoutineCapture in Frameworks */ = {isa = PBXBuildFile; productRef = 1C1A00000000000000000008 /* PoutineCapture */; };
+		1C1A00000000000000000018 /* PoutineWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000017 /* PoutineWidgets.swift */; };
+		1C1A00000000000000000022 /* PoutineCapture in Frameworks */ = {isa = PBXBuildFile; productRef = 1C1A00000000000000000021 /* PoutineCapture */; };
+		1C1A00000000000000000012 /* PoutineWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000011 /* PoutineWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C1A00000000000000000038 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000037 /* ShareViewController.swift */; };
+		1C1A00000000000000000042 /* PoutineCapture in Frameworks */ = {isa = PBXBuildFile; productRef = 1C1A00000000000000000041 /* PoutineCapture */; };
+		1C1A00000000000000000032 /* PoutineShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C1A00000000000000000031 /* PoutineShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C1A00000000000000000052 /* PoutineCapture in Frameworks */ = {isa = PBXBuildFile; productRef = 1C1A00000000000000000051 /* PoutineCapture */; };
+		F0CA00000000000000000111 /* WatchQuickCaptureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000101 /* WatchQuickCaptureApp.swift */; };
+		F0CA00000000000000000112 /* WatchCaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000102 /* WatchCaptureController.swift */; };
+		F0CA00000000000000000113 /* WatchAudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000103 /* WatchAudioRecorder.swift */; };
+		F0CA00000000000000000114 /* WatchQuickCaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000104 /* WatchQuickCaptureIntents.swift */; };
+		F0CA00000000000000000116 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000106 /* Assets.xcassets */; };
+		F0CA00000000000000000117 /* PoutineWatchCore in Frameworks */ = {isa = PBXBuildFile; productRef = F0CA00000000000000000141 /* PoutineWatchCore */; };
+		F0CA00000000000000000118 /* PoutineWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000107 /* PoutineWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F0CA00000000000000000144 /* PoutineWatchHandoff in Frameworks */ = {isa = PBXBuildFile; productRef = F0CA00000000000000000143 /* PoutineWatchHandoff */; };
+		F0CA00000000000000000311 /* WatchListeningController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000301 /* WatchListeningController.swift */; };
+		F0CA00000000000000000312 /* WatchListeningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000302 /* WatchListeningView.swift */; };
+		F0CA00000000000000000313 /* PoutineListeningCore in Frameworks */ = {isa = PBXBuildFile; productRef = F0CA00000000000000000341 /* PoutineListeningCore */; };
+		F0CA00000000000000000314 /* PoutineListeningCore in Frameworks */ = {isa = PBXBuildFile; productRef = F0CA00000000000000000342 /* PoutineListeningCore */; };
+		F0CA00000000000000000211 /* WatchCaptureWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000201 /* WatchCaptureWidgets.swift */; };
+		F0CA00000000000000000212 /* PoutineWatchCore in Frameworks */ = {isa = PBXBuildFile; productRef = F0CA00000000000000000241 /* PoutineWatchCore */; };
+		F0CA00000000000000000213 /* PoutineWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F0CA00000000000000000203 /* PoutineWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A11D00000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0CA00000000000000000130;
+			remoteInfo = PoutineWatch;
+		};
+		BB220033CC440014 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB220033CC440009;
+			remoteInfo = PoutineSafariExtension;
+		};
+		C0DE0001E7BB000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 504EC3031FED79650016851F;
+			remoteInfo = App;
+		};
+		1C1A0000000000000000001F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C1A00000000000000000010;
+			remoteInfo = PoutineWidgetsExtension;
+		};
+		1C1A0000000000000000003F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C1A00000000000000000030;
+			remoteInfo = PoutineShareExtension;
+		};
+		F0CA00000000000000000138 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0CA00000000000000000130;
+			remoteInfo = PoutineWatch;
+		};
+		F0CA00000000000000000238 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0CA00000000000000000230;
+			remoteInfo = PoutineWatchWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BB220033CC440013 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BB220033CC440003 /* PoutineSafariExtension.appex in Embed Foundation Extensions */,
+				1C1A00000000000000000012 /* PoutineWidgetsExtension.appex in Embed Foundation Extensions */,
+				1C1A00000000000000000032 /* PoutineShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000142 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				F0CA00000000000000000118 /* PoutineWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000134 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F0CA00000000000000000213 /* PoutineWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1C1A0000000000000000B110 /* HardwareKeyChords.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareKeyChords.generated.swift; sourceTree = "<group>"; };
+		1C1A0000000000000000B100 /* HardwareKeyCommandsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareKeyCommandsUITests.swift; sourceTree = "<group>"; };
+		A11D00000000000000000024 /* AccessibilityAuditSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditSupport.swift; sourceTree = "<group>"; };
+		A11D00000000000000000021 /* AccessibilityAuditUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditUITests.swift; sourceTree = "<group>"; };
+		A11D00000000000000000002 /* PoutineWatchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoutineWatchUITests.swift; sourceTree = "<group>"; };
+		A11D00000000000000000003 /* PoutineWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoutineWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0AE75D762FCA4FDD00F28BCC /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = Resources/background.js; sourceTree = "<group>"; };
+		0AE75D772FCA4FDD00F28BCC /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = Resources/content.js; sourceTree = "<group>"; };
+		0AE75D782FCA4FDD00F28BCC /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
+		0AE75D792FCA4FDD00F28BCC /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = Resources/popup.html; sourceTree = "<group>"; };
+		0AE75D7A2FCA4FDD00F28BCC /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = Resources/popup.js; sourceTree = "<group>"; };
+		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
+		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		21A2100000000000000000A1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000A2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000A3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000A4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000A5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000A6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21A2100000000000000000C1 /* release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = release.xcconfig; path = ../release.xcconfig; sourceTree = SOURCE_ROOT; };
+		BB220033CC440004 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		BB220033CC440005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB220033CC440007 /* PoutineSafariExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoutineSafariExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0DE0001E7BB000000000002 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUITests.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000060 /* QuickCaptureUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCaptureUITests.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000F02 /* OpenPanelUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenPanelUITests.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000F12 /* BackupReminderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupReminderUITests.swift; sourceTree = "<group>"; };
+		1C1A0000000000000000A000 /* IPhoneUsabilityTourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneUsabilityTourUITests.swift; sourceTree = "<group>"; };
+		1C1A0000000000000000A010 /* AgentWalkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentWalkUITests.swift; sourceTree = "<group>"; };
+		1C1A0000000000000000A020 /* ListeningUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningUITests.swift; sourceTree = "<group>"; };
+		1C1B0000000000000000A000 /* IPadUsabilityTourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadUsabilityTourUITests.swift; sourceTree = "<group>"; };
+		C0DE0001E7BB000000000003 /* AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD770044EE880001FF990002 /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
+		DD800044EE880001FF990002 /* HardwareKeyCommands.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareKeyCommands.generated.swift; sourceTree = "<group>"; };
+		DD770044EE880002FF990002 /* PoutineWatchQuickCaptureBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoutineWatchQuickCaptureBridge.swift; sourceTree = "<group>"; };
+		EE110055FF220001AA330002 /* PluginRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginRegistration.swift; sourceTree = "<group>"; };
+		EE110055FF220002AA330002 /* PoutineBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoutineBridgeViewController.swift; sourceTree = "<group>"; };
+		EE110055FF220003AA330002 /* PoutineRootNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoutineRootNavigationController.swift; sourceTree = "<group>"; };
+		EE110055FF220004AA330002 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		EE110055FF220005AA330002 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		EE110055FF220006AA330002 /* AppRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AppRelease.entitlements; sourceTree = "<group>"; };
+		1C1A00000000000000000001 /* CaptureAppIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureAppIntegration.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000003 /* CaptureComposerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureComposerViewController.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000005 /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000011 /* PoutineWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoutineWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1C1A00000000000000000017 /* PoutineWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoutineWidgets.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000019 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1C1A0000000000000000001A /* PoutineWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PoutineWidgets.entitlements; sourceTree = "<group>"; };
+		1C1A00000000000000000031 /* PoutineShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoutineShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1C1A00000000000000000037 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		1C1A00000000000000000039 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1C1A0000000000000000003A /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		1C1A00000000000000000050 /* SafariExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SafariExtension.entitlements; sourceTree = "<group>"; };
+		F0CA00000000000000000101 /* WatchQuickCaptureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchQuickCaptureApp.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000102 /* WatchCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCaptureController.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000103 /* WatchAudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAudioRecorder.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000104 /* WatchQuickCaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchQuickCaptureIntents.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000105 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F0CA00000000000000000106 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F0CA00000000000000000107 /* PoutineWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoutineWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0CA00000000000000000301 /* WatchListeningController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchListeningController.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000302 /* WatchListeningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchListeningView.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000201 /* WatchCaptureWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCaptureWidgets.swift; sourceTree = "<group>"; };
+		F0CA00000000000000000202 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F0CA00000000000000000203 /* PoutineWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoutineWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A11D00000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		504EC3011FED79650016851F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+				AB120011BB220001CC330001 /* PoutineMobileCore in Frameworks */,
+				AA110011BB220001CC330001 /* PoutinePlugins in Frameworks */,
+				F0CA00000000000000000144 /* PoutineWatchHandoff in Frameworks */,
+				1C1A00000000000000000009 /* PoutineCapture in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB220033CC440011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C1A00000000000000000052 /* PoutineCapture in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE0001E7BB000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000014 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C1A00000000000000000022 /* PoutineCapture in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000034 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C1A00000000000000000042 /* PoutineCapture in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000132 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0CA00000000000000000117 /* PoutineWatchCore in Frameworks */,
+				F0CA00000000000000000313 /* PoutineListeningCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000232 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0CA00000000000000000212 /* PoutineWatchCore in Frameworks */,
+				F0CA00000000000000000314 /* PoutineListeningCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A11D00000000000000000004 /* PoutineWatchUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A11D00000000000000000002 /* PoutineWatchUITests.swift */,
+			);
+			name = PoutineWatchUITests;
+			path = ../../WatchQuickCapture/UITests;
+			sourceTree = "<group>";
+		};
+		504EC2FB1FED79650016851F = {
+			isa = PBXGroup;
+			children = (
+				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
+				21A2100000000000000000C1 /* release.xcconfig */,
+				504EC3061FED79650016851F /* App */,
+				C0DE0001E7BB000000000004 /* AppUITests */,
+				BB220033CC440008 /* SafariExtension */,
+				F0CA00000000000000000120 /* WatchQuickCapture */,
+				A11D00000000000000000004 /* PoutineWatchUITests */,
+				1C1A0000000000000000001B /* PoutineWidgets */,
+				1C1A0000000000000000003B /* ShareExtension */,
+				1C1A00000000000000000023 /* CaptureIntents */,
+				504EC3051FED79650016851F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		504EC3051FED79650016851F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				504EC3041FED79650016851F /* App.app */,
+				BB220033CC440007 /* PoutineSafariExtension.appex */,
+				F0CA00000000000000000107 /* PoutineWatch.app */,
+				F0CA00000000000000000203 /* PoutineWatchWidgets.appex */,
+				1C1A00000000000000000011 /* PoutineWidgetsExtension.appex */,
+				1C1A00000000000000000031 /* PoutineShareExtension.appex */,
+				C0DE0001E7BB000000000003 /* AppUITests.xctest */,
+				A11D00000000000000000003 /* PoutineWatchUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		504EC3061FED79650016851F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				50379B222058CBB4000EE86E /* capacitor.config.json */,
+				504EC3071FED79650016851F /* AppDelegate.swift */,
+				DD770044EE880001FF990002 /* AppShortcuts.swift */,
+				DD800044EE880001FF990002 /* HardwareKeyCommands.generated.swift */,
+				DD770044EE880002FF990002 /* PoutineWatchQuickCaptureBridge.swift */,
+				1C1A00000000000000000001 /* CaptureAppIntegration.swift */,
+				1C1A00000000000000000003 /* CaptureComposerViewController.swift */,
+				EE110055FF220001AA330002 /* PluginRegistration.swift */,
+				EE110055FF220002AA330002 /* PoutineBridgeViewController.swift */,
+				EE110055FF220003AA330002 /* PoutineRootNavigationController.swift */,
+				EE110055FF220004AA330002 /* SceneDelegate.swift */,
+				504EC30B1FED79650016851F /* Main.storyboard */,
+				504EC30E1FED79650016851F /* Assets.xcassets */,
+				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
+				504EC3131FED79650016851F /* Info.plist */,
+				21A2100000000000000000A1 /* PrivacyInfo.xcprivacy */,
+				EE110055FF220005AA330002 /* App.entitlements */,
+				EE110055FF220006AA330002 /* AppRelease.entitlements */,
+				2FAD9762203C412B000D30F8 /* config.xml */,
+				50B271D01FEDC1A000F3C39B /* public */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BB220033CC440008 /* SafariExtension */ = {
+			isa = PBXGroup;
+			children = (
+				0AE75D762FCA4FDD00F28BCC /* background.js */,
+				0AE75D772FCA4FDD00F28BCC /* content.js */,
+				0AE75D782FCA4FDD00F28BCC /* manifest.json */,
+				0AE75D792FCA4FDD00F28BCC /* popup.html */,
+				0AE75D7A2FCA4FDD00F28BCC /* popup.js */,
+				BB220033CC440004 /* SafariWebExtensionHandler.swift */,
+				BB220033CC440005 /* Info.plist */,
+				21A2100000000000000000A2 /* PrivacyInfo.xcprivacy */,
+				1C1A00000000000000000050 /* SafariExtension.entitlements */,
+			);
+			name = SafariExtension;
+			path = ../../SafariExtension;
+			sourceTree = "<group>";
+		};
+		C0DE0001E7BB000000000004 /* AppUITests */ = {
+			isa = PBXGroup;
+			children = (
+				C0DE0001E7BB000000000002 /* AppUITests.swift */,
+				1C1A00000000000000000060 /* QuickCaptureUITests.swift */,
+				1C1A00000000000000000F02 /* OpenPanelUITests.swift */,
+				1C1A00000000000000000F12 /* BackupReminderUITests.swift */,
+				1C1A0000000000000000A000 /* IPhoneUsabilityTourUITests.swift */,
+				1C1A0000000000000000B110 /* HardwareKeyChords.generated.swift */,
+				1C1A0000000000000000B100 /* HardwareKeyCommandsUITests.swift */,
+				1C1A0000000000000000A010 /* AgentWalkUITests.swift */,
+				1C1A0000000000000000A020 /* ListeningUITests.swift */,
+				A11D00000000000000000021 /* AccessibilityAuditUITests.swift */,
+				A11D00000000000000000024 /* AccessibilityAuditSupport.swift */,
+				1C1B0000000000000000A000 /* IPadUsabilityTourUITests.swift */,
+			);
+			path = AppUITests;
+			sourceTree = "<group>";
+		};
+		1C1A0000000000000000001B /* PoutineWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				1C1A00000000000000000017 /* PoutineWidgets.swift */,
+				1C1A00000000000000000019 /* Info.plist */,
+				21A2100000000000000000A3 /* PrivacyInfo.xcprivacy */,
+				1C1A0000000000000000001A /* PoutineWidgets.entitlements */,
+			);
+			name = PoutineWidgets;
+			path = ../../PoutineWidgets;
+			sourceTree = "<group>";
+		};
+		1C1A0000000000000000003B /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				1C1A00000000000000000037 /* ShareViewController.swift */,
+				1C1A00000000000000000039 /* Info.plist */,
+				21A2100000000000000000A4 /* PrivacyInfo.xcprivacy */,
+				1C1A0000000000000000003A /* ShareExtension.entitlements */,
+			);
+			name = ShareExtension;
+			path = ../../ShareExtension;
+			sourceTree = "<group>";
+		};
+		1C1A00000000000000000023 /* CaptureIntents */ = {
+			isa = PBXGroup;
+			children = (
+				1C1A00000000000000000005 /* CaptureIntents.swift */,
+			);
+			name = CaptureIntents;
+			path = ../../CaptureIntents;
+			sourceTree = "<group>";
+		};
+		F0CA00000000000000000120 /* WatchQuickCapture */ = {
+			isa = PBXGroup;
+			children = (
+				F0CA00000000000000000101 /* WatchQuickCaptureApp.swift */,
+				F0CA00000000000000000102 /* WatchCaptureController.swift */,
+				F0CA00000000000000000103 /* WatchAudioRecorder.swift */,
+				F0CA00000000000000000104 /* WatchQuickCaptureIntents.swift */,
+				F0CA00000000000000000301 /* WatchListeningController.swift */,
+				F0CA00000000000000000302 /* WatchListeningView.swift */,
+				F0CA00000000000000000106 /* Assets.xcassets */,
+				F0CA00000000000000000105 /* Info.plist */,
+				21A2100000000000000000A5 /* PrivacyInfo.xcprivacy */,
+				F0CA00000000000000000220 /* Widgets */,
+			);
+			name = WatchQuickCapture;
+			path = ../../WatchQuickCapture;
+			sourceTree = "<group>";
+		};
+		F0CA00000000000000000220 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				F0CA00000000000000000201 /* WatchCaptureWidgets.swift */,
+				F0CA00000000000000000202 /* Info.plist */,
+				21A2100000000000000000A6 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A11D00000000000000000008 /* PoutineWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A11D0000000000000000000D /* Build configuration list for PBXNativeTarget "PoutineWatchUITests" */;
+			buildPhases = (
+				A11D00000000000000000005 /* Sources */,
+				A11D00000000000000000006 /* Frameworks */,
+				A11D00000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A11D0000000000000000000A /* PBXTargetDependency */,
+			);
+			name = PoutineWatchUITests;
+			productName = PoutineWatchUITests;
+			productReference = A11D00000000000000000003 /* PoutineWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		504EC3031FED79650016851F /* App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
+			buildPhases = (
+				AA330044DD550001EE660001 /* Build bundled web app */,
+				504EC3001FED79650016851F /* Sources */,
+				504EC3011FED79650016851F /* Frameworks */,
+				504EC3021FED79650016851F /* Resources */,
+				BB220033CC440013 /* Embed Foundation Extensions */,
+				F0CA00000000000000000142 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB220033CC440015 /* PBXTargetDependency */,
+				F0CA00000000000000000139 /* PBXTargetDependency */,
+				1C1A00000000000000000020 /* PBXTargetDependency */,
+				1C1A00000000000000000040 /* PBXTargetDependency */,
+			);
+			name = App;
+			packageProductDependencies = (
+				4D22ABE82AF431CB00220026 /* CapApp-SPM */,
+				AB120011BB220001CC330002 /* PoutineMobileCore */,
+				AA110011BB220001CC330002 /* PoutinePlugins */,
+				F0CA00000000000000000143 /* PoutineWatchHandoff */,
+				1C1A00000000000000000008 /* PoutineCapture */,
+			);
+			productName = App;
+			productReference = 504EC3041FED79650016851F /* App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BB220033CC440009 /* PoutineSafariExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB220033CC440018 /* Build configuration list for PBXNativeTarget "PoutineSafariExtension" */;
+			buildPhases = (
+				BB220033CC440010 /* Sources */,
+				BB220033CC440011 /* Frameworks */,
+				BB220033CC440012 /* Resources */,
+				BB220033CC44001A /* Pre-sign embedded.mobileprovision */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoutineSafariExtension;
+			packageProductDependencies = (
+				1C1A00000000000000000051 /* PoutineCapture */,
+			);
+			productName = PoutineSafariExtension;
+			productReference = BB220033CC440007 /* PoutineSafariExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C0DE0001E7BB000000000008 /* AppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE0001E7BB00000000000D /* Build configuration list for PBXNativeTarget "AppUITests" */;
+			buildPhases = (
+				C0DE0001E7BB000000000005 /* Sources */,
+				C0DE0001E7BB000000000006 /* Frameworks */,
+				C0DE0001E7BB000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0DE0001E7BB00000000000A /* PBXTargetDependency */,
+			);
+			name = AppUITests;
+			productName = AppUITests;
+			productReference = C0DE0001E7BB000000000003 /* AppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		1C1A00000000000000000010 /* PoutineWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C1A0000000000000000001C /* Build configuration list for PBXNativeTarget "PoutineWidgetsExtension" */;
+			buildPhases = (
+				1C1A00000000000000000013 /* Sources */,
+				1C1A00000000000000000014 /* Frameworks */,
+				1C1A00000000000000000015 /* Resources */,
+				1C1A00000000000000000016 /* Pre-sign embedded.mobileprovision */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoutineWidgetsExtension;
+			packageProductDependencies = (
+				1C1A00000000000000000021 /* PoutineCapture */,
+			);
+			productName = PoutineWidgetsExtension;
+			productReference = 1C1A00000000000000000011 /* PoutineWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		1C1A00000000000000000030 /* PoutineShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C1A0000000000000000003C /* Build configuration list for PBXNativeTarget "PoutineShareExtension" */;
+			buildPhases = (
+				1C1A00000000000000000033 /* Sources */,
+				1C1A00000000000000000034 /* Frameworks */,
+				1C1A00000000000000000035 /* Resources */,
+				1C1A00000000000000000036 /* Pre-sign embedded.mobileprovision */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoutineShareExtension;
+			packageProductDependencies = (
+				1C1A00000000000000000041 /* PoutineCapture */,
+			);
+			productName = PoutineShareExtension;
+			productReference = 1C1A00000000000000000031 /* PoutineShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F0CA00000000000000000130 /* PoutineWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F0CA00000000000000000135 /* Build configuration list for PBXNativeTarget "PoutineWatch" */;
+			buildPhases = (
+				F0CA00000000000000000131 /* Sources */,
+				F0CA00000000000000000132 /* Frameworks */,
+				F0CA00000000000000000133 /* Resources */,
+				F0CA00000000000000000134 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F0CA00000000000000000239 /* PBXTargetDependency */,
+			);
+			name = PoutineWatch;
+			packageProductDependencies = (
+				F0CA00000000000000000141 /* PoutineWatchCore */,
+				F0CA00000000000000000341 /* PoutineListeningCore */,
+			);
+			productName = PoutineWatch;
+			productReference = F0CA00000000000000000107 /* PoutineWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F0CA00000000000000000230 /* PoutineWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F0CA00000000000000000235 /* Build configuration list for PBXNativeTarget "PoutineWatchWidgets" */;
+			buildPhases = (
+				F0CA00000000000000000231 /* Sources */,
+				F0CA00000000000000000232 /* Frameworks */,
+				F0CA00000000000000000233 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoutineWatchWidgets;
+			packageProductDependencies = (
+				F0CA00000000000000000241 /* PoutineWatchCore */,
+				F0CA00000000000000000342 /* PoutineListeningCore */,
+			);
+			productName = PoutineWatchWidgets;
+			productReference = F0CA00000000000000000203 /* PoutineWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		504EC2FC1FED79650016851F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 0920;
+				LastUpgradeCheck = 0920;
+				TargetAttributes = {
+					504EC3031FED79650016851F = {
+						CreatedOnToolsVersion = 9.2;
+						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					BB220033CC440009 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
+					1C1A00000000000000000010 = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+					};
+					1C1A00000000000000000030 = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+					};
+					C0DE0001E7BB000000000008 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 504EC3031FED79650016851F;
+					};
+					F0CA00000000000000000130 = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+					};
+					F0CA00000000000000000230 = {
+						CreatedOnToolsVersion = 27.0;
+						ProvisioningStyle = Automatic;
+					};
+					A11D00000000000000000008 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = F0CA00000000000000000130;
+					};
+				};
+			};
+			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
+			compatibilityVersion = "Xcode 8.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 504EC2FB1FED79650016851F;
+			packageReferences = (
+				D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
+				AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */,
+				AA110011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutinePlugins" */,
+				F0CA00000000000000000140 /* XCLocalSwiftPackageReference "../../PoutineWatchCore" */,
+				F0CA00000000000000000340 /* XCLocalSwiftPackageReference "../../PoutineListeningCore" */,
+			);
+			productRefGroup = 504EC3051FED79650016851F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				504EC3031FED79650016851F /* App */,
+				BB220033CC440009 /* PoutineSafariExtension */,
+				C0DE0001E7BB000000000008 /* AppUITests */,
+				F0CA00000000000000000130 /* PoutineWatch */,
+				F0CA00000000000000000230 /* PoutineWatchWidgets */,
+				A11D00000000000000000008 /* PoutineWatchUITests */,
+				1C1A00000000000000000010 /* PoutineWidgetsExtension */,
+				1C1A00000000000000000030 /* PoutineShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A11D00000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		504EC3021FED79650016851F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B1 /* PrivacyInfo.xcprivacy in Resources */,
+				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
+				50B271D11FEDC1A000F3C39B /* public in Resources */,
+				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
+				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
+				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
+				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB220033CC440012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B2 /* PrivacyInfo.xcprivacy in Resources */,
+				0AE75D7B2FCA4FDD00F28BCC /* manifest.json in Resources */,
+				0AE75D7C2FCA4FDD00F28BCC /* background.js in Resources */,
+				0AE75D7D2FCA4FDD00F28BCC /* content.js in Resources */,
+				0AE75D7E2FCA4FDD00F28BCC /* popup.html in Resources */,
+				0AE75D7F2FCA4FDD00F28BCC /* popup.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE0001E7BB000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B4 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000133 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B5 /* PrivacyInfo.xcprivacy in Resources */,
+				F0CA00000000000000000116 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000233 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A2100000000000000000B6 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AA330044DD550001EE660001 /* Build bundled web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build bundled web app";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:${PATH}\"\nROOT=\"${SRCROOT}/../../..\"\ncd \"${ROOT}\"\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n  export POUTINE_MOBILE_ENV=prod\n  unset POUTINE_CAP_LIVE\nfi\nif [ \"${CONFIGURATION}\" != \"Release\" ] && [ \"${POUTINE_SKIP_XCODE_WEB_BUNDLE:-0}\" = \"1\" ]; then\n  echo \"Skipping mobile web bundle build because POUTINE_SKIP_XCODE_WEB_BUNDLE=1\"\n  exit 0\nfi\nnpm run mobile:xcode-bundle\n";
+		};
+		BB220033CC44001A /* Pre-sign embedded.mobileprovision */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Pre-sign embedded.mobileprovision";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# macOS 26 codesign now requires embedded.mobileprovision to be pre-signed\nPROVISION=\"${CODESIGNING_FOLDER_PATH}/embedded.mobileprovision\"\nif [ -f \"${PROVISION}\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ]; then\n    /usr/bin/codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"${PROVISION}\"\nfi\n";
+		};
+		1C1A00000000000000000016 /* Pre-sign embedded.mobileprovision */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Pre-sign embedded.mobileprovision";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# macOS 26 codesign now requires embedded.mobileprovision to be pre-signed\nPROVISION=\"${CODESIGNING_FOLDER_PATH}/embedded.mobileprovision\"\nif [ -f \"${PROVISION}\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ]; then\n    /usr/bin/codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"${PROVISION}\"\nfi\n";
+		};
+		1C1A00000000000000000036 /* Pre-sign embedded.mobileprovision */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Pre-sign embedded.mobileprovision";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# macOS 26 codesign now requires embedded.mobileprovision to be pre-signed\nPROVISION=\"${CODESIGNING_FOLDER_PATH}/embedded.mobileprovision\"\nif [ -f \"${PROVISION}\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ]; then\n    /usr/bin/codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"${PROVISION}\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A11D00000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11D00000000000000000001 /* PoutineWatchUITests.swift in Sources */,
+				A11D00000000000000000023 /* AccessibilityAuditSupport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		504EC3001FED79650016851F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				DD770044EE880001FF990001 /* AppShortcuts.swift in Sources */,
+				DD800044EE880001FF990001 /* HardwareKeyCommands.generated.swift in Sources */,
+				DD770044EE880002FF990001 /* PoutineWatchQuickCaptureBridge.swift in Sources */,
+				1C1A00000000000000000002 /* CaptureAppIntegration.swift in Sources */,
+				1C1A00000000000000000004 /* CaptureComposerViewController.swift in Sources */,
+				1C1A00000000000000000006 /* CaptureIntents.swift in Sources */,
+				EE110055FF220001AA330001 /* PluginRegistration.swift in Sources */,
+				EE110055FF220002AA330001 /* PoutineBridgeViewController.swift in Sources */,
+				EE110055FF220003AA330001 /* PoutineRootNavigationController.swift in Sources */,
+				EE110055FF220004AA330001 /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB220033CC440010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB220033CC440001 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE0001E7BB000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0DE0001E7BB000000000001 /* AppUITests.swift in Sources */,
+				1C1A00000000000000000061 /* QuickCaptureUITests.swift in Sources */,
+				1C1A00000000000000000F01 /* OpenPanelUITests.swift in Sources */,
+				1C1A00000000000000000F11 /* BackupReminderUITests.swift in Sources */,
+				1C1A0000000000000000A001 /* IPhoneUsabilityTourUITests.swift in Sources */,
+				1C1A0000000000000000B111 /* HardwareKeyChords.generated.swift in Sources */,
+				1C1A0000000000000000B101 /* HardwareKeyCommandsUITests.swift in Sources */,
+				1C1A0000000000000000A011 /* AgentWalkUITests.swift in Sources */,
+				1C1A0000000000000000A021 /* ListeningUITests.swift in Sources */,
+				A11D00000000000000000020 /* AccessibilityAuditUITests.swift in Sources */,
+				A11D00000000000000000022 /* AccessibilityAuditSupport.swift in Sources */,
+				1C1B0000000000000000A001 /* IPadUsabilityTourUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C1A00000000000000000018 /* PoutineWidgets.swift in Sources */,
+				1C1A00000000000000000007 /* CaptureIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C1A00000000000000000033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C1A00000000000000000038 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000131 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0CA00000000000000000111 /* WatchQuickCaptureApp.swift in Sources */,
+				F0CA00000000000000000112 /* WatchCaptureController.swift in Sources */,
+				F0CA00000000000000000113 /* WatchAudioRecorder.swift in Sources */,
+				F0CA00000000000000000114 /* WatchQuickCaptureIntents.swift in Sources */,
+				F0CA00000000000000000311 /* WatchListeningController.swift in Sources */,
+				F0CA00000000000000000312 /* WatchListeningView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CA00000000000000000231 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0CA00000000000000000211 /* WatchCaptureWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A11D0000000000000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0CA00000000000000000130 /* PoutineWatch */;
+			targetProxy = A11D00000000000000000009 /* PBXContainerItemProxy */;
+		};
+		BB220033CC440015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB220033CC440009 /* PoutineSafariExtension */;
+			targetProxy = BB220033CC440014 /* PBXContainerItemProxy */;
+		};
+		C0DE0001E7BB00000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 504EC3031FED79650016851F /* App */;
+			targetProxy = C0DE0001E7BB000000000009 /* PBXContainerItemProxy */;
+		};
+		1C1A00000000000000000020 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C1A00000000000000000010 /* PoutineWidgetsExtension */;
+			targetProxy = 1C1A0000000000000000001F /* PBXContainerItemProxy */;
+		};
+		1C1A00000000000000000040 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C1A00000000000000000030 /* PoutineShareExtension */;
+			targetProxy = 1C1A0000000000000000003F /* PBXContainerItemProxy */;
+		};
+		F0CA00000000000000000139 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0CA00000000000000000130 /* PoutineWatch */;
+			targetProxy = F0CA00000000000000000138 /* PBXContainerItemProxy */;
+		};
+		F0CA00000000000000000239 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0CA00000000000000000230 /* PoutineWatchWidgets */;
+			targetProxy = F0CA00000000000000000238 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		504EC30B1FED79650016851F /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				504EC30C1FED79650016851F /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				504EC3111FED79650016851F /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		A11D0000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = PoutineWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		A11D0000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = PoutineWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		504EC3141FED79650016851F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		504EC3151FED79650016851F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 21A2100000000000000000C1 /* release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		504EC3171FED79650016851F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-ObjC";
+				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		504EC3181FED79650016851F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AppRelease.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-ObjC";
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BB220033CC440016 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../SafariExtension/SafariExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../SafariExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.SafariExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BB220033CC440017 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../SafariExtension/SafariExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../SafariExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.SafariExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0DE0001E7BB00000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.AppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = App;
+			};
+			name = Debug;
+		};
+		C0DE0001E7BB00000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.AppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = App;
+			};
+			name = Release;
+		};
+		1C1A0000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../PoutineWidgets/PoutineWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../PoutineWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1C1A0000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../PoutineWidgets/PoutineWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../PoutineWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1C1A0000000000000000003D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1C1A0000000000000000003E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../../ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				INFOPLIST_FILE = ../../ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F0CA00000000000000000136 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../../WatchQuickCapture/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Poutine;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Poutine records your voice captures on Apple Watch. Your iPhone turns them into text and then deletes the audio.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = app.poutine.mobile;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		F0CA00000000000000000137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../../WatchQuickCapture/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Poutine;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Poutine records your voice captures on Apple Watch. Your iPhone turns them into text and then deletes the audio.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = app.poutine.mobile;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		F0CA00000000000000000236 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../../WatchQuickCapture/Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Poutine;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		F0CA00000000000000000237 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../../WatchQuickCapture/Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Poutine;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.poutine.mobile.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A11D0000000000000000000D /* Build configuration list for PBXNativeTarget "PoutineWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11D0000000000000000000B /* Debug */,
+				A11D0000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				504EC3141FED79650016851F /* Debug */,
+				504EC3151FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				504EC3171FED79650016851F /* Debug */,
+				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB220033CC440018 /* Build configuration list for PBXNativeTarget "PoutineSafariExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB220033CC440016 /* Debug */,
+				BB220033CC440017 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE0001E7BB00000000000D /* Build configuration list for PBXNativeTarget "AppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE0001E7BB00000000000B /* Debug */,
+				C0DE0001E7BB00000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1C1A0000000000000000001C /* Build configuration list for PBXNativeTarget "PoutineWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C1A0000000000000000001D /* Debug */,
+				1C1A0000000000000000001E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1C1A0000000000000000003C /* Build configuration list for PBXNativeTarget "PoutineShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C1A0000000000000000003D /* Debug */,
+				1C1A0000000000000000003E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F0CA00000000000000000135 /* Build configuration list for PBXNativeTarget "PoutineWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0CA00000000000000000136 /* Debug */,
+				F0CA00000000000000000137 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F0CA00000000000000000235 /* Build configuration list for PBXNativeTarget "PoutineWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0CA00000000000000000236 /* Debug */,
+				F0CA00000000000000000237 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA110011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutinePlugins" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../PoutinePlugins;
+		};
+		AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../PoutineMobileCore;
+		};
+		D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "CapApp-SPM";
+		};
+		F0CA00000000000000000140 /* XCLocalSwiftPackageReference "../../PoutineWatchCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../PoutineWatchCore;
+		};
+		F0CA00000000000000000340 /* XCLocalSwiftPackageReference "../../PoutineListeningCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../PoutineListeningCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4D22ABE82AF431CB00220026 /* CapApp-SPM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */;
+			productName = "CapApp-SPM";
+		};
+		AA110011BB220001CC330002 /* PoutinePlugins */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA110011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutinePlugins" */;
+			productName = PoutinePlugins;
+		};
+		AB120011BB220001CC330002 /* PoutineMobileCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineMobileCore;
+		};
+		1C1A00000000000000000008 /* PoutineCapture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineCapture;
+		};
+		1C1A00000000000000000021 /* PoutineCapture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineCapture;
+		};
+		1C1A00000000000000000041 /* PoutineCapture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineCapture;
+		};
+		1C1A00000000000000000051 /* PoutineCapture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineCapture;
+		};
+		F0CA00000000000000000141 /* PoutineWatchCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0CA00000000000000000140 /* XCLocalSwiftPackageReference "../../PoutineWatchCore" */;
+			productName = PoutineWatchCore;
+		};
+		F0CA00000000000000000143 /* PoutineWatchHandoff */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB120011BB220001CC330003 /* XCLocalSwiftPackageReference "../../PoutineMobileCore" */;
+			productName = PoutineWatchHandoff;
+		};
+		F0CA00000000000000000241 /* PoutineWatchCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0CA00000000000000000140 /* XCLocalSwiftPackageReference "../../PoutineWatchCore" */;
+			productName = PoutineWatchCore;
+		};
+		F0CA00000000000000000341 /* PoutineListeningCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0CA00000000000000000340 /* XCLocalSwiftPackageReference "../../PoutineListeningCore" */;
+			productName = PoutineListeningCore;
+		};
+		F0CA00000000000000000342 /* PoutineListeningCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0CA00000000000000000340 /* XCLocalSwiftPackageReference "../../PoutineListeningCore" */;
+			productName = PoutineListeningCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 504EC2FC1FED79650016851F /* Project object */;
+}

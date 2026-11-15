@@ -1,0 +1,570 @@
+{
+  results: {
+    'personId:search': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"' ],
+        totalCount: 1
+      }
+    },
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:alpha:noRelated': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:body:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | ASC:"Review followup roadmap" | ASC:"note_review"',
+          'note_empty#0 DESC:0 | ASC:"" | ASC:"note_empty"',
+          'note_alpha#0 DESC:0 | ASC:"Alpha planning note" | ASC:"note_alpha"',
+          'note_archived#0 DESC:0 | ASC:"Archived material alpha" | ASC:"note_archived"',
+          'note_chat#0 DESC:0 | ASC:"Chat quote" | ASC:"note_chat"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:body:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"Review followup roadmap" | ASC:"note_review"',
+          'note_chat#0 DESC:0 | DESC:"Chat quote" | ASC:"note_chat"',
+          'note_archived#0 DESC:0 | DESC:"Archived material alpha" | ASC:"note_archived"',
+          'note_alpha#0 DESC:0 | DESC:"Alpha planning note" | ASC:"note_alpha"',
+          'note_empty#0 DESC:0 | DESC:"" | ASC:"note_empty"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"note_alpha"',
+          'note_chat#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"note_chat"',
+          'note_empty#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"note_empty"',
+          'note_archived#0 DESC:0 | ASC:"2026-06-06T10:00:00.000Z" | ASC:"note_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"note_review"',
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:00:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"Review followup roadmap" | ASC:2 | ASC:"note_review"',
+          'note_chat#0 DESC:0 | DESC:"Chat quote" | ASC:3 | ASC:"note_chat"',
+          'note_archived#0 DESC:0 | DESC:"Archived material alpha" | ASC:5 | ASC:"note_archived"',
+          'note_alpha#0 DESC:0 | DESC:"Alpha planning note" | ASC:1 | ASC:"note_alpha"',
+          'note_empty#0 DESC:0 | DESC:"" | ASC:4 | ASC:"note_empty"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:sequence:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | ASC:2 | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | ASC:1 | ASC:"note_alpha"',
+          'note_chat#0 DESC:0 | ASC:3 | ASC:"note_chat"',
+          'note_empty#0 DESC:0 | ASC:4 | ASC:"note_empty"',
+          'note_archived#0 DESC:0 | ASC:5 | ASC:"note_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:sequence:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:2 | ASC:"note_review"',
+          'note_archived#0 DESC:0 | DESC:5 | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:4 | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:3 | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:1 | ASC:"note_alpha"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"',
+          'note_chat#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_empty#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_archived#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 5
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 5
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"'
+        ],
+        totalCount: 5
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 5 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"' ],
+        totalCount: 5
+      }
+    },
+    personId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"' ],
+        totalCount: 1
+      }
+    },
+    projectId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"',
+          'note_chat#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_empty#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_archived#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    sourceChatId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"' ],
+        totalCount: 1
+      }
+    },
+    sourceChatMessageId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"' ],
+        totalCount: 1
+      }
+    },
+    sourceId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"' ],
+        totalCount: 1
+      }
+    },
+    sourcePaperId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"' ],
+        totalCount: 1
+      }
+    },
+    taskId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"' ],
+        totalCount: 1
+      }
+    },
+    transcriptId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"' ],
+        totalCount: 1
+      }
+    },
+    updatedFrom: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"'
+        ],
+        totalCount: 3
+      }
+    },
+    updatedTo: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'note_review#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"note_review"',
+          'note_archived#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"note_archived"',
+          'note_empty#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"note_empty"',
+          'note_chat#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"note_chat"',
+          'note_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"note_alpha"'
+        ],
+        totalCount: 5
+      }
+    }
+  },
+  rows: {
+    note_alpha: [
+      {
+        archived: false,
+        bodyLength: 31,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        excerpt: 'Alpha planning note\nsecond line',
+        fields: {
+          archived: 0,
+          body_length: '31',
+          createdAt: '2026-06-02T10:00:00.000Z',
+          excerpt: 'Alpha planning note\nsecond line',
+          id: 'note_alpha',
+          path: 'note/note_alpha.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          sequence: 1,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          taskId: 'task_overdue',
+          title: 'Alpha planning note',
+          transcriptId: null,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'note_alpha',
+        kind: 'note',
+        path: 'note/note_alpha.toml',
+        people: [ { exists: true, id: 'person_riley', name: 'Riley Tan' } ],
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 1,
+        tags: [],
+        task: { exists: true, id: 'task_overdue', name: 'Write SQL read model' },
+        taskId: 'task_overdue',
+        title: 'Alpha planning note',
+        transcript: undefined,
+        transcriptId: undefined,
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    note_archived: [
+      {
+        archived: true,
+        bodyLength: 23,
+        createdAt: '2026-06-06T10:00:00.000Z',
+        excerpt: 'Archived material alpha',
+        fields: {
+          archived: 1,
+          body_length: '23',
+          createdAt: '2026-06-06T10:00:00.000Z',
+          excerpt: 'Archived material alpha',
+          id: 'note_archived',
+          path: 'note/note_archived.toml',
+          pinned: 0,
+          projectId: null,
+          sequence: 5,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          taskId: null,
+          title: 'Archived material alpha',
+          transcriptId: null,
+          updatedAt: '2026-06-06T10:30:00.000Z'
+        },
+        id: 'note_archived',
+        kind: 'note',
+        path: 'note/note_archived.toml',
+        people: [],
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 5,
+        tags: [],
+        task: undefined,
+        taskId: undefined,
+        title: 'Archived material alpha',
+        transcript: undefined,
+        transcriptId: undefined,
+        updatedAt: '2026-06-06T10:30:00.000Z'
+      }
+    ],
+    note_chat: [
+      {
+        archived: false,
+        bodyLength: 10,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        excerpt: 'Chat quote',
+        fields: {
+          archived: 0,
+          body_length: '10',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          excerpt: 'Chat quote',
+          id: 'note_chat',
+          path: 'note/note_chat.toml',
+          pinned: 0,
+          projectId: null,
+          sequence: 3,
+          sourceChatId: 'chat_260601_120000_0a0a',
+          sourceChatMessageId: 'msg_2',
+          taskId: 'task_missing',
+          title: 'Chat quote',
+          transcriptId: null,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'note_chat',
+        kind: 'note',
+        path: 'note/note_chat.toml',
+        people: [],
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 3,
+        tags: [],
+        task: { exists: false, id: 'task_missing', name: 'task_missing' },
+        taskId: 'task_missing',
+        title: 'Chat quote',
+        transcript: undefined,
+        transcriptId: undefined,
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ],
+    note_empty: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          excerpt: '',
+          id: 'note_empty',
+          path: 'note/note_empty.toml',
+          pinned: 0,
+          projectId: null,
+          sequence: 4,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          taskId: null,
+          title: '',
+          transcriptId: null,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'note_empty',
+        kind: 'note',
+        path: 'note/note_empty.toml',
+        people: [],
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 4,
+        tags: [],
+        task: undefined,
+        taskId: undefined,
+        title: '',
+        transcript: undefined,
+        transcriptId: undefined,
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    note_review: [
+      {
+        archived: false,
+        bodyLength: 23,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        excerpt: 'Review followup roadmap',
+        fields: {
+          archived: 0,
+          body_length: '23',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          excerpt: 'Review followup roadmap',
+          id: 'note_review',
+          path: 'note/note_review.toml',
+          pinned: 1,
+          projectId: 'project_alpha',
+          sequence: 2,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          taskId: null,
+          title: 'Review followup roadmap',
+          transcriptId: 'transcript_alpha',
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'note_review',
+        kind: 'note',
+        path: 'note/note_review.toml',
+        people: [
+          { exists: true, id: 'person_mira', name: 'Mira Singh' },
+          { exists: true, id: 'person_quill', name: 'Quill' }
+        ],
+        pinned: true,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 2,
+        tags: [],
+        task: undefined,
+        taskId: undefined,
+        title: 'Review followup roadmap',
+        transcript: { exists: true, id: 'transcript_alpha', name: 'Roadmap transcript' },
+        transcriptId: 'transcript_alpha',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ]
+  }
+}

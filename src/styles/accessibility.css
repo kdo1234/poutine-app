@@ -1,0 +1,166 @@
+/* ============================================================
+   Phase 7: Accessibility, Focus, Reduced Motion
+   ============================================================ */
+
+/* Visible focus ring for keyboard navigation (not just touch) */
+:focus-visible {
+  outline: 2px solid var(--accent, #7c5cbf);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Focus a closed menu, popover or dialog gives back after a pointer close (modalLayer marks it) shows no ring. */
+[data-pointer-focus]:focus-visible {
+  outline-color: transparent;
+}
+
+/* A native select stays :focus-visible after a mouse pick, so its ring is keyboard-only: inputModality.ts sets
+   data-input="pointer" on the root after a pointer press, and this rule (doubled :focus for specificity over the
+   per-field select rules) drops the outline, the field ring and the focused border; the chooser surface that
+   draws the ring for its select is covered too. Text inputs and textareas keep their ring on click. */
+html[data-input="pointer"] select:focus:focus {
+  outline-color: transparent;
+  box-shadow: none;
+  border-color: var(--field-border);
+}
+
+html[data-input="pointer"] .settings-model-chooser.settings-chooser-surface:has(select:focus):focus-within {
+  box-shadow: none;
+}
+
+/* Skip-to-content link for screen readers */
+.skip-to-content {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 8px;
+  z-index: 10000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent, #7c5cbf);
+  color: var(--type-color-on-accent);
+  font-weight: var(--type-section-title-weight);
+  border-radius: 4px;
+}
+.skip-to-content:focus {
+  inset-inline-start: var(--space-2);
+}
+
+/* iPhone: full-width inputs in form grids */
+.app-shell[data-device-class="iphone"] .form-field-grid {
+  grid-template-columns: 1fr;
+}
+
+/* iPad/iPhone: larger tap target on toggle/checkbox controls */
+.app-shell[data-device-class="ipad"] input[type="checkbox"],
+.app-shell[data-device-class="iphone"] input[type="checkbox"] {
+  min-width: 22px;
+  min-height: 22px;
+}
+
+/* A11-15: on iPhone and iPad the box of a shared checkbox or radio (`.box-input`: CheckboxInput,
+   SettingsToggleRow, RadioGroup) is its own accessibility element, and the iOS audit measures that
+   box, not the label around it. So the input is a --touch-target-min square, its negative margin
+   keeps the layout of the 20 pt box drawn in its middle, and the box and mark are pseudo-elements.
+   WebKit's accessibility frame of an empty input is its drawn content, so ::before covers the
+   whole square: a transparent border leaves the 20 pt fill, and an inset outline draws its edge.
+   The flag field and schema checkboxes draw their own box (field-checkbox-popover.css). */
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input) {
+  --box-input-visible: 20px;
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  margin: calc((var(--box-input-visible) - var(--touch-target-min)) / 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::before {
+  --box-input-gutter: calc((var(--touch-target-min) - var(--box-input-visible)) / 2);
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--box-input-gutter) solid transparent;
+  border-radius: calc(var(--box-input-gutter) + 6px);
+  outline: 1.5px solid var(--border-strong);
+  outline-offset: calc(-1 * var(--box-input-gutter) - 1.5px);
+  background: var(--panel) padding-box;
+  content: "";
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input[type="radio"]:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::before {
+  border-radius: 50%;
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input:checked:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::before {
+  outline-color: var(--accent);
+  background: var(--accent) padding-box;
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input[type="checkbox"]:checked:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::after {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 50%;
+  width: 5px;
+  height: 10px;
+  border: solid var(--type-color-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+  content: "";
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input[type="radio"]:checked:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::after {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--type-color-on-accent);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input:focus-visible:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input)::before {
+  box-shadow: var(--field-focus-ring);
+}
+
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .box-input:disabled:not(.icon-checkbox-field .box-input, .schema-checkbox .box-input) {
+  cursor: default;
+  opacity: .5;
+}
+
+/* Forced colours (Windows High Contrast, X7): box-shadow focus rings and background-only states
+   are dropped by the browser, so focus shows as a system-colour outline and the selected tab,
+   row or toggle as Highlight. */
+@media (forced-colors: active) {
+  .app-shell :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .app-shell :is([aria-selected="true"], [aria-current="page"]) {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+}
+
+/* D8, L10N-14: a direction-pointing icon (chevron, arrow, undo, skip) mirrors in a right-to-left document. */
+:dir(rtl) [data-directional] {
+  transform: scaleX(-1);
+}
+
+/* A header switch (ToggleInput): its 44 pt box overflows its 20 pt margin box by the negative margin, so
+   the label is a 44 pt square that holds it and no clipping ancestor shrinks the touch target. */
+.app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .toggle-input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+}

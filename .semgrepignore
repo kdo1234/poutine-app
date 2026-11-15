@@ -1,0 +1,41 @@
+# Keep Semgrep aligned with repo build/dependency/runtime ignores while
+# overriding Semgrep's default test-directory ignores. Tests are app code here.
+:include .gitignore
+
+# Additional generated/heavy artifacts that may exist outside .gitignore on dev machines.
+.codex/
+.claude/
+ios/App/App/App/public/
+ios/App/App/build/
+ios/App/App/CapApp-SPM/.build/
+mac/ShareExtension/.build/
+release/
+releases/
+
+# Vendored upstream C, pinned and refreshed by scripts/vendor-libgit2.mjs (libgit2 with its zlib,
+# pcre2, llhttp and xdiff deps) and scripts/vendor-sqlite.mjs (the SQLite amalgamation): not our code,
+# and Semgrep's C parser fails on most of it.
+swift/PoutineGitCore/Sources/Clibgit2/
+swift/PoutineIndexCore/Sources/CSQLite/
+
+# The fixture of Poutine's own rules: it holds every violation on purpose (`semgrep --test config/semgrep-rules`).
+config/semgrep-rules/*.js
+
+# Throwaway go/no-go spikes (Pyodide kernel smoke windows with sandbox off on purpose); never shipped or imported.
+spikes/
+
+# Binary/media fixtures are not useful SAST input.
+*.icns
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp3
+*.mp4
+*.m4a
+*.wav
+*.webm
+*.pdf
+*.sqlite
+*.wasm

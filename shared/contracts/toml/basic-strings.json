@@ -1,0 +1,45 @@
+{
+  "$comment": "TOML basic string literals as TS writes them (src/domain/objectYaml.ts tomlString = JSON.stringify). Swift's writers (PoutineSyncCore TomlString.basic and the dependency-free PoutineCapture CaptureObjectFiles.literal) must produce exactly `encoded`. Not listed: DEL (U+007F), which Swift escapes as \\u007f (TOML requires it) while JSON.stringify leaves it raw. TS: src/domain/tomlSharedContract.test.ts; Swift: TomlStringTests (PoutineSyncCore), CaptureObjectFilesTomlTests (PoutineCapture).",
+  "cases": [
+    {
+      "name": "plain",
+      "value": "Inbox",
+      "encoded": "\"Inbox\""
+    },
+    {
+      "name": "quotes and backslashes",
+      "value": "say \"hi\" C:\\path",
+      "encoded": "\"say \\\"hi\\\" C:\\\\path\""
+    },
+    {
+      "name": "newline and tab",
+      "value": "line one\nline two\tend",
+      "encoded": "\"line one\\nline two\\tend\""
+    },
+    {
+      "name": "carriage return",
+      "value": "a\r\nb",
+      "encoded": "\"a\\r\\nb\""
+    },
+    {
+      "name": "backspace and form feed",
+      "value": "a\bb\fc",
+      "encoded": "\"a\\bb\\fc\""
+    },
+    {
+      "name": "other control characters",
+      "value": "nul\u0000 bell\u0007 esc\u001b us\u001f",
+      "encoded": "\"nul\\u0000 bell\\u0007 esc\\u001b us\\u001f\""
+    },
+    {
+      "name": "unicode stays raw",
+      "value": "café 東京 🎉",
+      "encoded": "\"café 東京 🎉\""
+    },
+    {
+      "name": "toml-looking content",
+      "value": "x = [1] # not a comment",
+      "encoded": "\"x = [1] # not a comment\""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "poutine.contract.remote-image.url-policy.v1",
+  "description": "Which image addresses a note may download when an image is inserted (SEC-2). https only, no user info. Hosts a note must not download are the hostBlock table (names and CIDRs), not a second handwritten list. rejection is null when the address may be fetched.",
+  "hostBlock": {
+    "note": "iOS cannot see the resolved address before URLSession connects, so this check does not resolve DNS. The Mac checks the resolved address separately. The same check runs on every redirect hop.",
+    "ipv4Mapped": true,
+    "names": [
+      { "match": "exact", "value": "localhost" },
+      { "match": "suffix", "value": ".localhost" },
+      { "match": "suffix", "value": ".local" },
+      { "match": "single-label" },
+      { "match": "incomplete-numeric" }
+    ],
+    "cidrs": [
+      "127.0.0.0/8",
+      "0.0.0.0/8",
+      "::1/128",
+      "::/128",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "169.254.0.0/16",
+      "100.64.0.0/10",
+      "fe80::/10",
+      "fc00::/7"
+    ]
+  },
+  "cases": [
+    { "url": "https://images.example.com/garden/marigold.jpg", "rejection": null },
+    { "url": "https://picsum.photos/200", "rejection": null },
+    { "url": "https://cdn.example.org:8443/a.png?size=2", "rejection": null },
+    { "url": "https://8.8.8.8/a.png", "rejection": null },
+    { "url": "https://[2606:4700:4700::1111]/a.png", "rejection": null },
+    { "url": "  https://images.example.com/padded.png  ", "rejection": null },
+    { "url": "http://images.example.com/a.png", "rejection": "not-https" },
+    { "url": "ftp://images.example.com/a.png", "rejection": "invalid-url" },
+    { "url": "data:image/png;base64,AAAA", "rejection": "invalid-url" },
+    { "url": "not a url", "rejection": "invalid-url" },
+    { "url": "https://user:secret@images.example.com/a.png", "rejection": "credentials" },
+    { "url": "https://user@images.example.com/a.png", "rejection": "credentials" },
+    { "url": "https://localhost/a.png", "rejection": "private-host" },
+    { "url": "https://app.localhost/a.png", "rejection": "private-host" },
+    { "url": "https://127.0.0.1/a.png", "rejection": "private-host" },
+    { "url": "https://0.0.0.0/a.png", "rejection": "private-host" },
+    { "url": "https://[::1]/a.png", "rejection": "private-host" },
+    { "url": "https://10.1.2.3/a.png", "rejection": "private-host" },
+    { "url": "https://172.20.0.5/a.png", "rejection": "private-host" },
+    { "url": "https://192.168.1.10/a.png", "rejection": "private-host" },
+    { "url": "https://169.254.169.254/latest/meta-data", "rejection": "private-host" },
+    { "url": "https://100.100.1.1/a.png", "rejection": "private-host" },
+    { "url": "https://[fd12:3456::1]/a.png", "rejection": "private-host" },
+    { "url": "https://[fe80::1]/a.png", "rejection": "private-host" },
+    { "url": "https://[::ffff:192.168.1.10]/a.png", "rejection": "private-host" },
+    { "url": "https://printer.local/a.png", "rejection": "private-host" },
+    { "url": "https://nas/a.png", "rejection": "private-host" }
+  ]
+}

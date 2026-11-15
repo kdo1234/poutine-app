@@ -1,0 +1,427 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineLanSync.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineLanSync",
+  "methods": {
+    "getLanState": {
+      "response": [
+        {
+          "available": true,
+          "started": true
+        }
+      ]
+    },
+    "startSyncTransport": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "restartDiscovery": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "stopSyncTransport": {
+      "response": [
+        {
+          "ok": true,
+          "stopped": true
+        }
+      ]
+    },
+    "setAutoSyncEnabled": {
+      "request": [
+        {
+          "enabled": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "enabled": true
+        }
+      ]
+    },
+    "syncWithPeer": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample",
+          "repoPath": "repoPath-sample",
+          "continueInBackground": true,
+          "joinVault": true
+        }
+      ],
+      "response": [
+        {
+          "status": "status-sample",
+          "conflicts": [
+            {
+              "id": "id-sample",
+              "path": "path-sample",
+              "objectType": "objectType-sample"
+            }
+          ],
+          "message": "message-sample"
+        }
+      ]
+    },
+    "scheduleBackgroundSync": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "notifyUnpair": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "noticeSent": true
+        }
+      ]
+    },
+    "setLocalDeviceName": {
+      "request": [
+        {
+          "name": "name-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "name": "name-sample"
+        }
+      ]
+    },
+    "advertisePairing": {
+      "request": [
+        {
+          "pairingSessionId": "pairingSessionId-sample",
+          "nonce": "nonce-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "invitation": {
+            "pairingSessionId": "pairingSessionId-sample",
+            "uri": "uri-sample",
+            "code": "code-sample",
+            "qrModules": [
+              "qrModules-sample"
+            ]
+          }
+        }
+      ]
+    },
+    "pair": {
+      "request": [
+        {
+          "deviceName": "deviceName-sample",
+          "pairingCode": "pairingCode-sample"
+        }
+      ],
+      "response": [
+        {
+          "accepted": true,
+          "deviceId": "deviceId-sample",
+          "pairingSessionId": "pairingSessionId-sample",
+          "message": "message-sample"
+        }
+      ]
+    },
+    "scanPairingCode": {
+      "response": [
+        {
+          "cancelled": true,
+          "payload": "payload-sample"
+        }
+      ]
+    },
+    "addRepo": {
+      "request": [
+        {
+          "repoPath": "repoPath-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "repoPath": "repoPath-sample",
+          "vaultId": "vaultId-sample"
+        }
+      ]
+    },
+    "forgetRepo": {
+      "request": [
+        {
+          "repoPath": "repoPath-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "removeRepo": {
+      "request": [
+        {
+          "repoPath": "repoPath-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "wakePeer": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample"
+        }
+      ],
+      "response": [
+        {
+          "woke": true,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "ollamaRequest": {
+      "request": [
+        {
+          "requestId": "requestId-sample",
+          "deviceId": "deviceId-sample",
+          "method": "method-sample",
+          "path": "path-sample",
+          "body": "body-sample"
+        }
+      ],
+      "response": [
+        {
+          "status": 1.5,
+          "pieces": 1.5
+        }
+      ]
+    },
+    "cancelOllamaRequest": {
+      "request": [
+        {
+          "requestId": "requestId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getHomeArrival": {
+      "response": [
+        {
+          "enabled": true,
+          "homeSet": true,
+          "authorization": "authorization-sample",
+          "locationRevoked": true
+        }
+      ]
+    },
+    "setHomeArrivalEnabled": {
+      "request": [
+        {
+          "enabled": true
+        }
+      ],
+      "response": [
+        {
+          "enabled": true,
+          "homeSet": true,
+          "authorization": "authorization-sample",
+          "locationRevoked": true
+        }
+      ]
+    },
+    "setHomeToCurrentLocation": {
+      "response": [
+        {
+          "enabled": true,
+          "homeSet": true,
+          "authorization": "authorization-sample",
+          "locationRevoked": true
+        }
+      ]
+    },
+    "remoteTokenStatus": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample"
+        }
+      ],
+      "response": [
+        {
+          "saved": true
+        }
+      ]
+    },
+    "setRemoteToken": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample",
+          "token": "token-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "deleteRemoteToken": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "setRemoteSyncConfig": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample",
+          "remoteUrl": "remoteUrl-sample",
+          "username": "username-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "remoteSyncNow": {
+      "request": [
+        {
+          "pushOnly": true
+        }
+      ],
+      "response": [
+        {
+          "status": "status-sample",
+          "message": "message-sample",
+          "pushedHead": "pushedHead-sample",
+          "readOnly": true
+        }
+      ]
+    },
+    "remoteSyncVerify": {
+      "request": [
+        {
+          "vaultKey": "vaultKey-sample",
+          "remoteUrl": "remoteUrl-sample",
+          "username": "username-sample",
+          "token": "token-sample"
+        }
+      ],
+      "response": [
+        {
+          "status": "empty",
+          "message": "message-sample"
+        }
+      ]
+    },
+    "eraseRemoteNoteHistory": {
+      "request": [
+        {
+          "objectPath": "objectPath-sample",
+          "previewOnly": true
+        }
+      ],
+      "response": [
+        {
+          "status": "status-sample",
+          "message": "message-sample",
+          "rewrittenCommits": 1.5
+        }
+      ]
+    }
+  },
+  "events": {
+    "lanSyncEvent": [
+      {
+        "key": {
+          "sample": "value"
+        }
+      }
+    ],
+    "syncTransportError": [
+      {
+        "message": "message-sample",
+        "errorClass": "transient",
+        "advertiseFailure": true,
+        "deviceId": "deviceId-sample",
+        "name": "name-sample",
+        "deviceName": "deviceName-sample",
+        "repoPath": "repoPath-sample",
+        "vaultId": "vaultId-sample"
+      }
+    ],
+    "syncProgress": [
+      {
+        "status": "status-sample",
+        "deviceId": "deviceId-sample",
+        "deviceName": "deviceName-sample",
+        "repoPath": "repoPath-sample",
+        "vaultId": "vaultId-sample"
+      }
+    ],
+    "syncCompleted": [
+      {
+        "status": "status-sample",
+        "conflicts": 1.5,
+        "message": "message-sample",
+        "errorClass": "transient",
+        "deviceId": "deviceId-sample",
+        "deviceName": "deviceName-sample",
+        "name": "name-sample",
+        "changedPaths": [
+          {
+            "path": "path-sample",
+            "status": "status-sample"
+          }
+        ],
+        "passive": true,
+        "headsOnly": true,
+        "repoPath": "repoPath-sample",
+        "vaultId": "vaultId-sample"
+      }
+    ],
+    "unpairNoticeRefused": [
+      {
+        "deviceId": "deviceId-sample",
+        "message": "message-sample"
+      }
+    ],
+    "ollamaReply": [
+      {
+        "requestId": "requestId-sample",
+        "status": 1.5,
+        "index": 1.5,
+        "data": "data-sample"
+      }
+    ]
+  }
+}

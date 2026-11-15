@@ -1,0 +1,6 @@
+{
+  "about": "The Learn narrator voice. narrator.wav is the reference clip Qwen3-TTS 1.7B Base clones for every unit (render.py); refText is exactly what the clip says and is passed as ref_text. The owner chose this clip as is (no speed-up, no urgency change), 2026-10-04.",
+  "refText": "Hi, I'm going to walk you through this idea one step at a time, and by the end it should feel simple.",
+  "designedWith": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16 (Qwen3-TTS VoiceDesign, Apache-2.0), temperature 0.9, lang_code english",
+  "description": "A warm, clear, moderately enthusiastic woman in her thirties, speaking like a friendly teacher explaining an idea she enjoys. Natural pacing, relaxed and engaged, never theatrical or salesy. Gentle Australian accent."
+}

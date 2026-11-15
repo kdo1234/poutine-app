@@ -1,0 +1,5 @@
+# Local task model for this Mac (M5 Max, 64 GB). The base tag is the 8-bit MLX build of
+# Qwen3.8 27B. 32k is the context that fits beside those weights; the model card's 256k does not.
+FROM qwen3.8:27b-mxfp8
+PARAMETER num_ctx 32768
+PARAMETER temperature 0.2

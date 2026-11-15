@@ -1,0 +1,6 @@
+.textarea-copy-overlay {
+  position: fixed;
+  z-index: 1200;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow) 22%, transparent);
+}

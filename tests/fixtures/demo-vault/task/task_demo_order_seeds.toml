@@ -1,0 +1,16 @@
+format = "poutine.task.v1"
+id = "task_demo_order_seeds"
+createdAt = 2026-09-05T09:00:00.000Z
+updatedAt = 2026-09-05T09:00:00.000Z
+pinned = false
+archived = false
+name = "Order tomato seeds"
+sequence = 0
+status = "open"
+assignees = ["person_demo_riley"]
+dueDate = 2026-10-15
+urgent = false
+projectId = "project_demo_garden"
+transcriptId = "transcript_demo_kickoff"
+sourceQuoteText = ""
+recurrence = ""

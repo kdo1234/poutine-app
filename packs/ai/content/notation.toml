@@ -1,0 +1,111 @@
+# Notation gate (docs/learn-module-design.md §10.5): every symbol beyond plain arithmetic has an owner
+# page, and a page may only use a symbol whose owner is the page itself or in its transitive `needs`.
+#
+# `check_concept.py` searches a page's visible text (In one sentence, Picture it, How it works, Worked
+# example, The name, and exercise prompts; code blocks and inline code removed):
+#   - `math`: a Python regex searched inside `$…$` / `$$…$$` spans;
+#   - `text`: a Python regex searched in the prose outside math (for Unicode symbols typed directly).
+# Either may be empty. `owner = "none"` means no page teaches the symbol, so no page may use it.
+# Patterns are TOML literal strings: a backslash is a regex backslash (so `\\sum` matches LaTeX `\sum`).
+#
+# Pages before `reading-formulas` in path order are stricter still: no `$` math at all.
+
+[[symbol]]
+symbol = "Σ (sum)"
+owner = "reading-formulas"
+math = '\\sum(?![A-Za-z])|Σ|∑'
+text = 'Σ|∑'
+
+[[symbol]]
+symbol = "Π (product)"
+owner = "reading-formulas"
+math = '\\prod(?![A-Za-z])|∏'
+text = '∏'
+
+[[symbol]]
+symbol = "subscripts (x_i, xᵢ)"
+owner = "reading-formulas"
+math = '_'
+text = '[ᵢⱼₖₜ₀₁₂₃₄₅₆₇₈₉]'
+
+[[symbol]]
+symbol = "Greek letters as names (α, β, θ, σ, …)"
+owner = "reading-formulas"
+math = '\\(alpha|beta|gamma|delta|epsilon|varepsilon|eta|theta|lambda|mu|pi|sigma|tau|phi)(?![A-Za-z])|[αβγδεηθλμπστφ]'
+text = '[αβγδεηθλμπστφ]'
+
+[[symbol]]
+symbol = "√ (square root)"
+owner = "reading-formulas"
+math = '\\sqrt(?![A-Za-z])|√'
+text = '√'
+
+[[symbol]]
+symbol = "ᵀ (transpose)"
+owner = "linear-layer"
+math = '\^\s*\{?\s*(\\top(?![A-Za-z])|T(?![A-Za-z]))|ᵀ'
+text = 'ᵀ'
+
+[[symbol]]
+symbol = "e^x / exp"
+owner = "softmax"
+math = '\be\s*\^|\\exp(?![A-Za-z])'
+text = '\be\^'
+
+[[symbol]]
+symbol = "log / ln"
+owner = "cross-entropy-loss"
+math = '\\(log|ln)(?![A-Za-z])|\blog\b'
+text = ''
+
+[[symbol]]
+symbol = "∂ / ∇ (partial derivative, gradient)"
+owner = "gradient"
+math = '\\partial(?![A-Za-z])|\\nabla(?![A-Za-z])|∂|∇'
+text = '∂|∇'
+
+[[symbol]]
+symbol = "argmax"
+owner = "categorical-sampling"
+math = '\\arg\s*\\?max|\\operatorname\*?\{arg\s*max\}|argmax'
+text = ''
+
+[[symbol]]
+symbol = "sin / cos"
+owner = "rope"
+math = '\\(sin|cos)(?![A-Za-z])'
+text = ''
+
+[[symbol]]
+symbol = "𝔼 (expected value)"
+owner = "policy-gradient"
+math = '\\mathbb\{E\}|𝔼'
+text = '𝔼'
+
+[[symbol]]
+symbol = "KL (Kullback–Leibler divergence)"
+owner = "rlhf"
+math = 'KL'
+text = ''
+
+[[symbol]]
+symbol = "⊙ (elementwise product)"
+owner = "mlp-block"
+math = '\\odot(?![A-Za-z])|⊙'
+text = '⊙'
+
+# Not taught anywhere in v8: vector norms (vector-norm was cut). Set notation stays out of the pages
+# (shapes are written `(V, C)`), but reading-formulas decodes the one form papers use for shapes,
+# x ∈ ℝ^C, so outside explainers read easily (PLAN.md §21).
+
+[[symbol]]
+symbol = "‖·‖ (vector norm)"
+owner = "none"
+math = '\\\||\\[lr]?Vert(?![A-Za-z])|‖'
+text = '‖'
+
+[[symbol]]
+symbol = "∈ / ℝ (set membership, real numbers)"
+owner = "reading-formulas"
+math = '\\in(?![A-Za-z])|\\mathbb\{R\}|∈|ℝ'
+text = '∈|ℝ'

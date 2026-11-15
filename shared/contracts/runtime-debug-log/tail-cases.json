@@ -1,0 +1,11 @@
+{
+  "$comment": "Test vectors for the bounded tail read in policy.json (PV7): a file of `text` read with `maxBytes` gives `content` and `truncated`. Run by src/domain/vaultLogRetention.test.ts, electron/vaultPathTrust.test.ts and MobileRuntimeInternalPathsTests. Apart from policy.json so the iOS index bundle does not carry them.",
+  "tailCases": [
+    { "name": "a file within the bound reads whole", "text": "{\"n\":1}\n{\"n\":2}\n", "maxBytes": 16, "content": "{\"n\":1}\n{\"n\":2}\n", "truncated": false },
+    { "name": "a cut inside a line starts at the next whole line", "text": "aaaa\nbbbb\ncccc\n", "maxBytes": 12, "content": "bbbb\ncccc\n", "truncated": true },
+    { "name": "a cut exactly at a line start keeps that line", "text": "aaaa\nbbbb\ncccc\n", "maxBytes": 10, "content": "bbbb\ncccc\n", "truncated": true },
+    { "name": "one line longer than the bound reads as empty", "text": "aaaaaaaaaa\n", "maxBytes": 4, "content": "", "truncated": true },
+    { "name": "the bound counts UTF-8 bytes", "text": "é\nnaïve\n", "maxBytes": 7, "content": "naïve\n", "truncated": true },
+    { "name": "an empty file reads as empty", "text": "", "maxBytes": 4, "content": "", "truncated": false }
+  ]
+}

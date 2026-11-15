@@ -1,0 +1,13 @@
+format = "poutine.project.v1"
+id = "project_golden01"
+createdAt = 2026-01-01T00:00:00.000Z
+updatedAt = 2026-01-01T00:00:00.000Z
+pinned = false
+archived = false
+name = "name alpha"
+description = "description alpha"
+favorite = true
+ownerId = "person_golden02"
+members = ["person_golden02", "person_golden03"]
+parentProjectId = "project_golden02"
+system = true

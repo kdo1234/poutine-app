@@ -1,0 +1,8 @@
+{
+  "note": "Safety nets for folders that no longer exist: scripts/dev/new-public-repo.sh leaves out only these paths, so the public tree holds every other file, run tooling included. Every path is from the repo root; a directory drops everything under it. pending is empty.",
+  "excludes": [
+    "tasks",
+    "docs/audits"
+  ],
+  "pending": []
+}

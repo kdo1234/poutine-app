@@ -1,0 +1,6 @@
+{
+  "reason": "Third-party JSON that names a model's id with this word: the Codex CLI's model catalog (`codex debug models`) keys each model by it. Poutine reads the field and calls it an id everywhere else. Shared by `npm run paths:check` (scripts/audit-canonical-object-paths.mjs) and src/tests/object-id-canonicalization-guards.test.ts.",
+  "files": [
+    "src/domain/codingAgentModels.ts"
+  ]
+}

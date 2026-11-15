@@ -1,0 +1,151 @@
+#!/bin/bash
+# commit-msg: the commit gate (the full checks run once per plan step). Runs never edit this file.
+# Do not bypass with --no-verify.
+# Tracked source: scripts/git-hooks/commit-msg. The installed copy is <main repo>/.git/hooks/commit-msg
+# (shared by every worktree); the maintainer installs it with scripts/dev/install-commit-hook.sh.
+#
+# Mode (fail closed: anything unexpected means FULL):
+#   QUICK = `npm run gate:quick -- <staged files>` only when ALL hold: branch fix/review-findings,
+#           item/* or side/* (batch/* and every other branch stay FULL),
+#           a normal commit (no merge/cherry-pick/revert/rebase in progress), the message's trailer
+#           block has `Plan-Item: <id>` (id: letters, digits, '.', '-') and NO `Plan-Item-Done:`, at least one staged file, and the
+#           STAGED package.json defines "gate:quick".
+#   FULL  = `npm run gate`, exactly as the old pre-commit ran it, in every other case
+#           (a step's finishing commit with `Plan-Item-Done: <id>`, manual commits, other branches).
+# Hygiene, by commit kind, before the gate: a Done commit or a manual commit (no
+#   Plan-Item trailer) is BLOCKED if the working tree has untracked non-ignored files; a Done commit
+#   also if tracked files have changes that are not in the commit. A step's intermediate commit
+#   (Plan-Item without Done) only warns, whichever gate mode it gets.
+# Where: the STAGED snapshot (the tree being committed) is checked out into a persistent detached
+# worktree <gate-wt>/<repo>-<key>, where <gate-wt> is $POUTINE_RUN_DIR/gate-wt when that is set and
+# <git-common-dir>/gate-wt otherwise (reset to the snapshot with checkout -f + clean -x each time;
+# only changed files are rewritten, so tsc/eslint caches
+# stay warm; node_modules there is an APFS clone of the repo's, refreshed when it changes), and
+# the gate runs there. Unstaged edits and untracked files never affect the result. If the export
+# fails, the FULL gate runs in the working tree (the old behaviour). Every decision is logged to
+# <git-common-dir>/gate-mode.log.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+MSG="${1:-}"
+TOP=$(git rev-parse --show-toplevel) || exit 1
+cd "$TOP" || exit 1
+COMMON=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+LOGF="$COMMON/gate-mode.log"
+BR=$(git symbolic-ref -q --short HEAD 2>/dev/null) || BR=DETACHED
+T0=$(date +%s)
+log(){ printf '%s commit-msg[%s] top=%s br=%s %s\n' "$(date '+%F %T %Z')" "$$" "$TOP" "$BR" "$*" >> "$LOGF" 2>/dev/null; echo "commit-msg: $*" >&2; }
+# node, npm and npx are the pinned node's (NODE-PIN, scripts/dev/node-pin.sh), never Homebrew's: its bin dir goes
+# first on PATH. When it is missing the commit stops here and node-pin.sh names the install command.
+PINNED_NODE=$("$TOP/scripts/dev/node-pin.sh" --path) || { log "mode=none rc=1 BLOCKED no-pinned-node"; echo "commit-msg: commit blocked: install the pinned node, do not use --no-verify." >&2; exit 1; }
+export PATH="${PINNED_NODE%/node}:$PATH"
+
+# --- 1. read everything that needs git's commit environment (GIT_INDEX_FILE = the index being committed)
+STAGED=()
+if HAVEHEAD=$(git rev-parse -q --verify HEAD^{commit}); then
+  while IFS= read -r f; do [ -n "$f" ] && STAGED+=("$f"); done < <(git diff --cached --name-only --diff-filter=ACMR --no-renames HEAD 2>/dev/null)
+fi
+TREE=$(git write-tree 2>/dev/null) || TREE=""
+# working-tree hygiene: untracked non-ignored files, and tracked files whose
+# working copy differs from what is being committed
+UNTRACKED=$(git --no-optional-locks status --porcelain --untracked-files=all 2>/dev/null | sed -n 's/^?? //p')
+UNSTAGED=$(git --no-optional-locks diff --name-only 2>/dev/null)
+
+pick_mode(){ # prints "<quick|full> <reason>"
+  [ -n "$MSG" ] && [ -r "$MSG" ] || { echo "full no-message-file"; return; }
+  case "$BR" in fix/review-findings|item/*|side/*) ;; *) echo "full branch"; return;; esac
+  [ -n "$HAVEHEAD" ] || { echo "full no-head"; return; }
+  local f; for f in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+    [ -e "$(git rev-parse --git-path "$f")" ] && { echo "full in-progress-$f"; return; }; done
+  local tr; tr=$(git interpret-trailers --parse < "$MSG" 2>/dev/null) || { echo "full trailer-parse-error"; return; }
+  printf '%s\n' "$tr" | grep -qi '^Plan-Item-Done[[:space:]]*:' && { echo "full done-trailer"; return; }
+  printf '%s\n' "$tr" | grep -qE '^Plan-Item: *[A-Za-z0-9][A-Za-z0-9.-]* *$' || { echo "full no-plan-item-trailer"; return; }
+  printf '%s\n' "$tr" | grep -i '^Plan-Item[^:]*:' | grep -vqE '^Plan-Item: *[A-Za-z0-9][A-Za-z0-9.-]* *$' && { echo "full odd-plan-trailer"; return; }
+  [ ${#STAGED[@]} -gt 0 ] || { echo "full no-staged-files"; return; }
+  git show :package.json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s).scripts["gate:quick"]?0:1)}catch{process.exit(1)}})' \
+    || { echo "full no-gate-quick-script"; return; }
+  echo "quick plan-item-without-done"
+}
+MODE_LINE=$(pick_mode 2>/dev/null) || MODE_LINE="full pick-error"
+case "$MODE_LINE" in quick\ *|full\ *) ;; *) MODE_LINE="full pick-error";; esac
+MODE=${MODE_LINE%% *}; WHY=${MODE_LINE#* }
+# commit kind for the hygiene rule (independent of the gate mode): done | item | manual
+KIND=manual
+if [ -r "$MSG" ] && TRS=$(git interpret-trailers --parse < "$MSG" 2>/dev/null); then
+  if printf '%s\n' "$TRS" | grep -qi '^Plan-Item-Done[[:space:]]*:'; then KIND=done
+  elif printf '%s\n' "$TRS" | grep -qi '^Plan-Item[[:space:]]*:'; then KIND=item; fi
+fi
+SUBJ=$(head -1 "$MSG" 2>/dev/null | cut -c1-100)
+
+# FULL gate: no stray untracked files; a Done commit also leaves no unstaged changes. QUICK: warn only.
+hyg(){ # $1 = fail|warn
+  local bad=0
+  if [ -n "$UNTRACKED" ]; then
+    echo "commit-msg: $( [ "$1" = fail ] && echo ERROR || echo warning ): untracked files in the working tree (commit them, delete your own scratch files, or add a deliberate .gitignore entry; never delete files you did not create):" >&2
+    printf '%s\n' "$UNTRACKED" | sed 's/^/  ?? /' | head -50 >&2; bad=1; fi
+  if [ -n "$UNSTAGED" ] && { [ "$1" = warn ] || [ "$KIND" = done ]; }; then
+    echo "commit-msg: $( [ "$1" = fail ] && echo ERROR || echo warning ): tracked files with changes that are not in this commit (an item must end with everything committed):" >&2
+    printf '%s\n' "$UNSTAGED" | sed 's/^/  M  /' | head -50 >&2; bad=1; fi
+  return $bad
+}
+
+# --- 2. from here on, tests must see their own git identity/index, not this commit's
+unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE \
+  GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE \
+  GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+
+fail(){ ERRMSG="$1"; return 1; }
+export_snapshot(){ # sets WT and holds LOCK until exit; on failure sets ERRMSG and returns 1
+  [ -n "$TREE" ] || { fail "no tree (write-tree failed)"; return 1; }
+  [ -d "$TOP/node_modules" ] || { fail "no node_modules in $TOP"; return 1; }
+  local key; key=$(printf '%s' "$TOP" | md5 -q 2>/dev/null | cut -c1-8)
+  [ -n "$key" ] || { fail "no key"; return 1; }
+  local gatewt="${POUTINE_RUN_DIR:-$COMMON}/gate-wt"
+  WT="$gatewt/$(basename "$TOP")-$key"
+  mkdir -p "$gatewt" || { fail "mkdir gate-wt"; return 1; }
+  LOCK="$WT.lock"; local n=0 hp
+  until mkdir "$LOCK" 2>/dev/null; do
+    hp=$(cat "$LOCK/pid" 2>/dev/null)
+    if [ -n "$hp" ] && ! kill -0 "$hp" 2>/dev/null; then rm -rf "$LOCK"; continue; fi
+    n=$((n+1)); [ $n -gt 3600 ] && { LOCK=""; fail "lock timeout"; return 1; }; sleep 1
+  done
+  echo $$ > "$LOCK/pid"; trap 'rm -rf "$LOCK"' EXIT
+  local C; C=$(GIT_AUTHOR_NAME=gate GIT_AUTHOR_EMAIL=gate@localhost GIT_COMMITTER_NAME=gate GIT_COMMITTER_EMAIL=gate@localhost \
+    git commit-tree "$TREE" ${HAVEHEAD:+-p "$HAVEHEAD"} -m "staged snapshot for the commit gate (not a branch commit)" 2>/dev/null) || { fail "commit-tree"; return 1; }
+  if [ -e "$WT/.git" ] && [ "$(git -C "$WT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" = "$COMMON" ]; then
+    git -C "$WT" -c advice.detachedHead=false checkout -q -f --detach "$C" >/dev/null 2>&1 || { fail "checkout"; return 1; }
+  else
+    rm -rf "$WT" && git worktree add -q -f --detach "$WT" "$C" >/dev/null 2>&1 || { fail "worktree add"; return 1; }
+  fi
+  git -C "$WT" clean -ffdqx -e /node_modules >/dev/null 2>&1 || { fail "clean"; return 1; }
+  [ -z "$(git -C "$WT" status --porcelain --untracked-files=normal 2>/dev/null)" ] || { fail "snapshot not clean"; return 1; }
+  [ "$(git -C "$WT" rev-parse 'HEAD^{tree}' 2>/dev/null)" = "$TREE" ] || { fail "tree mismatch"; return 1; }
+  local stamp; stamp=$(md5 -q "$TOP/node_modules/.package-lock.json" 2>/dev/null || echo none)
+  if [ ! -d "$WT/node_modules" ] || [ -L "$WT/node_modules" ] || [ "$(cat "$WT/node_modules/.gate-stamp" 2>/dev/null)" != "$stamp" ]; then
+    rm -rf "$WT/node_modules" && cp -c -R "$TOP/node_modules" "$WT/node_modules" && echo "$stamp" > "$WT/node_modules/.gate-stamp" \
+      || { fail "node_modules clone"; return 1; }
+  fi
+  return 0
+}
+
+WT=""; LOCK=""; ERRMSG=""
+if export_snapshot; then RUNDIR="$WT"; WHERE="snapshot $WT"
+else RUNDIR="$TOP"; WHERE="WORKING TREE (snapshot export failed: $ERRMSG)"
+  if [ "$MODE" = quick ]; then MODE=full; WHY="$WHY; export-failed"; fi
+fi
+if [ "$KIND" != item ]; then
+  if ! hyg fail; then
+    log "mode=full rc=1 BLOCKED working-tree-hygiene kind=$KIND untracked=$(printf '%s' "$UNTRACKED" | grep -c .) unstaged=$(printf '%s' "$UNSTAGED" | grep -c .) reason=[$WHY] subject=[$SUBJ]"
+    echo "commit-msg: commit blocked before the gate ran. Fix the working tree, do not use --no-verify." >&2; exit 1
+  fi
+else hyg warn || true; fi
+cd "$RUNDIR" || exit 1
+log "mode=$MODE kind=$KIND reason=[$WHY] files=${#STAGED[@]} where=$WHERE subject=[$SUBJ]"
+if [ "$MODE" = quick ]; then
+  echo "commit-msg: running the QUICK gate (npm run gate:quick) on the staged snapshot; the step's Plan-Item-Done commit runs the full gate" >&2
+  npm run gate:quick -- "${STAGED[@]}"; RC=$?
+else
+  echo "commit-msg: running the FULL gate (npm run gate) on the ${WHERE%% *}..." >&2
+  npm run gate; RC=$?
+fi
+log "mode=$MODE rc=$RC elapsed=$(( $(date +%s) - T0 ))s subject=[$SUBJ]"
+[ $RC -eq 0 ] || { echo "commit-msg: the $MODE gate FAILED; commit blocked. Fix the failures, do not use --no-verify." >&2; exit 1; }
+exit 0

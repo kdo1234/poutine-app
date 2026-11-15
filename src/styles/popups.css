@@ -1,0 +1,170 @@
+/* The backdrop keeps popups inside the safe area (status bar, home indicator); the frame's
+   max-height is what is left, so a tall popup (the command palette) no longer grows under
+   the status bar and the home indicator. The .app-shell --mobile-safe-area-* tokens carry
+   env(safe-area-inset-*) on iPhone/iPad and are 0 on the Mac. */
+.popup-backdrop {
+  --popup-inset-top: max(var(--space-3), var(--mobile-safe-area-top, env(safe-area-inset-top)));
+  --popup-inset-bottom: max(var(--space-3), var(--mobile-safe-area-bottom, env(safe-area-inset-bottom)));
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding:
+    var(--popup-inset-top)
+    max(var(--space-3), env(safe-area-inset-right))
+    var(--popup-inset-bottom)
+    max(var(--space-3), env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.popup-frame {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, var(--popup-width-md));
+  max-height: calc(100dvh - var(--popup-inset-top, var(--space-3)) - var(--popup-inset-bottom, var(--space-3)));
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--popup-radius);
+  background: var(--panel);
+  color: var(--type-color-primary);
+  box-shadow: var(--popup-shadow);
+}
+
+.popup-frame-sm {
+  width: min(100%, var(--popup-width-sm));
+}
+
+.popup-frame-md {
+  width: min(100%, var(--popup-width-md));
+}
+
+.popup-frame-lg {
+  width: min(100%, var(--popup-width-lg));
+}
+
+.popup-frame-headerless {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.popup-header,
+.popup-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.popup-header {
+  justify-content: space-between;
+}
+
+.popup-title {
+  margin: 0;
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.popup-body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* PanelScopedPopup: the backdrop covers its one panel (the panel is the containing block), not the app. */
+.popup-backdrop.popup-backdrop-panel {
+  position: absolute;
+  border-radius: inherit;
+}
+
+/* A write approval: what it acts on, the changes, then a muted note on queue and time left. */
+.chat-tool-approval {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.chat-tool-approval p,
+.chat-tool-approval-heading {
+  margin: 0;
+}
+
+.chat-tool-approval-target {
+  font-size: var(--type-body-size);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.chat-tool-approval-target strong {
+  font-size: var(--type-body-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.chat-tool-approval-context,
+.chat-tool-approval-note {
+  color: var(--text-muted);
+  font-size: var(--type-caption-size);
+}
+
+.chat-tool-approval-changes {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.chat-tool-approval-heading {
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+/* What a person approves is never cut off: a long line wraps instead of widening the dialog's grid. */
+.chat-tool-approval-diff {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--field-radius);
+  background: var(--panel-2);
+  font-size: var(--type-code-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.popup-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.popup-actions-split {
+  justify-content: space-between;
+}
+
+/* BottomSheet (docs/ui-component-strategy.md "Overlays"): same backdrop/frame
+   chrome as CenteredPopup, anchored to the bottom edge instead of centered,
+   and animated with the existing `.motion-sheet` slide-up keyframes. */
+.bottom-sheet-backdrop {
+  align-items: flex-end;
+  padding-inline-start: max(var(--space-3), env(safe-area-inset-left));
+  padding-inline-end: max(var(--space-3), env(safe-area-inset-right));
+  /* Keyboard-aware: a sheet opened while typing sits on the keyboard, not under it. */
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom), var(--mobile-scroll-end-inset, 0px));
+  padding-top: var(--space-3);
+}
+
+.bottom-sheet-frame {
+  width: min(100%, var(--popup-width-md));
+  max-height: min(80dvh, calc(100dvh - 2 * var(--space-3) - var(--mobile-scroll-end-inset, 0px)));
+  border-radius: var(--popup-radius) var(--popup-radius) 0 0;
+}
+
+.bottom-sheet-frame-sm {
+  width: min(100%, var(--popup-width-sm));
+}
+
+.bottom-sheet-frame-lg {
+  width: min(100%, var(--popup-width-lg));
+}

@@ -1,0 +1,48 @@
+{
+  "plugin": "PoutineSpeech",
+  "$comment": "One instance per bridge (iPad window) over the process's one microphone and audio session (AudioSessionOwner): a start while another window or a quick capture records rejects with code MICROPHONE_BUSY; Learn listening playback yields (it pauses). Session events (transcriptionResult, audioLevel, transcriptionError, recordingState) go to the window that started the session; microphoneState goes to every window, state this-window | other-window | free, kind recording | streaming | quickCapture.",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineSpeechPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "cancelled": "The operation was cancelled before it finished.",
+    "unavailable": "What the call needs is not available on this device right now.",
+    "not-found": "The item the call names does not exist.",
+    "MICROPHONE_BUSY": "Another feature holds the microphone (MicrophoneBusyError).",
+    "permission-microphone": "Microphone access is denied.",
+    "permission-speech": "Speech Recognition access is denied.",
+    "asset-missing": "The on-device speech model is not downloaded yet."
+  },
+  "types": {
+    "Options": { "language?": "string", "requireOnDevice?": "boolean" },
+    "Transcript": { "text": "string", "accepted?": "boolean", "confidence?": "number", "reason?": "string" },
+    "StopOptions": { "language?": "string", "requireOnDevice?": "boolean", "retryId?": "string", "retryOwnerId?": "string" },
+    "FailedRecording": { "retryId": "string", "createdAt": "string" },
+    "StreamingOptions": { "language?": "string", "requireOnDevice?": "boolean", "recordingId?": "string", "ownerId?": "string", "retryId?": "string", "retryOwnerId?": "string" },
+    "JournalSegment": { "recordingId": "string", "ownerId": "string", "index": "number", "text": "string", "recordedAt": "number" }
+  },
+  "methods": {
+    "requestPermission": { "response": { "granted": "boolean", "speechStatus": "string", "missing?": "string" } },
+    "getPermissionState": { "response": { "speech": "string", "microphone": "string", "canRecord": "boolean", "speechRequired?": "boolean" } },
+    "startRecording": { "request": "Options", "requestOptional": true, "response": { "ok": "true" } },
+    "stopRecordingAndTranscribe": { "request": "StopOptions", "requestOptional": true, "response": "Transcript" },
+    "startStreaming": { "request": "StreamingOptions", "requestOptional": true, "response": { "ok": "true", "engine?": "string" } },
+    "stopStreaming": { "response": { "ok": "true" } },
+    "retryRecordedTranscription": { "request": { "retryId": "string" }, "response": "Transcript" },
+    "discardRecordedTranscription": { "request": { "retryId": "string" }, "response": { "ok": "true" } },
+    "failedRecordedTranscriptions": { "request": { "retryOwnerId": "string" }, "response": { "items": "FailedRecording[]" } },
+    "getEngineAvailability": { "request": { "language?": "string" }, "requestOptional": true, "response": { "engine": "string", "state": "string", "languages": "string[]", "managedBySystem": "boolean", "reasonCode?": "string" } },
+    "prepareEngine": { "request": { "language?": "string", "consentToSystemDownload?": "boolean" }, "requestOptional": true, "response": { "ok": "true" } },
+    "pendingTranscriptJournal": { "response": { "segments": "JournalSegment[]" } },
+    "acknowledgeTranscriptJournal": { "request": { "recordingId": "string", "throughIndex": "number" }, "response": { "ok": "true" } }
+  },
+  "events": {
+    "transcriptionResult": { "text": "string", "isFinal": "boolean", "confidence": "number", "recordingId?": "string", "segmentIndex?": "number" },
+    "transcriptionError": { "message": "string", "fatal?": "boolean" },
+    "audioLevel": { "level": "number", "averagePower?": "number", "peakPower?": "number" },
+    "permissionGranted": {},
+    "recordingState": { "state": "string", "message?": "string" },
+    "engineProgress": { "phase": "string", "fraction": "number" },
+    "microphoneState": { "state": "string", "kind?": "string" }
+  }
+}

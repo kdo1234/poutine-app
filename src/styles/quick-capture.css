@@ -1,0 +1,177 @@
+/* Q1 quick capture: the always-available capture button and its sheet
+   (docs/ui-component-strategy.md "QuickCaptureLauncher" / "QuickCaptureSheet"). */
+
+.quick-capture-launcher {
+  position: fixed;
+  inset-inline-end: calc(var(--mobile-safe-area-right, 0px) + var(--space-4));
+  bottom: calc(var(--mobile-safe-area-bottom, 0px) + var(--button-nav-size) + 24px);
+  z-index: 40;
+}
+
+/* One floating layer at a time on iPhone: the capture button steps aside while a menu,
+   popover, sheet or dialog is open (it sat over their bottom rows), and on a screen with
+   its own bottom input bar (the chat composer, which it covered). On iPad it steps aside
+   for menus and sheets; a chat composer is in one column, so it stays. It also steps aside
+   while the error tray is up, which sits in the same corner (it covered a notice's Dismiss). */
+body:has(:is([role="menu"], [role="dialog"], .bottom-sheet-frame, .vault-error-tray)) .app-shell:is([data-device-class="iphone"], [data-device-class="ipad"]) .quick-capture-launcher,
+.app-shell[data-device-class="iphone"]:has(.workspace-tab-panel .composer) .quick-capture-launcher {
+  display: none;
+}
+
+/* While the button is shown, scroll ends clear it (not just the home indicator): the last
+   row of a long panel otherwise ends under it (iPhone; and the iPad's rightmost column,
+   e.g. the end of Guides or Sync). It sits --button-nav-size + 24 pt above the bottom safe
+   area and is --button-toolbar-size + 12 pt tall; 12 pt of air above it. */
+.app-shell[data-device-class="ipad"]:has(.quick-capture-launcher),
+.app-shell[data-device-class="iphone"]:has(.quick-capture-launcher):not(:has(.workspace-tab-panel .composer)) {
+  --quick-capture-clearance: calc(var(--button-nav-size) + 24px + var(--button-toolbar-size) + 12px + 12px);
+  --mobile-scroll-end-padding: calc(var(--mobile-scroll-end-inset) + var(--quick-capture-clearance));
+}
+
+.quick-capture-launcher .quick-capture-fab {
+  width: calc(var(--button-toolbar-size) + 12px);
+  height: calc(var(--button-toolbar-size) + 12px);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--type-color-on-accent);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 22%);
+}
+
+/* The capture field is focused on open: BottomSheet already rests the sheet on the
+   on-screen keyboard (--mobile-scroll-end-inset) and caps its height, so no keyboard
+   offset here (adding one lifted the sheet a second keyboard height off the screen).
+   Record/Save stay visible; only the body scrolls. */
+.quick-capture-sheet.bottom-sheet-frame {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.quick-capture-sheet-body {
+  display: grid;
+  /* One column that can shrink: a textarea's min-content width (its placeholder, at a
+     large text size) otherwise grew past the sheet and the body scrolled sideways. */
+  grid-template-columns: minmax(0, 1fr);
+  /* Rows keep their content height and the body scrolls: auto rows shrank to the fields'
+     44 pt min-height once the content outgrew the sheet (large text), so the capture field's
+     text spilled under the footer. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.quick-capture-sheet .textarea-control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.quick-capture-sheet .textarea-control textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  /* No dictation button sits in this field; the shared end padding is for that button
+     and made the control wider than the sheet. */
+  padding-inline-end: 0;
+}
+
+.quick-capture-sheet .bottom-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-capture-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-capture-sheet .quick-capture-vault {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-capture-sheet .quick-capture-vault select {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-capture-action-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-capture-sheet .quick-capture-save-as {
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 40%;
+  min-width: 0;
+}
+
+.quick-capture-sheet .quick-capture-save-as select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-capture-notice {
+  margin: 0;
+  color: var(--type-color-muted);
+  font-size: var(--type-meta-size);
+}
+
+.quick-capture-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-capture-row {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.quick-capture-row-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-row-title-size);
+}
+
+.quick-capture-row-status {
+  color: var(--type-color-muted);
+  font-size: var(--type-meta-size);
+}
+
+.quick-capture-row[data-state="failed"] .quick-capture-row-status {
+  color: var(--type-color-danger);
+}
+
+.quick-capture-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

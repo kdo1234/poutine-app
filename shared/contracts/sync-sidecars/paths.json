@@ -1,0 +1,7 @@
+{
+  "$comment": "Device-local sync sidecar files under a vault's .poutine/sync/ that more than one platform or package names. pendingCheckout: the record of a branch move whose working-tree checkout may not have finished. The LAN helper writes it (swift/PoutineGitCore PendingCheckout) and Electron's snapshot commit waits while it exists (electron/pendingMergeHold.ts). pendingMergeFiles: the files a merge waiting on conflict resolution left uncommitted (PoutineGitCore PendingMergeFiles, PoutineSyncCore ConflictResolutionService). conflictInbox: the list of unresolved conflicts (PoutineSyncCore ConflictInbox, ConflictResolutionService, src/services/localSaveConflictInbox.ts). vaultIdAdoptions: the vault ids this device took from peers through LAN sync, not yet carried at a vault open (PoutineSyncCore VaultIdentity.recordAdoption writes it before the stamp; src/services/vaultIdAdoptionRecord.ts carries and removes it). TS imports this file. Swift names each path once, in PoutineSyncCore SyncSidecarPaths, and SyncSidecarPathsTests checks it against this file.",
+  "pendingCheckout": ".poutine/sync/checkout-pending.json",
+  "pendingMergeFiles": ".poutine/sync/pending-merge-files.json",
+  "conflictInbox": ".poutine/sync/conflict-inbox.json",
+  "vaultIdAdoptions": ".poutine/sync/vault-id-adoptions.json"
+}

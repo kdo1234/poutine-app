@@ -1,0 +1,51 @@
+[
+  {
+    "name": "not done excludes a skipped occurrence",
+    "task": { "status": "skipped", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Skipped" },
+    "filters": { "status": "notDone", "priority": "all", "due": "all" },
+    "today": "2026-05-25",
+    "expected": false
+  },
+  {
+    "name": "the skipped filter matches a skipped occurrence",
+    "task": { "status": "skipped", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Skipped" },
+    "filters": { "status": "skipped", "priority": "all", "due": "all" },
+    "today": "2026-05-25",
+    "expected": true
+  },
+  {
+    "name": "the skipped filter leaves a done task out",
+    "task": { "status": "done", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Done" },
+    "filters": { "status": "skipped", "priority": "all", "due": "all" },
+    "today": "2026-05-25",
+    "expected": false
+  },
+  {
+    "name": "not done excludes done",
+    "task": { "status": "done", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Done" },
+    "filters": { "status": "notDone", "priority": "all", "due": "all" },
+    "today": "2026-05-25",
+    "expected": false
+  },
+  {
+    "name": "not done includes only new or open",
+    "task": { "status": "blocked", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Blocked" },
+    "filters": { "status": "notDone", "priority": "all", "due": "all" },
+    "today": "2026-05-25",
+    "expected": false
+  },
+  {
+    "name": "overdue open task matches",
+    "task": { "status": "open", "urgent": false, "assignees": [], "dueDate": "2026-05-24", "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Overdue" },
+    "filters": { "status": "notDone", "priority": "all", "due": "overdue" },
+    "today": "2026-05-25",
+    "expected": true
+  },
+  {
+    "name": "urgent filter excludes normal task",
+    "task": { "status": "open", "urgent": false, "assignees": [], "updatedAt": "2026-05-25T10:00:00.000Z", "name": "Normal" },
+    "filters": { "status": "notDone", "priority": "urgent", "due": "all" },
+    "today": "2026-05-25",
+    "expected": false
+  }
+]

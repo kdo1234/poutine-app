@@ -1,0 +1,165 @@
+:root {
+  --app-font-scale: 1;
+  --type-body-size: calc(13px * var(--app-font-scale));
+  --type-prose-size: calc(14px * var(--app-font-scale));
+  --type-display-size: calc(22px * var(--app-font-scale));
+  --type-hero-size: calc(48px * var(--app-font-scale));
+  --type-section-title-weight: 600;
+  --type-body-weight: 400;
+  --type-color-primary: #1f1a14;
+  --type-color-secondary: #6f665a;
+  --type-color-control: #6f5f49;
+  --type-color-on-accent: #ffffff;
+  --bg: #fbf8f1;
+  --panel: #fffefa;
+  --panel-2: #f3efe6;
+  --row-bg: #f3efe6;
+  --hover: #eee7da;
+  --button-bg: #fffefa;
+  --button-text: #6f5f49;
+  --button-ink: var(--button-text);
+  --button-text-hover: #5f503d;
+  --button-icon: #6f5f49;
+  --button-hover: #eee7da;
+  --button-active: #e6dccd;
+  --button-border: var(--border);
+  --button-hover-bg: var(--button-hover);
+  --button-hover-border: var(--border-strong);
+  --button-hover-text: var(--button-text-hover);
+  --button-hover-icon: var(--button-text-hover);
+  --button-active-bg: var(--button-active);
+  --button-active-border: var(--button-hover-border);
+  --button-active-text: var(--button-hover-text);
+  --button-active-icon: var(--button-hover-icon);
+  --button-selected-bg: var(--accent-bg);
+  --button-selected-border: var(--accent);
+  --button-selected-text: var(--accent-text);
+  --button-selected-icon: var(--accent-text);
+  --button-disabled-bg: #ebe4d8;
+  --button-disabled-border: #dccfbd;
+  --button-disabled-text: #8a8176;
+  --button-disabled-icon: #8a8176;
+  --button-disabled-opacity: .55;
+  --button-danger-bg: var(--button-bg);
+  --button-danger-border: #f5a3a3;
+  --button-danger-text: #b91c1c;
+  --button-danger-icon: #b91c1c;
+  --button-danger-hover-bg: #fee2e2;
+  --button-danger-hover-border: #b91c1c;
+  --button-danger-hover-text: #b91c1c;
+  --button-danger-hover-icon: #b91c1c;
+  --button-radius: 7px;
+  --button-pill-radius: 999px;
+  --button-border-width: 1px;
+  --button-gap: 6px;
+  --button-text-padding-inline: var(--density-field-gap, 8px);
+  --button-press-transform: translateY(1px) scale(.995);
+  --border: #d6c8b6;
+  --border-strong: #c3b39d;
+  --field-placeholder: #736a5f; /* 4.6:1 on --panel-2, 5:1 on --bg (WCAG AA); #8a8176 was 3.6:1 */
+  --accent: #2f80ed;
+  --accent-bg: #eaf3ff;
+  --accent-text: #1d4ed8;
+  color: var(--type-color-primary);
+  background: #fbf8f1;
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* SM4: the tokens follow the app theme on <html> (useTheme), never the OS media query alone. */
+:root[data-theme="dark"] {
+  --type-color-primary: #f5eadb;
+  --type-color-secondary: #c5b6a3;
+  --type-color-control: #c9b79f;
+  --type-color-on-accent: #07111f;
+  --bg: #17130f;
+  --panel: #211b15;
+  --panel-2: #2b241c;
+  --row-bg: #2b241c;
+  --hover: #342b22;
+  --button-bg: #211b15;
+  --button-text: #c9b79f;
+  --button-ink: var(--button-text);
+  --button-text-hover: #f0dfc8;
+  --button-icon: #c9b79f;
+  --button-hover: #342b22;
+  --button-active: #403528;
+  --button-border: var(--border);
+  --button-hover-bg: var(--button-hover);
+  --button-hover-border: var(--border-strong);
+  --button-hover-text: var(--button-text-hover);
+  --button-hover-icon: var(--button-text-hover);
+  --button-active-bg: var(--button-active);
+  --button-active-border: var(--button-hover-border);
+  --button-active-text: var(--button-hover-text);
+  --button-active-icon: var(--button-hover-icon);
+  --button-selected-bg: var(--accent-bg);
+  --button-selected-border: var(--accent);
+  --button-selected-text: var(--accent-text);
+  --button-selected-icon: var(--accent-text);
+  --button-disabled-bg: #2c251d;
+  --button-disabled-border: #3c3228;
+  --button-disabled-text: #8f806d;
+  --button-disabled-icon: #8f806d;
+  --button-danger-bg: var(--button-bg);
+  --button-danger-border: #7f1d1d;
+  --button-danger-text: #fca5a5;
+  --button-danger-icon: #fca5a5;
+  --button-danger-hover-bg: #451a1a;
+  --button-danger-hover-border: #f87171;
+  --button-danger-hover-text: #fecaca;
+  --button-danger-hover-icon: #fecaca;
+  --border: #5b4b39;
+  --border-strong: #7a654d;
+  --field-placeholder: #a99884;
+  --accent: #6aa8ff;
+  --accent-bg: #1d344f;
+  --accent-text: #d7e9ff;
+  color: var(--type-color-primary);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  background: #fbf8f1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  font-weight: var(--type-body-weight);
+}
+
+button,
+select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-weight: var(--type-body-weight);
+}

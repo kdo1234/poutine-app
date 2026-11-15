@@ -1,0 +1,18 @@
+{
+  "$comment": "Whether a file is kept as a source: TS captureSource (src/domain/captureSource.ts: sniffMediaType, then sourceMediaTypeOf) and Swift SourceFileCapture.decision must agree on every case. `head` is the file's leading bytes in hex. `keep` false is a refusal, and only the intake safety checks refuse (an old Office file); every other file is kept, as `other` when it has no reader. `mediaType` is omitted for plain text; the mime type is always pinned. SRC-U8 moves the Swift decision to this table. TS: src/domain/captureSource.test.ts; Swift: SourceFileCaptureTests.",
+  "cases": [
+    { "name": "a pdf", "fileName": "Paper.pdf", "head": "255044462d312e340a", "keep": true, "mediaType": "pdf", "mimeType": "application/pdf" },
+    { "name": "a png", "fileName": "Shot.png", "head": "89504e470d0a1a0a00000000", "keep": true, "mediaType": "image", "mimeType": "image/png" },
+    { "name": "a png named pdf is an image", "fileName": "Scan.pdf", "head": "89504e470d0a1a0a00000000", "keep": true, "mediaType": "image", "mimeType": "image/png" },
+    { "name": "an eml", "fileName": "Letter.eml", "head": "46726f6d3a20614062632e630a", "keep": true, "mediaType": "email", "mimeType": "message/rfc822" },
+    { "name": "a csv", "fileName": "Sheet.csv", "head": "612c620a", "keep": true, "mediaType": "office", "mimeType": "text/csv" },
+    { "name": "a pptx", "fileName": "Deck.pptx", "head": "504b0304", "keep": true, "mediaType": "office", "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
+    { "name": "a text file", "fileName": "Notes.txt", "head": "68656c6c6f", "keep": true, "mimeType": "text/plain" },
+    { "name": "markdown", "fileName": "Page.md", "head": "232070616765", "keep": true, "mimeType": "text/markdown" },
+    { "name": "a name with no extension", "fileName": "Notes", "head": "68656c6c6f", "keep": true, "mimeType": "text/plain" },
+    { "name": "a zip is kept as other", "fileName": "Bundle.zip", "head": "504b0304", "keep": true, "mediaType": "other", "mimeType": "application/zip" },
+    { "name": "a video is kept as other", "fileName": "Clip.mp4", "head": "00000001", "keep": true, "mediaType": "other", "mimeType": "video/mp4" },
+    { "name": "json is kept as other", "fileName": "Data.json", "head": "7b2261223a317d", "keep": true, "mediaType": "other", "mimeType": "application/json" },
+    { "name": "an old Office file is refused", "fileName": "Budget.doc", "head": "d0cf11e0a1b11ae1", "keep": false }
+  ]
+}

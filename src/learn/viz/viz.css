@@ -1,0 +1,787 @@
+/* Learn module — visualization primitives.
+   Uses the app's theme tokens (see src/styles/theme.css) so every visual
+   works in light and dark themes without its own palette. */
+
+.learn-viz-root {
+  --lv-gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  color: var(--text, #1f1a14);
+  background: var(--panel, #fffefa);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--field-radius, 7px);
+  padding: var(--space-3);
+  font-size: var(--type-body-size, 13px);
+  overflow-x: clip;
+}
+
+.learn-viz-root * {
+  box-sizing: border-box;
+}
+
+.learn-viz-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.learn-viz-caption {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted, #6f665a);
+  font-size: var(--type-body-size, 13px);
+}
+
+.learn-viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.learn-viz-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 140px;
+  flex: 1 1 140px;
+}
+
+.learn-viz-control-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--type-body-size, 13px);
+  color: var(--text-muted, #6f665a);
+}
+
+.learn-viz-control input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent, #2f80ed);
+}
+
+.learn-viz-error-box {
+  border: 1px solid var(--danger-border, #f5a3a3);
+  background: var(--danger-bg, #fee2e2);
+  color: var(--danger-text, #b91c1c);
+  border-radius: var(--field-radius, 7px);
+  padding: var(--space-2-5) var(--space-3);
+}
+
+.learn-viz-error-box ul {
+  margin: var(--space-1-5) 0 0;
+  padding-inline-start: 18px;
+}
+
+.learn-viz-placeholder-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  border: 1px dashed var(--border-strong, #c3b39d);
+  border-radius: var(--field-radius, 7px);
+  color: var(--text-muted, #6f665a);
+  text-align: center;
+  padding: var(--space-4);
+}
+
+.learn-viz-button {
+  border: 1px solid var(--button-border, var(--border));
+  background: var(--button-bg, var(--panel));
+  color: var(--button-text, var(--text));
+  border-radius: var(--button-radius, 7px);
+  padding: var(--space-1) var(--space-2-5);
+  font-size: var(--type-body-size, 13px);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .learn-viz-button:hover:not(:disabled) {
+    background: var(--button-hover-bg, var(--hover));
+  }
+}
+
+.learn-viz-button:disabled {
+  opacity: var(--button-disabled-opacity, 0.55);
+  cursor: default;
+}
+
+/* --- distribution --------------------------------------------------- */
+
+.learn-viz-dist-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.learn-viz-dist-row {
+  display: grid;
+  grid-template-columns: minmax(48px, auto) 1fr minmax(48px, auto);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.learn-viz-dist-label {
+  font-size: var(--type-body-size, 13px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.learn-viz-dist-track {
+  position: relative;
+  height: 18px;
+  background: var(--panel-2, #f3efe6);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.learn-viz-dist-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent, #2f80ed);
+  border-radius: 4px;
+  transition: width 0.15s ease;
+}
+
+.learn-viz-dist-row[data-filtered='true'] .learn-viz-dist-fill {
+  background: var(--muted-2, #8a8176);
+  opacity: 0.5;
+}
+
+.learn-viz-dist-row[data-highlight='true'] .learn-viz-dist-track {
+  outline: 2px solid var(--accent-strong, var(--accent));
+  outline-offset: 1px;
+}
+
+.learn-viz-dist-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted, #6f665a);
+}
+
+/* --- matrix ----------------------------------------------------------- */
+
+.learn-viz-matrix-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.learn-viz-matrix-table {
+  border-collapse: collapse;
+  font-size: var(--type-body-size, 13px);
+}
+
+.learn-viz-matrix-table th,
+.learn-viz-matrix-table thead td {
+  font-weight: var(--type-row-title-weight, 500);
+  color: var(--text-muted, #6f665a);
+  padding: var(--space-0-5) var(--space-1-5);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.learn-viz-matrix-cell {
+  width: 28px;
+  height: 24px;
+  min-width: 28px;
+  text-align: center;
+  border: 1px solid var(--border, #d6c8b6);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  padding: 0;
+}
+
+.learn-viz-matrix-cell:focus-visible {
+  outline: 2px solid var(--accent, #2f80ed);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .learn-viz-matrix-cell:hover {
+    outline: 2px solid var(--accent, #2f80ed);
+    outline-offset: -2px;
+  }
+}
+
+.learn-viz-matrix-cell[data-masked='true'] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--panel-2, #f3efe6),
+    var(--panel-2, #f3efe6) 3px,
+    var(--panel-3, #eee7da) 3px,
+    var(--panel-3, #eee7da) 6px
+  );
+  color: var(--muted-2, #8a8176);
+  cursor: default;
+}
+
+.learn-viz-matrix-readout {
+  margin-top: var(--space-2);
+  color: var(--text-muted, #6f665a);
+  min-height: 1.2em;
+}
+
+/* --- shape -------------------------------------------------------------- */
+
+.learn-viz-shape-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+}
+
+.learn-viz-shape-box {
+  border: 1px solid var(--border-strong, #c3b39d);
+  border-radius: var(--field-radius, 7px);
+  padding: var(--space-2) var(--space-2-5);
+  background: var(--panel-2, #f3efe6);
+}
+
+.learn-viz-shape-name {
+  font-family: ui-monospace, monospace;
+  font-size: var(--type-body-size, 13px);
+  margin-bottom: var(--space-1-5);
+  color: var(--text, #1f1a14);
+}
+
+.learn-viz-shape-dims {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.learn-viz-shape-dim-chip {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: 999px;
+  border: 1px solid var(--border, #d6c8b6);
+  background: var(--panel, #fffefa);
+  color: var(--text, #1f1a14);
+}
+
+.learn-viz-shape-arrow {
+  color: var(--text-muted, #6f665a);
+  font-size: 18px;
+}
+
+/* --- line ---------------------------------------------------------------- */
+
+.learn-viz-line-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.learn-viz-line-axis {
+  stroke: var(--border-strong, #c3b39d);
+  stroke-width: 1;
+}
+
+.learn-viz-line-grid {
+  stroke: var(--border, #d6c8b6);
+  stroke-width: 0.5;
+}
+
+.learn-viz-line-path {
+  fill: none;
+  stroke-width: 2;
+}
+
+.learn-viz-line-legend {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-1-5);
+  font-size: 12px;
+  color: var(--text-muted, #6f665a);
+}
+
+.learn-viz-line-legend-dash {
+  display: inline-block;
+  width: 18px;
+  height: 4px;
+  margin-inline-end: var(--space-1);
+  vertical-align: middle;
+  stroke-width: 2;
+}
+
+/* A figure (A11-7) keeps the plain layout of the div it replaced. */
+figure.learn-viz-figure {
+  margin: 0;
+}
+
+.learn-viz-line-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-inline-end: var(--space-1);
+  vertical-align: middle;
+}
+
+/* --- graph ---------------------------------------------------------------- */
+
+.learn-viz-graph-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.learn-viz-line-point {
+  fill: var(--text, #1f2933);
+}
+
+.learn-viz-line-arrow {
+  stroke: var(--text, #1f2933);
+  stroke-width: 1.8;
+}
+
+.learn-viz-line-arrowhead {
+  fill: var(--text, #1f2933);
+}
+
+.learn-viz-line-label,
+.learn-viz-graph-edge-label {
+  font-size: 10px;
+  fill: var(--text, #1f2933);
+}
+
+.learn-viz-graph-edge-label {
+  /* A halo in the page colour keeps the label readable where it crosses an edge line. */
+  paint-order: stroke;
+  stroke: var(--panel-bg, var(--bg, #fff));
+  stroke-width: 3px;
+}
+
+.learn-viz-line-tick,
+.learn-viz-line-axis-name {
+  font-size: 9px;
+  fill: var(--text-muted, #6b7280);
+}
+
+.learn-viz-graph-edge {
+  stroke: var(--border-strong, #c3b39d);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.learn-viz-graph-node-box {
+  fill: var(--panel-2, #f3efe6);
+  stroke: var(--border-strong, #c3b39d);
+  stroke-width: 1;
+}
+
+.learn-viz-graph-node-label {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--text, #1f1a14);
+}
+
+.learn-viz-graph-node-value {
+  font-size: 10px;
+  fill: var(--accent, #2f80ed);
+}
+
+.learn-viz-graph-node-grad {
+  font-size: 10px;
+  fill: var(--danger-text, #b91c1c);
+}
+
+.learn-viz-graph-stepper {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* --- tokens ------------------------------------------------------------ */
+
+.learn-viz-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.learn-viz-token-chip {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: 4px;
+  border: 1px solid var(--border, #d6c8b6);
+  background: var(--panel-2, #f3efe6);
+  color: var(--text, #1f1a14);
+  white-space: pre;
+}
+
+.learn-viz-token-batch-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  margin-bottom: var(--space-2);
+}
+
+.learn-viz-token-batch-label {
+  font-size: 11px;
+  color: var(--text-muted, #6f665a);
+}
+
+.learn-viz-control select {
+  width: 100%;
+  background: var(--panel, #fffefa);
+  color: var(--text, #1f1a14);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--field-radius, 7px);
+  padding: var(--space-1) var(--space-1-5);
+  font-size: var(--type-body-size, 13px);
+}
+
+/* --- bpe-stepper --------------------------------------------------------- */
+
+.learn-viz-token-chip[data-new='true'],
+.learn-viz-kv-row[data-new='true'] {
+  outline: 2px solid var(--accent-strong, var(--accent, #2f80ed));
+  outline-offset: 1px;
+}
+
+.learn-viz-bpe-pairs tr[data-highlight='true'] {
+  background: color-mix(in srgb, var(--accent, #2f80ed) 18%, transparent);
+  font-weight: var(--type-row-title-weight, 500);
+}
+
+.learn-viz-bpe-merges {
+  margin: 0 0 var(--space-2);
+  padding-inline-start: 18px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+/* --- attention-explorer --------------------------------------------------- */
+
+.learn-viz-attn-token {
+  cursor: pointer;
+}
+
+.learn-viz-attn-token[data-selected='true'] {
+  outline: 2px solid var(--accent, #2f80ed);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--accent, #2f80ed) 20%, var(--panel-2, #f3efe6));
+}
+
+.learn-viz-attn-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* --- backprop-stepper ------------------------------------------------------ */
+
+.learn-viz-backprop-node {
+  min-width: 90px;
+}
+
+.learn-viz-backprop-grad {
+  color: var(--danger-text, #b91c1c);
+  border-color: var(--danger-border, #f5a3a3);
+}
+
+.learn-viz-backprop-steps ul {
+  margin: 0 0 var(--space-1);
+  padding-inline-start: 18px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.learn-viz-backprop-step[data-current='true'] {
+  border-inline-start: 2px solid var(--accent, #2f80ed);
+  padding-inline-start: var(--space-2);
+}
+
+/* --- kv-cache --------------------------------------------------------------- */
+
+.learn-viz-kv-heads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.learn-viz-kv-head {
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: var(--field-radius, 7px);
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.learn-viz-kv-block-label {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-muted, #6f665a);
+  margin-bottom: var(--space-0-5);
+}
+
+.learn-viz-kv-block-rows {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-0-5);
+}
+
+.learn-viz-kv-row {
+  width: 44px;
+  height: 8px;
+  background: var(--accent, #2f80ed);
+  opacity: 0.55;
+  border-radius: 2px;
+}
+
+.learn-viz-kv-row[data-new='true'] {
+  opacity: 1;
+}
+
+@media (max-width: 400px) {
+  .learn-viz-root {
+    padding: var(--space-2);
+  }
+
+  .learn-viz-control {
+    min-width: 100%;
+  }
+
+  .learn-viz-kv-row {
+    width: 28px;
+  }
+}
+
+/* ── v9 trail visuals (PLAN.md §15.4) ── */
+
+.learn-viz-token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+
+.learn-viz-token-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.learn-viz-token-swatch[data-selected='true'] {
+  outline: 2px solid var(--danger-text, #b91c1c);
+  outline-offset: 1px;
+}
+
+.learn-viz-matrix-cell[data-diagonal='true'] {
+  outline: 2px solid var(--text, #1f1a14);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+
+.learn-viz-small-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-2) 0;
+  font-size: var(--type-meta-size, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-viz-small-table th,
+.learn-viz-small-table td {
+  text-align: start;
+  padding: var(--space-1) var(--space-1-5);
+  border-bottom: 1px solid var(--border, #d6c8b6);
+}
+
+.learn-viz-frames {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+
+.learn-viz-frame-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.learn-viz-frame-label {
+  width: 3.5em;
+  color: var(--text-muted, #6f665a);
+  font-size: var(--type-meta-size, 12px);
+}
+
+.learn-viz-frame-pixel {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent, #2f80ed) 12%, var(--panel, #fffefa));
+}
+
+.learn-viz-frame-pixel[data-lit='true'] {
+  background: var(--danger-text, #b91c1c);
+}
+
+.learn-viz-belief {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1-5);
+  height: 130px;
+  margin: var(--space-2) 0;
+}
+
+.learn-viz-belief-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  border-bottom: 2px solid var(--border, #d6c8b6);
+}
+
+.learn-viz-belief-cell[data-start='true'] {
+  border-bottom-color: var(--text, #1f1a14);
+}
+
+.learn-viz-belief-bar {
+  background: var(--accent, #2f80ed);
+  border-radius: 3px 3px 0 0;
+  min-height: 1px;
+}
+
+.learn-viz-belief-label {
+  font-size: var(--type-meta-size, 12px);
+  color: var(--text-muted, #6f665a);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* PLAN.md §21: bpe-stepper's chunked mode boxes each GPT-2 chunk. */
+.learn-viz-bpe-chunk {
+  display: inline-flex;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5);
+  border: 1px dashed var(--border-strong, #c3b39d);
+  border-radius: 6px;
+}
+
+/* PLAN.md §21: a hidden cell (a masked patch) keeps its value, outlined and hatched. */
+.learn-viz-matrix-cell[data-hidden='true'] {
+  outline: 2px dashed var(--text, #1f2933);
+  outline-offset: -2px;
+}
+
+.learn-viz-matrix-cell[data-hidden='true'] button {
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0, 0, 0, 0.12) 4px, rgba(0, 0, 0, 0.12) 6px) !important;
+}
+
+/* PLAN.md §21: dot-arrows' projection — B's shadow on A's line. */
+.learn-viz-dot-a-line {
+  stroke: var(--border-strong, #c3b39d);
+  stroke-dasharray: 2 4;
+}
+
+.learn-viz-dot-drop {
+  stroke: var(--text-muted, #6b7280);
+  stroke-dasharray: 4 3;
+}
+
+.learn-viz-dot-shadow {
+  stroke: var(--success, #166534);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.learn-viz-dot-shadow[data-negative='true'] {
+  stroke: var(--danger-text, #b91c1c);
+}
+
+/* PLAN.md §21: the step's "arriving × local" on the node it reaches. */
+.learn-viz-backprop-edge {
+  border-style: dashed;
+}
+
+/* PLAN.md §21: denoise-2d's vector field. */
+.learn-viz-denoise-field {
+  stroke: var(--text-muted, #6f665a);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.learn-viz-denoise-field-head {
+  fill: var(--text-muted, #6f665a);
+}
+
+/* PLAN.md §21: a visual's labelled alternatives. */
+.learn-viz-variant-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin-bottom: var(--space-1-5);
+}
+
+.learn-viz-variant-buttons .learn-viz-button[data-selected='true'] {
+  border-color: var(--accent, #2f80ed);
+  color: var(--accent, #2f80ed);
+}
+
+.learn-viz-line-bar {
+  opacity: 0.75;
+}
+
+/* PLAN.md §21: spectrogram-builder's product strip. */
+.learn-viz-product-strip {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--space-0-5);
+  margin: var(--space-1) 0;
+}
+
+.learn-viz-product-cell {
+  text-align: center;
+  font-size: 11px;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--text-muted, #6f665a);
+}
+
+.learn-viz-product-cell[data-sign='plus'] {
+  background: var(--accent, #2f80ed);
+}
+
+.learn-viz-product-cell[data-sign='minus'] {
+  background: var(--danger-text, #b91c1c);
+}
+
+/* PLAN.md §21: codebook residual mode's leftover-error bars. */
+.learn-viz-leftover {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.learn-viz-leftover-bar {
+  display: inline-block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--danger-text, #b91c1c);
+  opacity: 0.7;
+}
+
+/* PLAN.md §21: matrix showValues. */
+.learn-viz-matrix-value {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #1f2933);
+  padding: 0 var(--space-1);
+}

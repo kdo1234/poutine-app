@@ -1,0 +1,1004 @@
+{
+  "$comment": "On-device model catalog for Settings → On-device models. Data only: sizes are approximate download sizes (bytes), kvBytesPerToken approximates the fp16 KV cache per context token, tier ranks quality within a kind (higher = better; 'recommended' = highest tier that fits this device). Refresh this file to change the catalog (reports/tech-stt-local-models.md §3.6); It is the one place a model id is written (check-concern-owners model-id-literal): roles names the curated defaults, remote the curated API models (the router /v1/models source is item 74).",
+  "version": 1,
+  "roles": {
+    "macFallback": "granite4.1:3b",
+    "mobileDefault": "mlx-community/Qwen3.5-2B-4bit",
+    "evalJudge": "qwen3.6:27b",
+    "embedding": "nomic-embed-text"
+  },
+  "speechModels": {
+    "whisperTurboMlx": "mlx-community/whisper-large-v3-turbo",
+    "distilWhisperMlx": "mlx-community/distil-whisper-large-v3",
+    "distilWhisperGgml": "ggml-distil-large-v3",
+    "canaryMlx": "Mediform/canary-1b-v2-mlx-q8",
+    "graniteSpeech": "ibm-granite/granite-speech-4.1-2b-plus"
+  },
+  "remote": [
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "default": true
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5"
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-8"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "default": true
+    },
+    {
+      "provider": "openaiCompatible",
+      "model": "claude-sonnet-4",
+      "baseUrl": "http://localhost:4000/v1"
+    }
+  ],
+  "taskEvalNote": "Task-extraction eval results, best first, for Settings → Models. qwen3.6:27b's row is an earlier measurement (before Ollama 0.34); the E4 rows (gemma4:12b, qwen3.8:27b) are from a run on Ollama 0.34.4 over a fresh 30-case pairs set, and their durationMs includes slow qwen3.6:27b judging, so it is not comparable to the older rows (same-conditions qwen3.6:27b reference: 0.949; qwen3.6/3.8 ran with think:low). A catalog model's disk size is its row's sizeBytes; diskBytes is for a model the catalog does not offer.",
+  "taskEval": [
+    {
+      "model": "qwen3.6:27b",
+      "ramBytes": 22000000000,
+      "accuracy": 0.998125,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 343439,
+      "fieldAccuracy": {
+        "title": 0.9875,
+        "assignees": 1,
+        "dueDate": 1,
+        "urgent": 1
+      }
+    },
+    {
+      "model": "devstral:latest",
+      "diskBytes": 14000000000,
+      "ramBytes": 18000000000,
+      "accuracy": 0.9931249999999998,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 439084,
+      "fieldAccuracy": {
+        "title": 0.9541666666666667,
+        "assignees": 1,
+        "dueDate": 1,
+        "urgent": 1
+      }
+    },
+    {
+      "model": "gemma4:26b",
+      "ramBytes": 22000000000,
+      "accuracy": 0.9908749999999998,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 290908,
+      "fieldAccuracy": {
+        "title": 0.9725,
+        "assignees": 1,
+        "dueDate": 0.9833333333333333,
+        "urgent": 1
+      }
+    },
+    {
+      "model": "granite4:small-h",
+      "diskBytes": 19000000000,
+      "ramBytes": 24000000000,
+      "accuracy": 0.99075,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 303678,
+      "fieldAccuracy": {
+        "title": 0.9716666666666666,
+        "assignees": 1,
+        "dueDate": 1,
+        "urgent": 0.95
+      }
+    },
+    {
+      "model": "mistral-small3.1:latest",
+      "diskBytes": 15000000000,
+      "ramBytes": 19000000000,
+      "accuracy": 0.9864999999999998,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 400205,
+      "fieldAccuracy": {
+        "title": 0.9433333333333332,
+        "assignees": 1,
+        "dueDate": 0.9833333333333333,
+        "urgent": 1
+      }
+    },
+    {
+      "model": "gemma4:12b",
+      "ramBytes": 10000000000,
+      "accuracy": 0.9823333333333333,
+      "precision": 0.9761904761904762,
+      "recall": 0.9761904761904762,
+      "f1": 0.9761904761904762,
+      "durationMs": 1350716,
+      "fieldAccuracy": {
+        "title": 0.9766666666666666,
+        "assignees": 0.9833333333333333,
+        "dueDate": 0.9833333333333333,
+        "urgent": 0.9833333333333333
+      }
+    },
+    {
+      "model": "phi4:latest",
+      "diskBytes": 9100000000,
+      "ramBytes": 12000000000,
+      "accuracy": 0.9744583333333332,
+      "precision": 0.9722222222222222,
+      "recall": 0.9722222222222222,
+      "f1": 0.9722222222222222,
+      "durationMs": 356211,
+      "fieldAccuracy": {
+        "title": 0.9574999999999999,
+        "assignees": 0.9833333333333333,
+        "dueDate": 0.9666666666666667,
+        "urgent": 0.9833333333333333
+      }
+    },
+    {
+      "model": "deepseek-r1:32b",
+      "diskBytes": 19000000000,
+      "ramBytes": 24000000000,
+      "accuracy": 0.966125,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "durationMs": 418024,
+      "fieldAccuracy": {
+        "title": 0.9741666666666666,
+        "assignees": 1,
+        "dueDate": 0.9,
+        "urgent": 1
+      }
+    },
+    {
+      "model": "qwen3:32b",
+      "diskBytes": 20000000000,
+      "ramBytes": 25000000000,
+      "accuracy": 0.9315833333333333,
+      "precision": 1,
+      "recall": 0.9444444444444444,
+      "f1": 0.9714285714285714,
+      "durationMs": 388552,
+      "fieldAccuracy": {
+        "title": 0.9216666666666666,
+        "assignees": 0.9333333333333333,
+        "dueDate": 0.9333333333333333,
+        "urgent": 0.9333333333333333
+      }
+    },
+    {
+      "model": "nemotron-3-nano:latest",
+      "diskBytes": 24000000000,
+      "ramBytes": 30000000000,
+      "accuracy": 0.8730277777777776,
+      "precision": 0.9117647058823529,
+      "recall": 0.8611111111111112,
+      "f1": 0.8857142857142858,
+      "durationMs": 300846,
+      "fieldAccuracy": {
+        "title": 0.8627777777777778,
+        "assignees": 0.8944444444444445,
+        "dueDate": 0.8333333333333334,
+        "urgent": 0.8944444444444445
+      }
+    },
+    {
+      "model": "deepseek-r1:8b",
+      "diskBytes": 5200000000,
+      "ramBytes": 6542177280,
+      "accuracy": 0.837347222222222,
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "f1": 0.8695652173913043,
+      "durationMs": 243571,
+      "fieldAccuracy": {
+        "title": 0.836388888888889,
+        "assignees": 0.8888888888888888,
+        "dueDate": 0.8555555555555555,
+        "urgent": 0.8722222222222221
+      }
+    },
+    {
+      "model": "gemma3:27b",
+      "diskBytes": 17000000000,
+      "ramBytes": 22000000000,
+      "accuracy": 0.8348749999999997,
+      "precision": 0.8611111111111112,
+      "recall": 0.8611111111111112,
+      "f1": 0.8611111111111112,
+      "durationMs": 521574,
+      "fieldAccuracy": {
+        "title": 0.7602777777777775,
+        "assignees": 0.85,
+        "dueDate": 0.85,
+        "urgent": 0.8333333333333334
+      }
+    },
+    {
+      "model": "qwen3:30b",
+      "diskBytes": 18000000000,
+      "ramBytes": 23000000000,
+      "accuracy": 0.8239444444444444,
+      "precision": 0.9285714285714286,
+      "recall": 0.7222222222222222,
+      "f1": 0.8125000000000001,
+      "durationMs": 848691,
+      "fieldAccuracy": {
+        "title": 0.8077777777777776,
+        "assignees": 0.8111111111111112,
+        "dueDate": 0.7944444444444445,
+        "urgent": 0.8444444444444446
+      }
+    },
+    {
+      "model": "nemotron-mini:latest",
+      "diskBytes": 2700000000,
+      "ramBytes": 4000000000,
+      "accuracy": 0.8229166666666665,
+      "precision": 0.9210526315789473,
+      "recall": 0.9722222222222222,
+      "f1": 0.9459459459459458,
+      "durationMs": 216072,
+      "fieldAccuracy": {
+        "title": 0.9305555555555556,
+        "assignees": 0.9666666666666667,
+        "dueDate": 0.7277777777777779,
+        "urgent": 0.9666666666666667
+      }
+    },
+    {
+      "model": "avil/nvidia-llama-3.1-nemotron-nano-4b-v1.1:latest",
+      "diskBytes": 4800000000,
+      "ramBytes": 7000000000,
+      "accuracy": 0.7291249999999998,
+      "precision": 0.90625,
+      "recall": 0.8055555555555556,
+      "f1": 0.8529411764705882,
+      "durationMs": 471555,
+      "fieldAccuracy": {
+        "title": 0.8608333333333333,
+        "assignees": 0.8333333333333334,
+        "dueDate": 0.65,
+        "urgent": 0.7666666666666667
+      }
+    },
+    {
+      "model": "qwen2.5:32b",
+      "diskBytes": 20000000000,
+      "ramBytes": 22415919104,
+      "accuracy": 0.6829999999999999,
+      "precision": 0.9230769230769231,
+      "recall": 0.6666666666666666,
+      "f1": 0.7741935483870968,
+      "durationMs": 378780,
+      "fieldAccuracy": {
+        "title": 0.6666666666666666,
+        "assignees": 0.7000000000000001,
+        "dueDate": 0.65,
+        "urgent": 0.7000000000000001
+      }
+    },
+    {
+      "model": "qwen3.8:27b",
+      "ramBytes": 22000000000,
+      "accuracy": 0.599625,
+      "precision": 1,
+      "recall": 0.6428571428571429,
+      "f1": 0.782608695652174,
+      "durationMs": 1147903,
+      "fieldAccuracy": {
+        "title": 0.5975,
+        "assignees": 0.6,
+        "dueDate": 0.6,
+        "urgent": 0.6
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen3.6:27b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Qwen 3.6 27B",
+      "sizeBytes": 17000000000,
+      "kvBytesPerToken": 262144,
+      "contextTokens": 8192,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 6,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "ggml-org/Qwen3.6-27B-GGUF",
+        "revision": "1132d03976d88e30a09ab0ddbf1531d5e1b46e7c",
+        "why": "Qwen publishes no GGUF of Qwen3.6-27B; ggml-org has Q4_K_M and the BF16 vision projector (its Q4_K_M is 19.1 GB, Ollama's 16.8 GB)",
+        "files": [
+          {
+            "name": "Qwen3.6-27B-Q4_K_M.gguf",
+            "sha256": "65b753ea835627f7b511143c6ceb976525c7f21f5df8c664bc0a9c23d1c49921",
+            "size": 19095766304,
+            "role": "model"
+          },
+          {
+            "name": "mmproj-Qwen3.6-27B-BF16.gguf",
+            "sha256": "65582658c19c23ce991818985ecddf3a403fd31c9307b229c9ea0da4cb78d260",
+            "size": 931145984,
+            "role": "projector"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "parameters": {
+          "draft_num_predict": 3,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "renderer": "qwen3.5",
+        "parser": "qwen3.5",
+        "requires": "0.30.0",
+        "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+      },
+      "ollamaDigest": "sha256:bcbdbd4bcf86f2c4a56cd1698fb31f9434f7dd99752f71b636c750aaa67a49a5"
+    },
+    {
+      "id": "qwen3.8:27b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Qwen 3.8 27B",
+      "sizeBytes": 18000000000,
+      "kvBytesPerToken": 262144,
+      "contextTokens": 8192,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 5,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "ggml-org/Qwen3.8-27B-GGUF",
+        "revision": "a316ea527fde32c12487be7574e2db5ac2ad2a7e",
+        "why": "Qwen publishes no GGUF of Qwen3.8-27B; ggml-org has Q4_K_M and the BF16 vision projector (its Q4_K_M is 19.0 GB, Ollama's 16.8 GB)",
+        "files": [
+          {
+            "name": "Qwen3.8-27B-Q4_K_M.gguf",
+            "sha256": "c600de0300ae8a0eb3a6c0b8b5561b8b96f16bd2c863c2a66c42de29d391a747",
+            "size": 18973870528,
+            "role": "model"
+          },
+          {
+            "name": "mmproj-Qwen3.8-27B-BF16.gguf",
+            "sha256": "de2a49866988ea272c43dc2a43ee2662c25725a717ca5b9059ea420a97f53fe8",
+            "size": 931145888,
+            "role": "projector"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "parameters": {
+          "draft_num_predict": 4,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "renderer": "qwen3.8",
+        "parser": "qwen3.5",
+        "requires": "0.32.12",
+        "license": "\n\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright 2026 Alibaba Cloud\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+      },
+      "ollamaDigest": "sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+    },
+    {
+      "id": "gemma4:26b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Gemma 4 26B",
+      "sizeBytes": 16000000000,
+      "kvBytesPerToken": 196608,
+      "contextTokens": 8192,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 5,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "bartowski/google_gemma-4-26B-A4B-it-GGUF",
+        "revision": "10f3b41bcf8d3047f4e136e7197ffc2dd1654c9d",
+        "why": "Google's GGUF is the QAT Q4_0 build and ggml-org has BF16 only; bartowski's Q4_K_M of the instruct model is closest to Ollama's size (17.04 vs 17.07 GB), with the BF16 projector. Ollama's draft model is on no Hugging Face repo, so it imports without one",
+        "files": [
+          {
+            "name": "google_gemma-4-26B-A4B-it-Q4_K_M.gguf",
+            "sha256": "a07f72221e8e3f77455ab0d7f7652d01a9f63c262b954aa6932a53275a0e895a",
+            "size": 17035039872,
+            "role": "model"
+          },
+          {
+            "name": "mmproj-google_gemma-4-26B-A4B-it-bf16.gguf",
+            "sha256": "b3ee6c97d5a5bb1ae9eb93bf14c1d1b51a0179a45ac1076b195931814c759e1e",
+            "size": 1194828000,
+            "role": "projector"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "template": "{{ .Prompt }}",
+        "parameters": {
+          "draft_num_predict": 3,
+          "temperature": 1,
+          "top_k": 64,
+          "top_p": 0.95
+        },
+        "renderer": "gemma4",
+        "parser": "gemma4",
+        "requires": "0.30.9",
+        "license": "                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted under this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License."
+      },
+      "ollamaDigest": "sha256:001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c"
+    },
+    {
+      "id": "gemma4:12b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Gemma 4 12B",
+      "sizeBytes": 7600000000,
+      "kvBytesPerToken": 65536,
+      "contextTokens": 8192,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 7,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "lmstudio-community/gemma-4-12B-it-GGUF",
+        "revision": "40b870babe39398ce917bbf4b4ff9b5a1f12710e",
+        "why": "Google's GGUF is the QAT Q4_0 build and ggml-org has BF16 only; lmstudio-community's Q4_K_M is within a kilobyte of Ollama's file, with the BF16 projector. Ollama's draft model is on no Hugging Face repo, so it imports without one",
+        "files": [
+          {
+            "name": "gemma-4-12B-it-Q4_K_M.gguf",
+            "sha256": "95d83ba36642b1f385fb906b5962a71763361be3bac930a709945f72d97473f8",
+            "size": 7381382944,
+            "role": "model"
+          },
+          {
+            "name": "mmproj-gemma-4-12B-it-BF16.gguf",
+            "sha256": "7fd884a5f7d9ee60f6b88e5b51287151e547454b2b60a4a6270bb5434310ad0e",
+            "size": 175115296,
+            "role": "projector"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "template": "{{ .Prompt }}",
+        "parameters": {
+          "draft_num_predict": 3,
+          "temperature": 1,
+          "top_k": 64,
+          "top_p": 0.95
+        },
+        "renderer": "gemma4",
+        "parser": "gemma4",
+        "requires": "0.30.9",
+        "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n"
+      },
+      "ollamaDigest": "sha256:6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b"
+    },
+    {
+      "id": "nemotron3:33b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Nemotron 3 33B",
+      "sizeBytes": 20000000000,
+      "kvBytesPerToken": 262144,
+      "contextTokens": 8192,
+      "licence": "NVIDIA Open Model License",
+      "languages": [
+        "en"
+      ],
+      "tier": 4,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "ggml-org/NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-GGUF",
+        "revision": "739b784d01253e0bed3660fabe2dd4f1598c3d73",
+        "why": "NVIDIA publishes no GGUF of Nemotron 3 Nano Omni 30B-A3B; ggml-org has Q4_K_M (22.4 GB) and the BF16 vision projector (3.0 GB). Ollama's tag is one 27.6 GB file with the encoders inside, so the import is the text model plus the vision projector",
+        "files": [
+          {
+            "name": "NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-Q4_K_M.gguf",
+            "sha256": "0d0c48a09ea144efbbf962b397b79b00cf0e981104a534b5502bdf085447b017",
+            "size": 22421823392,
+            "role": "model"
+          },
+          {
+            "name": "mmproj-NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-BF16.gguf",
+            "sha256": "b71aec585de429f9420f596922ff7852d96437e4c0cc92287d09a4807838be50",
+            "size": 2990455712,
+            "role": "projector"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "renderer": "nemotron-3-nano",
+        "parser": "nemotron-3-nano",
+        "license": "\n\nNVIDIA Open Model License Agreement\nLast Modified: October 24, 2025\n\nThis NVIDIA Open Model License Agreement (the “Agreement”) is a legal agreement between the Legal Entity You represent, or if no entity is identified, You and NVIDIA Corporation and its Affiliates (“NVIDIA”) and governs Your use of the Models that NVIDIA provides to You under this Agreement. NVIDIA and You are each a “party” and collectively the “parties.”\n\nNVIDIA models released under this Agreement are intended to be used permissively and enable the further development of AI technologies. Subject to the terms of this Agreement, NVIDIA confirms that:\n\nModels are commercially usable.\nYou are free to create and distribute Derivative Models.\nNVIDIA does not claim ownership to any outputs generated using the Models or Derivative Models.\nBy using, reproducing, modifying, distributing, performing or displaying any portion or element of the Model or Derivative Model, or otherwise accepting the terms of this Agreement, you agree to be bound by this Agreement.\n\nDefinitions. The following definitions apply to this Agreement:\n\n\"Derivative Model\" means all (a) modifications to the Model, (b) works based on the Model, and (c) any other derivative works of the Model. An output is not a Derivative Model.\n\n\"Legal Entity\" means the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, \"control\" means (a) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (b) ownership of fifty percent (50%) or more of the outstanding shares, or (c) beneficial ownership of such entity.\n\n“Model” means the machine learning model, software, checkpoints, learnt weights, algorithms, parameters, configuration files and documentation shared under this Agreement.\n\n\"NVIDIA Cosmos Model\" means a multimodal Model shared under this Agreement\n\n\"Special-Purpose Model\" means a Model that is only competent in a narrow set of purpose-specific tasks and should not be used for unintended or general-purpose applications\n\n“You” or “Your” means an individual or Legal Entity exercising permissions granted by this Agreement.\n\nConditions for Use, License Grant, AI Ethics and IP Ownership.\n\nConditions for Use. The Model and any Derivative Model are subject to additional terms as described in Section 2 and Section 3 of this Agreement and govern Your use. If You institute copyright or patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Model or a Derivative Model constitutes direct or contributory copyright or patent infringement, then any licenses granted to You under this Agreement for that Model or Derivative Model will terminate as of the date such litigation is filed. If You bypass, disable, reduce the efficacy of, or circumvent any technical limitation, safety guardrail or associated safety guardrail hyperparameter, encryption, security, digital rights management, or authentication mechanism (collectively “Guardrail”) contained in the Model without a substantially similar Guardrail appropriate for your use case, your rights under this Agreement will automatically terminate. NVIDIA may indicate in relevant documentation that a Model is a Special-Purpose Model. NVIDIA may update this Agreement to comply with legal and regulatory requirements at any time and You agree to either comply with any updated license or cease Your copying, use, and distribution of the Model and any Derivative Model.\n\nLicense Grant. The rights granted herein are explicitly conditioned on Your full compliance with the terms of this Agreement. Subject to the terms and conditions of this Agreement, NVIDIA hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, revocable (as stated in Section 2.1) license to publicly perform, publicly display, reproduce, use, create derivative works of, make, have made, sell, offer for sale, distribute (through multiple tiers of distribution) and import the Model.\n\nAI Ethics. Use of the Models under the Agreement must be consistent with NVIDIA’s Trustworthy AI terms found at https://www.nvidia.com/en-us/agreements/trustworthy-ai/terms/.\n\nNVIDIA owns the Model and any Derivative Models created by NVIDIA. Subject to NVIDIA’s underlying ownership rights in the Model or its Derivative Models, You are and will be the owner of Your Derivative Models. NVIDIA claims no ownership rights in outputs. You are responsible for outputs and their subsequent uses. Except as expressly granted in this Agreement, (a) NVIDIA reserves all rights, interests and remedies in connection with the Model and (b) no other license or right is granted to you by implication, estoppel or otherwise.\n\nRedistribution. You may reproduce and distribute copies of the Model or Derivative Models thereof in any medium, with or without modifications, provided that You meet the following conditions:\n\nIf you distribute the Model, You must give any other recipients of the Model a copy of this Agreement and include the following attribution notice within a “Notice” text file with such copies: “Licensed by NVIDIA Corporation under the NVIDIA Open Model License”;\n\nIf you distribute or make available a NVIDIA Cosmos Model, or a product or service (including an AI model) that contains or uses a NVIDIA Cosmos Model, use a NVIDIA Cosmos Model to create a Derivative Model, or use a NVIDIA Cosmos Model or its outputs to create, train, fine tune, or otherwise improve an AI model, you will include “Built on NVIDIA Cosmos” on a related website, user interface, blogpost, about page, or product documentation; and\n\nYou may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Models as a whole, provided Your use, reproduction, and distribution of the Model otherwise complies with the conditions stated in this Agreement.\n\nSeparate Components. The Models may include or be distributed with components provided with separate legal notices or terms that accompany the components, such as an Open Source Software License or other third-party license. The components are subject to the applicable other licenses, including any proprietary notices, disclaimers, requirements and extended use rights; except that this Agreement will prevail regarding the use of third-party Open Source Software License, unless a third-party Open Source Software License requires its license terms to prevail. “Open Source Software License” means any software, data or documentation subject to any license identified as an open source license by the Open Source Initiative (https://opensource.org), Free Software Foundation (https://www.fsf.org) or other similar open source organization or listed by the Software Package Data Exchange (SPDX) Workgroup under the Linux Foundation (https://www.spdx.org).\n\nTrademarks. This Agreement does not grant permission to use the trade names, trademarks, service marks, or product names of NVIDIA, except as required for reasonable and customary use in describing the origin of the Model and reproducing the content of the “Notice” text file.\n\nDisclaimer of Warranty. Unless required by applicable law or agreed to in writing, NVIDIA provides the Model on an “AS IS” BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for reviewing Model documentation, including any Special-Purpose Model limitations, and determining the appropriateness of using or redistributing the Model, Derivative Models and outputs. You assume any risks associated with Your exercise of permissions under this Agreement.\n\nLimitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, will NVIDIA be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this Agreement or out of the use or inability to use the Model, Derivative Models or outputs (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if NVIDIA has been advised of the possibility of such damages.\n\nIndemnity. You will indemnify and hold harmless NVIDIA from and against any claim by any third party arising out of or related to your use or distribution of the Model, Derivative Models or outputs.\n\nFeedback. NVIDIA appreciates your feedback, and You agree that NVIDIA may use it without restriction or compensation to You.\n\nGoverning Law. This Agreement will be governed in all respects by the laws of the United States and the laws of the State of Delaware, without regard to conflict of laws principles or the United Nations Convention on Contracts for the International Sale of Goods. The state and federal courts residing in Santa Clara County, California will have exclusive jurisdiction over any dispute or claim arising out of or related to this Agreement, and the parties irrevocably consent to personal jurisdiction and venue in those courts; except that, either party may apply for injunctive remedies or an equivalent type of urgent legal relief in any jurisdiction.\n\nTrade and Compliance. You agree to comply with all applicable export, import, trade and economic sanctions laws and regulations, as amended, including without limitation U.S. Export Administration Regulations and Office of Foreign Assets Control regulations. These laws include restrictions on destinations, end-users and end-use.\n\nVersion Release Date: October 24, 2025\n\n"
+      },
+      "ollamaDigest": "sha256:32f4d7534deeed6bb167547cc60b104660bd0f68b8b76ba9e6138c253f71c5a6"
+    },
+    {
+      "id": "granite4.1:8b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Granite 4.1 8B",
+      "sizeBytes": 5000000000,
+      "kvBytesPerToken": 131072,
+      "contextTokens": 8192,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 3,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "ibm-granite/granite-4.1-8b-GGUF",
+        "revision": "865b82c2e7970d82e3731278c88c57ae7138359c",
+        "why": "IBM's own Q4_K_M, the same file as Ollama's",
+        "files": [
+          {
+            "name": "granite-4.1-8b-Q4_K_M.gguf",
+            "sha256": "ed902ac9eb6adce5a90c6a08c8ea201b50e23fdc5976d1cd0362006afac5309e",
+            "size": 5347914400,
+            "role": "model"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "template": "{{- /*\n\n------ MESSAGE PARSING ------\n\n*/}}\n{{- /*\nDeclare the system prompt chunks used for different features\n*/}}\n{{- $tools_system_message_prefix := \"You are a helpful assistant with access to the following tools. You may call one or more tools to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n{{- $tools_system_message_suffix := \"\\n</tools>\\n\\nFor each tool call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call>. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.\" }}\n{{- $documents_system_message_prefix := \"You are a helpful assistant with access to the following documents. You may use one or more documents to assist with the user query.\\n\\nYou are given a list of documents within <documents></documents> XML tags:\\n<documents>\" }}\n{{- $documents_system_message_suffix := \"\\n</documents>\\n\\nWrite the response to the user's input by strictly aligning with the facts in the provided documents. If the information needed to answer the question is not available in the documents, inform the user that the question cannot be answered based on the available data.\" }}\n\n{{- /*\nDeclare the prompt structure variables to be filled in from messages\n*/}}\n{{- $tools_system_message := \"\" }}\n{{- $documents_system_message := \"\" }}\n{{- $system_message := \"\" }}\n{{- $document_counter := 0 }}\n{{- $last_query_index := 0 }}\n\n{{- /*\nOutput parsing heuristic\n\nOllama has very specific heuristics for parsing the tags for thinking and tool\ncalling. Rather than contorting the actual message expansion to match the\nexpectations, we explicitly put them here behind an unreachable condition.\n*/}}\n{{- if false }}\n    {{- /* tool calls: https://github.com/ollama/ollama/blob/main/tools/template.go#L17 */}}\n    {{- if .ToolCalls }}<tool_call>{{- end }}\n{{- end }}\n\n{{- /*\nCreate tools system message chunk\n*/}}\n{{- if .Tools }}\n    {{- $tools_system_message = print $tools_system_message_prefix }}\n    {{- range $_, $tool_body := .Tools }}\n        {{- $tools_system_message = print $tools_system_message \"\\n\" (json $tool_body) }}\n    {{- end }}\n    {{- $tools_system_message = print $tools_system_message $tools_system_message_suffix }}\n{{- end }}\n\n\n{{- /*\nLoop over messages to parse variables:\n\n- User provided documents in the \"document\" role\n- Last user query index\n- Initial system message\n\nNOTE: Since Ollama collates consecutive roles, for documents, we work around\n    this by allowing the role to contain a qualifier after the role string. This\n    is also then used as the title of the document.\n*/ -}}\n{{- range $index, $_ := .Messages }}\n    {{- if (and (eq .Role \"system\") (eq $index 0)) }}\n        {{- if ne $system_message \"\" }}\n            {{- $system_message = print $system_message \"\\n\" }}\n        {{- end }}\n        {{- $system_message = print $system_message .Content }}\n    {{- else if eq .Role \"user\" }}\n        {{- /*\n        NOTE: 31 == len '<tool_response></tool_response>'. We only check the\n            prefix match since go template doesn't support negative indexing.\n        */}}\n        {{- if or (lt (len .Content) 31) (ne (slice .Content 0 15) \"<tool_response>\") }}\n            {{- $last_query_index = $index }}\n        {{- end }}\n    {{- else if (and (ge (len .Role) 8) (eq (slice .Role 0 8) \"document\")) }}\n        {{- if (eq $document_counter 0)}}\n            {{- $documents_system_message = print $documents_system_message_prefix}}\n        {{- end }}\n        {{- $identifier := \"\"}}\n        {{- if (ge (len .Role) 9) }}\n            {{- $identifier = slice .Role 9}}\n        {{- end }}\n        {{- if (eq $identifier \"\") }}\n            {{- $identifier := print $document_counter}}\n        {{- end }}\n        {{- $documents_system_message = print $documents_system_message \"\\n{\\\"doc_id\\\": \" $document_counter \", \\\"title\\\": \\\"\" $identifier \"\\\", \\\"text\\\": \\\"\" .Content \"\\\"}\"}}\n        {{- $document_counter = len (printf \"a%*s\" $document_counter \"\")}}\n    {{- end }}\n{{- end }}\n{{- if (ne $document_counter 0) }}\n{{- $documents_system_message = print $documents_system_message $documents_system_message_suffix}}\n{{- end }}\n\n{{- /*\nConstruct the full system message\n*/}}\n{{- if ne $tools_system_message \"\" }}\n    {{- if ne $system_message \"\" }}\n        {{- $system_message = print $system_message \"\\n\\n\" }}\n    {{- end }}\n    {{- $system_message = print $system_message $tools_system_message }}\n{{- end }}\n{{- if ne $documents_system_message \"\" }}\n    {{- if ne $system_message \"\" }}\n        {{- $system_message = print $system_message \"\\n\\n\" }}\n    {{- end }}\n    {{- $system_message = print $system_message $documents_system_message }}\n{{- end }}\n\n{{- /*\n\n------ TEMPLATE EXPANSION ------\n\n*/}}\n{{- if ne $system_message \"\" -}}\n<|start_of_role|>system<|end_of_role|>{{ $system_message }}<|end_of_text|>{{ \"\\n\" }}\n{{- end }}\n{{- $prev_role := \"\" }}\n{{- range $message_index, $_ := .Messages }}\n    {{- $next_message_index := len (printf \"a%*s\" $message_index \"\") }}\n    {{- if or (eq .Role \"user\") (and (eq .Role \"system\") (ne $message_index 0)) }}\n        {{- \"\" }}<|start_of_role|>{{- .Role }}<|end_of_role|>{{- .Content }}<|end_of_text|>{{ \"\\n\" }}\n    {{- else if eq .Role \"assistant\" -}}\n        {{- \"\" }}<|start_of_role|>{{ .Role }}<|end_of_role|>{{ .Content }}\n\n        {{- /* Expand tool calls */}}\n        {{- $content := .Content }}\n        {{- if .ToolCalls }}\n            {{- range $tool_idx, $tool_call := .ToolCalls }}\n                {{- if or (ne $content \"\") (ne $tool_idx 0) }}\n                   {{- \"\\n\" }}\n                {{- end }}\n                {{- print \"<tool_call>\\n{\\\"name\\\": \\\"\" $tool_call.Function.Name \"\\\", \\\"arguments\\\": \" (json $tool_call.Function.Arguments) \"}\\n</tool_call>\" }}\n            {{- end }}\n        {{- end }}\n\n        {{- /* End assistant block */}}<|end_of_text|>{{ \"\\n\" }}\n\n    {{- else if eq .Role \"tool\" }}\n        {{- if (ne $prev_role \"tool\") -}}\n            <|start_of_role|>user<|end_of_role|>\n        {{- end }}\n        {{- \"\\n\" }}<tool_response>{{ print \"\\n\" .Content \"\\n\" }}</tool_response>\n        {{- if ne $next_message_index (len $.Messages) }}\n            {{- $next_element := index $.Messages $next_message_index }}\n            {{- if ne $next_element.Role \"tool\" -}}\n                <|end_of_text|>{{ \"\\n\" }}\n            {{- end }}\n        {{- else -}}\n            <|end_of_text|>{{ \"\\n\" }}\n        {{- end }}\n    {{- end }}\n\n    {{- /* If not an assistant message at the end, add generation prompt */}}\n    {{- if and (eq $next_message_index (len $.Messages)) (ne .Role \"assistant\") }}\n        {{- \"<|start_of_role|>assistant<|end_of_role|>\" }}\n    {{- end }}\n{{- end }}",
+        "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License."
+      },
+      "ollamaDigest": "sha256:444af1c4b2fedd6b54041aca558e7300b0b3d5c0468c44619126240323ba2852"
+    },
+    {
+      "id": "granite4.1:3b",
+      "kind": "llm",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "Granite 4.1 3B",
+      "sizeBytes": 2100000000,
+      "kvBytesPerToken": 65536,
+      "contextTokens": 8192,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "ibm-granite/granite-4.1-3b-GGUF",
+        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
+        "why": "IBM's own Q4_K_M, the same file as Ollama's",
+        "files": [
+          {
+            "name": "granite-4.1-3b-Q4_K_M.gguf",
+            "sha256": "662b0626cd58f443baea23559b469df6576a81d349649c59413b36a9fb32eb29",
+            "size": 2099501664,
+            "role": "model"
+          }
+        ],
+        "quant": "Q4_K_M",
+        "template": "{{- /*\n\n------ MESSAGE PARSING ------\n\n*/}}\n{{- /*\nDeclare the system prompt chunks used for different features\n*/}}\n{{- $tools_system_message_prefix := \"You are a helpful assistant with access to the following tools. You may call one or more tools to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n{{- $tools_system_message_suffix := \"\\n</tools>\\n\\nFor each tool call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call>. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.\" }}\n{{- $documents_system_message_prefix := \"You are a helpful assistant with access to the following documents. You may use one or more documents to assist with the user query.\\n\\nYou are given a list of documents within <documents></documents> XML tags:\\n<documents>\" }}\n{{- $documents_system_message_suffix := \"\\n</documents>\\n\\nWrite the response to the user's input by strictly aligning with the facts in the provided documents. If the information needed to answer the question is not available in the documents, inform the user that the question cannot be answered based on the available data.\" }}\n\n{{- /*\nDeclare the prompt structure variables to be filled in from messages\n*/}}\n{{- $tools_system_message := \"\" }}\n{{- $documents_system_message := \"\" }}\n{{- $system_message := \"\" }}\n{{- $document_counter := 0 }}\n{{- $last_query_index := 0 }}\n\n{{- /*\nOutput parsing heuristic\n\nOllama has very specific heuristics for parsing the tags for thinking and tool\ncalling. Rather than contorting the actual message expansion to match the\nexpectations, we explicitly put them here behind an unreachable condition.\n*/}}\n{{- if false }}\n    {{- /* tool calls: https://github.com/ollama/ollama/blob/main/tools/template.go#L17 */}}\n    {{- if .ToolCalls }}<tool_call>{{- end }}\n{{- end }}\n\n{{- /*\nCreate tools system message chunk\n*/}}\n{{- if .Tools }}\n    {{- $tools_system_message = print $tools_system_message_prefix }}\n    {{- range $_, $tool_body := .Tools }}\n        {{- $tools_system_message = print $tools_system_message \"\\n\" (json $tool_body) }}\n    {{- end }}\n    {{- $tools_system_message = print $tools_system_message $tools_system_message_suffix }}\n{{- end }}\n\n\n{{- /*\nLoop over messages to parse variables:\n\n- User provided documents in the \"document\" role\n- Last user query index\n- Initial system message\n\nNOTE: Since Ollama collates consecutive roles, for documents, we work around\n    this by allowing the role to contain a qualifier after the role string. This\n    is also then used as the title of the document.\n*/ -}}\n{{- range $index, $_ := .Messages }}\n    {{- if (and (eq .Role \"system\") (eq $index 0)) }}\n        {{- if ne $system_message \"\" }}\n            {{- $system_message = print $system_message \"\\n\" }}\n        {{- end }}\n        {{- $system_message = print $system_message .Content }}\n    {{- else if eq .Role \"user\" }}\n        {{- /*\n        NOTE: 31 == len '<tool_response></tool_response>'. We only check the\n            prefix match since go template doesn't support negative indexing.\n        */}}\n        {{- if or (lt (len .Content) 31) (ne (slice .Content 0 15) \"<tool_response>\") }}\n            {{- $last_query_index = $index }}\n        {{- end }}\n    {{- else if (and (ge (len .Role) 8) (eq (slice .Role 0 8) \"document\")) }}\n        {{- if (eq $document_counter 0)}}\n            {{- $documents_system_message = print $documents_system_message_prefix}}\n        {{- end }}\n        {{- $identifier := \"\"}}\n        {{- if (ge (len .Role) 9) }}\n            {{- $identifier = slice .Role 9}}\n        {{- end }}\n        {{- if (eq $identifier \"\") }}\n            {{- $identifier := print $document_counter}}\n        {{- end }}\n        {{- $documents_system_message = print $documents_system_message \"\\n{\\\"doc_id\\\": \" $document_counter \", \\\"title\\\": \\\"\" $identifier \"\\\", \\\"text\\\": \\\"\" .Content \"\\\"}\"}}\n        {{- $document_counter = len (printf \"a%*s\" $document_counter \"\")}}\n    {{- end }}\n{{- end }}\n{{- if (ne $document_counter 0) }}\n{{- $documents_system_message = print $documents_system_message $documents_system_message_suffix}}\n{{- end }}\n\n{{- /*\nConstruct the full system message\n*/}}\n{{- if ne $tools_system_message \"\" }}\n    {{- if ne $system_message \"\" }}\n        {{- $system_message = print $system_message \"\\n\\n\" }}\n    {{- end }}\n    {{- $system_message = print $system_message $tools_system_message }}\n{{- end }}\n{{- if ne $documents_system_message \"\" }}\n    {{- if ne $system_message \"\" }}\n        {{- $system_message = print $system_message \"\\n\\n\" }}\n    {{- end }}\n    {{- $system_message = print $system_message $documents_system_message }}\n{{- end }}\n\n{{- /*\n\n------ TEMPLATE EXPANSION ------\n\n*/}}\n{{- if ne $system_message \"\" -}}\n<|start_of_role|>system<|end_of_role|>{{ $system_message }}<|end_of_text|>{{ \"\\n\" }}\n{{- end }}\n{{- $prev_role := \"\" }}\n{{- range $message_index, $_ := .Messages }}\n    {{- $next_message_index := len (printf \"a%*s\" $message_index \"\") }}\n    {{- if or (eq .Role \"user\") (and (eq .Role \"system\") (ne $message_index 0)) }}\n        {{- \"\" }}<|start_of_role|>{{- .Role }}<|end_of_role|>{{- .Content }}<|end_of_text|>{{ \"\\n\" }}\n    {{- else if eq .Role \"assistant\" -}}\n        {{- \"\" }}<|start_of_role|>{{ .Role }}<|end_of_role|>{{ .Content }}\n\n        {{- /* Expand tool calls */}}\n        {{- $content := .Content }}\n        {{- if .ToolCalls }}\n            {{- range $tool_idx, $tool_call := .ToolCalls }}\n                {{- if or (ne $content \"\") (ne $tool_idx 0) }}\n                   {{- \"\\n\" }}\n                {{- end }}\n                {{- print \"<tool_call>\\n{\\\"name\\\": \\\"\" $tool_call.Function.Name \"\\\", \\\"arguments\\\": \" (json $tool_call.Function.Arguments) \"}\\n</tool_call>\" }}\n            {{- end }}\n        {{- end }}\n\n        {{- /* End assistant block */}}<|end_of_text|>{{ \"\\n\" }}\n\n    {{- else if eq .Role \"tool\" }}\n        {{- if (ne $prev_role \"tool\") -}}\n            <|start_of_role|>user<|end_of_role|>\n        {{- end }}\n        {{- \"\\n\" }}<tool_response>{{ print \"\\n\" .Content \"\\n\" }}</tool_response>\n        {{- if ne $next_message_index (len $.Messages) }}\n            {{- $next_element := index $.Messages $next_message_index }}\n            {{- if ne $next_element.Role \"tool\" -}}\n                <|end_of_text|>{{ \"\\n\" }}\n            {{- end }}\n        {{- else -}}\n            <|end_of_text|>{{ \"\\n\" }}\n        {{- end }}\n    {{- end }}\n\n    {{- /* If not an assistant message at the end, add generation prompt */}}\n    {{- if and (eq $next_message_index (len $.Messages)) (ne .Role \"assistant\") }}\n        {{- \"<|start_of_role|>assistant<|end_of_role|>\" }}\n    {{- end }}\n{{- end }}",
+        "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License."
+      },
+      "ollamaDigest": "sha256:6fd349357287c7ffc9e38189a93b48ea175d24fc566b38f09cfc564fb7f303eb"
+    },
+    {
+      "id": "apple-fm",
+      "kind": "llm",
+      "runtime": "system",
+      "engine": "apple-fm",
+      "label": "Apple Foundation Models",
+      "licence": "Apple (part of the OS)",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 1,
+      "platforms": [
+        "mac",
+        "ios"
+      ],
+      "managedBySystem": true,
+      "platformTier": {
+        "ios": 7
+      }
+    },
+    {
+      "id": "mlx-community/Qwen3.5-2B-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Qwen3.5 2B",
+      "sizeBytes": 1720000000,
+      "kvBytesPerToken": 12288,
+      "contextTokens": 2048,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 5,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/gemma-4-e2b-it-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Gemma 4 E2B",
+      "sizeBytes": 3580000000,
+      "kvBytesPerToken": 30720,
+      "contextTokens": 2048,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 5,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/gemma-4-e4b-it-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Gemma 4 E4B",
+      "sizeBytes": 5180000000,
+      "kvBytesPerToken": 98304,
+      "contextTokens": 2048,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 6,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/Qwen3.5-4B-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Qwen3.5 4B",
+      "sizeBytes": 3030000000,
+      "kvBytesPerToken": 32768,
+      "contextTokens": 2048,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 6,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/Qwen3.5-0.8B-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Qwen3.5 0.8B",
+      "sizeBytes": 630000000,
+      "kvBytesPerToken": 12288,
+      "contextTokens": 2048,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 2,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/Qwen3-4B-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Qwen3 4B",
+      "sizeBytes": 2300000000,
+      "kvBytesPerToken": 147456,
+      "contextTokens": 2048,
+      "licence": "Apache-2.0",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 4,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/gemma-3n-E4B-it-lm-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Gemma 3n E4B",
+      "sizeBytes": 3900000000,
+      "kvBytesPerToken": 65536,
+      "contextTokens": 2048,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 4,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Llama 3.2 3B",
+      "sizeBytes": 1800000000,
+      "kvBytesPerToken": 114688,
+      "contextTokens": 2048,
+      "licence": "Llama 3.2 Community License",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 3,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "mlx-community/gemma-3-1b-it-qat-4bit",
+      "kind": "llm",
+      "runtime": "mlx-swift",
+      "engine": "mlx-swift",
+      "label": "Gemma 3 1B",
+      "sizeBytes": 770000000,
+      "kvBytesPerToken": 26624,
+      "contextTokens": 2048,
+      "licence": "Gemma Terms of Use",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 1,
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
+      "id": "nomic-embed-text",
+      "kind": "embedding",
+      "runtime": "ollama",
+      "engine": "ollama",
+      "label": "nomic-embed-text",
+      "embedding": {
+        "documentPrefix": "search_document: ",
+        "queryPrefix": "search_query: ",
+        "dimensions": 768,
+        "similarityFloor": 0.4
+      },
+      "sizeBytes": 274000000,
+      "licence": "Apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "tier": 1,
+      "platforms": [
+        "mac"
+      ],
+      "huggingFace": {
+        "repo": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+        "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+        "why": "Nomic's own F16 GGUF of nomic-embed-text v1.5 (96 bytes from Ollama's file)",
+        "files": [
+          {
+            "name": "nomic-embed-text-v1.5.f16.gguf",
+            "sha256": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+            "size": 274290560,
+            "role": "model"
+          }
+        ],
+        "quant": "F16",
+        "parameters": {
+          "num_ctx": 8192
+        },
+        "license": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+      },
+      "ollamaDigest": "sha256:0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    },
+    {
+      "id": "apple-speechanalyzer",
+      "kind": "speech",
+      "runtime": "system",
+      "engine": "apple-speechanalyzer",
+      "label": "Apple SpeechAnalyzer",
+      "licence": "Apple (part of the OS)",
+      "languages": [
+        "en-US",
+        "en-GB",
+        "de-DE",
+        "fr-FR",
+        "es-ES",
+        "it-IT",
+        "ja-JP",
+        "ko-KR",
+        "pt-BR",
+        "zh-CN"
+      ],
+      "tier": 3,
+      "platforms": [
+        "mac",
+        "ios"
+      ],
+      "managedBySystem": true
+    },
+    {
+      "id": "mlx-community/whisper-large-v3-turbo",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "mlx-whisper",
+      "label": "Whisper large-v3 turbo (MLX)",
+      "sizeBytes": 1600000000,
+      "licence": "MIT",
+      "languages": [
+        "multilingual"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "ggml-base.en",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "whisper-cpp",
+      "label": "Whisper base.en (whisper.cpp)",
+      "sizeBytes": 148000000,
+      "licence": "MIT",
+      "languages": [
+        "en"
+      ],
+      "tier": 1,
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "mlx-community/distil-whisper-large-v3",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "distil-whisper",
+      "label": "Distil-Whisper large-v3 (MLX)",
+      "sizeBytes": 1509130112,
+      "licence": "MIT",
+      "languages": [
+        "en"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "ggml-distil-large-v3",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "distil-whisper",
+      "label": "Distil-Whisper large-v3 (whisper.cpp)",
+      "sizeBytes": 1519521155,
+      "licence": "MIT",
+      "languages": [
+        "en"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "Mediform/canary-1b-v2-mlx-q8",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "canary",
+      "label": "NVIDIA Canary 1B v2 (MLX Q8)",
+      "sizeBytes": 1136436574,
+      "licence": "CC-BY-4.0",
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "es",
+        "bg",
+        "hr",
+        "cs",
+        "da",
+        "nl",
+        "et",
+        "fi",
+        "el",
+        "hu",
+        "it",
+        "lv",
+        "lt",
+        "mt",
+        "pl",
+        "pt",
+        "ro",
+        "sk",
+        "sl",
+        "sv",
+        "ru",
+        "uk"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "ibm-granite/granite-speech-4.1-2b-plus",
+      "kind": "speech",
+      "runtime": "external",
+      "engine": "granite-speech",
+      "label": "IBM Granite Speech 4.1",
+      "sizeBytes": 4223870416,
+      "licence": "Apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt"
+      ],
+      "tier": 2,
+      "platforms": [
+        "mac"
+      ]
+    }
+  ]
+}

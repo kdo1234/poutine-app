@@ -1,0 +1,7 @@
+{
+  directory: 'task',
+  fileExtension: 'toml',
+  idPattern: '<regexp ^task_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'task',
+  kind: 'task'
+}

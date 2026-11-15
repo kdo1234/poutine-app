@@ -1,0 +1,22 @@
+# Dependencies and package manager outputs.
+node_modules/
+package-lock.json
+
+# Build outputs.
+dist/
+dist-electron/
+out/
+build/
+coverage/
+
+# Mobile generated web bundle output.
+ios/App/App/App/public/
+
+# Swift build outputs.
+**/.build/
+
+# Browser/test reports and transient run output.
+playwright-report/
+test-results/
+security-reports/
+

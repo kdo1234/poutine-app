@@ -1,0 +1,277 @@
+{
+  "$comment": "iOS LAN sync transport (PoutineLanSyncPlugin.swift). lanSyncEvent carries engine events already in the canonical SyncEvent shape (the same shape as the Mac helper's stdout events, see lan-sync-helper.json); the other three are command-path progress/error/complete messages. A failure (lanSyncEvent, syncTransportError, an error or conflict syncCompleted) carries `errorClass`, one of lan-sync-helper.json's errorClasses (SyncErrorClass). One plugin instance per scene (iPad window) over the process's one LAN runtime (PoutineLanSyncRuntime.swift): every event reaches every live bridge, a mounted vault's events carry repoPath/vaultId, and a syncCompleted this bridge did not ask for (another window's or a background catch-up's) is passive. stopSyncTransport releases this bridge's claim; stopped says whether the transport stopped (no other window claims it). Automatic sync is scheduled natively, once per process (the engines drive it, like the Mac helper); setAutoSyncEnabled is the user's switch, from any window.",
+  "plugin": "PoutineLanSync",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineLanSyncPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "unavailable": "What the call needs is not available on this device right now.",
+    "not-found": "The item the call names does not exist.",
+    "permission-camera": "Camera access is denied."
+  },
+  "types": {
+    "PairingInvitation": {
+      "pairingSessionId": "string",
+      "uri": "string",
+      "code": "string",
+      "qrModules": "string[]"
+    }
+  },
+  "methods": {
+    "getLanState": {
+      "response": {
+        "available": "boolean",
+        "started": "boolean"
+      }
+    },
+    "startSyncTransport": {
+      "response": {
+        "ok": "true"
+      }
+    },
+    "restartDiscovery": {
+      "response": {
+        "ok": "true"
+      }
+    },
+    "stopSyncTransport": {
+      "response": {
+        "ok": "true",
+        "stopped": "boolean"
+      }
+    },
+    "setAutoSyncEnabled": {
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "ok": "true",
+        "enabled": "boolean"
+      }
+    },
+    "syncWithPeer": {
+      "request": {
+        "deviceId": "string",
+        "repoPath?": "string",
+        "continueInBackground?": "boolean",
+        "joinVault?": "boolean"
+      },
+      "response": {
+        "status": "string",
+        "conflicts": [
+          {
+            "id": "string",
+            "path": "string",
+            "objectType": "string"
+          }
+        ],
+        "message?": "string"
+      },
+      "doc": "Sync with one paired peer. continueInBackground (a manual \"Sync now\", L2): run it as an iOS 26 BGContinuedProcessingTask so it finishes, with progress in the system UI, if the user leaves the app. joinVault (J4-1): the user chose Join on a vault_join needs_consent event, so this sync may merge this vault into the peer's although it holds objects."
+    },
+    "scheduleBackgroundSync": {
+      "response": {
+        "ok": "true"
+      }
+    },
+    "notifyUnpair": {
+      "doc": "Best-effort: open a connection to a still-paired peer and send it a signed unpair notice so it revokes us too. noticeSent is false if it was offline.",
+      "request": {
+        "deviceId": "string"
+      },
+      "response": {
+        "ok": "true",
+        "noticeSent": "boolean"
+      }
+    },
+    "setLocalDeviceName": {
+      "doc": "Set the user's typed device name (blank = use the auto name); re-advertises live.",
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "ok": "true",
+        "name?": "string"
+      }
+    },
+    "advertisePairing": {
+      "doc": "Show a pairing code (v2, QR pairing): open a single-use session (expires after 2 minutes), generate the 130-bit pairing code natively, advertise the public identity over Bonjour, and return the invitation to show as a QR code and typed code.",
+      "request": {
+        "pairingSessionId": "string",
+        "nonce": "string"
+      },
+      "response": {
+        "ok": "true",
+        "invitation": "PairingInvitation"
+      }
+    },
+    "pair": {
+      "doc": "Pair with a device showing a code. pairingCode is the scanned QR payload (poutine-pair:v2?…, which names the device and pins its key fingerprint) or the typed code (the advertiser is found by a token derived from the code).",
+      "request": {
+        "deviceName?": "string",
+        "pairingCode": "string"
+      },
+      "response": {
+        "accepted?": "boolean",
+        "deviceId?": "string",
+        "pairingSessionId?": "string",
+        "message?": "string"
+      }
+    },
+    "scanPairingCode": {
+      "doc": "Scan another device's pairing QR code with the camera (VisionKit DataScannerViewController). Resolves the raw payload, or cancelled: true when the user closes the scanner. Rejects when the camera is unavailable or not allowed (type the code instead).",
+      "response": {
+        "cancelled": "boolean",
+        "payload?": "string"
+      }
+    },
+    "addRepo": {
+      "doc": "Multi-vault runtime: give a vault mounted with PoutineVault.mountVault its own LAN engine (own Bonjour instance, background sync). Events it emits carry repoPath + vaultId. Idempotent.",
+      "request": {
+        "repoPath": "string"
+      },
+      "response": {
+        "ok": "true",
+        "repoPath": "string",
+        "vaultId?": "string"
+      }
+    },
+    "forgetRepo": {
+      "doc": "The user removed the vault from this device's list: unmount it like removeRepo, then remove its device-local vault-id.yaml.",
+      "request": {
+        "repoPath": "string"
+      },
+      "response": {
+        "ok": "true"
+      }
+    },
+    "removeRepo": {
+      "doc": "Stop and drop a mounted vault's LAN engine.",
+      "request": {
+        "repoPath": "string"
+      },
+      "response": {
+        "ok": "true"
+      }
+    },
+    "wakePeer": {
+      "doc": "L2 Wake-on-LAN: send magic packets to the paired Mac's Ethernet MAC addresses (shared over the authenticated channel) and re-query discovery for ~20 s. woke = the Mac became reachable; reason explains a no-op (no-ethernet, send-failed, timed-out).",
+      "request": {
+        "deviceId": "string"
+      },
+      "response": {
+        "woke": "boolean",
+        "reason?": "string"
+      }
+    },
+    "ollamaRequest": {
+      "doc": "Secured LAN Ollama (decision 8): send one Ollama API call (`method` + `/api/...` `path`, JSON `body`) to a PAIRED device's local Ollama over the encrypted LAN sync link (sealed under the pairing keys). The reply streams as `ollamaReply` events for `requestId` (the serving device's `status` first, then the body pieces as base64 `data` numbered from `index` 0); the call resolves once the reply ended, with the status and how many pieces were sent. Rejects when the device is not paired or not reachable; `status` is 403 while it does not share its Ollama or for a route paired devices may not call.",
+      "request": {
+        "requestId": "string",
+        "deviceId": "string",
+        "method": "string",
+        "path": "string",
+        "body?": "string"
+      },
+      "response": {
+        "status": "number",
+        "pieces": "number"
+      }
+    },
+    "cancelOllamaRequest": {
+      "doc": "Stop a relayed Ollama call (the chat was stopped): the serving device stops its local request. A no-op for a call that already ended; the pending `ollamaRequest` rejects.",
+      "request": {
+        "requestId": "string"
+      },
+      "response": {
+        "ok": "true"
+      }
+    },
+    "getHomeArrival": {
+      "doc": "L2 \"Sync when I get home\": the device-local switch, whether a home is set, and the location authorization (notDetermined | denied | whenInUse | always). Location revoked in Settings while the switch was on turns it off here (locationRevoked stays true until the user turns it on or off again).",
+      "response": {
+        "enabled": "boolean",
+        "homeSet": "boolean",
+        "authorization": "string",
+        "locationRevoked": "boolean"
+      }
+    },
+    "setHomeArrivalEnabled": {
+      "doc": "Turn \"Sync when I get home\" on (asks for location permission now, only now) or off (stops monitoring, forgets home). enabled stays false when permission is denied.",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean",
+        "homeSet": "boolean",
+        "authorization": "string",
+        "locationRevoked": "boolean"
+      }
+    },
+    "setHomeToCurrentLocation": {
+      "doc": "Set home to where the device is now (one geofence, kept on this device only) and start monitoring it.",
+      "response": {
+        "enabled": "boolean",
+        "homeSet": "boolean",
+        "authorization": "string",
+        "locationRevoked": "boolean"
+      }
+    },
+    "remoteTokenStatus": {"request": {"vaultKey": "string"}, "response": {"saved": "boolean"}},
+    "setRemoteToken": {"request": {"vaultKey": "string", "token": "string"}, "response": {"ok": "true"}},
+    "deleteRemoteToken": {"request": {"vaultKey": "string"}, "response": {"ok": "true"}},
+    "setRemoteSyncConfig": {"request": {"vaultKey": "string", "remoteUrl": "string", "username?": "string"}, "response": {"ok": "true"}},
+    "remoteSyncNow": {"request": {"pushOnly?": "boolean"}, "response": {"status": "string", "message": "string", "pushedHead?": "string", "readOnly?": "boolean"}},
+    "remoteSyncVerify": {"request": {"vaultKey": "string", "remoteUrl": "string", "username?": "string", "token?": "string"}, "response": {"status": "'empty' | 'matched'", "message": "string"}},
+    "eraseRemoteNoteHistory": {"request": {"objectPath": "string", "previewOnly": "boolean"}, "response": {"status": "string", "message": "string", "rewrittenCommits?": "number"}}
+  },
+  "events": {
+    "lanSyncEvent": "Record<string, unknown>",
+    "syncTransportError": {
+      "message?": "string",
+      "errorClass?": "SyncErrorClass",
+      "advertiseFailure?": "boolean",
+      "deviceId?": "string",
+      "name?": "string",
+      "deviceName?": "string",
+      "repoPath?": "string",
+      "vaultId?": "string"
+    },
+    "syncProgress": {
+      "status?": "string",
+      "deviceId?": "string",
+      "deviceName?": "string",
+      "repoPath?": "string",
+      "vaultId?": "string"
+    },
+    "syncCompleted": {
+      "status?": "string",
+      "conflicts?": "number",
+      "message?": "string",
+      "errorClass?": "SyncErrorClass",
+      "deviceId?": "string",
+      "deviceName?": "string",
+      "name?": "string",
+      "changedPaths?": [
+        {
+          "path": "string",
+          "status": "string"
+        }
+      ],
+      "passive?": "boolean",
+      "headsOnly?": "boolean",
+      "repoPath?": "string",
+      "vaultId?": "string"
+    },
+    "unpairNoticeRefused": {
+      "deviceId": "string",
+      "message": "string"
+    },
+    "ollamaReply": {
+      "requestId": "string",
+      "status?": "number",
+      "index?": "number",
+      "data?": "string"
+    }
+  }
+}

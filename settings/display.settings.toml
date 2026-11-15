@@ -1,0 +1,67 @@
+doc = "How the app looks and counts days on this device."
+
+[[setting]]
+key = "theme"
+store = "app"
+type = "enum"
+options = ["system", "dark", "light"]
+default = "system"
+shellState = true
+label = "Appearance theme"
+control = "radio"
+group = "appearance"
+className = "theme-options"
+optionLabels = { system = "System", dark = "Dark", light = "Light" }
+optionAriaLabels = { system = "System mode", dark = "Dark mode", light = "Light mode" }
+
+[[setting]]
+key = "layoutDensity"
+store = "app"
+type = "enum"
+options = ["dense", "medium", "comfy"]
+default = "dense"
+computedDefault = "layoutDensityForDeviceClass"
+shellState = true
+label = "Layout density"
+control = "radio"
+group = "appearance"
+className = "density-options"
+optionLabels = { dense = "Dense", medium = "Medium", comfy = "Comfy" }
+
+[[setting]]
+key = "fontScalePercent"
+store = "app"
+type = "integer"
+min = -30
+max = 50
+clamp = true
+default = 0
+shellState = true
+label = "Text size offset percent"
+ariaLabel = "Text size adjustment"
+control = "range"
+group = "appearance"
+
+[[setting]]
+key = "weekStart"
+store = "app"
+type = "enum"
+options = ["system", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+default = "system"
+onChange = "setWeekStartOverride"
+label = "Week starts on"
+control = "select"
+group = "appearance"
+labelFrom = "weekStartOptionLabel"
+
+[[setting]]
+key = "noticeTimeoutSeconds"
+store = "app"
+type = "enum"
+options = [5, 10, 20, 30]
+default = 5
+label = "Undo notice duration"
+control = "radio"
+group = "appearance"
+className = "language-options"
+labelFrom = "secondsLabel"

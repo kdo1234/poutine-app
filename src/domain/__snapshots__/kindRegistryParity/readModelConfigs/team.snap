@@ -1,0 +1,19 @@
+{
+  fields: [
+    { key: 'id', list: true },
+    { fts: true, key: 'name', list: true, sort: true },
+    { key: 'members', reason: 'multi-value person reference represented by team_members', storage: 'excluded' },
+    { key: 'leads', reason: 'multi-value person reference represented by team_leads', storage: 'excluded' },
+    { key: 'subteams', reason: 'multi-value team reference represented by team_subteams', storage: 'excluded' },
+    { fts: true, key: 'description', list: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [],
+  joins: [ 'members', 'leads', 'subteams' ],
+  kind: 'team',
+  listRow: { relatedPreviewRows: [] },
+  title: { firstLine: true }
+}

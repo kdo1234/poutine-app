@@ -1,0 +1,44 @@
+format = "poutine.source.v1"
+id = "source_golden01"
+createdAt = 2026-01-01T00:00:00.000Z
+updatedAt = 2026-01-01T00:00:00.000Z
+pinned = false
+archived = false
+name = "name alpha"
+mediaType = "pdf"
+uri = "uri alpha"
+projectId = "project_golden02"
+canonicalUri = "canonicalUri alpha"
+contentHash = "contentHash alpha"
+originalFileName = "originalFileName alpha"
+mimeType = "mimeType alpha"
+byteSize = 3
+taskId = "task_golden02"
+people = ["person_golden02", "person_golden03"]
+chatId = "chat_260101_010101_ab12"
+readableExtractor = "readableExtractor alpha"
+readableExtractedAt = 2026-03-04T05:06:07.000Z
+readableHtmlPath = "readableHtmlPath alpha"
+readableMarkdownPath = "readableMarkdownPath alpha"
+readableText = '''
+First line
+
+Second paragraph'''
+extractionStatus = "partial"
+extractionReason = "extractionReason alpha"
+extractionExtractor = "extractionExtractor alpha"
+extractionExtractedAt = 2026-03-04T05:06:07.000Z
+extractedTextPath = "extractedTextPath alpha"
+screenshotHash = "screenshotHash alpha"
+screenshotPath = "screenshotPath alpha"
+screenshotThumbPath = "screenshotThumbPath alpha"
+assetPath = "assetPath alpha"
+pageCount = 3
+
+[[pages]]
+id = "pg_alpha1"
+width = 1200
+height = 1600
+ocrStatus = "done"
+ocrEngine = "apple-vision"
+ocrAt = "2026-03-04T05:06:07.000Z"

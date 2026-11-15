@@ -1,0 +1,13 @@
+format = "poutine.routine.v1"
+id = "routine_demo_weekly_review"
+createdAt = 2026-09-10T09:00:00.000Z
+updatedAt = 2026-09-10T09:00:00.000Z
+pinned = false
+archived = false
+name = "Weekly review"
+cron = "0 9 * * 1"
+enabled = false
+actionType = "prompt"
+prompt = "Summarize the open tasks for the Product launch project."
+model = ""
+modelBaseUrl = ""

@@ -1,0 +1,2414 @@
+{
+  "drafts": {
+    "card": {
+      "draftKeys": [
+        "front",
+        "back",
+        "sourceId",
+        "dueDate",
+        "suspended",
+        "cardType",
+        "learnRef",
+        "tags",
+        "buriedUntil",
+        "sourceAnchor"
+      ],
+      "notDrafted": [
+        "intervalDays",
+        "repetitions",
+        "lastReviewedAt",
+        "lapses",
+        "fsrsStability",
+        "fsrsDifficulty",
+        "fsrsState",
+        "fsrsLastReview",
+        "reviewLog",
+        "lastWrongAnswer",
+        "lastWrongAt"
+      ]
+    },
+    "learnday": {
+      "draftKeys": [
+        "date",
+        "device",
+        "answers",
+        "correct",
+        "pages",
+        "solved"
+      ],
+      "notDrafted": []
+    },
+    "learnpack": {
+      "draftKeys": [
+        "packId",
+        "version",
+        "installedAt"
+      ],
+      "notDrafted": []
+    },
+    "note": {
+      "draftKeys": [
+        "body",
+        "taskId",
+        "people",
+        "projectId",
+        "transcriptId",
+        "sourceId",
+        "sourceQuoteText",
+        "sourcePaperId",
+        "tags"
+      ],
+      "notDrafted": [
+        "sequence",
+        "sourceChatId",
+        "sourceChatMessageId",
+        "sourcePaperRowId",
+        "mergedIds"
+      ]
+    },
+    "paper": {
+      "draftKeys": [
+        "date",
+        "name",
+        "projectId",
+        "layout"
+      ],
+      "notDrafted": [
+        "taskId",
+        "participants",
+        "rows"
+      ]
+    },
+    "person": {
+      "draftKeys": [
+        "firstName",
+        "lastName",
+        "favorite"
+      ],
+      "notDrafted": [
+        "emails",
+        "primaryEmail",
+        "phones",
+        "organization",
+        "jobTitle",
+        "mergedIds",
+        "external"
+      ]
+    },
+    "project": {
+      "draftKeys": [
+        "name",
+        "description",
+        "favorite",
+        "ownerId",
+        "members",
+        "parentProjectId"
+      ],
+      "notDrafted": [
+        "system"
+      ]
+    },
+    "report": {
+      "draftKeys": [
+        "title"
+      ],
+      "notDrafted": [
+        "body",
+        "routineId",
+        "generatedAt",
+        "status",
+        "trigger",
+        "occurrence",
+        "approvalNote",
+        "model",
+        "durationMs",
+        "reads"
+      ]
+    },
+    "routine": {
+      "draftKeys": [
+        "name",
+        "cron",
+        "enabled",
+        "actionType",
+        "prompt",
+        "modelProvider",
+        "model",
+        "modelBaseUrl",
+        "runsOnDeviceId",
+        "writeApproval",
+        "missedRun",
+        "reads",
+        "runRequestedAt"
+      ],
+      "notDrafted": [
+        "enabledAt"
+      ]
+    },
+    "source": {
+      "draftKeys": [
+        "name",
+        "mediaType",
+        "uri",
+        "projectId",
+        "canonicalUri",
+        "taskId",
+        "people"
+      ],
+      "notDrafted": [
+        "contentHash",
+        "originalFileName",
+        "mimeType",
+        "byteSize",
+        "chatId",
+        "readableExtractor",
+        "readableExtractedAt",
+        "readableHtmlPath",
+        "readableMarkdownPath",
+        "readableText",
+        "extractionStatus",
+        "extractionReason",
+        "extractionExtractor",
+        "extractionExtractedAt",
+        "extractedTextPath",
+        "screenshotHash",
+        "screenshotPath",
+        "screenshotThumbPath",
+        "assetPath",
+        "pages",
+        "pageCount"
+      ]
+    },
+    "study": {
+      "draftKeys": [
+        "slug",
+        "state",
+        "known",
+        "startedAt",
+        "doneAt",
+        "notebook",
+        "upNextAt",
+        "upNextReadLater",
+        "listenedAt",
+        "listenedUnit",
+        "listenedSentence"
+      ],
+      "notDrafted": []
+    },
+    "task": {
+      "draftKeys": [
+        "name",
+        "status",
+        "assignees",
+        "assigneeTeams",
+        "dueDate",
+        "urgent",
+        "projectId",
+        "parentTaskId",
+        "transcriptId",
+        "completedAt",
+        "recurrence",
+        "tags"
+      ],
+      "notDrafted": [
+        "sequence",
+        "sourceId",
+        "sourceQuoteText",
+        "sourceChatId",
+        "sourceChatMessageId",
+        "sourcePaperId",
+        "sourcePaperRowId",
+        "recurrenceSourceId",
+        "recurrenceSuccessorDate",
+        "statusBeforeCheck"
+      ]
+    },
+    "team": {
+      "draftKeys": [
+        "name",
+        "members",
+        "leads",
+        "subteams",
+        "description"
+      ],
+      "notDrafted": []
+    },
+    "transcript": {
+      "draftKeys": [
+        "name",
+        "date",
+        "projectId",
+        "taskId",
+        "participants",
+        "transcript",
+        "taskSuggestions"
+      ],
+      "notDrafted": [
+        "speechSegments"
+      ]
+    }
+  },
+  "fields": {
+    "card": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "front",
+        "label": "Front",
+        "type": "text",
+        "control": "textarea",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "back",
+        "label": "Back",
+        "type": "text",
+        "control": "textarea",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceId",
+        "label": "Source",
+        "type": "string",
+        "control": "text",
+        "order": 30,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "intervalDays",
+        "label": "Interval (days)",
+        "type": "number",
+        "control": "text",
+        "order": 40,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "repetitions",
+        "label": "Repetitions",
+        "type": "number",
+        "control": "text",
+        "order": 50,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "dueDate",
+        "label": "Due",
+        "type": "date",
+        "control": "date",
+        "order": 60,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "lastReviewedAt",
+        "label": "Last reviewed",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 70,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "suspended",
+        "label": "Suspended",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 80,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "cardType",
+        "label": "Card type",
+        "type": "string",
+        "control": "text",
+        "order": 95,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "learnRef",
+        "label": "Learn ref",
+        "type": "string",
+        "control": "text",
+        "order": 96,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "lapses",
+        "label": "Lapses",
+        "type": "number",
+        "control": "text",
+        "order": 97,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "fsrsStability",
+        "label": "FSRS stability",
+        "type": "number",
+        "control": "text",
+        "order": 99,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "fsrsDifficulty",
+        "label": "FSRS difficulty",
+        "type": "number",
+        "control": "text",
+        "order": 100,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "fsrsState",
+        "label": "FSRS state",
+        "type": "string",
+        "control": "text",
+        "order": 101,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "fsrsLastReview",
+        "label": "FSRS last review",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 102,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "reviewLog",
+        "label": "Review log",
+        "type": "text",
+        "control": "text",
+        "order": 103,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 104,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "buriedUntil",
+        "label": "Buried until",
+        "type": "date",
+        "control": "date",
+        "order": 105,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceAnchor",
+        "label": "Source anchor",
+        "type": "string",
+        "control": "text",
+        "order": 106,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "lastWrongAnswer",
+        "label": "Last wrong answer",
+        "type": "string",
+        "control": "text",
+        "order": 107,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "lastWrongAt",
+        "label": "Last wrong at",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 108,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "learnday": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "device",
+        "label": "Device",
+        "type": "string",
+        "control": "text",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "answers",
+        "label": "Answers",
+        "type": "number",
+        "control": "text",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "correct",
+        "label": "Correct",
+        "type": "number",
+        "control": "text",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "pages",
+        "label": "Pages finished",
+        "type": "number",
+        "control": "text",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "solved",
+        "label": "Exercises solved",
+        "type": "number",
+        "control": "text",
+        "order": 60,
+        "required": false,
+        "panelHidden": false
+      }
+    ],
+    "learnpack": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "packId",
+        "label": "Pack",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "version",
+        "label": "Version",
+        "type": "string",
+        "control": "text",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "installedAt",
+        "label": "Installed",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      }
+    ],
+    "note": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "body",
+        "label": "Body",
+        "type": "text",
+        "control": "textarea",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sequence",
+        "label": "Sequence",
+        "type": "number",
+        "control": "text",
+        "order": 25,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "taskId",
+        "label": "Belongs to task",
+        "type": "id",
+        "control": "reference",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "people",
+        "label": "People",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "projectId",
+        "label": "Project",
+        "type": "id",
+        "control": "reference",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "transcriptId",
+        "label": "Transcript",
+        "type": "id",
+        "control": "reference",
+        "order": 35,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceId",
+        "label": "Source",
+        "type": "id",
+        "control": "reference",
+        "order": 45,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourceQuoteText",
+        "label": "Source quote text",
+        "type": "text",
+        "control": "textarea",
+        "order": 71,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourceChatId",
+        "label": "From chat",
+        "type": "id",
+        "control": "reference",
+        "order": 29,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceChatMessageId",
+        "label": "From chat message",
+        "type": "string",
+        "control": "text",
+        "order": 81,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourcePaperId",
+        "label": "Source paper",
+        "type": "id",
+        "control": "reference",
+        "order": 82,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourcePaperRowId",
+        "label": "Source paper row",
+        "type": "string",
+        "control": "text",
+        "order": 83,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "mergedIds",
+        "label": "Merged IDs",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 92,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 55,
+        "required": false,
+        "panelHidden": false
+      }
+    ],
+    "paper": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "date",
+        "control": "date",
+        "order": 10,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 9,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "projectId",
+        "label": "Project",
+        "type": "id",
+        "control": "reference",
+        "order": 19,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "taskId",
+        "label": "Task",
+        "type": "id",
+        "control": "reference",
+        "order": 29,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "participants",
+        "label": "Participants",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 39,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "layout",
+        "label": "Layout",
+        "type": "enum",
+        "control": "select",
+        "order": 55,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "rows",
+        "label": "Rows",
+        "type": "paperRow[]",
+        "control": "textarea",
+        "order": 60,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "person": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "firstName",
+        "label": "First name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "lastName",
+        "label": "Last name",
+        "type": "string",
+        "control": "text",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "favorite",
+        "label": "Favorite",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 30,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "emails",
+        "label": "Emails",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "primaryEmail",
+        "label": "Primary email",
+        "type": "string",
+        "control": "text",
+        "order": 41,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "phones",
+        "label": "Phones",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 42,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "organization",
+        "label": "Organization",
+        "type": "string",
+        "control": "text",
+        "order": 43,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "jobTitle",
+        "label": "Title",
+        "type": "string",
+        "control": "text",
+        "order": 44,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "mergedIds",
+        "label": "Merged IDs",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 45,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "external",
+        "label": "External source",
+        "type": "table",
+        "control": "text",
+        "order": 46,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "project": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "description",
+        "label": "Description",
+        "type": "text",
+        "control": "textarea",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "favorite",
+        "label": "Favorite",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 23,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "ownerId",
+        "label": "Owner",
+        "type": "id",
+        "control": "reference",
+        "order": 25,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "members",
+        "label": "Members",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "parentProjectId",
+        "label": "Parent project",
+        "type": "id",
+        "control": "reference",
+        "order": 35,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "system",
+        "label": "System",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 40,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "report": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "title",
+        "label": "Title",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "body",
+        "label": "Body",
+        "type": "text",
+        "control": "textarea",
+        "order": 20,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "routineId",
+        "label": "Routine",
+        "type": "id",
+        "control": "reference",
+        "order": 30,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "generatedAt",
+        "label": "Generated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 40,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "enum",
+        "control": "select",
+        "order": 50,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "trigger",
+        "label": "Trigger",
+        "type": "enum",
+        "control": "select",
+        "order": 60,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "occurrence",
+        "label": "Slot",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 70,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "approvalNote",
+        "label": "Approvals",
+        "type": "string",
+        "control": "text",
+        "order": 80,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "model",
+        "label": "Model",
+        "type": "string",
+        "control": "text",
+        "order": 90,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "durationMs",
+        "label": "Duration",
+        "type": "number",
+        "control": "text",
+        "order": 100,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "reads",
+        "label": "Reads",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 110,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "routine": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "cron",
+        "label": "When",
+        "type": "string",
+        "control": "text",
+        "order": 20,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "enabled",
+        "label": "Enabled",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 30,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "actionType",
+        "label": "Action",
+        "type": "enum",
+        "control": "select",
+        "order": 40,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "prompt",
+        "label": "Prompt",
+        "type": "text",
+        "control": "textarea",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "modelProvider",
+        "label": "Model provider",
+        "type": "enum",
+        "control": "select",
+        "order": 60,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "model",
+        "label": "Model",
+        "type": "string",
+        "control": "text",
+        "order": 61,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "modelBaseUrl",
+        "label": "Model base URL",
+        "type": "string",
+        "control": "text",
+        "order": 62,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "enabledAt",
+        "label": "Turned on",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 70,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "runsOnDeviceId",
+        "label": "Runs on device",
+        "type": "string",
+        "control": "text",
+        "order": 55,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "writeApproval",
+        "label": "Writes",
+        "type": "enum",
+        "control": "select",
+        "order": 72,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "missedRun",
+        "label": "If the Mac was asleep",
+        "type": "enum",
+        "control": "select",
+        "order": 71,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "reads",
+        "label": "Reads",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 73,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "runRequestedAt",
+        "label": "Run requested",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 74,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "source": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "mediaType",
+        "label": "Media type",
+        "type": "enum",
+        "control": "select",
+        "order": 20,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "uri",
+        "label": "URI",
+        "type": "string",
+        "control": "text",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "projectId",
+        "label": "Project",
+        "type": "id",
+        "control": "reference",
+        "order": 35,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "canonicalUri",
+        "label": "Original link",
+        "type": "string",
+        "control": "text",
+        "order": 31,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "contentHash",
+        "label": "Fingerprint",
+        "type": "string",
+        "control": "text",
+        "order": 40,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "originalFileName",
+        "label": "Original file name",
+        "type": "string",
+        "control": "text",
+        "order": 45,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "mimeType",
+        "label": "File type",
+        "type": "string",
+        "control": "text",
+        "order": 46,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "byteSize",
+        "label": "Size (bytes)",
+        "type": "number",
+        "control": "text",
+        "order": 47,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "taskId",
+        "label": "Task",
+        "type": "id",
+        "control": "reference",
+        "order": 57,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "people",
+        "label": "People",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 67,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "chatId",
+        "label": "Chat",
+        "type": "id",
+        "control": "reference",
+        "order": 77,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "readableExtractor",
+        "label": "Readable extractor",
+        "type": "string",
+        "control": "text",
+        "order": 50,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "readableExtractedAt",
+        "label": "Reader view created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 51,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "readableHtmlPath",
+        "label": "Reader view file (HTML)",
+        "type": "string",
+        "control": "text",
+        "order": 52,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "readableMarkdownPath",
+        "label": "Reader view file (Markdown)",
+        "type": "string",
+        "control": "text",
+        "order": 53,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "readableText",
+        "label": "Readable text",
+        "type": "text",
+        "control": "textarea",
+        "order": 54,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "extractionStatus",
+        "label": "Extraction status",
+        "type": "enum",
+        "control": "select",
+        "order": 55,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "extractionReason",
+        "label": "Extraction reason",
+        "type": "string",
+        "control": "text",
+        "order": 56,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "extractionExtractor",
+        "label": "Extractor",
+        "type": "string",
+        "control": "text",
+        "order": 57,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "extractionExtractedAt",
+        "label": "Text extracted",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 58,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "extractedTextPath",
+        "label": "Extracted text path",
+        "type": "string",
+        "control": "text",
+        "order": 59,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "screenshotHash",
+        "label": "Screenshot hash",
+        "type": "string",
+        "control": "text",
+        "order": 60,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "screenshotPath",
+        "label": "Screenshot",
+        "type": "string",
+        "control": "text",
+        "order": 61,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "screenshotThumbPath",
+        "label": "Screenshot thumbnail",
+        "type": "string",
+        "control": "text",
+        "order": 62,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "assetPath",
+        "label": "Asset path",
+        "type": "string",
+        "control": "text",
+        "order": 70,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "pages",
+        "label": "Pages",
+        "type": "sourcePage[]",
+        "control": "textarea",
+        "order": 69,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "pageCount",
+        "label": "Page count",
+        "type": "number",
+        "control": "text",
+        "order": 79,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "study": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "slug",
+        "label": "Slug",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "state",
+        "label": "State",
+        "type": "enum",
+        "control": "select",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "known",
+        "label": "Known",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "startedAt",
+        "label": "Started",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "doneAt",
+        "label": "Done",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "notebook",
+        "label": "Notebook",
+        "type": "text",
+        "control": "textarea",
+        "order": 60,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "upNextAt",
+        "label": "Up next since",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 70,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "upNextReadLater",
+        "label": "Read later",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 80,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "listenedAt",
+        "label": "Listened at",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 90,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "listenedUnit",
+        "label": "Listened unit",
+        "type": "string",
+        "control": "text",
+        "order": 100,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "listenedSentence",
+        "label": "Listened sentence",
+        "type": "number",
+        "control": "text",
+        "order": 110,
+        "required": false,
+        "panelHidden": true
+      }
+    ],
+    "task": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "sequence",
+        "label": "Sequence",
+        "type": "number",
+        "control": "text",
+        "order": 20,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "enum",
+        "control": "select",
+        "order": 30,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "assignees",
+        "label": "Assignees",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "assigneeTeams",
+        "label": "Assigned teams",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 41,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "dueDate",
+        "label": "Due date",
+        "type": "date",
+        "control": "date",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "urgent",
+        "label": "Urgent",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 60,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "projectId",
+        "label": "Project",
+        "type": "id",
+        "control": "reference",
+        "order": 70,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "parentTaskId",
+        "label": "Parent task",
+        "type": "id",
+        "control": "reference",
+        "order": 80,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "transcriptId",
+        "label": "Transcript",
+        "type": "id",
+        "control": "reference",
+        "order": 85,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceId",
+        "label": "Source",
+        "type": "id",
+        "control": "reference",
+        "order": 86,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourceQuoteText",
+        "label": "Source quote text",
+        "type": "text",
+        "control": "textarea",
+        "order": 87,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourceChatId",
+        "label": "From chat",
+        "type": "id",
+        "control": "reference",
+        "order": 39,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "sourceChatMessageId",
+        "label": "From chat message",
+        "type": "string",
+        "control": "text",
+        "order": 90,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourcePaperId",
+        "label": "Source paper",
+        "type": "id",
+        "control": "reference",
+        "order": 91,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "sourcePaperRowId",
+        "label": "Source paper row",
+        "type": "string",
+        "control": "text",
+        "order": 92,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "completedAt",
+        "label": "Completed",
+        "type": "date",
+        "control": "date",
+        "order": 93,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrence",
+        "type": "string",
+        "control": "text",
+        "order": 94,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "recurrenceSourceId",
+        "label": "Recurrence source",
+        "type": "id",
+        "control": "reference",
+        "order": 95,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "recurrenceSuccessorDate",
+        "label": "Next occurrence generated",
+        "type": "date",
+        "control": "date",
+        "order": 96,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "statusBeforeCheck",
+        "label": "Status before check",
+        "type": "enum",
+        "control": "select",
+        "order": 97,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "string[]",
+        "control": "tag-list",
+        "order": 75,
+        "required": false,
+        "panelHidden": false
+      }
+    ],
+    "team": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 10,
+        "required": true,
+        "panelHidden": false
+      },
+      {
+        "key": "members",
+        "label": "Members",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "leads",
+        "label": "Leads",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 30,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "subteams",
+        "label": "Sub-teams",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 40,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "description",
+        "label": "Description",
+        "type": "text",
+        "control": "textarea",
+        "order": 50,
+        "required": false,
+        "panelHidden": false
+      }
+    ],
+    "transcript": [
+      {
+        "key": "id",
+        "label": "ID",
+        "type": "id",
+        "control": "text",
+        "order": 0,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "createdAt",
+        "label": "Created",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 900,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "updatedAt",
+        "label": "Updated",
+        "type": "datetime",
+        "control": "datetime",
+        "order": 901,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "pinned",
+        "label": "Pinned",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 902,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "archived",
+        "label": "Archived",
+        "type": "boolean",
+        "control": "checkbox",
+        "order": 903,
+        "required": true,
+        "panelHidden": true
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "string",
+        "control": "text",
+        "order": 9,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "date",
+        "control": "date",
+        "order": 10,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "projectId",
+        "label": "Project",
+        "type": "id",
+        "control": "reference",
+        "order": 15,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "taskId",
+        "label": "Task",
+        "type": "id",
+        "control": "reference",
+        "order": 16,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "participants",
+        "label": "Participants",
+        "type": "id[]",
+        "control": "reference-list",
+        "order": 20,
+        "required": false,
+        "panelHidden": false
+      },
+      {
+        "key": "transcript",
+        "label": "Transcript",
+        "type": "text",
+        "control": "textarea",
+        "order": 30,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "taskSuggestions",
+        "label": "Task suggestions",
+        "type": "taskSuggestion[]",
+        "control": "textarea",
+        "order": 40,
+        "required": false,
+        "panelHidden": true
+      },
+      {
+        "key": "speechSegments",
+        "label": "Recorded segments",
+        "type": "table",
+        "control": "text",
+        "order": 50,
+        "required": false,
+        "panelHidden": true
+      }
+    ]
+  }
+}

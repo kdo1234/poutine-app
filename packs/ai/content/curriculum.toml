@@ -1,0 +1,2763 @@
+# Curriculum graph (v8, docs/learn/archive/PLAN.md §12.3; phase 5 trail: §14.1): the single source for the learning path.
+# - [[concept]]: one node. `needs` = concepts that must be understood first.
+#   `aliases` = retired ids merged into this page, so progress, cards and notebooks keep resolving.
+# - [[step]]: one stage of the GPT process. `uses` = concepts the step directly relies on.
+#   `know` / `open` = the step recap shown on its last page: what you now know (≤40 words)
+#   and the question the next step answers (≤20 words).
+# The path is generated: for each step in order, depth-first post-order over `needs`,
+# skipping concepts already learned. Nothing is hand-ordered.
+#
+# Retired with no page (v8 cuts): view-transpose, normal-distribution, matmul-gradient, vector-norm.
+# Brought back as pages (2026-09-28/29): entropy, lr-schedule, weight-init, dropout, weight-decay, gradient-clipping.
+
+# ───────────────────────── Steps ─────────────────────────
+
+[[step]]
+phase = 1
+n = 0
+title = "The whole GPT in one picture"
+uses = ["gpt-overview"]
+know = "A GPT is a pipeline: text → tokens → vectors → blocks → next-token probabilities. Training compares its guess with the real next word and nudges its numbers."
+open = "How does text become numbers at all?"
+
+[[step]]
+phase = 1
+n = 1
+title = "Text into numbers"
+uses = ["bpe"]
+know = "BPE turns any text into token ids: bytes first, then learned merges of frequent pairs. \"the cat sat on the mat\" is now a list of ids."
+open = "How do those ids become training examples?"
+
+[[step]]
+phase = 1
+n = 2
+title = "Training examples"
+uses = ["training-batches"]
+know = "Tensors hold the ids. The text labels itself: targets are the inputs shifted one token. A batch stacks random windows into (B, T) tensors x and y."
+open = "An id is just a number. How does the model get something richer to work with?"
+
+[[step]]
+phase = 1
+n = 3
+title = "Ids into vectors"
+uses = ["embedding", "position-embedding"]
+know = "A model is a function with learnable knobs, its parameters. wte turns each id into a learned vector; wpe adds a vector for its position."
+open = "Vectors can drift to any size. How are they kept on a steady scale?"
+
+[[step]]
+phase = 1
+n = 4
+title = "Normalize"
+uses = ["layernorm"]
+know = "Formulas are loops in disguise. LayerNorm recentres and rescales each token's vector, then applies a learned scale and shift."
+open = "Each token still sits alone. How does \"sat\" find out who sat?"
+
+[[step]]
+phase = 1
+n = 5
+title = "Attention"
+uses = ["causal-self-attention"]
+know = "Dot products score similarity; softmax turns scores into weights. Each token blends earlier tokens' values by query–key match, never peeking ahead, in several heads at once."
+open = "Tokens have gathered context. What does each one do with it?"
+
+[[step]]
+phase = 1
+n = 6
+title = "Finish the block"
+uses = ["transformer-block"]
+know = "A block makes two edits to the residual stream: attention mixes across tokens, then the MLP works on each token alone. Same shape in and out, so blocks stack."
+open = "After the last block, how do vectors become a guess for the next word?"
+
+[[step]]
+phase = 1
+n = 7
+title = "Predictions"
+uses = ["gpt2-model"]
+know = "lm_head turns each final vector into one logit per vocabulary entry. GPT-2 is: embed, n_layer blocks, normalize, logits."
+open = "The guess is probably wrong. How wrong, as one number?"
+
+[[step]]
+phase = 1
+n = 8
+title = "Measure how wrong"
+uses = ["cross-entropy-loss"]
+know = "Cross-entropy loss is −log of the probability given to the real next token: cheap when confident and right, expensive when surprised."
+open = "Which way should every knob move to lower that loss?"
+
+[[step]]
+phase = 1
+n = 9
+title = "Make it less wrong"
+uses = ["gradient-descent", "backpropagation", "softmax-ce-gradient"]
+know = "The gradient is every knob's slope. Backpropagation gets them all in one backward pass with the chain rule; at the output it is simply p − y. Gradient descent steps against it."
+open = "Plain steps are slow, and a model can memorize. How is training made better?"
+
+[[step]]
+phase = 1
+n = 10
+title = "Train better"
+uses = ["adam", "overfitting"]
+know = "Adam gives each knob its own step size. Validation loss catches memorizing; weight decay and dropout fight it."
+open = "How do all these pieces run together, over and over?"
+
+[[step]]
+phase = 1
+n = 11
+title = "The training loop"
+uses = ["training-loop"]
+know = "Training repeats one update: sample a batch, forward, clear gradients, backward, clip, step. Run it on huge amounts of text and you get a base model."
+open = "You have a trained model. How does it actually write?"
+
+[[step]]
+phase = 2
+n = 12
+title = "Pick the next token"
+uses = ["categorical-sampling", "temperature"]
+know = "Greedy takes the top token; sampling draws by probability. Temperature, top-k and top-p reshape the odds first."
+open = "One token is picked. How does that become a whole reply?"
+
+[[step]]
+phase = 2
+n = 13
+title = "Generate text"
+uses = ["autoregressive-generation", "beam-search", "context-window"]
+know = "Generation loops: predict, pick, append, repeat, until a stop token. Only the last block_size tokens are ever visible."
+open = "Every step recomputes everything before it. Can that work be saved?"
+
+[[step]]
+phase = 2
+n = 14
+title = "Make generation efficient"
+uses = ["kv-cache", "attention-sinks"]
+know = "The KV cache stores each token's keys and values once, so each new step computes only the newest token's."
+open = "The model continues text but doesn't answer. How does it become an assistant?"
+
+[[step]]
+phase = 3
+n = 15
+title = "The post-training map"
+uses = ["post-training"]
+know = "Post-training reruns the same loop on small, chosen data: SFT, then preferences, then RL, often followed by distillation."
+open = "How is a model taught the shape of a conversation?"
+
+[[step]]
+phase = 3
+n = 16
+title = "Teach it to chat"
+uses = ["chat-template", "fine-tuning", "sft"]
+know = "Chat templates mark turns with special tokens. Fine-tuning continues from trained weights; SFT counts only the assistant's tokens in the loss."
+open = "Fine-tuning changes every weight. Can it be done far more cheaply?"
+
+[[step]]
+phase = 3
+n = 17
+title = "Fine-tune cheaply"
+uses = ["lora"]
+know = "LoRA freezes each big matrix and trains a thin two-piece correction beside it: a fraction of a percent of the numbers."
+open = "Copying examples teaches format. How does a model learn which answers people prefer?"
+
+[[step]]
+phase = 3
+n = 18
+title = "Human preferences"
+uses = ["reward-model"]
+know = "A reward model scores whole replies. It learns from \"which of two is better?\" pairs, where only score gaps matter."
+open = "There is a score now. How is the model trained toward higher scores?"
+
+[[step]]
+phase = 3
+n = 19
+title = "Optimize for the reward"
+uses = ["rejection-sampling", "policy-gradient", "rlhf", "constitutional-ai"]
+know = "Policy gradient makes above-average sampled replies likelier. RLHF adds leashes, PPO's clip and a KL penalty, so the model can't game the reward model."
+open = "RLHF needs a reward model and sampling. Is there a simpler route?"
+
+[[step]]
+phase = 3
+n = 20
+title = "Skip the RL"
+uses = ["dpo"]
+know = "DPO trains straight on preference pairs: raise the chosen reply and lower the rejected one, relative to the frozen model."
+open = "How do models learn to work through hard problems?"
+
+[[step]]
+phase = 3
+n = 21
+title = "Reasoning models"
+uses = ["reasoning", "grpo"]
+know = "Every written token is another pass of computation, so thinking steps help. GRPO trains this with checkable rewards, grading each answer against its group."
+open = "Big reasoning models are expensive. How are small ones made from them?"
+
+[[step]]
+phase = 3
+n = 22
+title = "Small models from big ones"
+uses = ["distillation"]
+know = "Distillation trains a small student on a big teacher's whole spread of probabilities, or on the teacher's written answers."
+open = "What has changed inside the transformer itself since GPT-2?"
+
+[[step]]
+phase = 4
+n = 23
+title = "Modern building blocks"
+uses = ["scaling-laws", "data-curation", "rope", "long-context"]
+know = "Loss falls predictably with model size and data: about 20 tokens per parameter. RoPE turns queries and keys by position; RMSNorm, SwiGLU and GQA replaced GPT-2's pieces."
+open = "How can a model know more without costing more per token?"
+
+[[step]]
+phase = 4
+n = 24
+title = "More knowledge per compute"
+uses = ["mixture-of-experts"]
+know = "A mixture of experts sends each token to a few of many MLPs: more parameters, same compute per token."
+open = "Long texts make the KV cache huge. How is it shrunk?"
+
+[[step]]
+phase = 4
+n = 25
+title = "Less memory per token"
+uses = ["weight-quantization", "latent-attention", "sparse-attention", "linear-attention"]
+know = "Quantized weights take 4 or 8 bits each. MLA caches a small latent instead of full keys and values. Sparse attention reads only the top keys; linear attention keeps a fixed-size state."
+open = "Generation makes one token per pass. Can it go faster?"
+
+[[step]]
+phase = 4
+n = 26
+title = "Faster generation"
+uses = ["multi-token-prediction", "speculative-decoding", "continuous-batching", "paged-attention"]
+know = "Multi-token prediction trains heads to look further ahead. Speculative decoding lets a cheap drafter propose tokens that the big model checks in one pass, with the same output."
+open = "Training at huge scale gets unstable. What helps?"
+
+[[step]]
+phase = 4
+n = 27
+title = "Steadier training at scale"
+uses = ["muon"]
+
+# Phase 5 — Trail: beyond text (PLAN §14.1). Same rules as the core: short, no trained model, no training.
+know = "Muon evens out each weight matrix's update across directions; QK-clip stops attention scores from blowing up."
+open = "Everything so far reads text. Can the same machine read pictures?"
+
+[[step]]
+phase = 5
+n = 28
+title = "Pictures as numbers"
+uses = ["image-patches"]
+know = "A vision transformer cuts an image into patches; each patch becomes a token with a position."
+open = "Images hold far more numbers than text. How are they squeezed?"
+
+[[step]]
+phase = 5
+n = 29
+title = "Squeezing images"
+uses = ["autoencoder", "image-tokens"]
+know = "An autoencoder squeezes data to a small latent and rebuilds it. Vector quantization snaps latents to codebook entries, so images become token ids."
+open = "How does a model learn which picture matches which words?"
+
+[[step]]
+phase = 5
+n = 30
+title = "Matching text and images"
+uses = ["clip"]
+know = "CLIP trains image and text encoders so matching pairs score highest in a batch's grid of dot products."
+open = "How does a language model use a picture in its prompt?"
+
+[[step]]
+phase = 5
+n = 31
+title = "Models that see"
+uses = ["vision-language"]
+know = "A vision-language model projects image patches into word-sized vectors and places them before the text."
+open = "Reading pictures is done. How are new pictures made?"
+
+[[step]]
+phase = 5
+n = 32
+title = "Making images"
+uses = ["diffusion", "guidance", "latent-diffusion", "diffusion-transformer"]
+know = "Diffusion starts from noise and steps toward a guessed clean image, again and again. Guidance exaggerates the prompt; latent diffusion works on squeezed latents; DiTs are transformers on straight flow paths."
+open = "How is a whole video kept consistent across frames?"
+
+[[step]]
+phase = 5
+n = 33
+title = "Making video"
+uses = ["video-generation"]
+know = "Video models cut clips into spacetime patches and denoise them together, so attention keeps frames consistent."
+open = "How does sound become something a transformer can read?"
+
+[[step]]
+phase = 5
+n = 34
+title = "Hearing"
+uses = ["spectrogram", "cross-attention", "speech-to-text"]
+know = "A spectrogram shows loudness per pitch over time. Speech-to-text encodes it once; a decoder writes text using cross-attention."
+open = "How does a model speak, or make music?"
+
+[[step]]
+phase = 5
+n = 35
+title = "Speaking and sound"
+uses = ["audio-codec", "text-to-speech", "full-duplex-speech", "audio-generation"]
+know = "Neural codecs turn sound into stacks of tokens by residual quantization. Speech and music models predict those tokens, prompted by a voice sample or a description."
+open = "Can a model simulate a world you act in?"
+
+[[step]]
+phase = 5
+n = 36
+title = "Simulating worlds"
+uses = ["world-models", "interactive-worlds"]
+know = "A world model predicts the next state from the current one and an action, so an agent can plan in imagination; interactive worlds generate playable frames."
+open = "Can a model learn about the world from video nobody labelled?"
+
+# PLAN.md §18: learning without labels (JEPA) and 3D scenes (Gaussian splatting) close the trail;
+# phase 6 is a different shape of model: typed, calibrated decisions instead of text (Jev).
+
+[[step]]
+phase = 5
+n = 37
+title = "Learning without labels"
+uses = ["masked-prediction", "representation-collapse", "jepa"]
+know = "Hiding part of the input and predicting it lets data teach itself. JEPA predicts the hidden part's meaning, not its pixels, and a slow-moving target copy keeps every answer from collapsing to one."
+open = "How do you store and draw a whole 3D scene you can walk around?"
+
+[[step]]
+phase = 5
+n = 38
+title = "Scenes in 3D"
+uses = ["camera-projection", "alpha-compositing", "differentiable-rendering", "fourier-features", "nerf", "gaussian-splatting"]
+know = "A camera divides by depth, and see-through layers stack front to back. Render a scene of soft blobs, compare it with photos, and gradients move every blob until the render matches."
+open = "Can a model answer with typed, honest probabilities instead of text?"
+
+[[step]]
+phase = 6
+n = 39
+title = "Fast decisions"
+uses = ["classification-head", "calibration", "conformal-prediction", "parallel-decoding", "decision-models"]
+know = "A decision model answers a fixed menu of questions in one pass, with probabilities trained to be calibrated: fast System One judgments, beside a reasoning model's slow System Two."
+open = "Can we see what a trained model has actually learned inside?"
+
+# PLAN.md §19: looking inside and where architectures are heading (phase 7); building with models (phase 8).
+
+[[step]]
+phase = 7
+n = 40
+title = "Looking inside"
+uses = ["induction-heads", "logit-lens", "superposition", "linear-representations", "sparse-autoencoders", "circuit-tracing", "path-patching", "attribution-graphs", "steering-vectors", "evals"]
+know = "Some behaviour traces to readable circuits, like induction heads copying earlier patterns. Features overlap in superposition; sparse autoencoders pull them apart. Benchmarks measure behaviour from outside, and can leak."
+open = "What comes after the transformer as we know it?"
+
+[[step]]
+phase = 7
+n = 41
+title = "Where architectures are heading"
+uses = ["state-space-models", "flash-attention", "diffusion-language-models", "test-time-compute"]
+know = "State-space models keep a fixed-size memory, FlashAttention makes exact attention fit in fast memory, diffusion language models un-mask many tokens at once, and thinking longer at answer time buys accuracy."
+open = "How does an app actually talk to a model?"
+
+[[step]]
+phase = 8
+n = 42
+title = "Calling models"
+uses = ["chat-apis", "api-features"]
+know = "A chat API takes a list of role-tagged messages and settings, streams tokens back, and bills by tokens. Tool calls, structured outputs, prompt caching and batches are extra fields on the same request."
+open = "How do you give a model knowledge it wasn't trained on?"
+
+[[step]]
+phase = 8
+n = 43
+title = "Retrieval and RAG"
+uses = ["embedding-search", "keyword-search", "vector-indexes", "reranking", "knowledge-graphs", "rag-pipeline", "graphrag"]
+know = "Find passages by meaning (embeddings) and by words (BM25), fast with a graph index, then rerank and paste the best into the prompt. Knowledge graphs and GraphRAG answer questions that span many documents."
+open = "The prompt itself is a tool. How do you ask so the model does better?"
+
+[[step]]
+phase = 8
+n = 44
+title = "Prompting and context"
+uses = ["in-context-learning", "chain-of-thought", "tree-of-thought", "constrained-decoding", "agent-memory"]
+know = "Examples in the prompt teach a task with no training; asking for the working, or searching over it, helps on hard problems. A grammar can force valid output, and memory decides what goes in the window."
+open = "Back to training: what makes a deep network start, and keep, learning?"
+
+# ── Phase 9: training know-how (the tricks the core path only names) ──
+
+[[step]]
+phase = 9
+n = 45
+title = "Starting training well"
+uses = ["weight-init", "vanishing-gradients", "gradient-clipping", "batch-norm", "lr-schedule"]
+know = "Weights start scaled to each layer's width, clipping caps a runaway gradient, and normalization keeps each layer's inputs steady. The learning rate warms up, then decays."
+open = "Training runs. How do you stop it memorizing?"
+
+[[step]]
+phase = 9
+n = 46
+title = "Memorizing vs. generalizing"
+uses = ["dropout", "weight-decay", "label-smoothing", "bias-variance", "double-descent", "grokking"]
+know = "Dropout, weight decay and label smoothing fight memorizing. The classic bias–variance picture says bigger overfits; double descent and grokking show big models, trained long, can generalize anyway."
+open = "Step back: which big ideas explain why all this works?"
+
+# ── Phase 10: big ideas, measuring honestly, and the background the path skipped ──
+
+[[step]]
+phase = 10
+n = 47
+title = "Why scale wins"
+uses = ["universal-approximation", "bitter-lesson", "emergent-abilities", "lottery-ticket"]
+know = "A wide enough network can fit any function. General methods that use more compute beat hand-built cleverness, some skills seem to appear only at scale, and big networks hide small trainable ones."
+open = "If you push hard on a score, does the score still mean anything?"
+
+[[step]]
+phase = 10
+n = 48
+title = "Measuring honestly"
+uses = ["goodharts-law", "benchmark-contamination", "process-vs-outcome-rewards"]
+know = "A measure pushed on too hard stops measuring: rewards get hacked and test questions leak into training. Grading each step, not just the answer, is harder to game."
+open = "Where did today's models come from? What came before transformers?"
+
+[[step]]
+phase = 10
+n = 49
+title = "Before transformers"
+uses = ["entropy", "word2vec", "cnn", "rnn-lstm"]
+know = "Entropy measures surprise. word2vec learned word vectors from neighbours, CNNs slid small filters over images, and RNNs read text one token at a time through a fixed-size memory."
+open = "Not every model is a GPT. What other families are there?"
+
+[[step]]
+phase = 10
+n = 50
+title = "Other model families"
+uses = ["bert", "vae", "gan", "contrastive-learning"]
+know = "BERT reads the whole text at once to understand it. VAEs learn a smooth latent space to sample from; GANs train a generator against a critic. Contrastive learning pulls matching pairs together and pushes the rest apart."
+open = "Language models are trained on text. How do systems learn by acting?"
+
+[[step]]
+phase = 10
+n = 51
+title = "Learning by acting"
+uses = ["rl-basics", "self-play", "vla"]
+know = "Reinforcement learning maximizes reward over time with values and policies. AlphaGo added tree search and self-play. Vision-language-action models turn camera frames and an instruction into robot actions."
+open = "How do labs train at the largest scale without it blowing up?"
+
+[[step]]
+phase = 10
+n = 52
+title = "Training at scale"
+uses = ["critical-batch-size", "mup", "loss-spikes"]
+know = "Past the critical batch size, bigger batches waste compute. μP lets a small model's best settings carry over to a huge one, and loss spikes are caught with clipping, restarts and steadier optimizers."
+open = "Models now help make the next models. When does that work?"
+
+[[step]]
+phase = 10
+n = 53
+title = "Models improving models"
+uses = ["generation-verification-gap", "synthetic-data", "model-merging"]
+know = "Checking an answer is often easier than writing one, so a verifier can filter a model's own output into new training data. Train only on unchecked output and quality collapses. Merging fine-tuned weights combines skills."
+open = "How do we keep capable models aligned, private and traceable?"
+
+[[step]]
+phase = 10
+n = 54
+title = "Safety and trust"
+uses = ["alignment-problem", "scalable-oversight", "weak-to-strong", "differential-privacy", "watermarking"]
+know = "Alignment means getting the goal you meant, not just the one you wrote. Differential privacy bounds what training can reveal about one person; watermarks let generated text be recognized later."
+open = "What are the big framings, and critiques, of this whole field?"
+
+[[step]]
+phase = 10
+n = 55
+title = "Framings and critiques"
+uses = ["software-2", "stochastic-parrots", "moravec-paradox"]
+know = "Software 2.0: programs written by data and gradient descent. Stochastic parrots: fluent text is not proof of understanding. Moravec's paradox: what's easy for people is often hard for machines, and the reverse."
+open = "How do you tell whether a model is actually any good?"
+
+[[step]]
+phase = 10
+n = 56
+title = "Grading answers"
+uses = ["text-metrics", "llm-as-judge", "arena-ratings"]
+know = "Word-overlap scores like BLEU fail on open-ended answers, so a strong model now grades them, with known biases to correct. Arenas turn many head-to-head votes into ratings."
+open = "A score is in. How far can you trust it, and what should you measure?"
+
+[[step]]
+phase = 10
+n = 57
+title = "Evaluating models well"
+uses = ["eval-statistics", "agent-evals", "capability-evals", "benchmark-landscape"]
+know = "Put error bars on every score and compare models question by question. Agents are graded on whole tasks, and on doing them every time. Safety evals look for dangerous skills; benchmarks keep saturating and being replaced."
+open = "What does the loss surface itself look like, and why does that matter?"
+
+[[step]]
+phase = 10
+n = 58
+title = "The shape of training"
+uses = ["hessian-eigenvalues", "loss-landscapes", "catastrophic-forgetting", "pruning"]
+know = "The Hessian's eigenvalues measure curvature, which caps the learning rate. Flat minima tend to generalize. Fine-tuning can erase old skills, and most weights can be pruned away."
+open = "Back to the very first step: how are tokenizers and positions designed today?"
+
+[[step]]
+phase = 10
+n = 59
+title = "Tokens and positions, revisited"
+uses = ["tokenizer-design", "tokenization-quirks", "position-mixing", "matryoshka-embeddings"]
+know = "Vocabulary size trades sequence length for embedding size. Tokenization explains glitch tokens, digit errors and costlier languages. Some layers drop positions entirely, and one embedding can be cut to any length."
+open = "Before deep learning, how did machines learn?"
+
+[[step]]
+phase = 10
+n = 60
+title = "The classic toolkit"
+uses = ["perceptron", "logistic-regression", "gradient-boosted-trees", "k-means"]
+know = "The perceptron learns a line from its mistakes; logistic regression gives it probabilities. Boosted trees still win on tables of data, and k-means groups points without labels."
+open = "What changes when data has hundreds of dimensions, and how do you reason under uncertainty?"
+
+[[step]]
+phase = 10
+n = 61
+title = "High dimensions and probability"
+uses = ["pca", "curse-of-dimensionality", "bayesian-thinking"]
+know = "PCA keeps the directions that vary most. In high dimensions everything is far apart and nearly at right angles. Bayesian thinking updates beliefs with evidence and keeps track of uncertainty."
+open = "That's the whole map. Keep it by reviewing your cards."
+
+# ───────────────────────── Concepts ─────────────────────────
+# kind: math | python | pytorch | model | training | inference | posttraining | project
+
+[[concept]]
+id = "bpe"
+title = "Byte-Pair Encoding (BPE) tokenization"
+kind = "model"
+year = 2015
+origin = "Gage 1994 (compression); Sennrich, Haddow, Birch 2015, arXiv 1508.07909; byte-level BPE in GPT-2 (2019)"
+needs = []
+aliases = ["utf8-bytes", "vocabulary"]
+
+[[concept]]
+id = "tensor"
+title = "Tensor: shape, dtype, storage"
+kind = "pytorch"
+year = 2019
+origin = "Term: Voigt 1898. PyTorch: Paszke et al. 2019, arXiv 1912.01703"
+needs = []
+aliases = ["tensor-reduction"]
+
+[[concept]]
+id = "next-token-prediction"
+title = "Next-token prediction (language modeling)"
+kind = "model"
+year = 1948
+origin = "Shannon 1948, A Mathematical Theory of Communication; Shannon 1951, Prediction and Entropy of Printed English"
+needs = ["bpe"]
+aliases = ["probability-distribution"]
+
+[[concept]]
+id = "training-batches"
+title = "Training batches: (B, T) inputs and shifted targets"
+kind = "training"
+year = 2018
+origin = "Radford et al. 2018 (GPT-1); teacher forcing: Williams & Zipser 1989"
+needs = ["tensor", "next-token-prediction"]
+aliases = ["tensor-indexing"]
+
+[[concept]]
+id = "parameter"
+title = "Parameters: a model is a function with knobs"
+kind = "pytorch"
+year = 1922
+origin = "Term in statistics: R. A. Fisher (1922)"
+needs = ["tensor"]
+aliases = []
+
+[[concept]]
+id = "embedding"
+title = "Token embedding table"
+kind = "model"
+year = 2003
+origin = "Bengio et al. 2003, A Neural Probabilistic Language Model (JMLR)"
+needs = ["parameter", "bpe"]
+aliases = ["vector"]
+
+[[concept]]
+id = "position-embedding"
+title = "Learned position embeddings"
+kind = "model"
+year = 2017
+origin = "Gehring et al. 2017, arXiv 1705.03122; Vaswani et al. 2017; used in GPT-1/2"
+needs = ["embedding"]
+aliases = ["broadcasting"]
+
+[[concept]]
+id = "layernorm"
+title = "Layer Normalization"
+kind = "model"
+year = 2016
+origin = "Ba, Kiros, Hinton 2016, arXiv 1607.06450; pre-LN: Xiong et al. 2020, arXiv 2002.04745"
+needs = ["reading-formulas", "parameter"]
+aliases = ["mean-variance", "rmsnorm"]
+
+[[concept]]
+id = "dot-product"
+title = "Dot product as similarity"
+kind = "math"
+year = 1881
+origin = "Gibbs, Elements of Vector Analysis (1881)"
+needs = ["embedding", "reading-formulas"]
+
+[[concept]]
+id = "linear-layer"
+title = "Linear layer (nn.Linear)"
+kind = "pytorch"
+year = 1958
+origin = "Weighted sum + bias: Rosenblatt's perceptron (1958)"
+needs = ["dot-product", "parameter"]
+aliases = ["matmul"]
+
+[[concept]]
+id = "softmax"
+title = "Softmax"
+kind = "math"
+year = 1990
+origin = "Bridle 1990, Probabilistic Interpretation of Feedforward Classification Network Outputs"
+needs = ["next-token-prediction", "reading-formulas"]
+aliases = ["exponential"]
+
+[[concept]]
+id = "scaled-dot-product-attention"
+title = "Attention: query, key, value"
+kind = "model"
+year = 2017
+origin = "Vaswani et al. 2017; attention idea: Bahdanau, Cho, Bengio 2014, arXiv 1409.0473"
+needs = ["linear-layer", "softmax"]
+aliases = ["query-key-value"]
+
+[[concept]]
+id = "causal-mask"
+title = "Causal mask"
+kind = "model"
+year = 2017
+origin = "Vaswani et al. 2017 (masked decoder self-attention)"
+needs = ["scaled-dot-product-attention", "next-token-prediction"]
+
+[[concept]]
+id = "causal-self-attention"
+title = "Multi-head causal self-attention"
+kind = "model"
+year = 2018
+origin = "Liu et al. 2018, arXiv 1801.10198; Radford et al. 2018 (GPT-1)"
+needs = ["causal-mask"]
+aliases = ["multi-head-attention"]
+
+[[concept]]
+id = "residual-connection"
+title = "Residual connection (the residual stream)"
+kind = "model"
+year = 2015
+origin = "He, Zhang, Ren, Sun 2015, Deep Residual Learning, arXiv 1512.03385"
+needs = ["embedding"]
+
+[[concept]]
+id = "mlp-block"
+title = "MLP (feed-forward) block"
+kind = "model"
+year = 2017
+origin = "Multilayer perceptron: Rumelhart et al. 1986; position-wise FFN: Vaswani et al. 2017"
+needs = ["linear-layer"]
+aliases = ["activation-function", "gelu", "swiglu"]
+
+[[concept]]
+id = "transformer-block"
+title = "Transformer block (pre-LN)"
+kind = "model"
+year = 2019
+origin = "Vaswani et al. 2017; pre-LN arrangement in GPT-2 (Radford et al. 2019)"
+needs = ["layernorm", "causal-self-attention", "residual-connection", "mlp-block"]
+
+[[concept]]
+id = "logits"
+title = "Unembedding: vectors → logits"
+kind = "model"
+year = 1944
+origin = "'Logit' coined by Joseph Berkson (1944)"
+needs = ["linear-layer", "embedding", "softmax"]
+aliases = ["weight-tying"]
+
+[[concept]]
+id = "gpt2-model"
+title = "The GPT-2 model, assembled"
+kind = "model"
+year = 2019
+origin = "Radford et al. 2019, Language Models are Unsupervised Multitask Learners"
+needs = ["position-embedding", "transformer-block", "logits"]
+aliases = ["nn-module", "state-dict"]
+
+[[concept]]
+id = "cross-entropy-loss"
+title = "Loss: cross-entropy"
+kind = "training"
+year = 1948
+origin = "Information theory: Shannon 1948; Kullback & Leibler 1951"
+needs = ["logits", "next-token-prediction"]
+aliases = ["loss-function", "logarithm", "log-likelihood", "perplexity"]
+
+[[concept]]
+id = "gradient"
+title = "Gradient (partial derivatives)"
+kind = "math"
+year = 1847
+origin = "∇ operator: W. R. Hamilton (1840s)"
+needs = ["parameter", "cross-entropy-loss"]
+aliases = ["derivative"]
+
+[[concept]]
+id = "gradient-descent"
+title = "Gradient descent and the learning rate"
+kind = "training"
+year = 1847
+origin = "Cauchy 1847, Méthode générale pour la résolution des systèmes d'équations simultanées"
+needs = ["gradient", "training-batches"]
+aliases = ["minibatch-sgd"]
+
+[[concept]]
+id = "chain-rule"
+title = "Chain rule"
+kind = "math"
+year = 1676
+origin = "Leibniz (1676)"
+needs = ["gradient"]
+
+[[concept]]
+id = "backpropagation"
+title = "Backpropagation (reverse-mode autodiff)"
+kind = "training"
+year = 1986
+origin = "Linnainmaa 1970; Rumelhart, Hinton, Williams 1986 (Nature)"
+needs = ["chain-rule"]
+aliases = ["computational-graph", "micrograd"]
+
+[[concept]]
+id = "softmax-ce-gradient"
+title = "Gradient of softmax + cross-entropy = p − y"
+kind = "training"
+year = 1990
+origin = "Bridle 1990"
+needs = ["cross-entropy-loss", "backpropagation"]
+
+[[concept]]
+id = "adam"
+title = "Optimizer: Adam / AdamW"
+kind = "training"
+year = 2014
+origin = "Kingma & Ba 2014, arXiv 1412.6980"
+needs = ["gradient-descent"]
+aliases = ["momentum", "adamw"]
+
+[[concept]]
+id = "training-loop"
+title = "The training loop"
+kind = "training"
+year = 2019
+origin = "GPT-2 training recipe (Radford et al. 2019)"
+needs = ["gpt2-model", "backpropagation", "adam", "overfitting"]
+aliases = ["pytorch-autograd", "no-grad", "pretraining-at-scale"]
+
+[[concept]]
+id = "categorical-sampling"
+title = "Picking the next token"
+kind = "inference"
+year = 1947
+origin = "Inverse-transform sampling: von Neumann (1947)"
+needs = ["gpt2-model", "softmax"]
+aliases = ["random-numbers", "greedy-decoding"]
+
+[[concept]]
+id = "temperature"
+title = "Temperature, top-k, top-p"
+kind = "inference"
+year = 1868
+origin = "Boltzmann distribution (1868); Boltzmann machines: Ackley, Hinton, Sejnowski 1985"
+needs = ["categorical-sampling"]
+aliases = ["top-k", "top-p"]
+
+[[concept]]
+id = "autoregressive-generation"
+title = "Autoregressive generation loop"
+kind = "inference"
+year = 1927
+origin = "Autoregressive models: Yule 1927"
+needs = ["categorical-sampling"]
+
+[[concept]]
+id = "context-window"
+title = "Context window"
+kind = "inference"
+year = 2019
+origin = "GPT-2: 1024-token context (2019)"
+needs = ["autoregressive-generation", "position-embedding"]
+
+[[concept]]
+id = "kv-cache"
+title = "KV cache"
+kind = "inference"
+year = 2017
+origin = "Standard in Transformer decoding since 2017; analyzed in Pope et al. 2022, arXiv 2211.05102"
+needs = ["autoregressive-generation", "causal-self-attention"]
+aliases = ["gqa"]
+
+[[concept]]
+id = "chat-template"
+title = "Chat templates and special tokens"
+kind = "posttraining"
+year = 2023
+origin = "ChatML, OpenAI (2023)"
+needs = ["bpe", "autoregressive-generation"]
+
+[[concept]]
+id = "sft"
+title = "Supervised fine-tuning (SFT)"
+kind = "posttraining"
+year = 2021
+origin = "Wei et al. 2021 (FLAN), arXiv 2109.01652; Ouyang et al. 2022 (InstructGPT), arXiv 2203.02155"
+needs = ["chat-template", "fine-tuning"]
+aliases = ["loss-masking"]
+
+[[concept]]
+id = "reward-model"
+title = "Reward model"
+kind = "posttraining"
+year = 2017
+origin = "Christiano et al. 2017, arXiv 1706.03741; Stiennon et al. 2020, arXiv 2009.01325"
+needs = ["sft", "gpt2-model"]
+aliases = ["sigmoid", "bradley-terry"]
+
+[[concept]]
+id = "policy-gradient"
+title = "Policy gradient (REINFORCE)"
+kind = "posttraining"
+year = 1992
+origin = "Williams 1992"
+needs = ["categorical-sampling", "gradient", "cross-entropy-loss"]
+aliases = ["expectation"]
+
+[[concept]]
+id = "rlhf"
+title = "RLHF"
+kind = "posttraining"
+year = 2022
+origin = "Christiano et al. 2017; Ouyang et al. 2022 (InstructGPT)"
+needs = ["reward-model", "policy-gradient", "sft"]
+aliases = ["ppo", "kl-divergence"]
+
+[[concept]]
+id = "dpo"
+title = "DPO (Direct Preference Optimization)"
+kind = "posttraining"
+year = 2023
+origin = "Rafailov et al. 2023, arXiv 2305.18290"
+needs = ["rlhf"]
+
+[[concept]]
+id = "grpo"
+title = "GRPO and RL from verifiable rewards"
+kind = "posttraining"
+year = 2024
+origin = "Shao et al. 2024 (DeepSeekMath), arXiv 2402.03300; DeepSeek-R1 2025, arXiv 2501.12948"
+needs = ["reasoning"]
+
+[[concept]]
+id = "scaling-laws"
+title = "Scaling laws: bigger, predictably better"
+kind = "training"
+year = 2022
+origin = "Kaplan et al. 2020, Scaling Laws for Neural Language Models, arXiv 2001.08361; Hoffmann et al. 2022 (Chinchilla), arXiv 2203.15556"
+needs = ["cross-entropy-loss", "parameter", "training-loop"]
+
+[[concept]]
+id = "rope"
+title = "RoPE, and what else modern models changed"
+kind = "model"
+year = 2021
+origin = "Su et al. 2021 (RoFormer), arXiv 2104.09864"
+needs = ["position-embedding", "scaled-dot-product-attention"]
+aliases = ["rotation-2d"]
+
+[[concept]]
+id = "overfitting"
+title = "Overfitting and validation loss"
+kind = "training"
+year = 1971
+origin = "Statistical learning theory: Vapnik & Chervonenkis 1971"
+needs = ["gradient-descent"]
+aliases = ["train-eval-mode", "validation-loss"]
+
+[[concept]]
+id = "gpt-overview"
+title = "The whole GPT in one picture"
+kind = "model"
+year = 2019
+origin = "Radford et al. 2019 (GPT-2), Language Models are Unsupervised Multitask Learners; Transformer: Vaswani et al. 2017, arXiv 1706.03762"
+needs = []
+
+# VERIFY: Euler's first use of Σ for summation is usually dated 1755
+[[concept]]
+id = "reading-formulas"
+title = "Reading formulas like code"
+kind = "math"
+year = 1755
+origin = "Σ for sums: Euler, Institutiones calculi differentialis (1755); history: Cajori, A History of Mathematical Notations (1928-29)"
+needs = []
+
+[[concept]]
+id = "post-training"
+title = "Post-training: from text-continuer to assistant"
+kind = "posttraining"
+year = 2022
+origin = "Ouyang et al. 2022 (InstructGPT), arXiv 2203.02155"
+needs = ["training-loop"]
+
+[[concept]]
+id = "fine-tuning"
+title = "Fine-tuning"
+kind = "posttraining"
+year = 2018
+origin = "Howard & Ruder 2018 (ULMFiT), arXiv 1801.06146; catastrophic forgetting: McCloskey & Cohen 1989"
+needs = ["post-training"]
+
+[[concept]]
+id = "lora"
+title = "LoRA: low-rank adaptation"
+kind = "posttraining"
+year = 2021
+origin = "Hu et al. 2021, LoRA: Low-Rank Adaptation of Large Language Models, arXiv 2106.09685"
+needs = ["fine-tuning", "linear-layer", "svd"]
+
+[[concept]]
+id = "reasoning"
+title = "Reasoning models: thinking before answering"
+kind = "posttraining"
+year = 2022
+origin = "Wei et al. 2022 (chain of thought), arXiv 2201.11903; DeepSeek-R1 2025, arXiv 2501.12948"
+needs = ["rlhf", "autoregressive-generation"]
+
+[[concept]]
+id = "distillation"
+title = "Distillation: small models from big ones"
+kind = "posttraining"
+year = 2015
+origin = "Hinton, Vinyals, Dean 2015, Distilling the Knowledge in a Neural Network, arXiv 1503.02531; DeepSeek-R1 distilled models 2025, arXiv 2501.12948"
+needs = ["cross-entropy-loss", "temperature", "sft"]
+
+[[concept]]
+id = "mixture-of-experts"
+title = "Mixture of experts (MoE)"
+kind = "model"
+year = 2017
+origin = "Shazeer et al. 2017, arXiv 1701.06538; roots: Jacobs et al. 1991; DeepSeekMoE 2024, arXiv 2401.06066; DeepSeek-V3 2024, arXiv 2412.19437"
+needs = ["mlp-block", "softmax", "transformer-block"]
+
+[[concept]]
+id = "weight-quantization"
+title = "Weight quantization: models in fewer bits"
+kind = "model"
+year = 2022
+origin = "Dettmers et al. 2022, LLM.int8(), arXiv 2208.07339; Frantar et al. 2022, GPTQ, arXiv 2210.17323; Dettmers et al. 2023, QLoRA, arXiv 2305.14314"
+needs = ["tensor", "parameter", "lora"]
+
+[[concept]]
+id = "latent-attention"
+title = "Multi-head latent attention (MLA)"
+kind = "model"
+year = 2024
+origin = "DeepSeek-AI 2024, DeepSeek-V2, arXiv 2405.04434"
+needs = ["kv-cache", "lora"]
+
+[[concept]]
+id = "sparse-attention"
+title = "Sparse attention"
+kind = "model"
+year = 2025
+origin = "Yuan et al. 2025, Native Sparse Attention, arXiv 2502.11089; DeepSeek Sparse Attention: DeepSeek-V3.2 2025, arXiv 2512.02556"
+needs = ["kv-cache", "temperature"]
+
+[[concept]]
+id = "linear-attention"
+title = "Linear attention"
+kind = "model"
+year = 2020
+origin = "Katharopoulos et al. 2020, Transformers are RNNs, arXiv 2006.16236; Kimi Team 2025 (Kimi Linear), arXiv 2510.26692"
+needs = ["kv-cache"]
+
+[[concept]]
+id = "multi-token-prediction"
+title = "Multi-token prediction"
+kind = "training"
+year = 2024
+origin = "Gloeckle et al. 2024, Better & Faster Large Language Models via Multi-token Prediction, arXiv 2404.19737; DeepSeek-V3 2024, arXiv 2412.19437"
+needs = ["cross-entropy-loss", "gpt2-model"]
+
+[[concept]]
+id = "speculative-decoding"
+title = "Speculative decoding"
+kind = "inference"
+year = 2022
+origin = "Leviathan, Kalman, Matias 2022, arXiv 2211.17192; Chen et al. 2023 (speculative sampling), arXiv 2302.01318"
+needs = ["autoregressive-generation", "categorical-sampling"]
+
+[[concept]]
+id = "muon"
+title = "Muon optimizer"
+kind = "training"
+year = 2024
+origin = "Jordan et al. 2024, Muon (blog, kellerjordan.github.io/posts/muon); Liu et al. 2025 (Moonshot AI), Muon is Scalable for LLM Training, arXiv 2502.16982; MuonClip: Kimi Team 2025 (Kimi K2), arXiv 2507.20534"
+needs = ["adam", "linear-layer"]
+
+# ── Phase 5: trail, beyond text (code: python/learn/multimodal.py) ──
+
+[[concept]]
+id = "image-patches"
+title = "Images as patches: pictures become tokens"
+kind = "model"
+year = 2020
+origin = "Dosovitskiy et al. 2020, An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT), arXiv 2010.11929"
+needs = ["tensor", "embedding", "position-embedding", "transformer-block"]
+
+[[concept]]
+id = "autoencoder"
+title = "Autoencoders and latent space"
+kind = "model"
+year = 2006
+origin = "Hinton & Salakhutdinov 2006, Reducing the Dimensionality of Data with Neural Networks, Science 313, doi 10.1126/science.1127647; Kingma & Welling 2013 (VAE), arXiv 1312.6114"
+needs = ["image-patches", "linear-layer"]
+
+[[concept]]
+id = "image-tokens"
+title = "Image tokens: vector quantization"
+kind = "model"
+year = 2017
+origin = "van den Oord, Vinyals, Kavukcuoglu 2017, Neural Discrete Representation Learning (VQ-VAE), arXiv 1711.00937"
+needs = ["autoencoder", "embedding"]
+
+[[concept]]
+id = "clip"
+title = "CLIP: matching images and text"
+kind = "training"
+year = 2021
+origin = "Radford et al. 2021, Learning Transferable Visual Models From Natural Language Supervision, arXiv 2103.00020"
+needs = ["dot-product", "softmax", "cross-entropy-loss", "image-patches"]
+
+[[concept]]
+id = "vision-language"
+title = "Vision-language models: LLMs that see"
+kind = "model"
+year = 2023
+origin = "Liu, Li, Wu, Lee 2023, Visual Instruction Tuning (LLaVA), arXiv 2304.08485"
+needs = ["clip", "linear-layer", "autoregressive-generation"]
+
+[[concept]]
+id = "diffusion"
+title = "Diffusion: making images by removing noise"
+kind = "model"
+year = 2015
+origin = "Sohl-Dickstein et al. 2015, Deep Unsupervised Learning using Nonequilibrium Thermodynamics, arXiv 1503.03585; Ho, Jain, Abbeel 2020, Denoising Diffusion Probabilistic Models, arXiv 2006.11239"
+needs = ["gradient-descent", "tensor"]
+
+[[concept]]
+id = "guidance"
+title = "Guidance: the prompt-strength knob"
+kind = "inference"
+year = 2022
+origin = "Ho & Salimans 2022, Classifier-Free Diffusion Guidance, arXiv 2207.12598"
+needs = ["diffusion"]
+
+[[concept]]
+id = "latent-diffusion"
+title = "Latent diffusion: diffuse in the squeezed space"
+kind = "model"
+year = 2021
+origin = "Rombach et al. 2021, High-Resolution Image Synthesis with Latent Diffusion Models, arXiv 2112.10752"
+needs = ["diffusion", "autoencoder"]
+
+[[concept]]
+id = "diffusion-transformer"
+title = "Diffusion transformers and flow matching"
+kind = "model"
+year = 2022
+origin = "Peebles & Xie 2022, Scalable Diffusion Models with Transformers (DiT), arXiv 2212.09748; Lipman et al. 2022, Flow Matching for Generative Modeling, arXiv 2210.02747"
+needs = ["latent-diffusion", "image-patches", "transformer-block"]
+
+[[concept]]
+id = "video-generation"
+title = "Video generation: spacetime patches"
+kind = "model"
+year = 2024
+origin = "Brooks et al. 2024, Video generation models as world simulators (OpenAI Sora technical report)"
+needs = ["diffusion-transformer"]
+
+[[concept]]
+id = "spectrogram"
+title = "Spectrograms: sound as frequencies over time"
+kind = "math"
+year = 1946
+origin = "Gabor 1946, Theory of communication (short-time frequency analysis), J. IEE, doi 10.1049/ji-3-2.1946.0074; Cooley & Tukey 1965 (the fast Fourier transform)"
+needs = ["tensor", "dot-product"]
+
+[[concept]]
+id = "cross-attention"
+title = "Cross-attention: reading another sequence"
+kind = "model"
+year = 2017
+origin = "Vaswani et al. 2017, Attention Is All You Need (encoder-decoder attention), arXiv 1706.03762"
+needs = ["scaled-dot-product-attention"]
+
+[[concept]]
+id = "speech-to-text"
+title = "Speech-to-text: encoder reads, decoder writes"
+kind = "model"
+year = 2022
+origin = "Radford et al. 2022, Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), arXiv 2212.04356"
+needs = ["spectrogram", "cross-attention", "autoregressive-generation", "bpe"]
+
+[[concept]]
+id = "audio-codec"
+title = "Neural audio codecs: sound as tokens"
+kind = "model"
+year = 2021
+origin = "Zeghidour et al. 2021, SoundStream: An End-to-End Neural Audio Codec, arXiv 2107.03312; Défossez et al. 2022, High Fidelity Neural Audio Compression (EnCodec), arXiv 2210.13438"
+needs = ["image-tokens"]
+
+[[concept]]
+id = "text-to-speech"
+title = "Text-to-speech: predicting audio tokens"
+kind = "model"
+year = 2023
+origin = "Wang et al. 2023, Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (VALL-E), arXiv 2301.02111"
+needs = ["audio-codec", "autoregressive-generation"]
+
+[[concept]]
+id = "audio-generation"
+title = "Audio generation: music and sound effects"
+kind = "model"
+year = 2023
+origin = "Copet et al. 2023, Simple and Controllable Music Generation (MusicGen), arXiv 2306.05284; Meta 2024, Movie Gen: A Cast of Media Foundation Models, arXiv 2410.13720"
+needs = ["text-to-speech", "guidance", "cross-attention"]
+
+[[concept]]
+id = "world-models"
+title = "World models: imagine before you act"
+kind = "model"
+year = 2018
+origin = "Ha & Schmidhuber 2018, World Models, arXiv 1803.10122; Hafner et al. 2023, Mastering Diverse Domains through World Models (DreamerV3), arXiv 2301.04104"
+needs = ["autoregressive-generation", "policy-gradient"]
+
+[[concept]]
+id = "interactive-worlds"
+title = "Interactive worlds: playable video, frame by frame"
+kind = "model"
+year = 2024
+origin = "Bruce et al. 2024, Genie: Generative Interactive Environments, arXiv 2402.15391"
+needs = ["world-models", "image-tokens", "video-generation"]
+
+# ── PLAN.md §18: step 37, learning without labels ──
+
+[[concept]]
+id = "masked-prediction"
+title = "Masked prediction: learning by filling in blanks"
+kind = "training"
+year = 2018
+origin = "Devlin et al. 2018, BERT, arXiv 1810.04805; He et al. 2021, Masked Autoencoders Are Scalable Vision Learners, arXiv 2111.06377"
+needs = ["autoencoder", "image-patches"]
+
+[[concept]]
+id = "representation-collapse"
+title = "Representation collapse: when every answer is the same"
+kind = "training"
+year = 2020
+origin = "Grill et al. 2020, Bootstrap Your Own Latent (BYOL), arXiv 2006.07733"
+needs = ["clip", "gradient-descent"]
+
+[[concept]]
+id = "jepa"
+title = "JEPA: predicting meaning, not pixels"
+kind = "model"
+year = 2023
+origin = "LeCun 2022, A Path Towards Autonomous Machine Intelligence; Assran et al. 2023, I-JEPA, arXiv 2301.08243; Bardes et al. 2024, V-JEPA, arXiv 2404.08471"
+needs = ["masked-prediction", "representation-collapse", "world-models"]
+
+# ── PLAN.md §18: step 38, scenes in 3D ──
+
+[[concept]]
+id = "camera-projection"
+title = "Camera projection: from 3D points to pixels"
+kind = "math"
+year = 1435
+origin = "Alberti 1435, De pictura (perspective); Hartley & Zisserman 2004, Multiple View Geometry in Computer Vision"
+needs = ["reading-formulas", "tensor"]
+
+[[concept]]
+id = "alpha-compositing"
+title = "Alpha compositing: stacking see-through layers"
+kind = "math"
+year = 1984
+origin = "Porter & Duff 1984, Compositing Digital Images, SIGGRAPH"
+needs = ["tensor"]
+
+[[concept]]
+id = "differentiable-rendering"
+title = "Differentiable rendering: fixing a picture by gradient"
+kind = "training"
+year = 2018
+origin = "Kato et al. 2018, Neural 3D Mesh Renderer, arXiv 1711.07566"
+needs = ["alpha-compositing", "backpropagation", "gradient-descent"]
+
+[[concept]]
+id = "nerf"
+title = "NeRF: a scene stored in a network"
+kind = "model"
+year = 2020
+origin = "Mildenhall et al. 2020, NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis, arXiv 2003.08934"
+needs = ["camera-projection", "differentiable-rendering", "mlp-block", "fourier-features"]
+
+[[concept]]
+id = "gaussian-splatting"
+title = "Gaussian splatting: scenes as soft blobs"
+kind = "model"
+year = 2023
+origin = "Kerbl et al. 2023, 3D Gaussian Splatting for Real-Time Radiance Field Rendering, arXiv 2308.04079"
+needs = ["camera-projection", "differentiable-rendering", "nerf"]
+
+# ── PLAN.md §18: step 39 (phase 6), fast decisions ──
+
+[[concept]]
+id = "classification-head"
+title = "Classification heads: a fixed menu of answers"
+kind = "model"
+year = 2018
+origin = "Devlin et al. 2018, BERT (a classification head fine-tuned on top), arXiv 1810.04805"
+needs = ["logits", "softmax", "reward-model"]
+
+[[concept]]
+id = "calibration"
+title = "Calibration: does 80% sure mean 80% right?"
+kind = "training"
+year = 1950
+origin = "Brier 1950, Verification of Forecasts Expressed in Terms of Probability; Guo et al. 2017, On Calibration of Modern Neural Networks, arXiv 1706.04599"
+needs = ["cross-entropy-loss", "temperature"]
+
+[[concept]]
+id = "parallel-decoding"
+title = "Parallel decoding: every answer in one pass"
+kind = "inference"
+year = 2017
+origin = "Gu et al. 2017, Non-Autoregressive Neural Machine Translation, arXiv 1711.02281"
+needs = ["autoregressive-generation", "multi-token-prediction"]
+
+[[concept]]
+id = "decision-models"
+title = "Decision models: typed answers, not text (Jev)"
+kind = "model"
+year = 2026
+origin = "TypeSafe AI 2026, Jev and System One models (architecture unpublished); Gneiting & Raftery 2007, Strictly Proper Scoring Rules, Prediction, and Estimation"
+needs = ["classification-head", "calibration", "parallel-decoding", "reasoning", "policy-gradient"]
+
+# ── PLAN.md §19: step 40, looking inside ──
+
+[[concept]]
+id = "induction-heads"
+title = "Induction heads: how attention copies patterns"
+kind = "model"
+year = 2022
+origin = "Olsson et al. 2022, In-context Learning and Induction Heads, arXiv 2209.11895"
+needs = ["causal-self-attention", "residual-connection"]
+
+[[concept]]
+id = "superposition"
+title = "Superposition: more features than dimensions"
+kind = "model"
+year = 2022
+origin = "Elhage et al. 2022, Toy Models of Superposition, arXiv 2209.10652"
+needs = ["embedding", "dot-product", "mlp-block"]
+
+[[concept]]
+id = "sparse-autoencoders"
+title = "Sparse autoencoders: pulling features apart"
+kind = "model"
+year = 2023
+origin = "Cunningham et al. 2023, Sparse Autoencoders Find Highly Interpretable Features in Language Models, arXiv 2309.08600; Bricken et al. 2023, Towards Monosemanticity"
+needs = ["superposition", "autoencoder"]
+
+[[concept]]
+id = "evals"
+title = "Evals: measuring what a model can do"
+kind = "training"
+year = 2020
+origin = "Hendrycks et al. 2020, Measuring Massive Multitask Language Understanding (MMLU), arXiv 2009.03300"
+needs = ["overfitting", "calibration"]
+
+# ── PLAN.md §19: step 41, where architectures are heading ──
+
+[[concept]]
+id = "state-space-models"
+title = "State-space models: a fixed-size memory (Mamba)"
+kind = "model"
+year = 2023
+origin = "Gu & Dao 2023, Mamba: Linear-Time Sequence Modeling with Selective State Spaces, arXiv 2312.00752"
+needs = ["linear-attention"]
+
+[[concept]]
+id = "flash-attention"
+title = "FlashAttention: exact attention in fast memory"
+kind = "inference"
+year = 2022
+origin = "Dao et al. 2022, FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, arXiv 2205.14135"
+needs = ["scaled-dot-product-attention", "softmax"]
+
+[[concept]]
+id = "diffusion-language-models"
+title = "Diffusion language models: text by un-masking"
+kind = "model"
+year = 2025
+origin = "Nie et al. 2025, Large Language Diffusion Models (LLaDA), arXiv 2502.09992"
+needs = ["diffusion", "masked-prediction", "parallel-decoding"]
+
+[[concept]]
+id = "test-time-compute"
+title = "Test-time compute: thinking longer to answer better"
+kind = "inference"
+year = 2024
+origin = "Snell et al. 2024, Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters, arXiv 2408.03314"
+needs = ["reasoning", "scaling-laws"]
+
+# ── PLAN.md §19: step 42, calling models ──
+
+[[concept]]
+id = "chat-apis"
+title = "Chat APIs: messages in, tokens out"
+kind = "inference"
+year = 2023
+origin = "OpenAI Chat Completions (2023), Anthropic Messages (2023) and Ollama APIs; Server-Sent Events (WHATWG HTML Living Standard)"
+needs = ["chat-template", "temperature", "kv-cache"]
+
+[[concept]]
+id = "api-features"
+title = "API features: tools, structured output, caching, batches"
+kind = "inference"
+year = 2023
+origin = "Schick et al. 2023, Toolformer, arXiv 2302.04761; Willard & Louf 2023, Efficient Guided Generation for Large Language Models, arXiv 2307.09702"
+needs = ["chat-apis", "classification-head"]
+
+# ── PLAN.md §19: step 43, retrieval and RAG ──
+
+[[concept]]
+id = "embedding-search"
+title = "Embedding search: finding text by meaning"
+kind = "inference"
+year = 2020
+origin = "Karpukhin et al. 2020, Dense Passage Retrieval for Open-Domain Question Answering, arXiv 2004.04906"
+needs = ["embedding", "dot-product", "clip"]
+
+[[concept]]
+id = "keyword-search"
+title = "Keyword search: BM25 and the inverted index"
+kind = "inference"
+year = 1994
+origin = "Robertson & Zaragoza 2009, The Probabilistic Relevance Framework: BM25 and Beyond, Foundations and Trends in Information Retrieval"
+needs = ["tensor"]
+
+[[concept]]
+id = "vector-indexes"
+title = "Vector indexes: a graph for fast nearest neighbours (HNSW)"
+kind = "inference"
+year = 2016
+origin = "Malkov & Yashunin 2016, Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs, arXiv 1603.09320"
+needs = ["embedding-search"]
+
+[[concept]]
+id = "reranking"
+title = "Reranking: a second, closer look"
+kind = "inference"
+year = 2019
+origin = "Nogueira & Cho 2019, Passage Re-ranking with BERT, arXiv 1901.04085"
+needs = ["embedding-search", "classification-head"]
+
+[[concept]]
+id = "knowledge-graphs"
+title = "Knowledge graphs: facts as nodes and edges"
+kind = "inference"
+year = 2021
+origin = "Hogan et al. 2021, Knowledge Graphs, ACM Computing Surveys"
+needs = ["embedding-search"]
+
+[[concept]]
+id = "rag-pipeline"
+title = "RAG pipelines: chunk, retrieve, rerank, answer"
+kind = "inference"
+year = 2020
+origin = "Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, arXiv 2005.11401"
+needs = ["keyword-search", "vector-indexes", "reranking", "context-window", "chat-apis"]
+
+[[concept]]
+id = "graphrag"
+title = "GraphRAG: retrieval over a knowledge graph"
+kind = "inference"
+year = 2024
+origin = "Edge et al. 2024, From Local to Global: A Graph RAG Approach to Query-Focused Summarization, arXiv 2404.16130"
+needs = ["knowledge-graphs", "rag-pipeline"]
+
+# ───────────── §21: pages suggested by the explainer review (PLAN.md §20.3) ─────────────
+
+[[concept]]
+id = "beam-search"
+title = "Beam search: keeping several drafts"
+kind = "inference"
+year = 1976
+origin = "Lowerre 1976, the Harpy speech system; in neural translation Sutskever, Vinyals & Le 2014, arXiv 1409.3215"
+needs = ["autoregressive-generation", "temperature"]
+
+[[concept]]
+id = "attention-sinks"
+title = "Attention sinks: why the first token gets so much attention"
+kind = "inference"
+year = 2023
+origin = "Xiao et al. 2023, Efficient Streaming Language Models with Attention Sinks, arXiv 2309.17453"
+needs = ["kv-cache", "causal-self-attention"]
+
+[[concept]]
+id = "rejection-sampling"
+title = "Rejection sampling: keep the best, train on it"
+kind = "posttraining"
+year = 2021
+origin = "Best-of-n with a reward model: Nakano et al. 2021 (WebGPT), arXiv 2112.09332; rejection-sampling fine-tuning in Llama 2 (Touvron et al. 2023, arXiv 2307.09288)"
+needs = ["reward-model", "sft"]
+
+[[concept]]
+id = "constitutional-ai"
+title = "Constitutional AI: feedback from a model, guided by principles"
+kind = "posttraining"
+year = 2022
+origin = "Bai et al. 2022, Constitutional AI: Harmlessness from AI Feedback, arXiv 2212.08073"
+needs = ["rlhf"]
+
+[[concept]]
+id = "data-curation"
+title = "Pretraining data: filtering the web"
+kind = "training"
+year = 2019
+origin = "C4 in Raffel et al. 2019, arXiv 1910.10683; FineWeb in Penedo et al. 2024, arXiv 2406.17557"
+needs = ["scaling-laws", "bpe"]
+
+[[concept]]
+id = "long-context"
+title = "Long context: stretching RoPE past its training length"
+kind = "model"
+year = 2023
+origin = "Chen et al. 2023, Position Interpolation, arXiv 2306.15595; Peng et al. 2023, YaRN, arXiv 2309.00071"
+needs = ["rope", "context-window"]
+
+[[concept]]
+id = "continuous-batching"
+title = "Continuous batching: serving many users at once"
+kind = "inference"
+year = 2022
+origin = "Yu et al. 2022, Orca: A Distributed Serving System for Transformer-Based Generative Models, OSDI 2022"
+needs = ["kv-cache", "training-batches"]
+
+[[concept]]
+id = "paged-attention"
+title = "PagedAttention: the KV cache in pages"
+kind = "inference"
+year = 2023
+origin = "Kwon et al. 2023, Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM), arXiv 2309.06180"
+needs = ["continuous-batching"]
+
+[[concept]]
+id = "full-duplex-speech"
+title = "Full-duplex speech: listening while talking"
+kind = "model"
+year = 2024
+origin = "Défossez et al. 2024, Moshi: a speech-text foundation model for real-time dialogue, arXiv 2410.00037"
+needs = ["audio-codec", "text-to-speech", "speech-to-text"]
+
+[[concept]]
+id = "fourier-features"
+title = "Fourier features: helping networks draw sharp detail"
+kind = "model"
+year = 2020
+origin = "Tancik et al. 2020, Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains, arXiv 2006.10739"
+needs = ["position-embedding", "differentiable-rendering"]
+
+[[concept]]
+id = "conformal-prediction"
+title = "Conformal prediction: answer sets you can trust"
+kind = "inference"
+year = 2005
+origin = "Vovk, Gammerman & Shafer 2005, Algorithmic Learning in a Random World; Angelopoulos & Bates 2021, arXiv 2107.07511"
+needs = ["calibration"]
+
+[[concept]]
+id = "logit-lens"
+title = "Logit lens and probes: reading the middle layers"
+kind = "model"
+year = 2020
+origin = "nostalgebraist 2020, interpreting GPT: the logit lens (LessWrong); Alain & Bengio 2016, linear classifier probes, arXiv 1610.01644; Belrose et al. 2023, tuned lens, arXiv 2303.08112"
+needs = ["logits", "residual-connection"]
+
+[[concept]]
+id = "circuit-tracing"
+title = "Causal tracing: which parts cause the answer"
+kind = "model"
+year = 2022
+origin = "Meng et al. 2022, Locating and Editing Factual Associations in GPT, arXiv 2202.05262; Ameisen et al. 2025, Circuit Tracing (transformer-circuits.pub)"
+needs = ["sparse-autoencoders", "logit-lens"]
+
+# ═════════════════════════ PLAN.md §21: three courses ═════════════════════════
+# [[course]]: in path order. Steps name their course (default: the first). Each course numbers its steps
+# from `step_base` and its phases above `phase_base`; the Path shows each course from step 0 and phase 1.
+
+[[course]]
+id = "models"
+title = "How AI models work"
+short = "Models"
+blurb = "The data structures, algorithms and math inside today's AI models, built from small pieces you can run."
+step_base = 0
+phase_base = 0
+
+[[course]]
+id = "hardware"
+title = "Hardware and CUDA"
+short = "Hardware"
+blurb = "How GPUs and CUDA run models fast, Nvidia's line-up, training across many chips, and Google's and Amazon's AI chips."
+step_base = 100
+phase_base = 10
+
+[[course]]
+id = "software"
+title = "AI infrastructure software"
+short = "Software"
+blurb = "The libraries and services AI apps are built on: Pydantic, LiteLLM, LangChain, Langfuse, Strands, Bedrock, SageMaker and AgentCore."
+step_base = 200
+phase_base = 20
+
+# ── 2026-09-28: phases 8-10 additions (prompting, training know-how, big ideas, background) ──
+
+[[concept]]
+id = "in-context-learning"
+title = "In-context learning: zero-shot and few-shot prompts"
+kind = "inference"
+year = 2020
+origin = "Brown et al. 2020, Language Models are Few-Shot Learners (GPT-3), arXiv 2005.14165"
+needs = ["chat-apis", "autoregressive-generation", "fine-tuning"]
+
+[[concept]]
+id = "chain-of-thought"
+title = "Chain-of-thought prompting: show the working"
+kind = "inference"
+year = 2022
+origin = "Wei et al. 2022, arXiv 2201.11903; Kojima et al. 2022, arXiv 2205.11916; self-consistency: Wang et al. 2022, arXiv 2203.11171"
+needs = ["in-context-learning", "reasoning"]
+
+[[concept]]
+id = "tree-of-thought"
+title = "Tree of thoughts: searching over reasoning steps"
+kind = "inference"
+year = 2023
+origin = "Yao et al. 2023, Tree of Thoughts, arXiv 2305.10601"
+needs = ["chain-of-thought", "beam-search"]
+
+[[concept]]
+id = "weight-init"
+title = "Weight initialization: starting at the right scale"
+kind = "training"
+year = 2010
+origin = "Glorot & Bengio 2010 (AISTATS); He et al. 2015, arXiv 1502.01852"
+needs = ["parameter", "linear-layer", "training-loop"]
+
+[[concept]]
+id = "vanishing-gradients"
+title = "Vanishing and exploding gradients"
+kind = "training"
+year = 1994
+origin = "Hochreiter 1991 (diploma thesis); Bengio, Simard & Frasconi 1994, IEEE Transactions on Neural Networks"
+needs = ["weight-init", "backpropagation", "residual-connection"]
+
+[[concept]]
+id = "lr-schedule"
+title = "Learning-rate warmup and decay"
+kind = "training"
+year = 2017
+origin = "Warmup: Goyal et al. 2017, arXiv 1706.02677; Vaswani et al. 2017. Cosine decay: Loshchilov & Hutter 2016, arXiv 1608.03983"
+needs = ["gradient-descent", "adam", "training-loop"]
+
+[[concept]]
+id = "dropout"
+title = "Dropout: training with random units switched off"
+kind = "training"
+year = 2014
+origin = "Hinton et al. 2012, arXiv 1207.0580; Srivastava et al. 2014, JMLR"
+needs = ["overfitting", "mlp-block"]
+
+[[concept]]
+id = "weight-decay"
+title = "Weight decay: pulling weights toward zero"
+kind = "training"
+year = 1991
+origin = "Krogh & Hertz 1991 (NIPS 4, proceedings published 1992); decoupled weight decay (AdamW): Loshchilov & Hutter 2017, arXiv 1711.05101"
+needs = ["overfitting", "adam"]
+
+[[concept]]
+id = "label-smoothing"
+title = "Label smoothing: never 100% sure"
+kind = "training"
+year = 2016
+origin = "Szegedy et al. 2016 (Inception-v3), arXiv 1512.00567"
+needs = ["cross-entropy-loss", "overfitting", "calibration"]
+
+[[concept]]
+id = "universal-approximation"
+title = "Universal approximation: a wide enough network fits any curve"
+kind = "math"
+year = 1989
+origin = "Cybenko 1989 (Mathematics of Control, Signals and Systems); Hornik, Stinchcombe & White 1989 (Neural Networks)"
+needs = ["mlp-block", "overfitting"]
+
+[[concept]]
+id = "bitter-lesson"
+title = "The bitter lesson: general methods plus compute win"
+kind = "model"
+year = 2019
+origin = "Rich Sutton 2019, The Bitter Lesson (essay)"
+needs = ["scaling-laws"]
+
+[[concept]]
+id = "emergent-abilities"
+title = "Emergent abilities: skills that seem to switch on with scale"
+kind = "model"
+year = 2022
+origin = "Wei et al. 2022, arXiv 2206.07682; Schaeffer, Miranda & Koyejo 2023, Are Emergent Abilities of Large Language Models a Mirage?, arXiv 2304.15004"
+needs = ["scaling-laws", "evals", "in-context-learning"]
+
+[[concept]]
+id = "lottery-ticket"
+title = "The lottery ticket hypothesis: a small network hidden in a big one"
+kind = "training"
+year = 2018
+origin = "Frankle & Carbin 2018, arXiv 1803.03635 (ICLR 2019)"
+needs = ["weight-init", "training-loop"]
+
+[[concept]]
+id = "goodharts-law"
+title = "Goodhart's law and reward hacking"
+kind = "posttraining"
+year = 1975
+origin = "Goodhart 1975; Strathern 1997 gave the common wording; reward hacking: Amodei et al. 2016, Concrete Problems in AI Safety, arXiv 1606.06565; overoptimization: Gao, Schulman & Hilton 2022, arXiv 2210.10760"
+needs = ["reward-model", "rlhf"]
+
+[[concept]]
+id = "benchmark-contamination"
+title = "Benchmark contamination: when the test leaks into training"
+kind = "training"
+year = 2020
+origin = "Brown et al. 2020 (GPT-3) contamination analysis, arXiv 2005.14165"
+needs = ["evals", "data-curation"]
+
+[[concept]]
+id = "process-vs-outcome-rewards"
+title = "Process vs. outcome rewards: grading steps or answers"
+kind = "posttraining"
+year = 2022
+origin = "Uesato et al. 2022, arXiv 2211.14275; Lightman et al. 2023, Let's Verify Step by Step, arXiv 2305.20050"
+needs = ["grpo", "reward-model", "chain-of-thought"]
+
+[[concept]]
+id = "entropy"
+title = "Entropy, KL divergence and perplexity"
+kind = "math"
+year = 1948
+origin = "Shannon 1948, A Mathematical Theory of Communication; Kullback & Leibler 1951"
+needs = ["cross-entropy-loss"]
+
+[[concept]]
+id = "word2vec"
+title = "word2vec: meaning from neighbouring words"
+kind = "model"
+year = 2013
+origin = "Mikolov et al. 2013, arXiv 1301.3781 and 1310.4546"
+needs = ["embedding", "dot-product"]
+
+[[concept]]
+id = "cnn"
+title = "Convolutional networks (CNNs): sliding filters over images"
+kind = "model"
+year = 1989
+origin = "LeCun et al. 1989 (Neural Computation); LeNet-5 1998; AlexNet: Krizhevsky, Sutskever & Hinton 2012"
+needs = ["linear-layer", "image-patches"]
+
+[[concept]]
+id = "rnn-lstm"
+title = "RNNs and LSTMs: reading one token at a time"
+kind = "model"
+year = 1997
+origin = "Elman 1990 (Cognitive Science); Hochreiter & Schmidhuber 1997, Long Short-Term Memory (Neural Computation)"
+needs = ["vanishing-gradients", "causal-self-attention"]
+
+[[concept]]
+id = "bert"
+title = "BERT and encoder-only models"
+kind = "model"
+year = 2018
+origin = "Devlin et al. 2018, arXiv 1810.04805"
+needs = ["masked-prediction", "transformer-block", "classification-head"]
+
+[[concept]]
+id = "vae"
+title = "Variational autoencoders (VAEs)"
+kind = "model"
+year = 2013
+origin = "Kingma & Welling 2013, Auto-Encoding Variational Bayes, arXiv 1312.6114"
+needs = ["autoencoder", "entropy"]
+
+[[concept]]
+id = "gan"
+title = "GANs: a generator against a critic"
+kind = "model"
+year = 2014
+origin = "Goodfellow et al. 2014, Generative Adversarial Networks, arXiv 1406.2661"
+needs = ["diffusion", "cross-entropy-loss"]
+
+[[concept]]
+id = "rl-basics"
+title = "Reinforcement learning basics: states, actions, rewards, values"
+kind = "training"
+year = 1957
+origin = "Bellman 1957, Dynamic Programming; Q-learning: Watkins 1989; Sutton & Barto, Reinforcement Learning: An Introduction (1998)"
+needs = ["policy-gradient"]
+
+[[concept]]
+id = "self-play"
+title = "Self-play and tree search: AlphaGo to AlphaZero"
+kind = "training"
+year = 2016
+origin = "Silver et al. 2016 (AlphaGo, Nature); Silver et al. 2017 (AlphaGo Zero, Nature); Silver et al. 2018 (AlphaZero, Science)"
+needs = ["rl-basics", "beam-search"]
+
+# ── 2026-09-29: second batch (generalization, training at scale, context, safety, framings) ──
+
+[[concept]]
+id = "svd"
+title = "SVD and low rank: a matrix as a few simple pieces"
+kind = "math"
+year = 1936
+origin = "Beltrami 1873; Jordan 1874; best low-rank approximation: Eckart & Young 1936 (Psychometrika)"
+needs = ["linear-layer", "reading-formulas"]
+
+[[concept]]
+id = "constrained-decoding"
+title = "Constrained decoding: output that must fit a grammar"
+kind = "inference"
+year = 2023
+origin = "Willard & Louf 2023, Efficient Guided Generation for Large Language Models (Outlines), arXiv 2307.09702"
+needs = ["categorical-sampling", "api-features"]
+
+[[concept]]
+id = "agent-memory"
+title = "Agent memory and context engineering"
+kind = "inference"
+year = 2023
+origin = "Park et al. 2023, Generative Agents, arXiv 2304.03442; Packer et al. 2023, MemGPT, arXiv 2310.08560"
+needs = ["context-window", "rag-pipeline", "chat-apis", "api-features"]
+
+[[concept]]
+id = "gradient-clipping"
+title = "Gradient clipping: capping a runaway step"
+kind = "training"
+year = 2013
+origin = "Pascanu, Mikolov & Bengio 2013, On the difficulty of training recurrent neural networks, arXiv 1211.5063"
+needs = ["vanishing-gradients", "gradient-descent"]
+
+[[concept]]
+id = "batch-norm"
+title = "Batch norm vs. layer norm: why transformers normalize per token"
+kind = "training"
+year = 2015
+origin = "Ioffe & Szegedy 2015, Batch Normalization, arXiv 1502.03167; Ba, Kiros & Hinton 2016, Layer Normalization, arXiv 1607.06450"
+needs = ["layernorm", "training-batches"]
+
+[[concept]]
+id = "bias-variance"
+title = "Bias, variance and cross-validation"
+kind = "training"
+year = 1992
+origin = "Geman, Bienenstock & Doursat 1992, Neural Networks and the Bias/Variance Dilemma (Neural Computation); cross-validation: Stone 1974"
+needs = ["overfitting"]
+
+[[concept]]
+id = "double-descent"
+title = "Double descent: past the overfitting peak, bigger gets better again"
+kind = "training"
+year = 2019
+origin = "Belkin, Hsu, Ma & Mandal 2019, arXiv 1812.11118 (PNAS); Nakkiran et al. 2019, Deep Double Descent, arXiv 1912.02292"
+needs = ["bias-variance", "parameter"]
+
+[[concept]]
+id = "grokking"
+title = "Grokking: generalizing long after memorizing"
+kind = "training"
+year = 2022
+origin = "Power, Burda, Edwards, Babuschkin & Misra 2022, Grokking, arXiv 2201.02177"
+needs = ["overfitting", "weight-decay"]
+
+[[concept]]
+id = "contrastive-learning"
+title = "Contrastive learning: pull matches together, push the rest apart"
+kind = "model"
+year = 2018
+origin = "van den Oord, Li & Vinyals 2018, CPC / InfoNCE, arXiv 1807.03748; Chen et al. 2020, SimCLR, arXiv 2002.05709"
+needs = ["clip", "softmax", "cross-entropy-loss"]
+
+[[concept]]
+id = "vla"
+title = "Vision-language-action models: from pixels and words to robot moves"
+kind = "model"
+year = 2023
+origin = "Brohan et al. 2023, RT-2, arXiv 2307.15818; Kim et al. 2024, OpenVLA, arXiv 2406.09246"
+needs = ["vision-language", "rl-basics"]
+
+[[concept]]
+id = "critical-batch-size"
+title = "Critical batch size: when bigger batches stop helping"
+kind = "training"
+year = 2018
+origin = "McCandlish, Kaplan, Amodei et al. 2018, An Empirical Model of Large-Batch Training, arXiv 1812.06162"
+needs = ["training-batches", "gradient-descent", "scaling-laws"]
+
+[[concept]]
+id = "mup"
+title = "μP: tune a small model, reuse the settings on a huge one"
+kind = "training"
+year = 2022
+origin = "Yang et al. 2022, Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer, arXiv 2203.03466"
+needs = ["weight-init", "lr-schedule", "scaling-laws"]
+
+[[concept]]
+id = "loss-spikes"
+title = "Loss spikes: why big training runs blow up"
+kind = "training"
+year = 2022
+origin = "Chowdhery et al. 2022, PaLM, arXiv 2204.02311; Wortsman et al. 2023, Small-scale proxies for large-scale Transformer training instabilities, arXiv 2309.14322; Wortsman, Dettmers et al. 2023, Stable and low-precision training for large-scale vision-language models, arXiv 2304.13013"
+needs = ["lr-schedule", "adam", "gradient-clipping"]
+
+[[concept]]
+id = "generation-verification-gap"
+title = "Creating vs. verifying: checking is easier than solving"
+kind = "posttraining"
+year = 2021
+origin = "Cobbe et al. 2021, Training Verifiers to Solve Math Word Problems, arXiv 2110.14168"
+needs = ["grpo", "process-vs-outcome-rewards", "rejection-sampling"]
+
+[[concept]]
+id = "synthetic-data"
+title = "Synthetic data and model collapse"
+kind = "training"
+year = 2023
+origin = "Shumailov et al. 2023, The Curse of Recursion, arXiv 2305.17493 (Nature 2024); Gunasekar et al. 2023, Textbooks Are All You Need, arXiv 2306.11644"
+needs = ["data-curation", "distillation", "generation-verification-gap"]
+
+[[concept]]
+id = "model-merging"
+title = "Model merging: averaging weights, adding task vectors"
+kind = "posttraining"
+year = 2022
+origin = "Wortsman et al. 2022, Model soups, arXiv 2203.05482; Ilharco et al. 2022, Editing Models with Task Arithmetic, arXiv 2212.04089"
+needs = ["fine-tuning", "lora"]
+
+[[concept]]
+id = "alignment-problem"
+title = "The alignment problem: outer, inner, and the specification"
+kind = "posttraining"
+year = 2019
+origin = "Hubinger et al. 2019, Risks from Learned Optimization, arXiv 1906.01820; Wiener 1960, Some Moral and Technical Consequences of Automation"
+needs = ["goodharts-law", "rlhf", "constitutional-ai"]
+
+[[concept]]
+id = "differential-privacy"
+title = "Differential privacy: training that can't reveal one person"
+kind = "training"
+year = 2006
+origin = "Dwork, McSherry, Nissim & Smith 2006; DP-SGD: Abadi et al. 2016, arXiv 1607.00133"
+needs = ["gradient-clipping", "training-batches"]
+
+[[concept]]
+id = "watermarking"
+title = "Watermarking and detecting AI text"
+kind = "inference"
+year = 2023
+origin = "Kirchenbauer et al. 2023, A Watermark for Large Language Models, arXiv 2301.10226; Dathathri et al. 2024, SynthID-Text (Nature)"
+needs = ["categorical-sampling", "temperature"]
+
+[[concept]]
+id = "software-2"
+title = "Software 2.0: programs written by data"
+kind = "model"
+year = 2017
+origin = "Andrej Karpathy 2017, Software 2.0 (essay)"
+needs = ["gradient-descent", "bitter-lesson"]
+
+[[concept]]
+id = "stochastic-parrots"
+title = "Stochastic parrots: the critique of fluent text"
+kind = "model"
+year = 2021
+origin = "Bender, Gebru, McMillan-Major & Shmitchell 2021, On the Dangers of Stochastic Parrots (FAccT '21)"
+needs = ["next-token-prediction", "emergent-abilities"]
+
+[[concept]]
+id = "moravec-paradox"
+title = "Moravec's paradox: the easy things are hard"
+kind = "model"
+year = 1988
+origin = "Hans Moravec 1988, Mind Children; also Minsky and Brooks in the 1980s"
+needs = ["bitter-lesson"]
+
+# ── 2026-10-03: evals batch ──
+
+[[concept]]
+id = "text-metrics"
+title = "BLEU and ROUGE: scoring by word overlap, and why it faded"
+kind = "training"
+year = 2002
+origin = "Papineni, Roukos, Ward & Zhu 2002, BLEU (ACL); Lin 2004, ROUGE (ACL workshop)"
+needs = ["evals"]
+
+[[concept]]
+id = "llm-as-judge"
+title = "LLM-as-judge: a model grades the answers"
+kind = "training"
+year = 2023
+origin = "Zheng et al. 2023, Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, arXiv 2306.05685"
+needs = ["evals", "reward-model", "text-metrics"]
+
+[[concept]]
+id = "arena-ratings"
+title = "Arena ratings: head-to-head votes into a leaderboard"
+kind = "training"
+year = 2024
+origin = "Chiang et al. 2024, Chatbot Arena, arXiv 2403.04132; Elo 1978, The Rating of Chessplayers, Past and Present"
+needs = ["llm-as-judge", "reward-model"]
+
+[[concept]]
+id = "eval-statistics"
+title = "Error bars for evals: bootstrap, paired tests, and noise"
+kind = "training"
+year = 2024
+origin = "Miller 2024, Adding Error Bars to Evals, arXiv 2411.00640; bootstrap: Efron 1979 (Annals of Statistics)"
+needs = ["evals"]
+
+[[concept]]
+id = "agent-evals"
+title = "Agent evals: grading whole tasks, and pass@k vs pass^k"
+kind = "training"
+year = 2023
+origin = "Jimenez et al. 2023, SWE-bench, arXiv 2310.06770; Yao et al. 2024, τ-bench, arXiv 2406.12045"
+needs = ["evals", "api-features", "eval-statistics"]
+
+[[concept]]
+id = "capability-evals"
+title = "Capability and safety evals: testing for dangerous skills"
+kind = "posttraining"
+year = 2023
+origin = "Shevlane et al. 2023, Model evaluation for extreme risks, arXiv 2305.15324"
+needs = ["evals", "alignment-problem", "agent-evals"]
+
+[[concept]]
+id = "benchmark-landscape"
+title = "The benchmark landscape: what each famous test measures"
+kind = "training"
+year = 2020
+origin = "Hendrycks et al. 2020, MMLU, arXiv 2009.03300; Rein et al. 2023, GPQA, arXiv 2311.12022; Phan et al. 2025, Humanity's Last Exam, arXiv 2501.14249"
+needs = ["evals", "benchmark-contamination", "agent-evals"]
+
+# ── 2026-10-04: interpretability, oversight, training shape, tokens, classic toolkit ──
+
+[[concept]]
+id = "linear-representations"
+title = "The linear representation hypothesis: concepts as directions"
+kind = "model"
+year = 2023
+origin = "Park, Choe & Veitch 2023, The Linear Representation Hypothesis and the Geometry of Large Language Models, arXiv 2311.03658; Elhage et al. 2022, Toy Models of Superposition"
+needs = ["superposition", "dot-product", "logit-lens"]
+
+[[concept]]
+id = "path-patching"
+title = "Path and attribution patching: patching at scale"
+kind = "model"
+year = 2022
+origin = "Wang et al. 2022, Interpretability in the Wild (IOI, path patching), arXiv 2211.00593; Nanda 2023, attribution patching; Syed, Rager & Conmy 2023, arXiv 2310.10348"
+needs = ["circuit-tracing", "backpropagation"]
+
+[[concept]]
+id = "attribution-graphs"
+title = "Transcoders and attribution graphs: a model's wiring diagram"
+kind = "model"
+year = 2025
+origin = "Dunefsky, Chlenski & Nanda 2024, Transcoders, arXiv 2406.11944; Ameisen et al. 2025, Circuit Tracing; Lindsey et al. 2025, On the Biology of a Large Language Model (transformer-circuits.pub)"
+needs = ["sparse-autoencoders", "path-patching", "mlp-block"]
+
+[[concept]]
+id = "steering-vectors"
+title = "Steering vectors: changing behaviour by adding a direction"
+kind = "model"
+year = 2023
+origin = "Turner et al. 2023, Activation Addition, arXiv 2308.10248; Zou et al. 2023, Representation Engineering, arXiv 2310.01405; Templeton et al. 2024, Scaling Monosemanticity"
+needs = ["linear-representations", "sparse-autoencoders"]
+
+[[concept]]
+id = "scalable-oversight"
+title = "Scalable oversight: supervising models smarter than the supervisor"
+kind = "posttraining"
+year = 2018
+origin = "Irving, Christiano & Amodei 2018, AI safety via debate, arXiv 1805.00899; Bowman et al. 2022, Measuring Progress on Scalable Oversight, arXiv 2211.03540"
+needs = ["alignment-problem", "generation-verification-gap"]
+
+[[concept]]
+id = "weak-to-strong"
+title = "Weak-to-strong generalization: a small teacher, a big student"
+kind = "posttraining"
+year = 2023
+origin = "Burns et al. 2023, Weak-to-Strong Generalization, arXiv 2312.09390"
+needs = ["scalable-oversight", "fine-tuning", "distillation"]
+
+[[concept]]
+id = "hessian-eigenvalues"
+title = "Eigenvalues and the Hessian: the curvature of the loss"
+kind = "math"
+year = 2021
+origin = "LeCun, Simard & Pearlmutter 1993 (Hessian eigenvalues and learning rates); Ghorbani, Krishnan & Xiao 2019, arXiv 1901.10159; Cohen et al. 2021, Edge of Stability, arXiv 2103.00065"
+needs = ["svd", "gradient-descent"]
+
+[[concept]]
+id = "loss-landscapes"
+title = "Loss landscapes and flat minima"
+kind = "training"
+year = 2016
+origin = "Hochreiter & Schmidhuber 1997, Flat Minima; Keskar et al. 2016, arXiv 1609.04836; Li et al. 2018, Visualizing the Loss Landscape of Neural Nets, arXiv 1712.09913; Foret et al. 2020, SAM, arXiv 2010.01412"
+needs = ["hessian-eigenvalues", "training-batches", "overfitting"]
+
+[[concept]]
+id = "catastrophic-forgetting"
+title = "Catastrophic forgetting: learning the new erases the old"
+kind = "training"
+year = 2017
+origin = "McCloskey & Cohen 1989; Kirkpatrick et al. 2017, Elastic Weight Consolidation, arXiv 1612.00796; Biderman et al. 2024, LoRA Learns Less and Forgets Less, arXiv 2405.09673"
+needs = ["fine-tuning", "lora"]
+
+[[concept]]
+id = "pruning"
+title = "Pruning: removing most of a network's weights"
+kind = "training"
+year = 2023
+origin = "LeCun, Denker & Solla 1989, Optimal Brain Damage; Frantar & Alistarh 2023, SparseGPT, arXiv 2301.00774; Sun et al. 2023, Wanda, arXiv 2306.11695"
+needs = ["lottery-ticket", "weight-quantization"]
+
+[[concept]]
+id = "tokenizer-design"
+title = "Tokenizer design: vocabulary size, SentencePiece and byte fallback"
+kind = "model"
+year = 2018
+origin = "Kudo & Richardson 2018, SentencePiece, arXiv 1808.06226; Kudo 2018, Subword Regularization (unigram LM), arXiv 1804.10959"
+needs = ["bpe", "embedding"]
+
+[[concept]]
+id = "tokenization-quirks"
+title = "Tokenization quirks: glitch tokens, digits and the language tax"
+kind = "model"
+year = 2023
+origin = "Rumbelow & Watkins 2023, SolidGoldMagikarp (LessWrong); Petrov et al. 2023, Language Model Tokenizers Introduce Unfairness Between Languages, arXiv 2305.15425"
+needs = ["tokenizer-design"]
+
+[[concept]]
+id = "position-mixing"
+title = "Mixing positions: RoPE layers with position-free (NoPE) layers"
+kind = "model"
+year = 2023
+origin = "Kazemnejad et al. 2023, The Impact of Positional Encoding on Length Generalization in Transformers (NoPE), arXiv 2305.19466"
+needs = ["rope", "long-context"]
+
+[[concept]]
+id = "matryoshka-embeddings"
+title = "Matryoshka embeddings: one vector, any length"
+kind = "model"
+year = 2022
+origin = "Kusupati et al. 2022, Matryoshka Representation Learning, arXiv 2205.13147"
+needs = ["embedding-search"]
+
+[[concept]]
+id = "perceptron"
+title = "The perceptron: the first learning machine"
+kind = "model"
+year = 1958
+origin = "Rosenblatt 1958, The Perceptron (Psychological Review); Minsky & Papert 1969, Perceptrons"
+needs = ["linear-layer", "gradient-descent"]
+
+[[concept]]
+id = "logistic-regression"
+title = "Logistic regression: a line that gives probabilities"
+kind = "model"
+year = 1958
+origin = "Cox 1958, The Regression Analysis of Binary Sequences (JRSS B)"
+needs = ["perceptron", "cross-entropy-loss"]
+
+[[concept]]
+id = "gradient-boosted-trees"
+title = "Decision trees and gradient boosting: still best on tables"
+kind = "model"
+year = 2001
+origin = "Breiman et al. 1984, CART; Friedman 2001, Greedy Function Approximation (Annals of Statistics); Chen & Guestrin 2016, XGBoost, arXiv 1603.02754; Grinsztajn et al. 2022, arXiv 2207.08815"
+needs = ["logistic-regression", "overfitting"]
+
+[[concept]]
+id = "k-means"
+title = "k-means: grouping points without labels"
+kind = "model"
+year = 1957
+origin = "Lloyd 1957 (published 1982, IEEE Trans. Information Theory); MacQueen 1967"
+needs = ["dot-product", "embedding-search"]
+
+[[concept]]
+id = "pca"
+title = "PCA: the directions that vary most"
+kind = "math"
+year = 1901
+origin = "Pearson 1901, On Lines and Planes of Closest Fit; Hotelling 1933"
+needs = ["svd", "k-means"]
+
+[[concept]]
+id = "curse-of-dimensionality"
+title = "The curse of dimensionality"
+kind = "math"
+year = 1957
+origin = "Bellman 1957, Dynamic Programming (coined the phrase)"
+needs = ["pca", "dot-product"]
+
+[[concept]]
+id = "bayesian-thinking"
+title = "Bayesian thinking: priors, evidence and uncertainty"
+kind = "math"
+year = 1763
+origin = "Bayes 1763, An Essay towards solving a Problem in the Doctrine of Chances; Laplace 1774"
+needs = ["calibration", "cross-entropy-loss"]
+
+# ───────────────────────── Course 2: Hardware and CUDA ─────────────────────────
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 100
+title = "The whole GPU in one picture"
+uses = ["gpu-overview"]
+know = "A GPU runs thousands of simple threads at once and feeds them from fast, wide memory. A model's work is mostly matrix multiplies, which split into many independent pieces."
+open = "How do you write code for thousands of threads?"
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 101
+title = "Threads and kernels"
+uses = ["cuda-kernels", "gpu-architecture"]
+know = "A CUDA kernel is one function run by a grid of thread blocks; each thread finds its piece by its index. Blocks run on streaming multiprocessors, in warps of 32 threads that step together."
+open = "Why are GPUs so often waiting on memory?"
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 102
+title = "Memory is the bottleneck"
+uses = ["memory-hierarchy", "roofline"]
+know = "Registers and shared memory are tiny and fast; HBM is big and slower. The roofline says a kernel is memory-bound unless it does enough math per byte it reads."
+open = "How does a matrix multiply do more math per byte?"
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 103
+title = "Fast matrix multiply"
+uses = ["tiled-matmul", "tensor-cores"]
+know = "Tiling loads a block of each matrix into shared memory once and reuses it many times. Tensor cores multiply a small tile in one instruction, many times faster than plain cores."
+open = "Could the numbers themselves be smaller?"
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 104
+title = "Fewer bits, more speed"
+uses = ["number-formats", "mixed-precision"]
+know = "Fewer bits per number means more numbers per second and per byte. bf16 keeps fp32's range with less precision; mixed precision computes in 16 bits and keeps a 32-bit master copy."
+open = "What about all the small steps between the matrix multiplies?"
+
+[[step]]
+course = "hardware"
+phase = 11
+n = 105
+title = "Writing fast kernels"
+uses = ["kernel-fusion"]
+know = "Fusing small operations into one kernel saves round trips to memory. Triton lets you write such kernels in Python, one block at a time."
+open = "Which chips does all this run on?"
+
+[[step]]
+course = "hardware"
+phase = 12
+n = 106
+title = "Nvidia's data-center GPUs"
+uses = ["nvidia-gpus", "interconnects"]
+know = "Each Nvidia generation added faster tensor cores, smaller number formats and more memory bandwidth. NVLink and NVSwitch join GPUs in a server or rack; InfiniBand or Ethernet joins the racks."
+open = "How do GPUs share their results?"
+
+[[step]]
+course = "hardware"
+phase = 12
+n = 107
+title = "Talking between GPUs"
+uses = ["collectives"]
+know = "Collectives move data among many GPUs in set patterns. Ring all-reduce sums everyone's numbers while each GPU sends a little under twice its data, however many GPUs there are."
+open = "How do many GPUs train one model?"
+
+[[step]]
+course = "hardware"
+phase = 12
+n = 108
+title = "Splitting the work"
+uses = ["data-parallelism", "sharded-training", "model-parallelism"]
+know = "Data parallelism copies the model and splits the batch, then all-reduces gradients. Sharding splits optimizer state, gradients and weights. Tensor, pipeline and expert parallelism split the model itself."
+open = "What do chips other than Nvidia's do differently?"
+
+[[step]]
+course = "hardware"
+phase = 13
+n = 109
+title = "Google's TPUs"
+uses = ["tpu"]
+know = "A TPU's core is a systolic array: numbers flow through a grid of multipliers, each reused as it passes. Chips join into pods through fast links between neighbours."
+open = "What did Amazon build?"
+
+[[step]]
+course = "hardware"
+phase = 13
+n = 110
+title = "Amazon's Trainium and Inferentia"
+uses = ["trainium"]
+know = "Trainium trains and Inferentia serves; both use NeuronCores with systolic-array engines, joined into UltraServers. You program them through the Neuron SDK instead of CUDA."
+open = "How does one PyTorch program run on all these chips?"
+
+[[step]]
+course = "hardware"
+phase = 13
+n = 111
+title = "From PyTorch to the chip"
+uses = ["ai-compilers"]
+know = "Compilers capture a model as a graph, fuse and tile it, and emit kernels for the target chip: torch.compile and Triton for GPUs, XLA for TPUs, the Neuron compiler for Trainium."
+open = "Memory runs out before compute does. Can you trade one for the other?"
+
+[[step]]
+course = "hardware"
+phase = 13
+n = 112
+title = "Trading compute for memory"
+uses = ["activation-checkpointing"]
+know = "Activation checkpointing keeps only some layers' activations and recomputes the rest during the backward pass: about a third more compute for far less memory."
+open = "Not every model runs in a data center. What about your own laptop, and chips built only for serving?"
+
+[[step]]
+course = "hardware"
+phase = 13
+n = 113
+title = "On-device and inference-only hardware"
+uses = ["unified-memory", "mlx", "inference-chips"]
+know = "Apple silicon shares one memory pool between CPU, GPU and Neural Engine, so a laptop holds big quantized models; MLX is built for it. Inference chips trade flexibility for speed: huge on-chip SRAM, fixed dataflow."
+open = "That's the hardware course. The Software course covers the tools apps are built with."
+
+[[concept]]
+id = "activation-checkpointing"
+title = "Activation checkpointing: recompute instead of store"
+kind = "hardware"
+year = 2016
+origin = "Chen et al. 2016, Training Deep Nets with Sublinear Memory Cost, arXiv 1604.06174; Griewank 1992 (checkpointing in reverse-mode autodiff)"
+needs = ["sharded-training", "backpropagation"]
+
+[[concept]]
+id = "unified-memory"
+title = "Apple silicon: unified memory and the Neural Engine"
+kind = "hardware"
+year = 2020
+origin = "Apple M1 (2020): one memory pool shared by CPU, GPU and Neural Engine"
+needs = ["memory-hierarchy", "roofline", "weight-quantization"]
+
+[[concept]]
+id = "mlx"
+title = "MLX: Apple's array framework for on-device models"
+kind = "hardware"
+year = 2023
+origin = "Apple machine learning research 2023, MLX (github.com/ml-explore/mlx)"
+needs = ["unified-memory", "tensor"]
+
+[[concept]]
+id = "inference-chips"
+title = "Inference chips: Groq, Cerebras and why serving hardware differs"
+kind = "hardware"
+year = 2024
+origin = "Abts et al. 2020, Think Fast: A Tensor Streaming Processor (Groq, ISCA); Cerebras wafer-scale engine"
+needs = ["roofline", "kv-cache", "nvidia-gpus"]
+
+# ───────────────────────── Course 3: AI infrastructure software ─────────────────────────
+
+[[step]]
+course = "software"
+phase = 21
+n = 200
+title = "The whole AI app in one picture"
+uses = ["ai-app-overview"]
+know = "An AI app wraps a model call with typed inputs and outputs, tools, retrieved data, a gateway to the model, and traces of every step."
+open = "How do you make sure the data flowing through is what you expect?"
+
+[[step]]
+course = "software"
+phase = 21
+n = 201
+title = "Typed data"
+uses = ["pydantic", "structured-output-validation"]
+know = "A Pydantic model describes data with types; it validates, converts and gives a JSON schema. A model's JSON answer is parsed into it, and a failure is sent back for a retry."
+open = "How do you call many different model providers the same way?"
+
+[[step]]
+course = "software"
+phase = 21
+n = 202
+title = "One API for every model"
+uses = ["litellm", "llm-gateway"]
+know = "LiteLLM turns one OpenAI-style call into each provider's format. Run as a gateway, it adds keys, budgets, fallbacks, caching and cost tracking in one place."
+open = "How does a model use tools to get a task done?"
+
+[[step]]
+course = "software"
+phase = 22
+n = 203
+title = "The agent loop and MCP"
+uses = ["agent-loop", "mcp"]
+know = "An agent loops: call the model, run the tools it asks for, send back the results, until it answers. MCP is a standard plug so any agent can use any tool server."
+open = "What do agent frameworks add on top?"
+
+[[step]]
+course = "software"
+phase = 22
+n = 204
+title = "LangChain and LangGraph"
+uses = ["langchain", "langchain-rag", "langgraph"]
+know = "LangChain gives models, prompts, parsers and retrievers one Runnable interface, joined with |; its create_agent runs the agent loop. LangGraph runs agents as graphs over a shared state, with checkpoints and interrupts."
+open = "Can an agent framework be typed end to end?"
+
+[[step]]
+course = "software"
+phase = 22
+n = 205
+title = "Pydantic AI"
+uses = ["pydantic-ai"]
+know = "Pydantic AI agents declare their dependencies and output as types; tools are typed functions, and the answer is validated before you get it."
+open = "What does AWS offer for building agents?"
+
+[[step]]
+course = "software"
+phase = 22
+n = 206
+title = "Strands Agents"
+uses = ["strands-agents"]
+know = "Strands lets the model drive the loop: you give it a prompt, a model and tools (plain functions or MCP servers), and it plans, calls tools and answers."
+open = "How do you see what an agent actually did?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 207
+title = "Tracing and Langfuse"
+uses = ["tracing", "langfuse"]
+know = "A trace is a tree of timed spans: every model call, tool call and retrieval. Langfuse stores traces with their cost, and adds prompt versions, scores and datasets for evaluation."
+open = "Where do the models run if you use AWS?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 208
+title = "Models on AWS"
+uses = ["bedrock", "sagemaker"]
+know = "Bedrock serves many providers' models behind one AWS API, billed per token. SageMaker AI trains and hosts your own models on machines billed by the hour; per-token wins at low traffic."
+open = "How do you run agents in production on AWS?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 209
+title = "Agents in production: AgentCore"
+uses = ["agentcore"]
+know = "AgentCore runs any agent framework's code in isolated sessions and adds managed memory, a tool gateway, identity, a code interpreter, a browser and observability."
+open = "What if you want to host the model yourself?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 210
+title = "Serving your own model"
+uses = ["self-hosted-serving"]
+know = "vLLM and SGLang serve open-weight models fast with continuous batching and paged KV caches; Ollama runs them on a laptop. All speak an OpenAI-style API, so the rest of the app doesn't change."
+open = "The bot is live. How do you know it answers well, and keeps doing so?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 211
+title = "Evaluating your app"
+uses = ["eval-sets", "rag-evals", "online-evals", "prompt-test-suites"]
+know = "A golden set built from real failures runs on every change. RAG is graded in two halves: did retrieval find the right text, and does the answer stick to it? Live A/B tests check what offline scores can't."
+open = "Where do the bot's embeddings actually live?"
+
+[[step]]
+course = "software"
+phase = 23
+n = 212
+title = "Vector databases in practice"
+uses = ["vector-databases"]
+know = "pgvector adds vectors to Postgres, sqlite-vec to SQLite, LanceDB stores them in files, and Qdrant is a dedicated server. Pick by where your data already lives, then tune the index, filters and recall."
+open = "That's the software course."
+
+# Course 2 pages
+
+[[concept]]
+id = "gpu-overview"
+title = "A GPU in one picture: thousands of small cores and fast memory"
+kind = "hardware"
+year = 2007
+origin = "NVIDIA CUDA 1.0 (2007); AlexNet trained on two GPUs (Krizhevsky, Sutskever & Hinton 2012)"
+needs = ["linear-layer"]
+
+[[concept]]
+id = "cuda-kernels"
+title = "CUDA kernels: one function, thousands of threads"
+kind = "hardware"
+year = 2007
+origin = "Nickolls, Buck, Garland & Skadron 2008, Scalable Parallel Programming with CUDA, ACM Queue"
+needs = ["gpu-overview"]
+
+[[concept]]
+id = "gpu-architecture"
+title = "Inside a GPU: streaming multiprocessors and warps"
+kind = "hardware"
+year = 2008
+origin = "Lindholm, Nickolls, Oberman & Montrym 2008, NVIDIA Tesla: A Unified Graphics and Computing Architecture, IEEE Micro"
+needs = ["cuda-kernels"]
+
+[[concept]]
+id = "memory-hierarchy"
+title = "The memory hierarchy: registers, shared memory and HBM"
+kind = "hardware"
+year = 2016
+origin = "HBM (high-bandwidth memory) on data-center GPUs since the P100 (2016)"
+needs = ["gpu-architecture"]
+
+[[concept]]
+id = "roofline"
+title = "The roofline: compute-bound or memory-bound?"
+kind = "hardware"
+year = 2009
+origin = "Williams, Waterman & Patterson 2009, Roofline: An Insightful Visual Performance Model for Multicore Architectures, Communications of the ACM"
+needs = ["memory-hierarchy"]
+
+[[concept]]
+id = "tiled-matmul"
+title = "Tiled matrix multiply: reuse what's in fast memory"
+kind = "hardware"
+year = 1991
+origin = "Blocking for caches (Lam, Rothberg & Wolf 1991); on GPUs, the shared-memory matrix multiply in NVIDIA's CUDA guide (2007)"
+needs = ["roofline", "linear-layer"]
+
+[[concept]]
+id = "tensor-cores"
+title = "Tensor cores: a small matrix multiply in one instruction"
+kind = "hardware"
+year = 2017
+origin = "Introduced with NVIDIA Volta V100 (2017); Markidis et al. 2018, NVIDIA Tensor Core Programmability, Performance & Precision, arXiv 1803.04014"
+needs = ["tiled-matmul"]
+
+[[concept]]
+id = "number-formats"
+title = "Number formats: fp32, bf16, fp8 and fp4"
+kind = "hardware"
+year = 1985
+origin = "IEEE 754 (1985); bfloat16 (Google Brain, 2018); FP8 formats (Micikevicius et al. 2022, arXiv 2209.05433)"
+needs = ["tensor", "tensor-cores"]
+
+[[concept]]
+id = "mixed-precision"
+title = "Mixed-precision training: 16-bit math, 32-bit safety"
+kind = "hardware"
+year = 2017
+origin = "Micikevicius et al. 2017, Mixed Precision Training, arXiv 1710.03740"
+needs = ["number-formats", "training-loop", "adam"]
+
+[[concept]]
+id = "kernel-fusion"
+title = "Kernel fusion and Triton: fewer trips to memory"
+kind = "hardware"
+year = 2019
+origin = "Tillet, Kung & Cox 2019, Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations, MAPL 2019"
+needs = ["roofline", "cuda-kernels", "flash-attention"]
+
+[[concept]]
+id = "nvidia-gpus"
+title = "Nvidia's data-center GPUs: from V100 to Blackwell and Rubin"
+kind = "hardware"
+year = 2017
+origin = "V100 (Volta, 2017), A100 (Ampere, 2020), H100 (Hopper, 2022), B200 (Blackwell, 2024), Rubin (2026)"
+needs = ["tensor-cores", "number-formats", "memory-hierarchy"]
+
+[[concept]]
+id = "interconnects"
+title = "Wiring GPUs together: NVLink, NVSwitch and InfiniBand"
+kind = "hardware"
+year = 2016
+origin = "NVLink introduced with the P100 (2016); NVSwitch with the DGX-2 (2018)"
+needs = ["nvidia-gpus"]
+
+[[concept]]
+id = "collectives"
+title = "Collectives: all-reduce and friends"
+kind = "hardware"
+year = 2009
+origin = "Patarasuk & Yuan 2009, Bandwidth optimal all-reduce algorithms for clusters of workstations, Journal of Parallel and Distributed Computing"
+needs = ["interconnects"]
+
+[[concept]]
+id = "data-parallelism"
+title = "Data parallelism and gradient accumulation"
+kind = "hardware"
+year = 2017
+origin = "Goyal et al. 2017, Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour, arXiv 1706.02677"
+needs = ["collectives", "training-loop", "training-batches"]
+
+[[concept]]
+id = "sharded-training"
+title = "Sharded training: ZeRO and FSDP"
+kind = "hardware"
+year = 2019
+origin = "Rajbhandari et al. 2019, ZeRO, arXiv 1910.02054; Zhao et al. 2023, PyTorch FSDP, arXiv 2304.11277"
+needs = ["data-parallelism", "adam", "mixed-precision"]
+
+[[concept]]
+id = "model-parallelism"
+title = "Tensor, pipeline and expert parallelism"
+kind = "hardware"
+year = 2019
+origin = "Shoeybi et al. 2019, Megatron-LM, arXiv 1909.08053; Huang et al. 2019, GPipe, arXiv 1811.06965"
+needs = ["sharded-training", "mlp-block", "mixture-of-experts"]
+
+[[concept]]
+id = "tpu"
+title = "TPUs: Google's systolic-array chips"
+kind = "hardware"
+year = 2017
+origin = "Jouppi et al. 2017, In-Datacenter Performance Analysis of a Tensor Processing Unit, arXiv 1704.04760"
+needs = ["tiled-matmul", "interconnects", "number-formats"]
+
+[[concept]]
+id = "trainium"
+title = "Trainium and Inferentia: Amazon's AI chips"
+kind = "hardware"
+year = 2019
+origin = "AWS Inferentia (2019), Trainium (2021), Trainium2 (2024), Trainium3 (2025)"
+needs = ["tpu", "collectives"]
+
+[[concept]]
+id = "ai-compilers"
+title = "From PyTorch to the chip: torch.compile, XLA and Neuron"
+kind = "hardware"
+year = 2017
+origin = "XLA (Google, 2017); Ansel et al. 2024, PyTorch 2, ASPLOS 2024"
+needs = ["kernel-fusion", "tpu", "trainium"]
+
+# Course 3 pages
+
+[[concept]]
+id = "ai-app-overview"
+title = "An AI app in one picture: model, tools, data and traces"
+kind = "software"
+year = 2023
+origin = "The patterns behind today's AI apps: retrieval (Lewis et al. 2020), tool use (Schick et al. 2023, Toolformer), and agent frameworks since 2022"
+needs = ["chat-apis", "rag-pipeline"]
+
+[[concept]]
+id = "pydantic"
+title = "Pydantic: data you can trust"
+kind = "software"
+year = 2017
+origin = "Pydantic by Samuel Colvin, first released 2017; version 2, with a Rust core, 2023"
+needs = ["ai-app-overview"]
+
+[[concept]]
+id = "structured-output-validation"
+title = "Validating model output: schema, parse, retry"
+kind = "software"
+year = 2023
+origin = "Instructor (Jason Liu, 2023); JSON-schema structured outputs in model APIs (2024)"
+needs = ["pydantic", "api-features"]
+
+[[concept]]
+id = "litellm"
+title = "LiteLLM: one call for every model API"
+kind = "software"
+year = 2023
+origin = "LiteLLM by BerriAI, open-sourced 2023"
+needs = ["ai-app-overview"]
+
+[[concept]]
+id = "llm-gateway"
+title = "LLM gateways: keys, budgets, fallbacks and caching"
+kind = "software"
+year = 2023
+origin = "The LiteLLM Proxy server (2023) and similar gateways"
+needs = ["litellm"]
+
+[[concept]]
+id = "agent-loop"
+title = "The agent loop: model, tools, repeat"
+kind = "software"
+year = 2022
+origin = "Yao et al. 2022, ReAct: Synergizing Reasoning and Acting in Language Models, arXiv 2210.03629"
+needs = ["ai-app-overview", "api-features"]
+
+[[concept]]
+id = "mcp"
+title = "MCP: one plug for tools and data"
+kind = "software"
+year = 2024
+origin = "Model Context Protocol, open-sourced by Anthropic in November 2024"
+needs = ["agent-loop"]
+
+[[concept]]
+id = "langchain"
+title = "LangChain: models, prompts and runnables"
+kind = "software"
+year = 2022
+origin = "LangChain by Harrison Chase, first released October 2022"
+needs = ["agent-loop", "structured-output-validation"]
+
+[[concept]]
+id = "langchain-rag"
+title = "RAG with LangChain: loaders, splitters and retrievers"
+kind = "software"
+year = 2022
+origin = "LangChain's document loaders, text splitters, vector stores and retrievers"
+needs = ["langchain", "rag-pipeline"]
+
+[[concept]]
+id = "langgraph"
+title = "LangGraph: agents as graphs over shared state"
+kind = "software"
+year = 2024
+origin = "LangGraph by LangChain, released January 2024"
+needs = ["langchain"]
+
+[[concept]]
+id = "pydantic-ai"
+title = "Pydantic AI: typed agents"
+kind = "software"
+year = 2024
+origin = "Pydantic AI, first released in late 2024"
+needs = ["pydantic", "agent-loop"]
+
+[[concept]]
+id = "strands-agents"
+title = "Strands Agents: model-driven agents from AWS"
+kind = "software"
+year = 2025
+origin = "Strands Agents SDK, open-sourced by AWS in May 2025"
+needs = ["agent-loop", "mcp"]
+
+[[concept]]
+id = "tracing"
+title = "Tracing an AI app: traces, spans and OpenTelemetry"
+kind = "software"
+year = 2019
+origin = "OpenTelemetry (CNCF, 2019) and its generative-AI semantic conventions (2024)"
+needs = ["agent-loop"]
+
+[[concept]]
+id = "langfuse"
+title = "Langfuse: traces, prompts, scores and datasets"
+kind = "software"
+year = 2023
+origin = "Langfuse, open-sourced 2023"
+needs = ["tracing", "evals"]
+
+[[concept]]
+id = "bedrock"
+title = "Amazon Bedrock: many models behind one AWS API"
+kind = "software"
+year = 2023
+origin = "Amazon Bedrock, generally available September 2023; the Converse API, 2024"
+needs = ["litellm"]
+
+[[concept]]
+id = "sagemaker"
+title = "Amazon SageMaker AI: train, fine-tune and host your own models"
+kind = "software"
+year = 2017
+origin = "Amazon SageMaker, launched 2017; renamed SageMaker AI in December 2024; SageMaker HyperPod, 2023"
+needs = ["bedrock", "fine-tuning", "data-parallelism"]
+
+[[concept]]
+id = "agentcore"
+title = "Amazon Bedrock AgentCore: running agents in production"
+kind = "software"
+year = 2025
+origin = "Amazon Bedrock AgentCore, previewed July 2025"
+needs = ["strands-agents", "tracing", "bedrock"]
+
+[[concept]]
+id = "self-hosted-serving"
+title = "Serving your own model: vLLM, SGLang and Ollama"
+kind = "software"
+year = 2023
+origin = "vLLM (Kwon et al. 2023, arXiv 2309.06180); SGLang (Zheng et al. 2023, arXiv 2312.07104); Ollama (2023)"
+needs = ["paged-attention", "continuous-batching", "llm-gateway"]
+
+[[concept]]
+id = "eval-sets"
+title = "Building your own eval set: golden sets, rubrics, regressions"
+kind = "software"
+year = 1960
+origin = "Cohen 1960, A Coefficient of Agreement for Nominal Scales (kappa); Shankar et al. 2024, Who Validates the Validators?, arXiv 2404.12272"
+needs = ["langfuse", "llm-as-judge", "eval-statistics"]
+
+[[concept]]
+id = "rag-evals"
+title = "Evaluating RAG: retrieval quality and faithful answers"
+kind = "software"
+year = 2023
+origin = "Es et al. 2023, RAGAS, arXiv 2309.15217; nDCG: Järvelin & Kekäläinen 2002 (ACM TOIS)"
+needs = ["rag-pipeline", "langchain-rag", "eval-sets"]
+
+[[concept]]
+id = "online-evals"
+title = "Offline vs online evals: test sets, A/B tests and live signals"
+kind = "software"
+year = 2020
+origin = "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments (Cambridge University Press)"
+needs = ["eval-sets", "tracing"]
+
+[[concept]]
+id = "prompt-test-suites"
+title = "Prompt test suites: promptfoo-style checks on every change"
+kind = "software"
+year = 2023
+origin = "promptfoo (open source, MIT), promptfoo.dev"
+needs = ["eval-sets"]
+
+[[concept]]
+id = "vector-databases"
+title = "Vector databases in practice: pgvector, sqlite-vec, LanceDB, Qdrant"
+kind = "software"
+year = 2023
+origin = "pgvector (2021), sqlite-vec (2024), LanceDB, Qdrant: open-source vector stores"
+needs = ["vector-indexes", "langchain-rag"]

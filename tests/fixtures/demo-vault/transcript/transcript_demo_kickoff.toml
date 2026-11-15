@@ -1,0 +1,27 @@
+format = "poutine.transcript.v1"
+id = "transcript_demo_kickoff"
+createdAt = 2026-09-05T09:00:00.000Z
+updatedAt = 2026-09-05T09:00:00.000Z
+pinned = false
+archived = false
+name = "Garden kickoff call"
+date = 2026-09-05
+projectId = "project_demo_garden"
+participants = ["person_demo_riley", "person_demo_alex"]
+transcript = '''
+Riley: Thanks for joining. I would like the beds ready by mid October.
+Alex: That works. Who is ordering the seeds?
+Riley: I will order the tomato seeds this week.
+Alex: Great. We should also write a watering rota so nobody forgets.
+Riley: Agreed, let us do that before the first planting.'''
+
+[[taskSuggestions]]
+title = "Order tomato seeds"
+assignees = ["person_demo_riley"]
+dueDate = 2026-10-15
+urgent = false
+
+[[taskSuggestions]]
+title = "Draft a watering rota"
+assignees = []
+urgent = false

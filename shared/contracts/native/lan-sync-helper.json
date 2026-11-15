@@ -1,0 +1,723 @@
+{
+  "$comment": "Mac LAN helper stdio protocol: Electron (electron/main.ts) writes one SyncHelperCommand JSON line per command to the helper's stdin; the helper (mac/BluetoothSyncHelper) writes one SyncHelperEvent JSON line per event to stdout (dates ISO-8601, Data base64). The generator emits the Swift enums/structs (HelperProtocol.generated.swift), the TS wire types and name lists (src/platform/nativeContracts.generated.ts) and one fixture line per command/event. Field `swift` / `ts` give each side's type; `sample` feeds the fixtures (fields without one — the signed heads/manifest structures — are covered by the helper's own protocol tests). iOS LanSync engine events (lanSyncEvent) use the same event shape.",
+  "rendererOnlyCommands": [
+    "exchange_heads",
+    "send_bundle",
+    "receive_bundle",
+    "wake_peer"
+  ],
+  "rendererOnlyEvents": [
+    "pairing_locked",
+    "peer_ollama"
+  ],
+  "errorClasses": {
+    "transient": "The connection or the peer was briefly unavailable (timed out, unreachable, dropped mid-sync, another sync running, the peer's head moved): trying again later can succeed, so it may be retried automatically.",
+    "security": "A check that guards the vault refused the sync: a bad or missing signature, an unauthentic, replayed, out-of-sequence or cleartext frame, an insecure manifest, a corrupt bundle, a revoked or unknown device. Shown as a red security error and never retried automatically.",
+    "conflict": "The sync stopped on a decision the user makes: conflicts to review, a declined or unrelated history, held deletions.",
+    "pairing": "Pairing failed or has to be done again: a wrong, mistyped or expired code, a rejected or mismatched pairing, a pairing code that could not be shown. Shown in the pairing flow and never retried automatically.",
+    "other": "Any other failure: the two vaults' identities, this vault's settings or format, the peer's own failure, an unexpected error."
+  },
+  "commands": {
+    "start_sync_transport": {
+      "swiftCase": "startSyncTransport"
+    },
+    "scan": {},
+    "advertise": {
+      "doc": "Show a pairing code (v2, QR pairing): open a single-use session for\n`pairingSessionId`/`nonce`, generate the 130-bit pairing code natively and advertise\nthe public pairing identity over Bonjour. Reply: a `progress` event (commandId) carrying\n`pairing` (public identity) and `pairingInvitation` (QR payload + typed code). The code\nnever leaves the helper except in that reply, which Electron main hands only to the\nrequesting window and strips from the broadcast and the log."
+    },
+    "pair": {
+      "doc": "Pair with a device showing a code: `pairingCode` is the scanned QR payload\n(poutine-pair:v2?…) or the typed code. The helper derives the code's locator, finds the\nadvertiser by it, fetches its sealed offer and verifies it; no device is named."
+    },
+    "rotate_key": {
+      "swiftCase": "rotateKey"
+    },
+    "revoke": {},
+    "forget": {},
+    "notify_unpair": {
+      "swiftCase": "notifyUnpair"
+    },
+    "sync": {},
+    "get_identity": {
+      "swiftCase": "getIdentity",
+      "doc": "Renderer asks the helper for this device's public LAN identity (signing +\nkey-agreement public keys) — the helper owns the private keys in its keychain,\nso this is how the desktop populates its device identity for display/pairing."
+    },
+    "set_local_device_name": {
+      "swiftCase": "setLocalDeviceName"
+    },
+    "set_ollama_share": {
+      "swiftCase": "setOllamaShare",
+      "doc": "Share this Mac's local Ollama (on 127.0.0.1:`ollamaPort`) with paired devices over the\nencrypted LAN relay (decision 8), or stop sharing (`ollamaPort` nil/absent, the default).\nNothing is advertised; paired peers learn it from the signed heads exchange."
+    },
+    "flush_drafts_done": {
+      "swiftCase": "flushDraftsDone",
+      "doc": "Renderer's ack that it flushed unsaved drafts to disk (id = the request id the\nhelper emitted via flush_drafts_request)."
+    },
+    "cancel": {},
+    "list_conflicts": {
+      "swiftCase": "listConflicts",
+      "doc": "Sync-conflict inbox operations — the desktop equivalent of the iOS PoutineSync\nplugin's listConflicts/resolveConflict/resolveConflictGroup/promoteCopy/discardCopy.\nEach names its vault by `repoPath` (main sends the vault the calling window named and\nmounted) and runs on that vault's sync context. The helper resolves via the shared\nConflictResolutionService (same code as iOS)."
+    },
+    "resolve_conflict": {
+      "swiftCase": "resolveConflict"
+    },
+    "resolve_conflict_group": {
+      "swiftCase": "resolveConflictGroup"
+    },
+    "promote_conflict_copy": {
+      "swiftCase": "promoteConflictCopy"
+    },
+    "discard_conflict_copy": {
+      "swiftCase": "discardConflictCopy"
+    },
+    "resolve_held_deletion": {
+      "swiftCase": "resolveHeldDeletion",
+      "doc": "Settles one held mass deletion (Y2) named by `conflictId` (the hold id):\n`decision` \"apply\" removes the held files still as they were held and commits,\n\"keep\" drops the hold. Replies `sync_conflict_resolved` with the removed paths in\n`changedPaths` (status D)."
+    },
+    "resolve_unrelated_history": {
+      "swiftCase": "resolveUnrelatedHistory",
+      "doc": "Answers the question about a peer's history that shares no commit with this vault's\n(a fresh restore, SY6), named by `conflictId` (the peer id): `decision` \"keepIncoming\"\nmoves main to the peer's head (the old head stays under refs/poutine/kept-history/),\n\"keepLocal\" keeps this vault's history and stops asking, \"askAgain\" undoes a\n\"keepLocal\" (the next sync with the peer asks again). Replies\n`sync_conflict_resolved` with `conflictId` and `conflictDecision`."
+    },
+    "list_paired_devices": {
+      "swiftCase": "listPairedDevices",
+      "doc": "Renderer asks the helper for its persisted trust store so the desktop can show\npaired devices (and their connection state) — the equivalent of iOS's\nPoutineSecurity.listPairedDevices."
+    },
+    "clear_paired_devices": {
+      "swiftCase": "clearPairedDevices",
+      "doc": "\"Clear LAN data\" — drop the whole trust store (parity with iOS\nPoutineSecurity.clearPairedDevices, which deletes the trust keychain item)."
+    },
+    "set_remote_sync_config": {
+      "swiftCase": "setRemoteSyncConfig",
+      "doc": "Remote git relay sync (Phase 4.5). Config is held in memory only — Electron\nre-sends the token from secure storage on every launch; the helper never\npersists it. An empty remoteUrl disables remote sync."
+    },
+    "remote_sync_now": {
+      "swiftCase": "remoteSyncNow",
+      "doc": "Full relay round (push + fetch + merge). Terminal event: remote_sync_status\nkeyed by the command id."
+    },
+    "remote_sync_push": {
+      "swiftCase": "remoteSyncPush",
+      "doc": "Push-only round — the debounced after-commit push."
+    },
+    "remote_sync_verify": {
+      "swiftCase": "remoteSyncVerify",
+      "doc": "Connect-flow check of an explicit (not-yet-saved) remote URL/token:\nclassifies the remote as empty / this vault / wrong vault / foreign repo."
+    },
+    "remote_clone": {
+      "swiftCase": "remoteClone",
+      "doc": "Open shared vault: clone the remote's main (`remoteUrl`, `remoteUsername`,\n`remoteToken`) into `repoPath`, a folder that doesn't exist yet or is empty,\nafter the privacy check. Terminal event: remote_sync_status with `vaultId`\n(errorCode `cloned`), or an error (the folder is removed again)."
+    },
+    "erase_remote_note_history": {
+      "swiftCase": "eraseRemoteNoteHistory",
+      "doc": "Rewrite one note out of this device's history and force-push that branch\n(PV6). `objectPath` is `note/<one>.md`; `previewOnly` reports how many commits\nwould change and does not move the branch or push. Terminal event:\nremote_sync_status, with `rewrittenCommits`."
+    },
+    "set_peer_endpoint": {
+      "swiftCase": "setPeerEndpoint",
+      "doc": "Point the transport at a known peer `host:port` without Bonjour\n(`peerHost` defaults to 127.0.0.1). Used by loopback/process tests and\nfor manually entered addresses."
+    },
+    "set_auto_sync": {
+      "swiftCase": "setAutoSync",
+      "doc": "Apply the renderer's LAN auto-sync switch (`enabled`). Off: the helper starts no\nsync on its own (connect, headsChanged, local commit); explicit `sync` still runs.\nOn by default until the renderer says otherwise."
+    },
+    "reconnect_peers": {
+      "swiftCase": "reconnectPeers",
+      "doc": "Wake / foreground / network change: redial every paired peer now and re-query\ndiscovery instead of waiting out the reconnect backoff."
+    },
+    "sync_all_peers": {
+      "swiftCase": "syncAllPeers",
+      "doc": "L2 sync on wake: the Mac woke / the screen unlocked — redial and re-query like\nreconnect_peers AND sync every reachable paired peer now (every mounted vault).\n`reason` names the trigger for the telemetry line. No-op while auto-sync is off."
+    },
+    "add_repo": {
+      "swiftCase": "addRepo",
+      "doc": "Mount another vault repo in the running helper (multi-vault runtime): the helper\nbuilds a per-vault sync context (its own LAN engine, Bonjour instance, git write\nlock, draft flush and remote relay) for `repoPath` and starts it if the transport\nis running. Idempotent. Terminal reply: repo_added (commandId)."
+    },
+    "remove_repo": {
+      "swiftCase": "removeRepo",
+      "doc": "Unmount a vault repo: stop its sync context. The first remaining repo takes over\nthe device-level role (pairing/discovery). Terminal reply: repo_removed (commandId)."
+    },
+    "forget_repo": {
+      "swiftCase": "forgetRepo",
+      "doc": "The user removed this vault from the device's list: unmount it like remove_repo, then\nremove its device-local `vault-id.yaml` (VaultIdentity.forget), so a handshake reads no id and\ndecides adopt. A missing record is no change. Terminal reply: repo_forgotten (commandId)."
+    },
+    "queue_hold_granted": {
+      "swiftCase": "queueHoldGranted",
+      "doc": "Main granted a vault write-queue hold the helper asked for (id = the hold id of its\nqueue_hold_request): the hold is the vault write queue's exclusive `sync` job, so the\nhelper may now write the vault; it ends the hold with queue_hold_release (STORE-9).\nRuns out of order (HelperCommandPump): the section waiting for it may hold up the\ncommand chain."
+    }
+  },
+  "events": {
+    "ready": {},
+    "progress": {},
+    "sync_transport_started": {
+      "swiftCase": "syncTransportStarted"
+    },
+    "sync_peer_found": {
+      "swiftCase": "syncPeerFound"
+    },
+    "sync_peer_connected": {
+      "swiftCase": "syncPeerConnected"
+    },
+    "sync_peer_disconnected": {
+      "swiftCase": "syncPeerDisconnected"
+    },
+    "sync_transport_error": {
+      "swiftCase": "syncTransportError"
+    },
+    "device_found": {
+      "swiftCase": "deviceFound"
+    },
+    "device_lost": {
+      "swiftCase": "deviceLost"
+    },
+    "paired": {},
+    "pairing_expired": {
+      "swiftCase": "pairingExpired"
+    },
+    "key_rotated": {
+      "swiftCase": "keyRotated"
+    },
+    "revoked": {},
+    "unpair_notice": {
+      "swiftCase": "unpairNotice"
+    },
+    "peer_renamed": {
+      "swiftCase": "peerRenamed"
+    },
+    "vault_join": {
+      "swiftCase": "vaultJoin",
+      "doc": "J4-1: a first sync with `device` would join its vault. errorCode `needs_consent`: this\ndevice holds its own objects, nothing was merged, and the user chooses Join (a `sync`\nwith joinVault) or Keep separate. errorCode `joined`: this device took the peer's vault id."
+    },
+    "identity": {
+      "doc": "Response to get_identity: carries this device's public identity in `device`\n(publicKey = signing public, keyAgreementPublicKey = sync key-agreement public)."
+    },
+    "security_warning": {
+      "swiftCase": "securityWarning",
+      "doc": "A pairing change the user should see; `message` is the readable text. errorCode\n`trust_store_cleared`: a trust store this build could not verify or decode was cleared, so\nevery device must pair again."
+    },
+    "heads": {},
+    "sync_complete": {
+      "swiftCase": "syncComplete"
+    },
+    "flush_drafts_request": {
+      "swiftCase": "flushDraftsRequest",
+      "doc": "Asks the renderer (via Electron) to flush unsaved editor drafts to disk before\nthe helper commits the working tree for a passive/background sync. commandId\ncarries the request id the renderer echoes back in flush_drafts_done."
+    },
+    "cancelled": {},
+    "error": {},
+    "conflicts": {
+      "doc": "Response to list_conflicts: carries the enriched inbox entries in `conflicts`,\nkeyed by commandId (like `identity`)."
+    },
+    "paired_devices": {
+      "swiftCase": "pairedDevices",
+      "doc": "Response to list_paired_devices: carries the trusted devices in `pairedDevices`."
+    },
+    "repo_forgotten": {
+      "swiftCase": "repoForgotten",
+      "doc": "Response to forget_repo: the repo is unmounted and its vault-id.yaml is gone."
+    },
+    "paired_devices_cleared": {
+      "swiftCase": "pairedDevicesCleared",
+      "doc": "Response to clear_paired_devices: `message` carries the count of active devices removed."
+    },
+    "sync_conflict_resolved": {
+      "swiftCase": "syncConflictResolved",
+      "doc": "A resolution committed / updated — forwarded to the renderer as a sync-conflict\nevent (parity with iOS's syncConflictResolved/syncConflictUpdated listeners), and\nalso the terminal reply the resolve/promote/discard commands resolve on (commandId)."
+    },
+    "sync_conflict_updated": {
+      "swiftCase": "syncConflictUpdated"
+    },
+    "remote_sync_status": {
+      "swiftCase": "remoteSyncStatus",
+      "doc": "Terminal reply of the remote relay commands (remote_sync_now / _push /\n_verify / erase_remote_note_history / periodic background rounds). `status`\ncarries the sync outcome, `errorCode` a machine-readable classification\n(empty | matched | wrong_vault | not_poutine_relay | vault_not_stamped |\nauth_failed | not_configured | sync_failed), `passive` marks background\nrounds. `rewrittenCommits` is set by erase_remote_note_history."
+    },
+    "repo_added": {
+      "swiftCase": "repoAdded",
+      "doc": "Reply to add_repo, tagged with the repo's repoPath/vaultId."
+    },
+    "repo_removed": {
+      "swiftCase": "repoRemoved",
+      "doc": "Reply to remove_repo, tagged with the removed repoPath."
+    },
+    "peer_wake_info": {
+      "swiftCase": "peerWakeInfo",
+      "doc": "L2: a paired peer's authenticated wake info changed (already persisted in the trust\nstore) — `device.id` names the peer, `wake` carries its APNs token/topic/environment\n(iPhone/iPad) or Ethernet MACs (Mac, Wake-on-LAN). Electron's APNs sender keeps the\ntokens; never shown in the renderer."
+    },
+    "peers_pending": {
+      "swiftCase": "peersPending",
+      "doc": "L2: the paired devices that still lack this vault's latest local commit changed\n(`deviceIds`, sorted; empty = everyone caught up). Repo-scoped. Electron holds off\nidle sleep (bounded) and sends a silent push to a pending iPhone that isn't\nconnected. Main-process only."
+    },
+    "queue_hold_request": {
+      "swiftCase": "queueHoldRequest",
+      "doc": "The helper asks main for a vault write-queue hold before each sync write section (a\nLAN sync's commit, import and merge, an inbound sync, a remote relay round, a conflict\nresolution): commandId = a fresh hold id, repoPath = the vault. Main submits the vault\nqueue's exclusive `sync` job and answers queue_hold_granted when it starts (STORE-9).\nMain-process only."
+    },
+    "queue_hold_heartbeat": {
+      "swiftCase": "queueHoldHeartbeat",
+      "doc": "Sent every 2 s while the helper holds a queue hold (commandId = the hold id). Main\nends a hold whose heartbeat lapsed (a hung or dead helper) and stops the helper, so\nthe queue never wedges (SYNC-4). Main-process only."
+    },
+    "queue_hold_release": {
+      "swiftCase": "queueHoldRelease",
+      "doc": "The helper finished the write section (commandId = the hold id): main ends the\nqueue job and the writes queued behind it run. Main-process only."
+    }
+  },
+  "commandFields": {
+    "id": {
+      "swift": "String",
+      "ts": "string",
+      "swiftDefault": "UUID().uuidString",
+      "sample": "command-1"
+    },
+    "command": {
+      "swift": "SyncHelperCommandName",
+      "ts": "SyncHelperCommandName"
+    },
+    "deviceId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "device-peer"
+    },
+    "deviceName?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "Peer iPad"
+    },
+    "localDeviceId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "device-local"
+    },
+    "localDeviceName?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "Local Mac"
+    },
+    "ollamaPort?": {
+      "swift": "Int",
+      "ts": "number | null",
+      "sample": 11434,
+      "doc": "For `set_ollama_share`: the local Ollama port to share, or nil to stop sharing."
+    },
+    "pairingSessionId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "pairing-session-1"
+    },
+    "nonce?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "nonce-1"
+    },
+    "pairingCode?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "8BEEV 8M2VY HJJ02 TWJGM 89DHS HHBAK",
+      "doc": "For `pair`: the scanned QR payload or the typed pairing code (30 Crockford base32\ncharacters, any case, spaces/hyphens ignored)."
+    },
+    "publicKey?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID",
+      "doc": "Base64 (JSONEncoder's Data encoding)."
+    },
+    "localPublicKey?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID"
+    },
+    "syncKeyAgreementPublicKey?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID"
+    },
+    "localSyncKeyAgreementPublicKey?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID"
+    },
+    "newPublicKey?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID"
+    },
+    "rotationSignature?": {
+      "swift": "Data",
+      "ts": "string",
+      "sample": "AQID",
+      "doc": "For `rotate_key`: DER signature by the peer's CURRENTLY pinned key over PairingKeyRotation.signingPayload (base64)."
+    },
+    "reason?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "manual"
+    },
+    "joinVault?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "For `sync`: the user chose Join on a `vault_join` needs_consent, so this sync may merge\nthis vault into the peer's although it holds objects (J4-1)."
+    },
+    "localHeads?": {
+      "swift": "SyncHeadSummary",
+      "ts": "Record<string, unknown>"
+    },
+    "manifest?": {
+      "swift": "BundleManifest",
+      "ts": "Record<string, unknown>"
+    },
+    "bundlePath?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "/tmp/bundle"
+    },
+    "plan?": {
+      "swift": "SyncBundlePlan",
+      "ts": "Record<string, unknown>",
+      "sample": {
+        "branch": "main",
+        "baseCommit": "abc",
+        "headCommit": "def",
+        "commits": [
+          "def"
+        ],
+        "historyRoots": [
+          "abc"
+        ]
+      }
+    },
+    "conflictId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "conflict-1",
+      "doc": "Conflict-resolution args (list takes none; resolve takes id+decision; group takes resolutions)."
+    },
+    "decision?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "keepLocal"
+    },
+    "resolutions?": {
+      "swift": "[ConflictResolutionInput]",
+      "ts": "Array<{ id: string; decision: string; value?: string }>",
+      "sample": [
+        {
+          "id": "conflict-1",
+          "decision": "merge",
+          "value": "merged"
+        }
+      ]
+    },
+    "remoteUrl?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "https://relay.invalid/vault.git",
+      "doc": "Remote git relay args (set_remote_sync_config / remote_sync_verify). The\ntoken travels stdin-only and is never persisted by the helper."
+    },
+    "remoteUsername?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "relay-user"
+    },
+    "remoteToken?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "token-sample"
+    },
+    "peerHost?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "127.0.0.1",
+      "doc": "set_peer_endpoint args; peerHost defaults to 127.0.0.1 in the helper."
+    },
+    "peerPort?": {
+      "swift": "Int",
+      "ts": "number",
+      "sample": 7447
+    },
+    "enabled?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "set_auto_sync: the auto-sync switch."
+    },
+    "repoPath?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "/Users/me/Vaults/Work",
+      "doc": "The vault repo a repo-scoped command targets (sync, conflicts, remote relay,\nmembers signing, flush_drafts_done) or that add_repo/remove_repo registers.\nAbsent: the helper's first repo (its --repo-path launch argument)."
+    },
+    "objectPath?": {
+      "swift": "String",
+      "ts": "string",
+      "doc": "erase_remote_note_history: the note file to drop, `note/<one>.md`."
+    },
+    "previewOnly?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "doc": "erase_remote_note_history: report how many commits would change and do not move the branch or push."
+    },
+    "op?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "op-1",
+      "doc": "The renderer operation id for the invoke that wrote this line. Absent when the line was not written for an invoke."
+    }
+  },
+  "eventFields": {
+    "commandId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "command-1"
+    },
+    "kind": {
+      "swift": "SyncHelperEventKind",
+      "ts": "SyncHelperEventKind"
+    },
+    "status?": {
+      "swift": "SyncStatus",
+      "ts": "string",
+      "sample": "complete"
+    },
+    "message?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "Sync complete."
+    },
+    "device?": {
+      "swift": "PairedDevice",
+      "ts": "{ id: string; name: string; publicKey?: string; keyAgreementPublicKey?: string; lastSeenAt?: string; lastReceivedHead?: string; lastSentHead?: string; lastSyncAt?: string }",
+      "sample": {
+        "id": "device-peer",
+        "name": "Peer iPad",
+        "publicKey": "AQID",
+        "keyAgreementPublicKey": "AQID",
+        "lastSeenAt": "2026-01-01T00:00:00.000Z",
+        "lastReceivedHead": "abc",
+        "lastSentHead": "def",
+        "lastSyncAt": "2026-01-01T00:00:00.000Z"
+      }
+    },
+    "pairing?": {
+      "swift": "SyncHelperPairingIdentity",
+      "ts": "{ publicKey: string; syncKeyAgreementPublicKey: string; keyAgreementPublicKey: string; pairingSessionId: string; nonce: string }",
+      "sample": {
+        "publicKey": "AQID",
+        "syncKeyAgreementPublicKey": "AQID",
+        "keyAgreementPublicKey": "AQID",
+        "pairingSessionId": "pairing-session-1",
+        "nonce": "nonce-1"
+      }
+    },
+    "pairingInvitation?": {
+      "swift": "SyncHelperPairingInvitation",
+      "ts": "{ pairingSessionId: string; uri: string; code: string; qrModules: string[] }",
+      "sample": {
+        "pairingSessionId": "pairing-session-1",
+        "uri": "poutine-pair:v2?c=8BEEV8M2VYHJJ02TWJGM89DHSHHBAK&sid=pairing-session-1&n=nonce-1&d=device-local&dn=Local%20Mac&fp=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "code": "8BEEV 8M2VY HJJ02 TWJGM 89DHS HHBAK",
+        "qrModules": ["1110111", "1010101", "1110111"]
+      },
+      "doc": "On the `advertise` reply only: the QR payload (`uri`), the grouped typed code and the QR\nmodule matrix (rows of 1 = dark / 0 = light, top row first, no quiet zone; CoreImage).\nSecret: main returns it to the requesting window and never broadcasts or logs it."
+    },
+    "heads?": {
+      "swift": "SyncHeadSummary",
+      "ts": "Record<string, unknown>"
+    },
+    "bundlePath?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "/tmp/bundle"
+    },
+    "errorCode?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "auth_failed"
+    },
+    "errorClass?": {
+      "swift": "SyncErrorClass",
+      "ts": "SyncErrorClass",
+      "sample": "transient",
+      "doc": "W1: the class of a failure (one of `errorClasses`), set where the Swift error is thrown\n(`SyncErrorClassifying`, `SyncErrorDescription.errorClass`). Carried by `error`,\n`sync_transport_error`, `pairing_expired` and a `sync_complete` whose status is error or\nconflict; absent on every other event. The renderer classifies a failure by this code,\nnever by its message text. iOS lanSyncEvent, syncTransportError and syncCompleted carry it too."
+    },
+    "passive?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "True for a peer-initiated (passive) sync completion, so the renderer can\ndistinguish it from a sync it requested. Matches iOS's `passive` flag."
+    },
+    "headsOnly?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "True on a successful `sync_complete` that only pushed this device's heads: the peer owns\nthe connection and runs the real exchange, whose changes arrive as its own passive\n`sync_complete`. Absent on every other event. Matches iOS's syncCompleted `headsOnly`."
+    },
+    "advertiseFailure?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "True on the `error` or `sync_transport_error` raised when advertising this device for\npairing failed (Bonjour or keys); it carries `errorClass` pairing. The renderer ends\nthe pairing session it was opening. Matches iOS's syncTransportError `advertiseFailure`."
+    },
+    "pairingProgress?": {
+      "swift": "Bool",
+      "ts": "boolean",
+      "sample": true,
+      "doc": "True on a `progress` event about this device's pairing (the pairing handshake and its\nconnection, advertising with a pairing code), from the engine's typed progress source\n(`SyncProgressSource.pairing`). Pairing is about the device, not a vault, so the helper\nleaves it untagged (no repoPath/vaultId) and every window gets it. Absent on every other event."
+    },
+    "changedPaths?": {
+      "swift": "[SyncChangedPath]",
+      "ts": "Array<{ path: string; status: string }>",
+      "sample": [
+        {
+          "path": "task/a.md",
+          "status": "M"
+        }
+      ],
+      "doc": "Paths this sync changed in the local working tree, on successful `sync_complete`,\nso the renderer can reindex only those paths. Matches iOS: empty means nothing\nchanged locally; missing means the completion is missing required refresh data."
+    },
+    "conflictEntries?": {
+      "swift": "[EnrichedConflictEntry]",
+      "ts": "Array<{ id: string; objectPath: string; objectType: string; device: string; autoMergedFields: string[]; pendingFields: string[]; fieldChanges?: unknown[]; conflictCopyPath?: string; manualMergePath?: string; lifecycle: 'temporary' | 'promoted'; detectedAt: string; beforeRestore?: boolean; entryKind?: 'object-copy' | 'local-save' | 'dropped-fields'; needsResync?: true }>",
+      "sample": [
+        {
+          "id": "conflict-1",
+          "objectPath": "task/a.md",
+          "objectType": "task",
+          "device": "device-peer",
+          "autoMergedFields": [
+            "tags"
+          ],
+          "pendingFields": [
+            "title"
+          ],
+          "conflictCopyPath": "task/a.conflict.md",
+          "manualMergePath": "task/a.merge.md",
+          "lifecycle": "temporary",
+          "detectedAt": "2026-01-01T00:00:00.000Z",
+          "fieldChanges": [
+            {
+              "field": "title",
+              "localValue": "A",
+              "remoteValue": "B",
+              "localUpdatedAt": "2026-01-01T00:00:00.000Z",
+              "remoteUpdatedAt": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        }
+      ],
+      "doc": "Conflict-op payloads: `conflictEntries` on a list response; the rest on a\nresolved/updated event (parity with iOS's syncConflict* event data)."
+    },
+    "heldDeletions?": {
+      "swift": "[HeldDeletion]",
+      "ts": "Array<{ id: string; device: string; files: Record<string, string>; vaultFileCount: number; heldAt: string }>",
+      "sample": [
+        {
+          "id": "device-peer",
+          "device": "device-peer",
+          "files": {
+            "task/a.md": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "vaultFileCount": 12,
+          "heldAt": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "doc": "On a list_conflicts response: the mass deletions this vault holds back from peers\n(Y2), one per peer; `files` maps each kept path to the digest it was held at."
+    },
+    "unrelatedHistories?": {
+      "swift": "[UnrelatedHistoryQuestion]",
+      "ts": "Array<{ id: string; device: string; deviceName: string; localHead: string; incomingHead: string; incomingRoots: string[]; cause: 'restoredHere' | 'restoredOnPeer' | 'startedOver' | 'forked'; askedAt: string; declined: boolean; localSide?: { commits: number; fileCount: number; files: string[] }; incomingSide?: { commits: number; fileCount: number; files: string[] } }>",
+      "sample": [
+        {
+          "id": "device-peer",
+          "device": "device-peer",
+          "deviceName": "Travel iPad",
+          "localHead": "1111111111111111111111111111111111111111",
+          "incomingHead": "2222222222222222222222222222222222222222",
+          "incomingRoots": ["3333333333333333333333333333333333333333"],
+          "cause": "restoredOnPeer",
+          "askedAt": "2026-01-01T00:00:00.000Z",
+          "declined": false
+        }
+      ],
+      "doc": "On a list_conflicts response: the questions about a peer's history that shares\nno commit with this vault's and may not merge with it (SY6): one of them is a fresh restore, or the\npeer synced this vault before and one history was made again (`cause`). One per peer; `deviceName`\nis the peer's name from the trust store; `declined`: the user kept this vault's history and may ask again.\n`forked` (FORK-CHOICE) is no unrelated history: the peer's head drops the head a conflict with it holds\n(`localHead`), and `localSide` / `incomingSide` sum up each side since the commit they share."
+    },
+    "conflictId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "conflict-1"
+    },
+    "conflictDecision?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "keepLocal"
+    },
+    "objectPath?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "task/a.md"
+    },
+    "pairedDevices?": {
+      "swift": "[HelperPairedDevice]",
+      "ts": "Array<{ deviceId: string; deviceName: string; publicKey: string; keyAgreementPublicKey: string; keyId: string; isRevoked: boolean; wake?: { apnsToken?: string; apnsTopic?: string; apnsEnvironment?: string; ethernetMACs: string[] }; platform?: 'mac' | 'ios'; timeZone?: string; lastSeenAt?: string }>",
+      "sample": [
+        {
+          "deviceId": "device-peer",
+          "deviceName": "Peer iPad",
+          "publicKey": "AQID",
+          "keyAgreementPublicKey": "AQID",
+          "keyId": "key-1",
+          "isRevoked": false,
+          "platform": "ios",
+          "timeZone": "America/Toronto",
+          "lastSeenAt": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "doc": "Trusted devices on a `paired_devices` (list_paired_devices) response."
+    },
+    "direction?": {
+      "swift": "String",
+      "ts": "'inbound' | 'outbound' | 'remote'",
+      "sample": "inbound",
+      "doc": "On `sync_peer_connected`: \"inbound\" (peer dialed us) or \"outbound\" (we dialed peer)."
+    },
+    "repoPath?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "/Users/me/Vaults/Work",
+      "doc": "The vault repo a repo-scoped event belongs to (set by the helper's per-vault\ncontext); absent on device-level events (discovery, pairing, identity)."
+    },
+    "vaultId?": {
+      "swift": "String",
+      "ts": "string",
+      "sample": "vault_abc123",
+      "doc": "Durable id of that repo's vault (settings/settings.yaml), when stamped. The\nrenderer routes repo-scoped events to the mounted vault by it."
+    },
+    "vaultIdAdoption?": {
+      "swift": "VaultIdAdoption",
+      "ts": "{ previousVaultId?: string; vaultId: string }",
+      "sample": {
+        "previousVaultId": "vault_own123",
+        "vaultId": "vault_abc123"
+      },
+      "doc": "On `vault_join` errorCode `joined`: the vault id this device took from the peer\n(`vaultId`) and the one the vault had before (`previousVaultId`, absent when it had\nnone). The app-settings owner moves the settings kept per vault id to the adopted one\n(src/domain/vaultIdAdoption.ts)."
+    },
+    "wake?": {
+      "swift": "DeviceWakeInfo",
+      "ts": "{ apnsToken?: string; apnsTopic?: string; apnsEnvironment?: string; ethernetMACs: string[] }",
+      "sample": {
+        "apnsToken": "abababababababababababababababababababababababababababababababab",
+        "apnsTopic": "app.poutine.ios",
+        "apnsEnvironment": "development",
+        "ethernetMACs": []
+      },
+      "doc": "On `peer_wake_info`: how the peer can be woken (L2)."
+    },
+    "deviceIds?": {
+      "swift": "[String]",
+      "ts": "string[]",
+      "sample": [
+        "device-peer"
+      ],
+      "doc": "On `peers_pending`: the paired device ids still missing the latest commit."
+    },
+    "rewrittenCommits?": {
+      "swift": "Int",
+      "ts": "number",
+      "doc": "On `remote_sync_status` for erase_remote_note_history: commits the rewrite changed or dropped."
+    }
+  }
+}

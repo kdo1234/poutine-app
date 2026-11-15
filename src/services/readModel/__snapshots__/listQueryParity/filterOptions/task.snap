@@ -1,0 +1,6 @@
+{
+  options: {
+    assigneeIds: [ 'person_mira', 'person_riley', 'person_rileyold', 'team_core', 'team_sub' ],
+    projectIds: [ 'project_alpha', 'project_beta' ]
+  }
+}

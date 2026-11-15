@@ -1,0 +1,447 @@
+# Notes: Markdown documents (body after TOML frontmatter) with image assets (hasAssets),
+# linked to a task, project, transcript, people or a source quote. Note orchestrators
+# with the checkbox-task projection (noteCheckboxTasks.ts), editor state and list filters
+# stay in kind modules.
+
+kind = "note"
+pluralId = "notes"
+labelSingular = "Note"
+labelPlural = "Notes"
+lucideIcon = "notebook-tabs"
+objectIcon = "file-text"           # the object kind icon (ObjectKindIcon); navigation uses lucideIcon
+sfSymbol = "doc.text"
+storage = "markdown"
+bodyField = "body"
+hasAssets = true
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 50
+commandOrder = 30
+
+[actions]
+actionBar = ["pin", "archive", "id", "copyLink", "undoField", "history", "chat", "clone", "raw", "delete"]
+contextMenu = ["open", "copyLink", "pin", "archive", "chat", "merge", "delete"]
+linkedMenu = ["editInline", "open", "delete"]
+
+[panel]
+chatContextDefaults = { projectId = "projectId", taskId = "taskId", transcriptId = "transcriptId" }
+chatContextExcerptKey = "noteExcerpt"
+
+[list]
+readModelFilterFields = ["archive", "projectId", "taskId", "personId", "transcriptId", "sourceId", "sourcePaperId", "updatedFrom", "updatedTo"]
+sortColumns = { updated = "updatedAt", created = "createdAt", title = "body" }
+directDraftSave = true
+filterControl = "note"
+titleField = "body"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "created", label = "Created" },
+  { value = "title", label = "Title/body preview" },
+]
+relatedFilterControls = ["archive", "noteProject", "noteTask", "notePerson", "noteTranscript", "noteUpdatedFrom", "noteUpdatedTo", "sort", "direction"]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "project"
+when = "record.projectId != ''"
+
+[[preview]]
+id = "task"
+when = "record.taskId != ''"
+
+[[preview]]
+id = "people"
+when = "size(record.people) > 0"
+
+[[preview]]
+id = "tags"
+when = "size(record.tags) > 0"
+
+[[preview]]
+id = "transcript"
+when = "record.transcriptId != ''"
+
+[readModel]
+alias = "n"
+relatedPreviewRows = ["people", "taskId", "projectId", "transcriptId"]
+equalityFilters = ["sourcePaperId", "sourceChatId", "sourceChatMessageId"]
+
+[[readModel.indexes]]
+columns = ["taskId", "sequence"]
+
+[[readModel.indexes]]
+columns = ["sourceChatId", "sourceChatMessageId"]
+
+[[readModel.indexes]]
+columns = ["sourcePaperId", "sourcePaperRowId"]
+
+[[readModel.indexes]]
+join = "people"
+columns = ["personId", "noteId"]
+
+[readModel.title]
+fallback = "empty"
+searchFallbackText = "New Note"
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "taskId", "personId", "projectId", "transcriptId", "sourceId", "sourcePaperId", "sourceChatId", "sourceChatMessageId", "updatedFrom", "updatedTo", "archive"]
+sorts = ["createdAt", "updatedAt", "body", "sequence"]
+columns = ["title", "excerpt", "updatedAt"]
+contextFilters = []
+
+# On the calendar (src/app/calendarIndexRows.ts), dated by this field.
+[calendar]
+dateField = "createdAt"
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+# The object chat menu can make a card from selected text of it.
+[cards]
+fromSelection = true
+
+# Links in its markdown body feed the backlink index (src/services/readModel/objectLinks.ts).
+[links]
+bodyBacklinks = true
+
+# As the target of reference fields: a reference field can create one from the typed text
+# (createFrom), and these custom-panel draft fields hold its label (refreshed on rename).
+[referenceTarget]
+creatable = true
+
+[[fields]]
+key = "body"
+markdown = true
+slot = "body"
+widget = "markdownBody"
+combine = "survivor"
+blank = ""
+type = "longtext"
+order = 20
+filterable = true
+
+[[fields]]
+key = "sequence"
+panelHidden = true
+aiVisible = true
+combine = "survivor"
+writer = "machine"
+type = "number"
+order = 25
+sortable = true
+
+[[fields]]
+key = "taskId"
+slot = "after"
+whenEmpty = "absent"
+type = "reference"
+label = "Belongs to task"
+refKind = "task"
+order = 30
+filterable = true
+
+[[fields]]
+key = "people"
+slot = "after"
+whenEmpty = "absent"
+combine = "union"
+items = "ids"
+type = "people"
+join = true
+
+[[fields]]
+key = "projectId"
+slot = "location"
+widget = "projectLocation"
+whenEmpty = "absent"
+type = "reference"
+label = "Project"
+refKind = "project"
+filterable = true
+
+[[fields]]
+key = "transcriptId"
+slot = "after"
+order = 35
+showWhen = "has(record.transcriptId)"
+whenEmpty = "absent"
+type = "reference"
+label = "Transcript"
+refKind = "transcript"
+filterable = true
+
+[[fields]]
+key = "sourceId"
+panelHidden = true
+aiVisible = true
+clone = false
+whenEmpty = "absent"
+type = "reference"
+label = "Source"
+refKind = "source"
+showInList = false
+filterable = true
+
+[[fields]]
+key = "sourceQuoteText"
+panelHidden = true
+aiVisible = true
+combine = "append"
+clone = false
+whenEmpty = "absent"
+type = "longtext"
+order = 71
+storage = "excluded"
+storageReason = "large source quote loaded from the note object when needed"
+
+[[fields]]
+key = "sourceChatId"
+slot = "after"
+widget = "sourceChatRef"
+widgetFields = ["sourceChatId", "sourceChatMessageId"]
+combineGroup = "chatSource"
+writer = "machine"
+type = "reference"
+label = "From chat"
+idPrefix = "chat"
+order = 29
+row = false
+
+[[fields]]
+key = "sourceChatMessageId"
+panelHidden = true
+aiVisible = true
+combineGroup = "chatSource"
+writer = "machine"
+type = "text"
+label = "From chat message"
+optional = true
+order = 81
+searchable = false
+row = false
+
+[[fields]]
+key = "sourcePaperId"
+panelHidden = true
+aiVisible = true
+combineGroup = "paperSource"
+clone = false
+whenEmpty = "absent"
+type = "reference"
+label = "Source paper"
+refKind = "paper"
+order = 82
+showInList = false
+
+[[fields]]
+key = "sourcePaperRowId"
+panelHidden = true
+aiVisible = true
+combineGroup = "paperSource"
+writer = "machine"
+type = "text"
+label = "Source paper row"
+optional = true
+order = 83
+showInList = false
+searchable = false
+
+[[fields]]
+key = "mergedIds"
+combine = "survivor"
+writer = "machine"
+aiVisible = false
+type = "tags"
+label = "Merged IDs"
+doc = "Ids of the note records merged into this one."
+optional = true
+order = 92
+panelHidden = true
+readModelColumn = false
+
+[[fields]]
+key = "tags"
+slot = "after"
+combine = "union"
+whenEmpty = "absent"
+type = "tags"
+label = "Tags"
+doc = "Tags (lower case; tags are case-insensitive). `#tag` in the quick-add note row fills it; Learn card tags are separate."
+optional = true
+order = 55
+join = true
+
+[code]
+app = "src/app/kindHooks/note.app.ts"
+ui = "src/app/kindHooks/note.ui.tsx"
+readModel = "src/services/readModel/kindListSql/note.listSql.ts"
+panel = "src/components/NoteObjectPanel.tsx"
+hooks = ["createObject", "save", "extras", "isValid", "prepareSave", "afterPersist", "rowDockItem", "listDockItems", "editorState", "naturalSearch", "relatedFilterControls", "dockRowDrag", "unsavedAutosaveReady", "heldBackOnSaveAll", "relatedDockItem"]
+# Kind-owned modules (KIND-2): their per-kind branches are this kind's own behaviour;
+# the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/kindHooks/note.save.ts",
+  "src/app/noteCheckboxProjection.ts",
+  "src/app/orchestrators/noteOrchestrators.ts",
+  "src/domain/inlineNoteScope.ts",
+]
+
+[capture]
+swiftConstants = true
+label = "Note"
+titleFallbacks = { text = "Inbox note", voice = "Voice note" }
+defaults = { pinned = false, sequence = 0, people = [], projectId = "project_inbox" }
+
+[[list.filters]]
+key = "tag"
+type = "string"
+optional = true
+
+[[list.filters]]
+key = "projectId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "taskId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "personId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "transcriptId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "sourceId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "sourcePaperId"
+type = "string"
+default = ""
+optional = true
+
+[[list.filters]]
+key = "updatedFrom"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "updatedTo"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["title","updated","created"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "taskId"
+type = "string"
+
+[[readModel.filters]]
+key = "tag"
+type = "string"
+doc = "One tag, any case (the tags join is lower case)."
+
+[[readModel.filters]]
+key = "personId"
+type = "string"
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[readModel.filters]]
+key = "projectIds"
+type = "string[]"
+doc = "This project and, when Include subprojects is on, its descendants (A4)."
+
+[[readModel.filters]]
+key = "transcriptId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourcePaperId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceChatId"
+type = "string"
+
+[[readModel.filters]]
+key = "sourceChatMessageId"
+type = "string"
+
+[[readModel.filters]]
+key = "updatedFrom"
+type = "string"
+
+[[readModel.filters]]
+key = "updatedTo"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.computed]]
+key = "people"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "tags"
+type = "string[]"
+doc = "Lower-case, sorted (the page's tags join)."
+
+[[readModel.computed]]
+key = "project"
+type = "ref"
+
+[[readModel.computed]]
+key = "task"
+type = "ref"
+
+[[readModel.computed]]
+key = "transcript"
+type = "ref"
+
+[[readModel.computed]]
+key = "body"
+type = "number"
+sortable = true
+rowless = true

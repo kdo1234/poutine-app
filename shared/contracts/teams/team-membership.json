@@ -1,0 +1,61 @@
+{
+  "format": "poutine.contract.teams.team-membership.v1",
+  "description": "Shared cases for teams (Phase 8). A team's people are its members plus its leads. Transitive membership walks sub-teams (members ∪ leads of every reachable team); archived teams contribute nobody and are not walked; synced data may still contain a cycle, so the walk visits each team once. Person ids resolve through survivors' mergedIds (a stale id counts as its survivor). Editing a team's sub-teams is rejected when the team would contain itself (directly or through a sub-team). A task assigned to a team appears in the 'mine' list of every transitive member ('mine' also keeps tasks with no person and no team, as before); 'my teams' lists only team-assigned tasks. Claim adds the person to assignees and keeps the team. Teams grant no vault access. TS: src/domain/teams.ts + the read model (src/services/readModel/teamIndex.ts); Swift: PoutineSyncCore TeamMembership.swift.",
+  "people": [
+    { "id": "person_cy", "mergedIds": ["person_old_cy"] }
+  ],
+  "teams": [
+    { "id": "team_eng", "name": "Engineering", "members": ["person_ana"], "leads": ["person_lee"], "subteams": ["team_web", "team_ios"] },
+    { "id": "team_web", "name": "Web", "members": ["person_bo", "person_old_cy"], "subteams": ["team_design"] },
+    { "id": "team_ios", "name": "iOS", "members": ["person_dee"], "leads": [], "subteams": ["team_gone"] },
+    { "id": "team_design", "name": "Design", "members": ["person_eve"] },
+    { "id": "team_ops", "name": "Operations", "members": ["person_fay"], "subteams": ["team_eng"] },
+    { "id": "team_gone", "name": "Disbanded", "members": ["person_gil"], "archived": true },
+    { "id": "team_loopa", "name": "Loop A", "members": ["person_hal"], "subteams": ["team_loopb"] },
+    { "id": "team_loopb", "name": "Loop B", "members": ["person_ivy"], "subteams": ["team_loopa"] }
+  ],
+  "transitiveMembers": {
+    "team_design": ["person_eve"],
+    "team_web": ["person_bo", "person_cy", "person_eve"],
+    "team_ios": ["person_dee"],
+    "team_eng": ["person_ana", "person_bo", "person_cy", "person_dee", "person_eve", "person_lee"],
+    "team_ops": ["person_ana", "person_bo", "person_cy", "person_dee", "person_eve", "person_fay", "person_lee"],
+    "team_gone": [],
+    "team_loopa": ["person_hal", "person_ivy"],
+    "team_loopb": ["person_hal", "person_ivy"]
+  },
+  "teamsForPerson": {
+    "person_eve": ["team_design", "team_eng", "team_ops", "team_web"],
+    "person_cy": ["team_eng", "team_ops", "team_web"],
+    "person_old_cy": ["team_eng", "team_ops", "team_web"],
+    "person_lee": ["team_eng", "team_ops"],
+    "person_gil": [],
+    "person_nobody": []
+  },
+  "subteamEdits": [
+    { "name": "a team cannot contain itself", "teamId": "team_web", "subteams": ["team_web"], "rejected": true },
+    { "name": "a descendant cannot become a sub-team's parent", "teamId": "team_design", "subteams": ["team_eng"], "rejected": true },
+    { "name": "an ancestor two levels up is rejected", "teamId": "team_eng", "subteams": ["team_web", "team_ops"], "rejected": true },
+    { "name": "a sibling may be nested", "teamId": "team_ios", "subteams": ["team_design"], "rejected": false },
+    { "name": "a new team may contain an existing tree", "teamId": "team_new", "subteams": ["team_eng"], "rejected": false },
+    { "name": "clearing sub-teams is always allowed", "teamId": "team_loopa", "subteams": [], "rejected": false }
+  ],
+  "tasks": [
+    { "id": "task_a", "assignees": ["person_eve"] },
+    { "id": "task_b", "assignees": [], "assigneeTeams": ["team_eng"] },
+    { "id": "task_c", "assignees": ["person_dee"], "assigneeTeams": ["team_ios"] },
+    { "id": "task_d", "assignees": [] },
+    { "id": "task_e", "assignees": [], "assigneeTeams": ["team_gone"] },
+    { "id": "task_f", "assignees": ["person_old_cy"] }
+  ],
+  "myTasks": {
+    "person_eve": { "mine": ["task_a", "task_b", "task_d"], "myTeams": ["task_b"] },
+    "person_dee": { "mine": ["task_b", "task_c", "task_d"], "myTeams": ["task_b", "task_c"] },
+    "person_cy": { "mine": ["task_b", "task_d", "task_f"], "myTeams": ["task_b"] },
+    "person_gil": { "mine": ["task_d"], "myTeams": [] }
+  },
+  "claims": [
+    { "taskId": "task_b", "personId": "person_eve", "assignees": ["person_eve"], "assigneeTeams": ["team_eng"] },
+    { "taskId": "task_c", "personId": "person_dee", "assignees": ["person_dee"], "assigneeTeams": ["team_ios"] }
+  ]
+}

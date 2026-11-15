@@ -1,0 +1,12 @@
+{
+  "note": {
+    "body": { "slot": "body", "widget": "markdownBody" },
+    "taskId": { "slot": "after" },
+    "people": { "slot": "after" },
+    "projectId": { "slot": "location", "widget": "projectLocation" },
+    "transcriptId": { "slot": "after", "order": 35, "showWhen": "has(record.transcriptId)" },
+    "sourceQuoteText": { "panelHidden": true },
+    "sourceChatId": { "slot": "after", "order": 29, "widget": "sourceChatRef", "widgetFields": ["sourceChatId", "sourceChatMessageId"] },
+    "tags": { "slot": "after" }
+  }
+}

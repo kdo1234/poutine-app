@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "brackets",
+      "title": "Plan [v2]",
+      "id": "task_abc",
+      "markdown": "[Plan \\[v2\\]](poutine://object/task_abc)"
+    },
+    {
+      "name": "emphasis",
+      "title": "a_b*c`d",
+      "id": "note_a",
+      "markdown": "[a\\_b\\*c\\`d](poutine://object/note_a)"
+    },
+    {
+      "name": "backslash",
+      "title": "a\\b",
+      "id": "task_b",
+      "markdown": "[a\\\\b](poutine://object/task_b)"
+    }
+  ]
+}

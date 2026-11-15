@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Poutine Clipper Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img id="brand-icon" src="icons/icon.png" alt="">
+          <h1>Poutine Clipper Settings</h1>
+        </div>
+        <small id="status" hidden></small>
+      </header>
+      <section>
+        <label>
+          Local Poutine server port
+          <input id="server-port" type="number" inputmode="numeric" min="1" max="65535" placeholder="48735">
+        </label>
+        <p>The popup and right-click clip action use this default port to talk to the local Poutine app.</p>
+        <label>
+          Pairing code
+          <input id="pairing-code" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <p>Poutine clips only from a paired extension. Copy the code from Poutine Settings, Browser Clipper.</p>
+      </section>
+      <footer>
+        <button id="save" type="button">Save</button>
+      </footer>
+    </main>
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,200 @@
+.command-palette {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  padding: 0;
+}
+
+.command-palette-body {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+
+.command-palette input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  border-radius: 0;
+  font-size: var(--type-panel-title-size);
+}
+
+.command-palette-list {
+  overflow: auto;
+  padding: var(--space-1-5);
+}
+
+.command-palette-row {
+  display: grid;
+}
+
+.command-palette-section {
+  padding: var(--space-2) var(--space-2-5) var(--space-1);
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-section-title-weight);
+  text-transform: uppercase;
+}
+
+.command-palette-item {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  text-align: start;
+}
+
+.command-palette-item-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-palette-item span {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.command-palette-item strong {
+  font-weight: var(--type-body-weight);
+}
+
+.command-palette-item small,
+.command-palette-empty,
+.settings-muted,
+.settings-status-message,
+.settings-recovery-errors small,
+.settings-status-card small,
+.settings-status-card span {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+/* L10N-15 (D9): settings help, status and card text wrap a long URL or path instead of overflowing. */
+.settings-muted,
+.settings-status-message,
+.settings-recovery-errors small,
+.settings-status-card small,
+.settings-status-card span {
+  overflow-wrap: anywhere;
+}
+
+.command-palette-item kbd {
+  padding: var(--space-0-5) var(--space-1-5);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--type-color-secondary);
+  background: var(--row-bg);
+  font: inherit;
+  font-size: var(--type-caption-size);
+}
+
+.command-palette-notice {
+  padding: 8px 14px;
+}
+
+.command-palette-empty {
+  display: block;
+  padding: 14px;
+}
+
+.quick-entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.quick-entry-footer span {
+  margin: var(--space-0-5) 0 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.quick-entry-kind {
+  display: flex;
+  gap: var(--space-1-5);
+  flex-wrap: wrap;
+}
+
+.quick-entry-kind-button {
+  gap: var(--space-1-5);
+}
+
+.quick-entry-project {
+  display: flex;
+  width: 100%;
+}
+
+/* Multi-vault M2: the "Save to vault" field and the other-vault Inbox note. */
+.quick-entry-destination {
+  display: flex;
+  width: 100%;
+}
+.quick-entry-destination-note {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.quick-entry-project .schema-field,
+.quick-entry-project .schema-icon-control,
+.quick-entry-dialog .textarea-control {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+
+.quick-entry-dialog .textarea-control-input {
+  width: 100%;
+  min-height: 132px;
+}
+
+.quick-entry-files {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-entry-image-preview {
+  position: relative;
+  max-height: 180px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--field-radius);
+  background: var(--row-bg);
+}
+
+.quick-entry-image-remove {
+  position: absolute;
+  top: var(--density-field-gap);
+  inset-inline-end: var(--density-field-gap);
+  z-index: 1;
+}
+
+.quick-entry-image-preview img {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+.quick-entry-error {
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+}
+
+.quick-entry-footer-left,
+.quick-entry-footer-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quick-entry-footer-right {
+  margin-inline-start: auto;
+}

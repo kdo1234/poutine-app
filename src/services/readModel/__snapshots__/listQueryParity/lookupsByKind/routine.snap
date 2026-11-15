@@ -1,0 +1,24 @@
+{
+  byIds: [
+    'routine/routine_archived | Archived schedule | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | routine/routine_archived.toml | routine/routine_archived.toml',
+    'routine/routine_blank |  | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | routine/routine_blank.toml | routine/routine_blank.toml',
+    'routine/routine_daily | Daily digest | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | routine/routine_daily.toml | routine/routine_daily.toml',
+    'routine/routine_off | Weekly review | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | routine/routine_off.toml | routine/routine_off.toml'
+  ],
+  candidates: [
+    { id: 'routine_blank', title: '' },
+    { id: 'routine_off', title: 'Weekly review' },
+    { id: 'routine_daily', title: 'Daily digest' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

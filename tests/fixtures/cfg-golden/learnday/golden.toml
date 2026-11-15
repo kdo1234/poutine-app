@@ -1,0 +1,12 @@
+format = "poutine.learnday.v1"
+id = "learnday_golden01"
+createdAt = 2026-01-01T00:00:00.000Z
+updatedAt = 2026-01-01T00:00:00.000Z
+pinned = false
+archived = false
+date = "date alpha"
+device = "device alpha"
+answers = 3
+correct = 3
+pages = 3
+solved = 3

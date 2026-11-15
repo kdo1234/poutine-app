@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Learn runtime smoke test (S12a)</title>
+</head>
+<body>
+<h1>Learn runtime smoke test (S12a)</h1>
+<p>Exercises the real KernelClient + kernel.worker.ts against the real built Learn pack: a concept's reference cell, an exercise Check (solution pasted in), and the attention-explorer resolver path (<code>lab.model_source</code> via kernel.exec). Result appears below as JSON and via <code>console.log("LEARN_RUNTIME_SMOKE_RESULT " + json)</code>.</p>
+<pre id="results">running...</pre>
+<script>
+  window.addEventListener('unhandledrejection', (ev) => {
+    console.error('unhandledrejection:', String((ev.reason && ev.reason.stack) || ev.reason))
+  })
+  window.addEventListener('error', (ev) => {
+    console.error('window error:', ev.message, ev.filename, ev.lineno)
+  })
+</script>
+<script type="module" src="./learn-runtime-smoke-entry.ts"></script>
+</body>
+</html>

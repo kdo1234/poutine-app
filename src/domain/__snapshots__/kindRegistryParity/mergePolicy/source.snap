@@ -1,0 +1,77 @@
+{
+  bodyField: null,
+  clockGroups: [
+    {
+      clock: 'extractionExtractedAt',
+      members: [
+        'extractionStatus',
+        'extractionReason',
+        'extractionExtractor',
+        'extractionExtractedAt',
+        'extractedTextPath'
+      ],
+      name: 'extraction'
+    }
+  ],
+  defaults: {
+    archived: false,
+    assetPath: '',
+    byteSize: 0,
+    canonicalUri: '',
+    contentHash: '',
+    mediaType: 'web',
+    mimeType: '',
+    originalFileName: '',
+    pinned: false,
+    readableExtractor: '',
+    readableHtmlPath: '',
+    readableMarkdownPath: '',
+    screenshotHash: '',
+    screenshotPath: '',
+    screenshotThumbPath: '',
+    uri: ''
+  },
+  fields: {
+    archived: 'scalar',
+    assetPath: 'scalar',
+    byteSize: 'scalar',
+    canonicalUri: 'scalar',
+    chatId: 'scalar',
+    contentHash: 'scalar',
+    createdAt: 'earliest',
+    extractedTextPath: 'scalar',
+    extractionExtractedAt: 'scalar',
+    extractionExtractor: 'scalar',
+    extractionReason: 'scalar',
+    extractionStatus: 'scalar',
+    id: 'scalar',
+    mediaType: 'scalar',
+    mimeType: 'scalar',
+    name: 'text',
+    originalFileName: 'scalar',
+    pageCount: 'scalar',
+    pages: 'rows',
+    people: 'set',
+    pinned: 'scalar',
+    projectId: 'scalar',
+    readableExtractedAt: 'scalar',
+    readableExtractor: 'scalar',
+    readableHtmlPath: 'scalar',
+    readableMarkdownPath: 'scalar',
+    readableText: 'text',
+    screenshotHash: 'scalar',
+    screenshotPath: 'scalar',
+    screenshotThumbPath: 'scalar',
+    taskId: 'scalar',
+    updatedAt: 'latest',
+    uri: 'scalar'
+  },
+  rows: {
+    pages: {
+      clockGroups: [ { clock: 'ocrAt', members: [ 'ocrStatus', 'ocrEngine', 'ocrReason', 'ocrAt' ], name: 'ocr' } ],
+      fields: { height: 'scalar', width: 'scalar' },
+      key: 'id',
+      removalWins: true
+    }
+  }
+}

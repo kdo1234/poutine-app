@@ -1,0 +1,214 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutinePaperEditor.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutinePaperEditor",
+  "methods": {
+    "getCapabilities": {
+      "response": [
+        {
+          "canEdit": true,
+          "canRecognize": true,
+          "editOnIPadHint": "editOnIPadHint-sample"
+        }
+      ]
+    },
+    "createPage": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample",
+          "paperId": "paperId-sample",
+          "date": "date-sample",
+          "name": "name-sample",
+          "layout": "grid",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "paperId": "paperId-sample",
+          "updatedAt": "updatedAt-sample"
+        }
+      ]
+    },
+    "open": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample",
+          "paperId": "paperId-sample",
+          "title": "title-sample",
+          "mode": "edit",
+          "currentUserId": "currentUserId-sample",
+          "layout": "grid",
+          "modelId": "modelId-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "canEdit": true,
+          "paperId": "paperId-sample"
+        }
+      ]
+    },
+    "openPage": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample",
+          "paperId": "paperId-sample",
+          "title": "title-sample",
+          "mode": "edit",
+          "currentUserId": "currentUserId-sample",
+          "layout": "grid",
+          "modelId": "modelId-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "canEdit": true,
+          "paperId": "paperId-sample"
+        }
+      ]
+    },
+    "openPaper": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample",
+          "paperId": "paperId-sample",
+          "title": "title-sample",
+          "mode": "edit",
+          "currentUserId": "currentUserId-sample",
+          "layout": "grid",
+          "modelId": "modelId-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "canEdit": true,
+          "paperId": "paperId-sample"
+        }
+      ]
+    },
+    "markRowCreated": {
+      "request": [
+        {
+          "paperId": "paperId-sample",
+          "rowId": "rowId-sample",
+          "objectId": "objectId-sample",
+          "fields": {
+            "key": "fields-sample"
+          }
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "updated": true,
+          "paperId": "paperId-sample",
+          "rowId": "rowId-sample",
+          "reason": "reason-sample",
+          "objectId": "objectId-sample"
+        }
+      ]
+    },
+    "markRowCreateFailed": {
+      "request": [
+        {
+          "paperId": "paperId-sample",
+          "rowId": "rowId-sample",
+          "errorMessage": "errorMessage-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "updated": true,
+          "paperId": "paperId-sample",
+          "rowId": "rowId-sample",
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "exportThumbnail": {
+      "request": [
+        {
+          "paperId": "paperId-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "thumbnailPath": "thumbnailPath-sample"
+        }
+      ]
+    },
+    "close": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "paperSaved": [
+      {
+        "paperId": "paperId-sample",
+        "updatedAt": "updatedAt-sample",
+        "relatedTaskIds": [
+          "relatedTaskIds-sample"
+        ],
+        "relatedNoteIds": [
+          "relatedNoteIds-sample"
+        ],
+        "sizeWarning": {
+          "severity": "severity-sample",
+          "message": "message-sample"
+        },
+        "inkDocument": {
+          "sample": "value"
+        }
+      }
+    ],
+    "recognitionUpdated": [
+      {
+        "paperId": "paperId-sample",
+        "rowId": "rowId-sample",
+        "cellKey": "cellKey-sample",
+        "status": "status-sample",
+        "phase": "htrWait",
+        "text": "text-sample",
+        "errorMessage": "errorMessage-sample"
+      }
+    ],
+    "paperRowCreateRequested": [
+      {
+        "paperId": "paperId-sample",
+        "rowId": "rowId-sample",
+        "rowType": "task",
+        "objectId": "objectId-sample",
+        "fields": {
+          "key": "fields-sample"
+        }
+      }
+    ],
+    "paperPersonCreated": [
+      {
+        "paperId": "paperId-sample",
+        "rowId": "rowId-sample",
+        "personId": "personId-sample",
+        "firstName": "firstName-sample",
+        "lastName": "lastName-sample"
+      }
+    ],
+    "paperClosed": [
+      {
+        "paperId": "paperId-sample"
+      }
+    ]
+  }
+}

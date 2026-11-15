@@ -1,0 +1,10 @@
+doc = "Settings Swift owns on this device."
+
+[[setting]]
+key = "ipadPowerDim"
+store = "app"
+type = "custom"
+default = { enabled = false, pauseWhileDrawingOrRecording = true }
+parser = "ipadPowerDim"
+platforms = ["ipad"]
+native = true

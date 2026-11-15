@@ -1,0 +1,25 @@
+{
+  "$comment": "Which live git process the lock sweep counts as maybe working in the vault (SYNC-4): it then keeps every lock that git may still rename. Both walks read every case: electron/openFileHolders.ts mayWorkInRepo (electron/openFileHolders.test.ts) and swift/PoutineGitCore GitIndexLockRecovery.mayWorkInRepo (LanFaultInjectionTests.swift). Each test builds the same tree under a fresh <root>: vault/.git, vault-2, elsewhere, wt (a linked worktree of the vault: vault/.git/worktrees/wt/gitdir holds <root>/wt/.git), wt-rel (another, its gitdir relative: ../../../../wt-rel/.git) and link, a symlink to vault. cwd is relative to <root> (null: this user can't read it); commandLine is the NUL-separated arguments and environment (null: unreadable), with <root> and <vault> replaced by the real paths.",
+  "cases": [
+    { "name": "its working directory is the vault", "cwd": "vault", "commandLine": "git", "works": true },
+    { "name": "its working directory is inside the vault", "cwd": "vault/.git", "commandLine": "git", "works": true },
+    { "name": "its working directory is the vault through a symlink", "cwd": "link/.git", "commandLine": "git", "works": true },
+    { "name": "it names the vault in its environment (GIT_DIR)", "cwd": "elsewhere", "commandLine": "git\u0000GIT_DIR=<vault>/.git", "works": true },
+    { "name": "its working directory cannot be read (another user)", "cwd": null, "commandLine": null, "works": true },
+    { "name": "its working directory is gone", "cwd": "missing", "commandLine": "git", "works": true },
+    { "name": "its command line cannot be read", "cwd": "elsewhere", "commandLine": null, "works": true },
+    { "name": "its working directory is a linked worktree of the vault", "cwd": "wt", "commandLine": "git\u0000commit", "works": true },
+    { "name": "its working directory is a linked worktree whose gitdir is relative", "cwd": "wt-rel", "commandLine": "git\u0000commit", "works": true },
+    { "name": "it names the vault's .git through a symlink (--git-dir=)", "cwd": "elsewhere", "commandLine": "git\u0000--git-dir=<root>/link/.git\u0000update-ref\u0000--stdin", "works": true },
+    { "name": "it names the vault through a symlink (--git-dir, separate value)", "cwd": "elsewhere", "commandLine": "git\u0000--git-dir\u0000<root>/link/.git\u0000update-ref", "works": true },
+    { "name": "its environment names the vault through a symlink (GIT_DIR)", "cwd": "elsewhere", "commandLine": "git\u0000update-ref\u0000GIT_DIR=<root>/link/.git", "works": true },
+    { "name": "its environment names a linked worktree (GIT_WORK_TREE)", "cwd": "elsewhere", "commandLine": "git\u0000commit\u0000GIT_WORK_TREE=<root>/wt", "works": true },
+    { "name": "-C leads into the vault through a relative symlink", "cwd": "elsewhere", "commandLine": "git\u0000-C\u0000../link\u0000commit", "works": true },
+    { "name": "--git-dir is relative to the folder an earlier -C moved to", "cwd": "elsewhere", "commandLine": "git\u0000-C\u0000..\u0000--git-dir=link/.git\u0000commit", "works": true },
+    { "name": "it works in a sibling folder", "cwd": "vault-2", "commandLine": "git", "works": false },
+    { "name": "it works elsewhere", "cwd": "elsewhere", "commandLine": "git\u0000status", "works": false },
+    { "name": "it names a sibling repository", "cwd": "elsewhere", "commandLine": "git\u0000--git-dir=<root>/vault-2/.git\u0000status", "works": false },
+    { "name": "it names a sibling folder whose name starts with the vault's", "cwd": "elsewhere", "commandLine": "git\u0000--work-tree\u0000<vault>-2\u0000GIT_INDEX_FILE=<vault>-2/.git/index", "works": false },
+    { "name": "-C leads to a folder that does not exist", "cwd": "elsewhere", "commandLine": "git\u0000-C\u0000../nowhere\u0000status", "works": false }
+  ]
+}

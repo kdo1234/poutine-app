@@ -1,0 +1,518 @@
+.assistant-thread {
+  position: relative;
+  display: grid;
+  min-height: 0;
+}
+
+/* The containing block of a dialog drawn over this chat only (PanelScopedPopup). */
+.active-chat-panel {
+  position: relative;
+}
+
+.active-chat-panel .panel-body,
+.active-chat-panel .active-chat-keyboard-panel,
+.active-chat-panel .assistant-thread {
+  display: grid;
+  min-height: 0;
+}
+
+.active-chat-panel .panel-body {
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: var(--density-field-gap);
+}
+
+.active-chat-panel .active-chat-keyboard-panel,
+.active-chat-panel .assistant-thread {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.chat-panel-metadata-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--density-field-gap);
+  min-width: 0;
+  padding: 0;
+}
+
+/* A field in the row (the project field with its error) never grows past the row, so its message wraps. */
+.chat-panel-metadata-row > .schema-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The floor never passes the row's content box, so in a narrow chat the name field stops at the
+   corner header's reserve (panels.css) instead of running under it. */
+.chat-panel-metadata-row .chat-title-field {
+  flex: 1 1 12rem;
+  min-width: min(12rem, 100%);
+  max-width: 100%;
+}
+
+.chat-panel-metadata-row .chat-title-field input {
+  min-width: 0;
+  width: 100%;
+}
+
+.chat-project-field {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.active-chat-panel .panel-body-chat,
+.active-chat-panel .active-chat-keyboard-panel,
+.active-chat-panel .assistant-thread {
+  height: 100%;
+}
+
+.active-chat-panel .panel-body-chat {
+  grid-row: 2;
+}
+
+.assistant-thread-viewport {
+  --chat-composer-edge-offset: 0px;
+  --chat-composer-footer-height: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.active-chat-panel .assistant-thread-viewport {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.dock-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.dock-list-controls {
+  margin-bottom: var(--dock-list-row-gap, 6px);
+}
+
+.dock-list-trailing-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.search-input {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--field-padding-block) var(--field-padding-inline);
+  overflow: visible;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--search-field-bg);
+  color: var(--type-color-secondary);
+}
+
+.dock-list-controls .search-input,
+.related-list-header-actions .search-input,
+.doc-toolbar .search-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dock-list-controls .chat-project-filter {
+  flex: 1 1 8rem;
+  min-width: min(8rem, 100%);
+}
+
+.dock-list-controls .chat-project-filter select {
+  width: 100%;
+}
+
+.search-input-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  width: 100%;
+}
+
+.search-input > svg {
+  display: block;
+  align-self: center;
+}
+
+.search-input input {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--type-color-field);
+  -webkit-appearance: none;
+  appearance: none;
+  align-self: center;
+  font: inherit;
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-line-tight);
+}
+
+.app-shell .search-input input {
+  height: 20px;
+  min-height: 20px;
+  line-height: var(--type-line-tight);
+}
+
+.search-input:focus-within {
+  border-color: var(--field-border-focus);
+  background: var(--search-field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+}
+
+.app-shell .search-input input:focus {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+
+.search-input-clear {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline-start: var(--space-1);
+}
+
+.chat-context-menu .field-dictation-button {
+  position: absolute;
+  inset-inline-end: var(--space-0-5);
+  top: 50%;
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-inline-size);
+  min-height: var(--button-inline-size);
+  height: var(--button-inline-size);
+  padding: 0;
+  transform: translateY(-50%);
+}
+
+.dock-row {
+  width: 100%;
+  padding: var(--space-1-5) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: 7px;
+  background: var(--chat-row-bg);
+  font: inherit;
+  font-size: var(--type-body-size);
+  text-align: start;
+  box-shadow: none;
+}
+
+.dock-row.context-menu-target {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+@media (hover: hover) {
+  .dock-row:hover:not(.dock-row-disabled) {
+    border: 0;
+    background: var(--chat-row-hover-bg);
+    color: var(--type-color-primary);
+  }
+}
+
+.dock-row:active:not(.dock-row-disabled) {
+  border: 0;
+  background: var(--chat-row-active-bg);
+  transform: translateY(1px);
+}
+
+.dock-row:focus:not(:active) {
+  border: 0;
+  background: var(--chat-row-bg);
+}
+
+.dock-row strong {
+  width: 100%;
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-row-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.dock-row small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-row-title-weight);
+  line-height: var(--type-line-body);
+}
+
+.eval-selected-file strong,
+.eval-run-header-status strong,
+.dictation-status span,
+.field-dictation-status > span,
+.transcript-status strong,
+.transcript-status small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-context-menu {
+  z-index: var(--z-context-menu, 2000);
+  display: grid;
+  /* Portaled into .app-shell, a grid item in the sidebar track. Stretch would
+     size the menu to that track (44px when the sidebar is collapsed). */
+  justify-self: start;
+  align-self: start;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  min-width: 128px;
+  padding: var(--space-1);
+  border-radius: 7px;
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.chat-context-menu .button-menu-row {
+  display: grid;
+  /* A row with no icon must not put its label in the 24px icon track. */
+  grid-template-columns: minmax(max-content, auto);
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: 100%;
+  padding: 0 var(--space-2-5) 0 var(--space-1-5);
+}
+
+.chat-context-menu .button-menu-row:has(.menu-item-icon) {
+  grid-template-columns: var(--button-inline-size) minmax(max-content, auto);
+}
+
+.chat-context-menu .menu-item-icon {
+  display: grid;
+  place-items: center;
+  width: var(--button-inline-size);
+  min-width: var(--button-inline-size);
+  color: var(--button-icon);
+}
+
+.chat-context-menu .menu-item-icon :is(svg, .lucide) {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.chat-context-menu .menu-item-label {
+  min-width: max-content;
+}
+
+/* ActionMenu (item 77): a group separator and the shortcut hint at the row end. */
+[role="menu"] > .action-menu-separator {
+  height: 1px;
+  margin: var(--space-1) var(--space-1-5);
+  background: var(--border);
+}
+
+.menu-item-shortcut {
+  margin-inline-start: var(--space-4);
+  font: inherit;
+  color: var(--type-color-secondary);
+}
+
+.dock-row.selected {
+  border: 0;
+  background: var(--chat-row-bg);
+  color: var(--type-color-primary);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 26px 72px 26px var(--space-1-5);
+}
+
+.active-chat-panel .messages {
+  padding: 0 0 var(--screen-scroll-end-padding);
+  scroll-padding-bottom: var(--screen-scroll-end-padding);
+}
+
+.chat-message-virtual-list {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chat-message-virtual-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-message-virtual-row {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-message-virtual-list:not([data-virtualized="true"]) .chat-message-virtual-row {
+  position: static;
+}
+
+.chat-load-older {
+  display: block;
+  width: fit-content;
+  margin: 0 auto var(--space-3);
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--type-meta-size);
+}
+
+.chat-message-loading,
+.chat-message-error {
+  margin: 0 0 var(--space-3);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.chat-message-error {
+  color: var(--type-color-danger);
+}
+
+.chat-message-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+}
+
+.chat-message-row.has-linked-objects {
+  grid-template-columns: minmax(0, 1fr) minmax(142px, 220px);
+  column-gap: var(--space-3);
+}
+
+.message {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 112px;
+}
+
+.active-chat-panel .message {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+.message.assistant > .markdown-text,
+.message.assistant > .message-attachment-chip,
+.message.assistant > .message-edit-composer,
+.message.assistant > .message-reasoning-summary,
+.message.assistant > .message-error {
+  width: 100%;
+}
+
+.message.assistant {
+  padding-bottom: 24px;
+}
+
+.message.assistant > .markdown-text {
+  color: var(--type-color-primary);
+}
+
+.message.user {
+  align-self: stretch;
+  padding: 0 0 24px 34px;
+  background: transparent;
+  color: var(--type-color-primary);
+}
+
+.message.user > .markdown-text {
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: 12px;
+  background: var(--user-message-bg);
+  color: var(--user-message-text);
+}
+
+.working-message {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  color: var(--type-color-secondary);
+}
+
+.working-message::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--working-indicator);
+  animation: aui-pulse var(--motion-slow-pulse) var(--motion-ease-pulse) infinite;
+}
+
+.message p {
+  margin: 0;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.markdown-text {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--type-prose-size);
+  line-height: var(--type-line-prose);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.markdown-text p {
+  white-space: normal;
+}
+
+.message .markdown-text :is(ul, ol) {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-inline-start: 0;
+  padding-inline-start: 1.75em;
+  list-style-position: outside;
+}
+
+.message .markdown-text li {
+  padding-inline-start: 0.15em;
+}
+
+.chat-title-field {
+  flex: 1 1 8rem;
+  min-width: 0;
+}

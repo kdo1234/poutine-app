@@ -1,0 +1,33 @@
+{
+  "$comment": "Sync-conflict inbox on iOS (PoutineSyncPlugin.swift); the Mac equivalent is the LAN helper's list_conflicts/resolve_* commands. Every call names its vault (`root`: the primary or a vault mounted with PoutineVault.mountVault; any other root is refused) and runs on that vault's inbox and repository. Conflict events fan out to every live bridge (one per scene), not just the one that resolved, tagged with the vault's canonical root.",
+  "plugin": "PoutineSync",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineSyncPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "types": {
+    "Decision": "'keepLocal' | 'keepRemote' | 'merge' | 'applyManualMerge'",
+    "FieldChange": { "field": "string", "localValue?": "string", "remoteValue?": "string", "deleted?": "'local' | 'remote'", "localUpdatedAt?": "string", "remoteUpdatedAt?": "string", "suggestedValue?": "string", "suggestedSource?": "'local' | 'remote' | 'manual'" , "localSide?": "ConflictSide", "remoteSide?": "ConflictSide", "reason?": "'text-too-large'" },
+    "ConflictSide": { "blobOid": "string", "size": "number", "binary": "boolean", "deleted": "boolean" },
+    "ConflictEntry": { "id": "string", "objectPath": "string", "objectType": "string", "device": "string", "autoMergedFields": "string[]", "pendingFields": "string[]", "fieldChanges?": "FieldChange[]", "conflictCopyPath?": "string", "manualMergePath?": "string", "lifecycle": "'temporary' | 'promoted'", "detectedAt": "string", "beforeRestore?": "boolean", "entryKind?": "'object-copy' | 'local-save' | 'dropped-fields'", "needsResync?": "true" },
+    "HeldDeletion": { "id": "string", "device": "string", "files": "Record<string, string>", "vaultFileCount": "number", "heldAt": "string" },
+    "HistorySide": { "commits": "number", "fileCount": "number", "files": "string[]" },
+    "UnrelatedHistory": { "id": "string", "device": "string", "deviceName": "string", "localHead": "string", "incomingHead": "string", "incomingRoots": "string[]", "cause": "'restoredHere' | 'restoredOnPeer' | 'startedOver' | 'forked'", "askedAt": "string", "declined": "boolean", "localSide?": "HistorySide", "incomingSide?": "HistorySide" },
+    "ConflictEvent": { "id": "string", "decision?": "string", "objectPath?": "string", "root": "string" }
+  },
+  "methods": {
+    "getSyncHealth": { "request": { "root": "string" }, "response": "Record<string, unknown>" },
+    "listConflicts": { "request": { "root": "string" }, "response": { "conflicts": "ConflictEntry[]", "heldDeletions": "HeldDeletion[]", "unrelatedHistories": "UnrelatedHistory[]" } },
+    "resolveConflict": { "request": { "root": "string", "id": "string", "decision": "Decision" }, "response": { "ok": "true" } },
+    "resolveConflictGroup": { "request": { "root": "string", "resolutions": [{ "id": "string", "decision": "Decision", "value?": "string" }] }, "response": { "ok": "true" } },
+    "promoteCopy": { "request": { "root": "string", "id": "string" }, "response": { "ok": "true" } },
+    "discardCopy": { "request": { "root": "string", "id": "string" }, "response": { "ok": "true" } },
+    "resolveHeldDeletion": { "request": { "root": "string", "id": "string", "decision": "'apply' | 'keep'" }, "response": { "removed": "string[]" } },
+    "resolveUnrelatedHistory": { "request": { "root": "string", "id": "string", "decision": "'keepLocal' | 'keepIncoming' | 'askAgain'" }, "response": { "ok": "true" } }
+  },
+  "events": {
+    "syncConflictResolved": "ConflictEvent",
+    "syncConflictUpdated": "ConflictEvent"
+  }
+}

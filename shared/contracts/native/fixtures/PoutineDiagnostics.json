@@ -1,0 +1,48 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineDiagnostics.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineDiagnostics",
+  "methods": {
+    "snapshotMemory": {
+      "request": [
+        {
+          "reason": "reason-sample"
+        }
+      ],
+      "response": [
+        {
+          "key": {
+            "sample": "value"
+          }
+        }
+      ]
+    },
+    "networkReachability": {
+      "response": [
+        {
+          "state": "online"
+        }
+      ]
+    }
+  },
+  "events": {
+    "memoryWarning": [
+      {
+        "key": {
+          "sample": "value"
+        }
+      }
+    ],
+    "appLifecycle": [
+      {
+        "key": {
+          "sample": "value"
+        }
+      }
+    ],
+    "networkReachabilityChanged": [
+      {
+        "state": "online"
+      }
+    ]
+  }
+}

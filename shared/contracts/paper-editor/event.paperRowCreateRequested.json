@@ -1,0 +1,11 @@
+{
+  "event": "paperRowCreateRequested",
+  "windowEvent": true,
+  "payload": {
+    "paperId": "paper_contract_free",
+    "rowId": "rgroup_contract_1",
+    "rowType": "task",
+    "objectId": "task_contract_1",
+    "fields": { "title": "Ship it" }
+  }
+}

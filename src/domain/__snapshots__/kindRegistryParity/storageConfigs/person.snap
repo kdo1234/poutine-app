@@ -1,0 +1,7 @@
+{
+  directory: 'person',
+  fileExtension: 'toml',
+  idPattern: '<regexp ^person_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'person',
+  kind: 'person'
+}

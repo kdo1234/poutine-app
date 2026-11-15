@@ -1,0 +1,6 @@
+# MLX chat (mlx-lm) for Apple silicon. Top-level pin of the mlx-lm component (Apple silicon only).
+# Edit, then regenerate its lock:
+#   node scripts/sandbox-runtime-lock.mjs --component mlx-lm
+# which rewrites components/locks/mlx-lm.lock.json (every wheel + the pinned
+# standalone CPython, each with its sha256). The app installs exactly the lock.
+mlx-lm==0.32.2

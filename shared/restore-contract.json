@@ -1,0 +1,16 @@
+{
+  "replacementEventReason": "backup-restore",
+  "operations": [
+    "restore",
+    "restoreFresh"
+  ],
+  "inPlaceCommitSubjectPrefix": "Restore vault to ",
+  "inPlaceCommitTrailer": "Poutine-Restore",
+  "freshCommitSubject": "Restore vault from backup",
+  "freshCommitTrailer": "Poutine-Fresh-Restore",
+  "plainArchiveSuffix": ".tgz",
+  "encryptedArchiveSuffix": ".tgz.enc",
+  "unpackedSuffix": ".unpacked",
+  "freshStagingPath": ".poutine/restore-fresh-staging",
+  "leftoversFolder": ".poutine/restore-leftovers"
+}

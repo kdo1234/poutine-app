@@ -1,0 +1,130 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineImage.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineImage",
+  "methods": {
+    "compress": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "quality": 1.5,
+          "maxWidth": 1.5,
+          "maxHeight": 1.5
+        }
+      ],
+      "response": [
+        {
+          "path": "path-sample",
+          "byteCount": 1.5,
+          "width": 1.5,
+          "height": 1.5
+        }
+      ]
+    },
+    "thumbnail": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "maxDimension": 1.5
+        }
+      ],
+      "response": [
+        {
+          "path": "path-sample",
+          "byteCount": 1.5,
+          "width": 1.5,
+          "height": 1.5
+        }
+      ]
+    },
+    "getMetadata": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "width": 1.5,
+          "height": 1.5,
+          "byteCount": 1.5
+        }
+      ]
+    },
+    "recognizePage": {
+      "request": [
+        {
+          "data": "data-sample"
+        }
+      ],
+      "response": [
+        {
+          "text": "text-sample",
+          "markdown": "markdown-sample",
+          "blocks": [
+            {
+              "text": "text-sample",
+              "box": {
+                "x": 1.5,
+                "y": 1.5,
+                "w": 1.5,
+                "h": 1.5
+              },
+              "confidence": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "correctDocument": {
+      "request": [
+        {
+          "data": "data-sample"
+        }
+      ],
+      "response": [
+        {
+          "data": "data-sample"
+        }
+      ]
+    },
+    "capturePages": {
+      "request": [
+        {
+          "mode": "document"
+        }
+      ],
+      "response": [
+        {
+          "pages": [
+            {
+              "data": "data-sample",
+              "width": 2,
+              "height": 2
+            }
+          ],
+          "cancelled": true
+        }
+      ]
+    },
+    "fetchRemote": {
+      "request": [
+        {
+          "url": "url-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "data": "data-sample",
+          "mimeType": "image/png",
+          "reason": "invalid-url",
+          "status": 1.5
+        }
+      ]
+    }
+  },
+  "events": {}
+}

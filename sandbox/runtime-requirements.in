@@ -1,0 +1,10 @@
+# Top-level packages preinstalled in the sandboxed agent runtime (fixed set;
+# agents cannot pip install). Edit, then regenerate the lock:
+#   node scripts/sandbox-runtime-lock.mjs
+# which rewrites sandbox/runtime-lock.json (every wheel + the pinned
+# standalone CPython, each with its sha256). The app provisions exactly the lock.
+pydantic-ai-slim==2.51.0
+numpy==2.5.3
+pandas==3.0.6
+matplotlib==3.11.2
+python-dateutil==2.9.0.post0

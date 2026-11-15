@@ -1,0 +1,98 @@
+{
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "format": "poutine.paperInk.v2",
+  "layout": "freeform",
+  "pageId": "paper_contract_free",
+  "regions": [
+    {
+      "attribute": "title",
+      "boundingPath": [
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 100,
+          "y": 0
+        },
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 100,
+          "y": 100
+        },
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 0,
+          "y": 100
+        }
+      ],
+      "extractedText": "Ship it",
+      "groupId": "rgroup_contract_1",
+      "groupType": "task",
+      "id": "region_contract_1",
+      "recognitionStatus": "recognized",
+      "strokeIds": [
+        "stroke_contract_1"
+      ],
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "rows": [
+    {
+      "cells": [
+        {
+          "extractedText": "Ship it",
+          "key": "title",
+          "recognitionStatus": "recognized",
+          "strokes": [],
+          "updatedAt": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "endOffset": 88,
+      "height": 88,
+      "id": "rgroup_contract_1",
+      "startOffset": 0,
+      "type": "task"
+    }
+  ],
+  "strokes": [
+    {
+      "color": "#1F1A14",
+      "points": [
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 10,
+          "y": 10
+        },
+        {
+          "pressure": 1,
+          "tiltX": 0,
+          "tiltY": 0,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "x": 20,
+          "y": 20
+        }
+      ],
+      "strokeId": "stroke_contract_1",
+      "tool": "pen"
+    }
+  ],
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}

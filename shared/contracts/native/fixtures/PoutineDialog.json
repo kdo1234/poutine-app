@@ -1,0 +1,48 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineDialog.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineDialog",
+  "methods": {
+    "confirmDestructive": {
+      "request": [
+        {
+          "title": "title-sample",
+          "message": "message-sample",
+          "confirmTitle": "confirmTitle-sample",
+          "cancelTitle": "cancelTitle-sample",
+          "choices": [
+            "choices-sample"
+          ],
+          "defaultChoice": 2
+        }
+      ],
+      "response": [
+        {
+          "confirmed": true,
+          "choice": 2
+        }
+      ]
+    },
+    "approvedConnectOrigins": {
+      "response": [
+        {
+          "origins": [
+            "origins-sample"
+          ]
+        }
+      ]
+    },
+    "approveConnectOrigin": {
+      "request": [
+        {
+          "origin": "origin-sample"
+        }
+      ],
+      "response": [
+        {
+          "approved": true
+        }
+      ]
+    }
+  },
+  "events": {}
+}

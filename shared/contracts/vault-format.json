@@ -1,0 +1,13 @@
+{
+  "$comment": "Vault-format sync gate (Y1). `path` is the marker file synced with the vault. A build refuses (no conversion, no old-shape reads) when a marker it reads names a format other than `format`, lists a requiredFormats entry outside understoodFormats, or has a minAppVersion newer than the build: it does not merge a peer's commits whose marker says so, does not write paper ink into such a vault, and says \"Update Poutine on <device>\". `minAppVersion` (null while the format id is the floor) is the oldest app version that reads what this build writes; a build stamps `format` and `minAppVersion` into the vault marker before it commits for sync, so a build behind it refuses instead of merging files it cannot read. A format change (R4b, the renames) bumps `format` and/or `minAppVersion` here in the same commit. `lanProtocolVersion` is the LAN sync wire version advertised as `pv`; a peer with a different one is refused. TS imports this JSON (src/domain/vaultFormat.ts); Swift reads the generated VaultFormat.generated.swift (npm run vault-format:generate). Asserted by src/domain/vaultFormat.test.ts and PoutineVaultFormatMarkerTests.swift.",
+  "path": "settings/vault-format.json",
+  "format": "poutine.vaultFormat.v2",
+  "understoodFormats": ["poutine.paperInk.v2"],
+  "minAppVersion": null,
+  "lanProtocolVersion": "5",
+  "example": {
+    "format": "poutine.vaultFormat.v2",
+    "minAppVersion": "0.1.0",
+    "requiredFormats": ["poutine.paperInk.v2"]
+  }
+}

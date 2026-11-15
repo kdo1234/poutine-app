@@ -1,0 +1,30 @@
+[
+  {
+    "os": "macos",
+    "deviceName": "Alex's MacBook",
+    "deviceId": "macbook_alex",
+    "timestamp": "2026-06-05T12:34:56.789Z",
+    "expected": "save: macos Alex's MacBook macbook_alex 2026-06-05T12:34:56.789Z"
+  },
+  {
+    "os": "ios",
+    "deviceName": "Xy iPad",
+    "deviceId": "a8cd8a71-3638-4000-8000-000000000000",
+    "timestamp": "2026-06-20T11:34:00.000Z",
+    "expected": "save: ios Xy iPad a8cd8a71-3638-4000-8000-000000000000 2026-06-20T11:34:00.000Z"
+  },
+  {
+    "os": "ios",
+    "deviceName": "",
+    "deviceId": "iphone_alex",
+    "timestamp": "2026-06-05T12:34:56.789Z",
+    "expected": "save: ios iphone_alex 2026-06-05T12:34:56.789Z"
+  },
+  {
+    "os": "macos",
+    "deviceName": "",
+    "deviceId": "",
+    "timestamp": "2026-06-05T12:34:56.000Z",
+    "expected": "save: macos user 2026-06-05T12:34:56.000Z"
+  }
+]

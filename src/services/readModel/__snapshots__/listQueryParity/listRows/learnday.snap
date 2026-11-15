@@ -1,0 +1,292 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_1#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"learnday_1"',
+          'learnday_2#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"learnday_2"',
+          'learnday_archived#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"learnday_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"learnday_archived"',
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"',
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_1#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"',
+          'learnday_2#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_archived#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"',
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 2
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"' ],
+        totalCount: 1
+      }
+    },
+    date: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"',
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 3 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"' ],
+        totalCount: 3
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_1#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"',
+          'learnday_2#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_archived#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnday_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnday_archived"',
+          'learnday_2#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnday_2"',
+          'learnday_1#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnday_1"'
+        ],
+        totalCount: 3
+      }
+    }
+  },
+  rows: {
+    learnday_1: [
+      {
+        answers: 10,
+        archived: false,
+        correct: 8,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        date: '2026-06-10',
+        device: 'mac',
+        fields: {
+          answers: 10,
+          archived: 0,
+          correct: 8,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          date: '2026-06-10',
+          device: 'mac',
+          id: 'learnday_1',
+          pages: 2,
+          path: 'learnday/learnday_1.toml',
+          pinned: 0,
+          solved: 1,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'learnday_1',
+        kind: 'learnday',
+        pages: 2,
+        path: 'learnday/learnday_1.toml',
+        pinned: false,
+        solved: 1,
+        title: '2026-06-10',
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    learnday_2: [
+      {
+        answers: 4,
+        archived: false,
+        correct: 4,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        date: '2026-06-11',
+        device: 'ipad',
+        fields: {
+          answers: 4,
+          archived: 0,
+          correct: 4,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          date: '2026-06-11',
+          device: 'ipad',
+          id: 'learnday_2',
+          pages: 0,
+          path: 'learnday/learnday_2.toml',
+          pinned: 0,
+          solved: 0,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'learnday_2',
+        kind: 'learnday',
+        pages: 0,
+        path: 'learnday/learnday_2.toml',
+        pinned: false,
+        solved: 0,
+        title: '2026-06-11',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    learnday_archived: [
+      {
+        answers: 0,
+        archived: true,
+        correct: 0,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        date: '2026-06-01',
+        device: 'mac',
+        fields: {
+          answers: 0,
+          archived: 1,
+          correct: 0,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          date: '2026-06-01',
+          device: 'mac',
+          id: 'learnday_archived',
+          pages: 0,
+          path: 'learnday/learnday_archived.toml',
+          pinned: 0,
+          solved: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'learnday_archived',
+        kind: 'learnday',
+        pages: 0,
+        path: 'learnday/learnday_archived.toml',
+        pinned: false,
+        solved: 0,
+        title: '2026-06-01',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ]
+  }
+}

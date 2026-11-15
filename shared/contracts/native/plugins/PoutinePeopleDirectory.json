@@ -1,0 +1,32 @@
+{
+  "plugin": "PoutinePeopleDirectory",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutinePeopleDirectoryPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "$comment": "People directory lookups on iOS (PHASES-1-9-PLAN.md H2). The per-device token lives in the Keychain bound to the origin it was saved for and is never returned; lookup runs the GET natively (PoutineSyncCore PeopleDirectoryLookup) and returns the answer text for the web view to map.",
+  "methods": {
+    "tokenStatus": { "request": { "vaultKey": "string" }, "response": { "saved": "boolean", "origin?": "string" } },
+    "setToken": { "request": { "vaultKey": "string", "origin": "string", "token": "string" }, "response": { "ok": "true", "origin": "string" } },
+    "deleteToken": { "request": { "vaultKey": "string" }, "response": { "ok": "true" } },
+    "lookup": {
+      "request": {
+        "vaultKey": "string",
+        "urlTemplate": "string",
+        "email": "string",
+        "headers": "Record<string, string>",
+        "authHeader": "string",
+        "authScheme": "string",
+        "timeoutMs": "number"
+      },
+      "response": {
+        "ok": "boolean",
+        "reason?": "'invalid-config' | 'invalid-email' | 'token-origin-mismatch' | 'not-found' | 'unauthorized' | 'http-error' | 'redirect' | 'timeout' | 'too-large' | 'network'",
+        "status?": "number",
+        "origin?": "string",
+        "bodyText?": "string"
+      }
+    }
+  }
+}

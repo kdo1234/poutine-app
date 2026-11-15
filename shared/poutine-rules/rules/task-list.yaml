@@ -1,0 +1,33 @@
+taskList:
+  filters:
+    status:
+      all: "true"
+      notDone: "task.status == 'new' || task.status == 'open'"
+      new: "task.status == 'new'"
+      open: "task.status == 'open'"
+      done: "task.status == 'done'"
+      skipped: "task.status == 'skipped'"
+    priority:
+      all: "true"
+      urgent: "task.urgent == true"
+    due:
+      all: "true"
+      overdue: "has(task.dueDate) && task.dueDate < today && (task.status == 'new' || task.status == 'open')"
+      today: "task.dueDate == today"
+      upcoming: "has(task.dueDate) && task.dueDate >= today"
+      none: "!has(task.dueDate)"
+    # The task list view modes (TaskListFilters.mode). `list` and `project` show
+    # every task the other filters keep; the rest show only not-done tasks.
+    mode:
+      list: "true"
+      project: "true"
+      today: "(task.status == 'new' || task.status == 'open') && has(task.dueDate) && task.dueDate <= today"
+      next: "(task.status == 'new' || task.status == 'open') && (!has(task.dueDate) || task.dueDate > today)"
+      waiting: "(task.status == 'new' || task.status == 'open') && size(task.assignees) == 0 && size(task.assigneeTeams) == 0"
+  sort:
+    pinnedFirst: "task.pinned == true"
+    urgentFirst: "task.urgent == true"
+    fields:
+      updated: "task.updatedAt"
+      due: "task.dueDate"
+      title: "task.name"

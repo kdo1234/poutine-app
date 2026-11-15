@@ -1,0 +1,11 @@
+{
+  "description": "SYNC_ENDED (L2417): the signed notice a device sends a paired peer it refused once its own sync ended. The signing payload is canonical sorted-keys JSON of the unsigned fields; signatures are not part of the vector (ECDSA is not deterministic).",
+  "kind": "SYNC_ENDED",
+  "fromDeviceId": "mac_alex",
+  "toDeviceId": "ipad_alex",
+  "refusals": 2,
+  "createdAt": "2026-11-08T12:00:00Z",
+  "expiresAt": "2026-11-08T12:05:00Z",
+  "nonce": "AQIDBAUGBwgJCgsMDQ4PEA==",
+  "signingPayload": "{\"body\":{\"refusals\":2},\"createdAt\":\"2026-11-08T12:00:00Z\",\"expiresAt\":\"2026-11-08T12:05:00Z\",\"fromDeviceId\":\"mac_alex\",\"nonce\":\"AQIDBAUGBwgJCgsMDQ4PEA==\",\"recipientKeyId\":\"ipad_alex\",\"senderKeyId\":\"mac_alex\",\"toDeviceId\":\"ipad_alex\"}"
+}

@@ -1,0 +1,373 @@
+# Projects: a named container for tasks, notes and transcripts, with an owner, members and
+# an optional parent project. Name-based editor state, project tree dock rows, list filters and
+# activity sort stay in kind modules.
+
+kind = "project"
+pluralId = "projects"
+labelSingular = "Project"
+labelPlural = "Projects"
+lucideIcon = "folder-kanban"
+objectIcon = "folder"           # the object kind icon (ObjectKindIcon); navigation uses lucideIcon
+sfSymbol = "folder"
+storage = "toml"
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 30
+commandOrder = 40
+
+[[panel.relatedSections]]
+id = "projects"
+title = "Subprojects"
+objectType = "project"
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Tasks"
+objectType = "task"
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes"
+objectType = "note"
+
+[[panel.relatedSections]]
+id = "transcripts"
+title = "Transcripts"
+objectType = "transcript"
+
+[[panel.relatedSections]]
+id = "sources"
+title = "Sources"
+objectType = "source"
+
+[list]
+readModelFilterFields = ["archive", "personId", "hasOpenTasks", "hasUrgentOpenTasks", "hasOverdueTasks", "hasTranscripts", "hasNotes", "pinned"]
+sortColumns = { name = "name", updated = "updatedAt", activity = "activity" }
+filterControl = "project"
+titleField = "name"
+filterOption = true
+countMeta = [
+  { id = "tasks", singular = "task", icon = "task" },
+  { id = "subtasks", singular = "subtask", icon = "task" },
+  { id = "subprojects", singular = "subproject", icon = "project" },
+  { id = "transcripts", singular = "transcript", icon = "transcript" },
+]
+presenceFilters = [
+  { key = "hasOpenTasks", label = "Has open tasks", ariaLabelSuffix = "has open tasks filter", relatedControl = "projectHasOpenTasks" },
+  { key = "hasUrgentOpenTasks", label = "Has urgent open tasks", ariaLabelSuffix = "has urgent open tasks filter", relatedControl = "projectHasUrgentOpenTasks" },
+  { key = "hasOverdueTasks", label = "Has overdue tasks", ariaLabelSuffix = "has overdue tasks filter", relatedControl = "projectHasOverdueTasks" },
+  { key = "hasTranscripts", label = "Has transcripts", ariaLabelSuffix = "has transcripts filter", relatedControl = "projectHasTranscripts" },
+  { key = "hasNotes", label = "Has notes", ariaLabelSuffix = "has notes filter", relatedControl = "projectHasNotes" },
+]
+sortChoices = [
+  { value = "name", label = "Name" },
+  { value = "updated", label = "Updated" },
+  { value = "activity", label = "Due/open task activity" },
+]
+relatedFilterControls = ["archive", "projectPerson", "projectHasOpenTasks", "projectHasUrgentOpenTasks", "projectHasOverdueTasks", "projectHasTranscripts", "projectHasNotes", "projectPinned", "sort", "direction"]
+relatedSectionControls = { task = ["archive", "status", "priority", "assignee", "due", "sort", "direction"] }
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "owner"
+when = "record.ownerId != ''"
+
+[[preview]]
+id = "parentProject"
+when = "record.parentProjectId != ''"
+
+[[preview]]
+id = "participants"
+when = "size(record.members) > 0"
+
+[readModel]
+alias = "p"
+relatedPreviewRows = ["ownerId", "members", "parentProjectId"]
+
+[[readModel.indexes]]
+columns = ["ownerId"]
+
+[[readModel.indexes]]
+columns = ["parentProjectId"]
+
+[[readModel.indexes]]
+join = "members"
+columns = ["personId", "projectId"]
+
+[readModel.title]
+fallback = "empty"
+
+[readModel.listOrder]
+defaultSort = "name"
+defaultSortDirection = "asc"
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "personId", "ownerId", "parentProjectId", "hasOpenTasks", "hasUrgentOpenTasks", "hasOverdueTasks", "hasTranscripts", "hasNotes", "pinned", "archive"]
+sorts = ["createdAt", "updatedAt", "name", "activity"]
+columns = ["name", "updatedAt"]
+contextFilters = ["today"]
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+# As the target of reference fields: a reference field can create one from the typed text
+# (createFrom). Reference drafts hold its id (KIND-3), so a rename rewrites no draft.
+[referenceTarget]
+creatable = true
+
+# Global search matching another kind's project reference also matches the project's description.
+[readModel.globalSearch]
+matchedWhenReferenced = ["description"]
+
+[[fields]]
+key = "name"
+dictation = false
+icon = "title"
+blank = ""
+trim = true
+merge = "text"
+type = "text"
+required = true
+filterable = true
+sortable = true
+
+[[fields]]
+key = "description"
+markdown = true
+dictation = false
+whenEmpty = "absent"
+type = "longtext"
+
+[[fields]]
+key = "favorite"
+icon = "favorite"
+type = "boolean"
+required = true
+order = 23
+filterable = true
+
+[[fields]]
+key = "ownerId"
+slot = "after"
+whenEmpty = "absent"
+type = "reference"
+label = "Owner"
+refKind = "person"
+order = 25
+filterable = true
+
+[[fields]]
+key = "members"
+slot = "after"
+whenEmpty = "absent"
+items = "ids"
+type = "people"
+order = 30
+join = true
+
+[[fields]]
+key = "parentProjectId"
+slot = "location"
+widget = "parentProjectLocation"
+whenEmpty = "absent"
+type = "reference"
+label = "Parent project"
+refKind = "project"
+order = 35
+filterable = true
+
+[[fields]]
+key = "system"
+panelHidden = true
+aiWritable = false
+aiVisible = false
+writer = "machine"
+type = "boolean"
+order = 40
+filterable = true
+row = false
+
+[code]
+app = "src/app/kindHooks/project.app.ts"
+ui = "src/app/kindHooks/project.ui.tsx"
+readModel = "src/services/readModel/kindListSql/project.listSql.ts"
+panel = "src/components/ProjectObjectPanel.tsx"
+hooks = ["createObject", "save", "removeObject", "isValid", "prepareSave", "afterPersist", "saveRoute", "rowDockItem", "listDockItems", "editorState", "panelArg", "naturalSearch", "relatedFilterControls", "dockRowDrag", "openNamedDraft", "relatedDockItem"]
+# Kind-owned modules (KIND-2): their per-kind branches are this kind's own behaviour;
+# the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/kindHooks/project.save.ts",
+  "src/app/projectPanelModel.ts",
+  "src/components/ProjectObjectPanel.tsx",
+  "src/app/orchestrators/projectOrchestrators.ts",
+]
+
+[capture]
+swiftConstants = true
+
+[[list.filters]]
+key = "personId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasOverdueTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasTranscripts"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasNotes"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "pinned"
+type = "enum"
+options = ["all","yes","no"]
+default = "all"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","name","activity"]
+default = "name"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "asc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "personId"
+type = "string"
+
+[[readModel.filters]]
+key = "ownerId"
+type = "string"
+
+[[readModel.filters]]
+key = "parentProjectId"
+type = "string"
+
+[[readModel.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasOverdueTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasTranscripts"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasNotes"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "pinned"
+type = "enum"
+options = ["all","yes","no"]
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "today"
+type = "string"
+context = true
+
+[[readModel.computed]]
+key = "owner"
+type = "ref"
+
+[[readModel.computed]]
+key = "members"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "parentProject"
+type = "ref"
+
+[[readModel.computed]]
+key = "taskCount"
+type = "number"
+
+[[readModel.computed]]
+key = "subtreeTaskCount"
+type = "number"
+doc = "Open tasks on this project and its active descendant projects (A4). Archived descendants are not counted."
+
+[[readModel.computed]]
+key = "openSubtaskCount"
+type = "number"
+
+[[readModel.computed]]
+key = "subprojectCount"
+type = "number"
+
+[[readModel.computed]]
+key = "transcriptCount"
+type = "number"
+
+[[readModel.computed]]
+key = "activityCount"
+type = "number"
+doc = "Open tasks plus notes plus transcripts on this project: the activity list sort."
+
+[[readModel.computed]]
+key = "ancestorPath"
+type = "string[]"
+doc = "The parent chain's names, root first (empty for a top-level project): the A9 context line."
+
+[[readModel.computed]]
+key = "activity"
+type = "number"
+sortable = true
+rowless = true

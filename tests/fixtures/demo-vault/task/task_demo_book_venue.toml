@@ -1,0 +1,15 @@
+format = "poutine.task.v1"
+id = "task_demo_book_venue"
+createdAt = 2026-09-03T09:00:00.000Z
+updatedAt = 2026-09-04T09:00:00.000Z
+pinned = false
+archived = false
+name = "Book the launch venue"
+sequence = 0
+status = "done"
+assignees = ["person_demo_morgan"]
+urgent = false
+projectId = "project_demo_launch"
+sourceQuoteText = ""
+completedAt = 2026-09-04
+recurrence = ""

@@ -1,0 +1,10 @@
+{
+  "$comment": "JS <-> native contract for the PencilKit paper editor (PoutinePaperEditorPlugin.swift <-> src/platform/poutinePaperEditor.ts). Every message and event carries the paper id under idKey. No other key names it (PROD-2). Sidecar files (sidecar.*.json) are the on-disk Swift encoding: pageId and row id only. Readers map those keys and do not read paperId or rowId.",
+  "jsName": "PoutinePaperEditor",
+  "webKitHandler": "poutinePaperEditor",
+  "idKey": "paperId",
+  "methods": ["getCapabilities", "createPage", "open", "openPage", "openPaper", "markRowCreated", "markRowCreateFailed", "exportThumbnail", "close"],
+  "events": ["paperSaved", "recognitionUpdated", "paperRowCreateRequested", "paperPersonCreated", "paperClosed"],
+  "webKitActions": ["markRowCreated", "markRowCreateFailed", "markPersonCreated", "markPersonCreateFailed"],
+  "windowEventPrefix": "poutinePaperEditor:"
+}

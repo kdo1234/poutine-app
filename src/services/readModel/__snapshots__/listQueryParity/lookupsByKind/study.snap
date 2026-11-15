@@ -1,0 +1,25 @@
+{
+  byIds: [
+    'study/study_alpha | alpha | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | study/study_alpha.toml | study/study_alpha.md',
+    'study/study_archived | archived | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | study/study_archived.toml | study/study_archived.md',
+    'study/study_beta | beta\n' +
+      'second | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | study/study_beta.toml | study/study_beta.md',
+    'study/study_gamma | gamma | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | study/study_gamma.toml | study/study_gamma.md'
+  ],
+  candidates: [
+    { id: 'study_gamma', title: 'gamma' },
+    { id: 'study_beta', title: 'beta\nsecond' },
+    { id: 'study_alpha', title: 'alpha' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [ 'study_alpha' ] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

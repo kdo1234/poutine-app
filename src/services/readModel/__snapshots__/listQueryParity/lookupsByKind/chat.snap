@@ -1,0 +1,24 @@
+{
+  byIds: [
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan',
+    'chat/chat_260602_120000_0a0a | beta chat | 2026-06-04T10:00:00.000Z | 2026-06-04T10:00:00.000Z | chat/chat_260602_120000_0a0a.json | roadmap questions',
+    'chat/chat_260603_120000_0a0a | chat_260603_120000_0a0a | 2026-06-05T10:00:00.000Z | 2026-06-05T10:00:00.000Z | chat/chat_260603_120000_0a0a.json | ',
+    'chat/chat_260604_120000_0a0a | Archived chat | 2026-06-06T10:00:00.000Z | 2026-06-06T10:00:00.000Z | chat/chat_260604_120000_0a0a.json | old alpha'
+  ],
+  candidates: [
+    { id: 'chat_260603_120000_0a0a', title: 'chat_260603_120000_0a0a' },
+    { id: 'chat_260602_120000_0a0a', title: 'beta chat' },
+    { id: 'chat_260601_120000_0a0a', title: 'Alpha Chat' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [ 'chat_260602_120000_0a0a' ] ]
+  ]
+}

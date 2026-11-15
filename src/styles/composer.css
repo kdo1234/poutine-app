@@ -1,0 +1,380 @@
+/* The chat composer's recording strip: one slim line (status, meter, discard), about a pill's height. */
+.dictation-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--composer-button-size, var(--button-inline-size));
+  padding: 0 var(--space-1) 0 var(--space-2-5);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--type-color-secondary);
+}
+
+.dictation-panel.is-recording,
+.field-dictation-popover.is-recording {
+  border-color: var(--recording);
+  background: var(--recording-soft-bg);
+  color: var(--recording-text);
+}
+
+.dictation-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-emphasis-weight);
+}
+
+.dictation-panel.is-transcribing .dictation-status svg,
+.field-dictation-popover.is-transcribing .field-dictation-status svg {
+  animation: spin var(--motion-recording-spin) var(--motion-ease-linear) infinite;
+}
+
+.dictation-meter {
+  --meter-width: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.dictation-meter i,
+.field-dictation-meter i,
+.transcript-status-meter i {
+  width: var(--meter-width, 3px);
+  height: var(--meter-height, 5px);
+  border-radius: 999px;
+  transition: height var(--motion-press) var(--motion-ease-out), opacity var(--motion-press) var(--motion-ease-out);
+}
+
+.dictation-meter i,
+.field-dictation-meter i {
+  background: var(--recording);
+  opacity: .75;
+}
+
+.dictation-panel.is-transcribing .dictation-meter i,
+.field-dictation-popover.is-transcribing .field-dictation-meter i {
+  background: var(--accent);
+}
+
+.dictation-panel .button-base {
+  position: relative;
+}
+
+.slash-command-menu {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.slash-command-menu .button-menu-row,
+.slash-command-empty {
+  gap: var(--space-1);
+  width: 100%;
+  text-align: start;
+}
+
+.slash-command-empty {
+  color: var(--type-color-secondary);
+}
+
+.slash-command-menu small,
+.slash-command-empty small {
+  color: var(--type-color-secondary);
+}
+
+.composer {
+  --composer-button-edge: 6px;
+  --composer-button-gap: 6px;
+  --composer-button-size: var(--button-inline-size);
+  --composer-button-icon-size: var(--icon-inline-size);
+  display: grid;
+  position: relative;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--composer-button-gap);
+  padding: var(--composer-button-edge);
+  border: 0;
+  border-radius: 12px;
+  background: var(--field-bg);
+  box-shadow: none;
+}
+
+.composer:focus-within {
+  background: var(--field-bg-focus);
+}
+
+.composer-dropzone {
+  display: block;
+  border-radius: 14px;
+}
+
+.composer .attachment-chip {
+  grid-column: 1 / -1;
+  align-self: start;
+  margin: 0;
+}
+
+.composer .button-base {
+  position: relative;
+  align-self: end;
+  display: grid;
+  place-items: center;
+  width: var(--composer-button-size);
+  height: var(--composer-button-size);
+  min-height: var(--composer-button-size);
+  padding: 0;
+  border-radius: 7px;
+}
+
+.composer > .button-base,
+.composer > .composer-attach-button {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--composer-button-edge);
+}
+
+.composer > .composer-attach-button {
+  inset-inline-start: var(--composer-button-edge);
+}
+
+.composer > [data-composer-action="record"] {
+  inset-inline-end: calc(var(--composer-button-edge) + var(--composer-button-size) + var(--composer-button-gap));
+}
+
+.composer > [data-composer-action="dequeue"] {
+  inset-inline-end: calc(var(--composer-button-edge) + (var(--composer-button-size) + var(--composer-button-gap)) * 2);
+}
+
+.composer > [data-composer-action="stop"] {
+  inset-inline-end: calc(var(--composer-button-edge) + (var(--composer-button-size) + var(--composer-button-gap)) * 3);
+}
+
+.composer > [data-composer-action="send"] {
+  inset-inline-end: var(--composer-button-edge);
+}
+
+.composer > .button-base svg {
+  display: block;
+  width: var(--composer-button-icon-size);
+  height: var(--composer-button-icon-size);
+}
+
+.composer-input-wrap {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  align-items: stretch;
+  grid-template-rows: minmax(48px, 1fr) auto;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.composer-input-wrap:focus-within {
+  background: var(--field-bg-focus);
+}
+
+.composer-input-wrap.has-context {
+  overflow: visible;
+  gap: var(--space-1-5);
+  padding: 0;
+}
+
+.composer textarea,
+.composer input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  resize: none;
+  padding: var(--space-2) var(--space-2) calc(var(--composer-button-edge) + var(--composer-button-size));
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--type-color-field);
+  font-size: var(--type-control-size);
+  line-height: var(--type-line-body);
+  outline: 0;
+}
+
+.composer-input-wrap.has-context textarea,
+.composer-input-wrap.has-context input {
+  min-height: 48px;
+  padding-bottom: var(--space-2);
+}
+
+.chat-nav-button {
+  position: absolute;
+  inset-inline-end: var(--chat-composer-edge-offset);
+  z-index: 20;
+  pointer-events: auto;
+  border-color: var(--reduced-transparency-border, color-mix(in srgb, var(--button-border) 72%, transparent));
+  background: var(--reduced-transparency-surface, color-mix(in srgb, var(--panel) 72%, transparent));
+  backdrop-filter: var(--reduced-transparency-filter, blur(8px));
+}
+
+.scroll-to-top {
+  top: 16px;
+}
+
+.scroll-to-bottom {
+  bottom: calc(100% + 6px);
+}
+
+.assistant-viewport-footer[data-has-queue="true"] .scroll-to-bottom {
+  bottom: 100%;
+}
+
+.chat-nav-sent {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--chat-composer-edge-offset);
+  z-index: 20;
+  display: grid;
+  gap: var(--space-1);
+  transform: translateY(-50%);
+}
+
+.chat-nav-sent .chat-nav-button {
+  position: static;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.workspace-panel-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.workspace-panel-card > :only-child {
+  grid-row: 1 / -1;
+}
+
+.panel-kind-label {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-panel-title-weight);
+  line-height: var(--type-line-single);
+  letter-spacing: 0;
+}
+
+.composer-rejected-chips {
+  display: contents;
+}
+
+.composer .attachment-chip-rejected,
+.attachment-chip-rejected {
+  border-color: color-mix(in srgb, var(--danger-text) 60%, var(--border));
+  color: var(--type-color-danger);
+  background: var(--danger-bg);
+}
+
+.attachment-chip-rejected .attachment-chip-reason {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The long-paste offer: its words wrap, its Attach as file button stays on one line. */
+.composer-long-paste-offer .attachment-chip-reason {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.composer .composer-long-paste-offer .button-text {
+  flex: none;
+  width: auto;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.attachment-chip:has(.attachment-thumbnail) {
+  border-radius: 12px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+}
+
+.attachment-chip .attachment-thumbnail {
+  position: static;
+  display: block;
+  min-height: 64px;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.attachment-chip .attachment-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-drop-overlay {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: var(--type-body-size);
+  pointer-events: none;
+}
+
+.chat-vault-picker {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 260px;
+}
+
+/* The capability note: the chat's model gets an attached image as its recognized text. */
+.composer-capability-note {
+  margin: 0 0 var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+/* Another device's chat: where the composer was (ChatReadOnlyBanner). */
+.chat-read-only-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}

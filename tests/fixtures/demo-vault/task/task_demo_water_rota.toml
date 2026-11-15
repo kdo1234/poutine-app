@@ -1,0 +1,14 @@
+format = "poutine.task.v1"
+id = "task_demo_water_rota"
+createdAt = 2026-09-05T09:00:00.000Z
+updatedAt = 2026-09-05T09:00:00.000Z
+pinned = false
+archived = false
+name = "Draft a watering rota"
+sequence = 0
+status = "open"
+assignees = []
+urgent = false
+projectId = "project_demo_garden"
+sourceQuoteText = ""
+recurrence = ""

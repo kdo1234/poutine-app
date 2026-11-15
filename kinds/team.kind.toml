@@ -1,0 +1,112 @@
+# Teams (Phase 8): a named group of people with leads and
+# nested sub-teams. A task can be assigned to a team (task.assigneeTeams); it
+# then shows in every transitive member's "my tasks" and anyone can Claim it.
+# Teams are grouping only — they grant no vault access (members.yaml roles
+# are unchanged). The generated generic panel is replaced by TeamObjectPanel
+# (src/app/kindPanels.generated.ts, from [code] panel). Members, leads and sub-teams are
+# join tables (team_members, team_leads, team_subteams: `join = true`); the
+# transitive-membership view is hand-written in src/services/readModel/teamIndex.ts.
+
+kind = "team"
+pluralId = "teams"
+labelSingular = "Team"
+labelPlural = "Teams"
+lucideIcon = "network"
+sfSymbol = "person.3"
+storage = "markdown"
+bodyField = "description"
+
+[navigation]
+sidebarOrder = 76
+showInSidebar = true
+
+# The generic form plus members/leads/sub-teams (src/components/TeamObjectPanel.tsx);
+# lazy chunk. The generator registers it instead of the generic panel.
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt", name = "name" }
+titleField = "name"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "name", label = "Name" },
+]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[fields]]
+key = "name"
+dictation = false
+icon = "title"
+blank = ""
+merge = "text"
+type = "text"
+label = "Name"
+required = true
+showInList = true
+sortable = true
+
+[[fields]]
+key = "members"
+slot = "after"
+placeholder = "Add members"
+whenEmpty = "absent"
+type = "people"
+label = "Members"
+join = true
+
+[[fields]]
+key = "leads"
+slot = "after"
+placeholder = "Add leads"
+whenEmpty = "absent"
+type = "people"
+label = "Leads"
+join = true
+
+[[fields]]
+key = "subteams"
+slot = "after"
+widget = "teamSubteams"
+whenEmpty = "absent"
+type = "references"
+refKind = "team"
+label = "Sub-teams"
+join = true
+
+[[fields]]
+key = "description"
+markdown = true
+dictation = false
+type = "longtext"
+label = "Description"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","name"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[code]
+app = "src/app/kindHooks/team.app.ts"
+ui = "src/app/kindHooks/team.ui.ts"
+readModel = "src/services/readModel/kindListSql/team.listSql.ts"
+panel = "src/components/TeamObjectPanel.tsx"
+indexExtras = "src/services/readModel/teamIndex.ts"
+hooks = ["isValid", "editorState"]

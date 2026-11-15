@@ -1,0 +1,6 @@
+// The Apple team every iOS, Watch and extension target signs with. debug.xcconfig and release.xcconfig (the project's
+// base configurations, which every target inherits) include this file. The team itself is in the git-ignored
+// Signing.local.xcconfig: copy Signing.local.xcconfig.example and fill in your team. Without it simulator builds still
+// work and a device build asks for a team. Never set DEVELOPMENT_TEAM in project.pbxproj: Xcode's Signing & Capabilities
+// tab writes it there, and the commit gate refuses it (scripts/check-public-export.mjs).
+#include? "Signing.local.xcconfig"

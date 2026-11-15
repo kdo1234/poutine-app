@@ -1,0 +1,535 @@
+[
+  {
+    "text": "Buy milk 📅 2026-10-30 @Ava",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk @Ava",
+      "urgent": false,
+      "mentions": [
+        "Ava"
+      ],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Buy milk tomorrow",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-28"
+    }
+  },
+  {
+    "text": "Buy milk Friday",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Buy milk next Friday",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-06"
+    }
+  },
+  {
+    "text": "Buy milk October 30, 2026",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Buy milk 📅 tomorrow",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-28"
+    }
+  },
+  {
+    "text": "Email Tom about the lease",
+    "today": "2026-10-27",
+    "note": "tom is a name, not the slash menu short form",
+    "expected": {
+      "title": "Email Tom about the lease",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Buy sun cream",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy sun cream",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Sat exam prep",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Sat exam prep",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "They wed in June",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "They wed in June",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Tod and Tow call",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Tod and Tow call",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Pay rent fri",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Pay rent next sat",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-07"
+    }
+  },
+  {
+    "text": "Pay rent May 3",
+    "today": "2026-10-27",
+    "note": "a month day with no year is the next one",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2027-05-03"
+    }
+  },
+  {
+    "text": "Pay rent October 27",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-27"
+    }
+  },
+  {
+    "text": "Pay rent 3rd of November",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-03"
+    }
+  },
+  {
+    "text": "Pay rent May 3, 2026",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-05-03"
+    }
+  },
+  {
+    "text": "Pay rent 3 Nov",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-03"
+    }
+  },
+  {
+    "text": "Pay rent 3 Nov 2027",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2027-11-03"
+    }
+  },
+  {
+    "text": "Call Friday's supplier",
+    "today": "2026-10-27",
+    "note": "a possessive is not a date",
+    "expected": {
+      "title": "Call Friday's supplier",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Plan trip in 3 days",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Plan trip",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Plan trip in 2 weeks",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Plan trip",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-10"
+    }
+  },
+  {
+    "text": "Plan trip next week",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Plan trip",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-02"
+    }
+  },
+  {
+    "text": "Pay rent *sat",
+    "today": "2026-10-27",
+    "note": "* makes every short form a date",
+    "expected": {
+      "title": "Pay rent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-31"
+    }
+  },
+  {
+    "text": "Ring *tom",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Ring",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-28"
+    }
+  },
+  {
+    "text": "Ring *nov 3",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Ring",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-11-03"
+    }
+  },
+  {
+    "text": "Buy milk 📅 2026-02-30",
+    "today": "2026-10-27",
+    "note": "an impossible day stays text",
+    "expected": {
+      "title": "Buy milk 📅 2026-02-30",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "email foo@bar.com tomorrow",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "email foo@bar.com",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-28"
+    }
+  },
+  {
+    "text": "Buy milk urgent",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk",
+      "urgent": true,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Fix it ASAP",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Fix it",
+      "urgent": true,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Fix it !",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Fix it",
+      "urgent": true,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Done! Ship it",
+    "today": "2026-10-27",
+    "note": "! inside a word is punctuation",
+    "expected": {
+      "title": "Done! Ship it",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Ship ![shot](shot.png)",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Ship ![shot](shot.png)",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Buy milk #groceries",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Buy milk #groceries",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [
+        "groceries"
+      ]
+    }
+  },
+  {
+    "text": "#Home and #home",
+    "today": "2026-10-27",
+    "note": "tags are case-insensitive",
+    "expected": {
+      "title": "#Home and #home",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [
+        "home"
+      ]
+    }
+  },
+  {
+    "text": "Fix bug #12",
+    "today": "2026-10-27",
+    "note": "a tag starts with a letter",
+    "expected": {
+      "title": "Fix bug #12",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "#café run",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "#café run",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [
+        "café"
+      ]
+    }
+  },
+  {
+    "text": "C# and issue#4",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "C# and issue#4",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Ask @Ava's team",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Ask @Ava's team",
+      "urgent": false,
+      "mentions": [
+        "Ava"
+      ],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "File under ^garden",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "File under ^garden",
+      "urgent": false,
+      "mentions": [],
+      "projects": [
+        "garden"
+      ],
+      "tags": []
+    }
+  },
+  {
+    "text": "Solve x^2 maths",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Solve x^2 maths",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Call Friday supplier",
+    "today": "2026-10-27",
+    "expected": {
+      "title": "Call supplier",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": [],
+      "dueDate": "2026-10-30"
+    }
+  },
+  {
+    "text": "Call Friday supplier",
+    "today": "2026-10-27",
+    "ignore": [
+      "date:friday"
+    ],
+    "note": "a date turned back into text is not read",
+    "expected": {
+      "title": "Call Friday supplier",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  },
+  {
+    "text": "Fix it urgent",
+    "today": "2026-10-27",
+    "ignore": [
+      "urgency:urgent"
+    ],
+    "expected": {
+      "title": "Fix it urgent",
+      "urgent": false,
+      "mentions": [],
+      "projects": [],
+      "tags": []
+    }
+  }
+]

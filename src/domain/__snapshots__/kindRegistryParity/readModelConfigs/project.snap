@@ -1,0 +1,32 @@
+{
+  alias: 'p',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { fts: true, key: 'description', list: true },
+    { filter: true, key: 'favorite', list: true },
+    { filter: true, key: 'ownerId', list: true },
+    {
+      key: 'members',
+      reason: 'multi-value person reference represented by project_members',
+      storage: 'excluded'
+    },
+    { filter: true, key: 'parentProjectId', list: true },
+    { filter: true, key: 'system', list: true, row: false },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  globalSearch: { matchedWhenReferenced: [ 'description' ] },
+  indexOverrides: [
+    { columns: [ 'ownerId' ] },
+    { columns: [ 'parentProjectId' ] },
+    { columns: [ 'personId', 'projectId' ], join: 'members' }
+  ],
+  joins: [ 'members' ],
+  kind: 'project',
+  listOrder: { defaultSort: { direction: 'asc', field: 'name' } },
+  listRow: { relatedPreviewRows: [ 'ownerId', 'members', 'parentProjectId' ] },
+  title: { fallback: 'empty' }
+}

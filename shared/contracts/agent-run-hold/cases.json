@@ -1,0 +1,13 @@
+{
+  "$comment": "Agent-run sync hold (docs/sandboxed-agents-design.md D6). While a sandboxed-agent run holds files in a vault, the Electron main process keeps this file in the vault's .git dir (never committed or synced), written under the shared repo write lock. Every helper sync step that would commit or merge the working tree (LibGit2VaultRepository.commitLocalChanges / mergeImportedDeviceBranch / commitResolvedMerge) refuses while a run in it is unexpired, so no sync commit can contain a run's files and no merge checkout can overwrite them; the run's own commit lands first, then sync resumes. expiresAt bounds a hung or crashed run. TS: electron/agentRunHold.ts; Swift: PoutineGitCore AgentRunHold.swift; both tests run every case below.",
+  "relativePath": ".git/poutine-agent-run-hold.json",
+  "cases": [
+    { "name": "an unexpired run holds", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[{\"runId\":\"agentrun_a\",\"expiresAt\":\"2026-09-27T03:30:00.000Z\"}]}", "held": true },
+    { "name": "one unexpired run among expired ones holds", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[{\"runId\":\"agentrun_old\",\"expiresAt\":\"2026-09-27T02:00:00.000Z\"},{\"runId\":\"agentrun_b\",\"expiresAt\":\"2026-09-27T03:00:01.000Z\"}]}", "held": true },
+    { "name": "an expired run does not hold (a hung or crashed run cannot block sync forever)", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[{\"runId\":\"agentrun_a\",\"expiresAt\":\"2026-09-27T03:00:00.000Z\"}]}", "held": false },
+    { "name": "no runs do not hold", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[]}", "held": false },
+    { "name": "a malformed file does not hold", "now": "2026-09-27T03:00:00.000Z", "fileText": "{not json", "held": false },
+    { "name": "an unparseable expiry does not hold", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[{\"runId\":\"agentrun_a\",\"expiresAt\":\"soon\"}]}", "held": false },
+    { "name": "a whole-second expiry does not hold", "now": "2026-09-27T03:00:00.000Z", "fileText": "{\"version\":1,\"runs\":[{\"runId\":\"agentrun_a\",\"expiresAt\":\"2026-09-27T03:30:00Z\"}]}", "held": false }
+  ]
+}

@@ -1,0 +1,142 @@
+.id-popover {
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  border-radius: 7px;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--type-color-secondary);
+}
+
+.id-popover code {
+  overflow: hidden;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.id-popover-copy-button {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.icon-checkbox-field {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.icon-checkbox-control {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: var(--density-input-height);
+}
+
+.icon-checkbox-content {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.object-form .icon-checkbox-control {
+  gap: var(--space-1-5);
+  max-width: 100%;
+  padding: var(--field-padding-block) var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--type-color-field);
+  transition: border-color var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-fast) var(--motion-ease-out);
+}
+
+@media (hover: hover) {
+  .object-form .icon-checkbox-control:hover:not(:has(input:disabled)) {
+    border-color: var(--border-strong);
+    background: var(--button-hover);
+  }
+}
+
+.object-form .icon-checkbox-control:focus-within {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.object-form .icon-checkbox-control:has(input:disabled) {
+  background: color-mix(in srgb, var(--disabled-bg) 72%, transparent);
+  color: var(--type-color-secondary);
+  opacity: .78;
+}
+
+.icon-checkbox-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+  color: var(--type-color-secondary);
+  line-height: var(--type-line-single);
+}
+
+.icon-checkbox-icon :is(svg, .schema-field-icon) {
+  display: block;
+  width: var(--icon-inline-size);
+  height: var(--icon-inline-size);
+}
+
+.object-suggestion-urgent-field.icon-checkbox-field {
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+}
+
+.object-suggestion-urgent-field .icon-checkbox-control {
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-checkbox-field input[type="checkbox"] {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  align-self: center;
+  border: 1px solid var(--field-border);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-checkbox-field input[type="checkbox"]:active:not(:disabled) {
+  background: var(--button-active);
+}
+
+.icon-checkbox-field input[type="checkbox"]:disabled {
+  cursor: default;
+}
+
+.icon-checkbox-field input[type="checkbox"]:checked::after {
+  width: 4px;
+  height: 8px;
+  border: solid var(--panel);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: translateY(-0.5px) rotate(45deg);
+}

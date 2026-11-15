@@ -1,0 +1,784 @@
+# Abbreviations that must be spelled out the first time they appear.
+#
+# `check_concept.py --abbrev` walks the concepts in path order, finds the first one whose visible text
+# (every section, hidden check / solution / test blocks excluded) uses each `abbr`, and fails unless that same concept also contains `expansion`
+# (matched case-insensitively, after markdown emphasis characters are stripped, so
+# "**w**ord **t**oken **e**mbedding" counts). Later concepts may use the short form freely.
+#
+# Add an entry whenever a new abbreviation or opaque identifier enters the content.
+# An all-caps `abbr` matches in any case ("gpu" too) unless `exact = true`, for abbreviations that are
+# also ordinary words or identifiers (CLIP vs "clip", CFG vs a `cfg` variable).
+
+[[abbr]]
+abbr = "UTF-8"
+expansion = "Unicode Transformation Format"
+
+[[abbr]]
+abbr = "ASCII"
+expansion = "American Standard Code for Information Interchange"
+
+[[abbr]]
+abbr = "NLP"
+expansion = "natural language processing"
+
+[[abbr]]
+abbr = "BPE"
+expansion = "byte-pair encoding"
+
+[[abbr]]
+abbr = "GPU"
+expansion = "graphics processing unit"
+
+[[abbr]]
+abbr = "PRNG"
+expansion = "pseudorandom number generator"
+
+[[abbr]]
+abbr = "vocab_size"
+expansion = "vocabulary size"
+
+[[abbr]]
+abbr = "block_size"
+expansion = "context window"
+
+[[abbr]]
+abbr = "idx"
+expansion = "index"
+
+[[abbr]]
+abbr = "n_embd"
+expansion = "embedding width"
+
+[[abbr]]
+abbr = "wte"
+expansion = "word token embedding"
+
+[[abbr]]
+abbr = "tok_emb"
+expansion = "token embedding"
+
+[[abbr]]
+abbr = "pos_emb"
+expansion = "position embedding"
+
+[[abbr]]
+abbr = "wpe"
+expansion = "word position embedding"
+
+[[abbr]]
+abbr = "keepdim"
+expansion = "keep dimension"
+
+[[abbr]]
+abbr = "LayerNorm"
+expansion = "layer normalization"
+
+[[abbr]]
+abbr = "MLP"
+expansion = "multilayer perceptron"
+
+[[abbr]]
+abbr = "q_proj"
+expansion = "query projection"
+
+[[abbr]]
+abbr = "k_proj"
+expansion = "key projection"
+
+[[abbr]]
+abbr = "v_proj"
+expansion = "value projection"
+
+[[abbr]]
+abbr = "n_head"
+expansion = "number of attention heads"
+
+[[abbr]]
+abbr = "head_dim"
+expansion = "head dimension"
+
+[[abbr]]
+abbr = "c_proj"
+expansion = "output projection"
+
+[[abbr]]
+abbr = "KV"
+expansion = "key and value"
+
+[[abbr]]
+abbr = "n_layer"
+expansion = "number of transformer blocks"
+
+[[abbr]]
+abbr = "GELU"
+expansion = "Gaussian Error Linear Unit"
+
+[[abbr]]
+abbr = "c_fc"
+expansion = "fully connected"
+
+[[abbr]]
+abbr = "attn"
+expansion = "attention"
+
+[[abbr]]
+abbr = "lm_head"
+expansion = "language-model head"
+
+[[abbr]]
+abbr = "ln_f"
+expansion = "final layer normalization"
+
+[[abbr]]
+abbr = "LSE"
+expansion = "log-sum-exp"
+
+[[abbr]]
+abbr = "DAG"
+expansion = "directed acyclic graph"
+
+[[abbr]]
+abbr = "SGD"
+expansion = "stochastic gradient descent"
+
+[[abbr]]
+abbr = "betas"
+expansion = "decay rates"
+
+[[abbr]]
+abbr = "AdamW"
+expansion = "Adam with decoupled weight decay"
+
+[[abbr]]
+abbr = "LR"
+expansion = "learning rate"
+
+[[abbr]]
+abbr = "SFT"
+expansion = "supervised fine-tuning"
+
+[[abbr]]
+abbr = "RL"
+expansion = "reinforcement learning"
+
+[[abbr]]
+abbr = "PPO"
+expansion = "proximal policy optimization"
+
+[[abbr]]
+abbr = "KL"
+expansion = "Kullback-Leibler"
+
+[[abbr]]
+abbr = "RLHF"
+expansion = "reinforcement learning from human feedback"
+
+[[abbr]]
+abbr = "DPO"
+expansion = "direct preference optimization"
+
+[[abbr]]
+abbr = "GRPO"
+expansion = "group relative policy optimization"
+
+[[abbr]]
+abbr = "RoPE"
+expansion = "rotary position embedding"
+
+[[abbr]]
+abbr = "RMSNorm"
+expansion = "root mean square normalization"
+
+[[abbr]]
+abbr = "GLU"
+expansion = "gated linear unit"
+
+[[abbr]]
+abbr = "SwiGLU"
+expansion = "Swish gated linear unit"
+
+[[abbr]]
+abbr = "GQA"
+expansion = "grouped-query attention"
+
+[[abbr]]
+abbr = "MQA"
+expansion = "multi-query attention"
+
+[[abbr]]
+abbr = "n_kv_head"
+expansion = "number of key/value heads"
+
+# v8 Phase 3–4 pages
+
+[[abbr]]
+abbr = "LoRA"
+expansion = "low-rank adaptation"
+
+[[abbr]]
+abbr = "MoE"
+expansion = "mixture of experts"
+
+[[abbr]]
+abbr = "MLA"
+expansion = "multi-head latent attention"
+
+[[abbr]]
+abbr = "MTP"
+expansion = "multi-token prediction"
+
+# ── Phase 5 trail: beyond text ──
+
+[[abbr]]
+abbr = "ViT"
+expansion = "vision transformer"
+
+[[abbr]]
+abbr = "VAE"
+expansion = "variational autoencoder"
+
+[[abbr]]
+abbr = "VQ"
+expansion = "vector quantization"
+
+[[abbr]]
+abbr = "CLIP"
+expansion = "contrastive language–image pre-training"
+exact = true
+
+[[abbr]]
+abbr = "LLaVA"
+expansion = "Large Language and Vision Assistant"
+
+[[abbr]]
+abbr = "CFG"
+expansion = "classifier-free guidance"
+exact = true
+
+[[abbr]]
+abbr = "DiT"
+expansion = "diffusion transformer"
+
+[[abbr]]
+abbr = "DFT"
+expansion = "discrete Fourier transform"
+
+[[abbr]]
+abbr = "STFT"
+expansion = "short-time Fourier transform"
+
+[[abbr]]
+abbr = "ASR"
+expansion = "automatic speech recognition"
+
+[[abbr]]
+abbr = "RVQ"
+expansion = "residual vector quantization"
+
+[[abbr]]
+abbr = "TTS"
+expansion = "text-to-speech"
+
+[[abbr]]
+abbr = "QLoRA"
+expansion = "quantized LoRA"
+
+
+# PLAN.md §18: learning without labels, scenes in 3D, decision models.
+
+[[abbr]]
+abbr = "JEPA"
+expansion = "joint-embedding predictive architecture"
+
+[[abbr]]
+abbr = "BERT"
+expansion = "Bidirectional Encoder Representations from Transformers"
+
+[[abbr]]
+abbr = "MAE"
+expansion = "masked autoencoder"
+exact = true
+
+[[abbr]]
+abbr = "EMA"
+expansion = "exponential moving average"
+
+[[abbr]]
+abbr = "BYOL"
+expansion = "Bootstrap Your Own Latent"
+
+[[abbr]]
+abbr = "NeRF"
+expansion = "neural radiance field"
+
+[[abbr]]
+abbr = "SfM"
+expansion = "structure from motion"
+exact = true
+
+[[abbr]]
+abbr = "ECE"
+expansion = "expected calibration error"
+
+[[abbr]]
+abbr = "RLCD"
+expansion = "Reinforcement Learning for Calibrated Decisions"
+
+# PLAN.md §19: looking inside, architectures, APIs, retrieval.
+
+[[abbr]]
+abbr = "SAE"
+expansion = "sparse autoencoder"
+
+[[abbr]]
+abbr = "MMLU"
+expansion = "Massive Multitask Language Understanding"
+
+[[abbr]]
+abbr = "SSM"
+expansion = "state-space model"
+
+[[abbr]]
+abbr = "SRAM"
+expansion = "static random-access memory"
+
+[[abbr]]
+abbr = "HBM"
+expansion = "high-bandwidth memory"
+
+[[abbr]]
+abbr = "API"
+expansion = "application programming interface"
+
+[[abbr]]
+abbr = "JSON"
+expansion = "JavaScript Object Notation"
+
+[[abbr]]
+abbr = "HTTP"
+expansion = "Hypertext Transfer Protocol"
+
+[[abbr]]
+abbr = "SSE"
+expansion = "server-sent events"
+
+[[abbr]]
+abbr = "RAG"
+expansion = "retrieval-augmented generation"
+
+[[abbr]]
+abbr = "BM25"
+expansion = "Best Match 25"
+
+[[abbr]]
+abbr = "HNSW"
+expansion = "Hierarchical Navigable Small World"
+
+[[abbr]]
+abbr = "IVF"
+expansion = "inverted file"
+
+[[abbr]]
+abbr = "RRF"
+expansion = "reciprocal rank fusion"
+
+[[abbr]]
+abbr = "DPR"
+expansion = "Dense Passage Retrieval"
+
+[[abbr]]
+abbr = "LLaDA"
+expansion = "Large Language Diffusion with mAsking"
+
+[[abbr]]
+abbr = "IO"
+expansion = "input/output"
+exact = true
+
+[[abbr]]
+abbr = "IDF"
+expansion = "inverse document frequency"
+
+# ───────── PLAN.md §21 ─────────
+
+[[abbr]]
+abbr = "CTC"
+expansion = "connectionist temporal classification"
+
+[[abbr]]
+abbr = "RLAIF"
+expansion = "reinforcement learning from AI feedback"
+
+[[abbr]]
+abbr = "URL"
+expansion = "web address"
+
+[[abbr]]
+abbr = "LLM"
+expansion = "large language model"
+
+[[abbr]]
+abbr = "YaRN"
+expansion = "Yet another RoPE extensioN"
+exact = true
+
+[[abbr]]
+abbr = "VICReg"
+expansion = "variance-invariance-covariance regularization"
+
+[[abbr]]
+abbr = "CPU"
+expansion = "central processing unit"
+
+[[abbr]]
+abbr = "CUDA"
+expansion = "Compute Unified Device Architecture"
+
+[[abbr]]
+abbr = "SM"
+expansion = "streaming multiprocessor"
+exact = true
+
+[[abbr]]
+abbr = "SIMT"
+expansion = "single instruction, multiple threads"
+
+[[abbr]]
+abbr = "FLOP"
+expansion = "floating-point operation"
+
+[[abbr]]
+abbr = "MMA"
+expansion = "matrix multiply-accumulate"
+exact = true
+
+[[abbr]]
+abbr = "WMMA"
+expansion = "warp matrix multiply-accumulate"
+exact = true
+
+[[abbr]]
+abbr = "DDP"
+expansion = "DistributedDataParallel"
+
+[[abbr]]
+abbr = "ZeRO"
+expansion = "Zero Redundancy Optimizer"
+exact = true
+
+[[abbr]]
+abbr = "FSDP"
+expansion = "Fully Sharded Data Parallel"
+
+[[abbr]]
+abbr = "TPU"
+expansion = "tensor processing unit"
+
+[[abbr]]
+abbr = "MXU"
+expansion = "matrix multiply unit"
+
+[[abbr]]
+abbr = "ICI"
+expansion = "inter-chip interconnect"
+
+[[abbr]]
+abbr = "XLA"
+expansion = "Accelerated Linear Algebra"
+
+[[abbr]]
+abbr = "SDK"
+expansion = "software development kit"
+
+[[abbr]]
+abbr = "NKI"
+expansion = "Neuron Kernel Interface"
+
+[[abbr]]
+abbr = "DMA"
+expansion = "direct memory access"
+
+[[abbr]]
+abbr = "AWS"
+expansion = "Amazon Web Services"
+
+[[abbr]]
+abbr = "MCP"
+expansion = "Model Context Protocol"
+
+[[abbr]]
+abbr = "OTLP"
+expansion = "OpenTelemetry Protocol"
+
+[[abbr]]
+abbr = "TF32"
+expansion = "TensorFloat-32"
+
+[[abbr]]
+abbr = "MXFP4"
+expansion = "microscaling"
+
+[[abbr]]
+abbr = "E4M3"
+expansion = "4 exponent bits"
+
+[[abbr]]
+abbr = "AMP"
+expansion = "automatic mixed precision"
+exact = true
+
+[[abbr]]
+abbr = "PCIe"
+expansion = "Peripheral Component Interconnect Express"
+
+[[abbr]]
+abbr = "RoCE"
+expansion = "RDMA over Converged Ethernet"
+exact = true
+
+[[abbr]]
+abbr = "RDMA"
+expansion = "remote direct memory access"
+
+[[abbr]]
+abbr = "NCCL"
+expansion = "NVIDIA Collective Communications Library"
+
+[[abbr]]
+abbr = "bf16"
+expansion = "brain floating point"
+
+# ───────── PLAN.md §21 ─────────
+
+[[abbr]]
+abbr = "JSON-RPC"
+expansion = "JavaScript Object Notation remote procedure call"
+
+[[abbr]]
+abbr = "LCEL"
+expansion = "LangChain Expression Language"
+
+[[abbr]]
+abbr = "ReAct"
+expansion = "reasoning and acting"
+exact = true
+
+# ── 2026-09-28: phases 8-10 additions ──
+
+[[abbr]]
+abbr = "CoT"
+expansion = "chain of thought"
+
+[[abbr]]
+abbr = "ToT"
+expansion = "tree of thoughts"
+
+[[abbr]]
+abbr = "std"
+expansion = "standard deviation"
+
+[[abbr]]
+abbr = "ReLU"
+expansion = "rectified linear unit"
+
+[[abbr]]
+abbr = "PRM"
+expansion = "process reward model"
+
+[[abbr]]
+abbr = "ORM"
+expansion = "outcome reward model"
+
+[[abbr]]
+abbr = "BIG-bench"
+expansion = "Beyond the Imitation Game"
+
+[[abbr]]
+abbr = "CNN"
+expansion = "convolutional neural network"
+
+[[abbr]]
+abbr = "RNN"
+expansion = "recurrent neural network"
+
+[[abbr]]
+abbr = "LSTM"
+expansion = "long short-term memory"
+
+[[abbr]]
+abbr = "MLM"
+expansion = "masked-language modeling"
+
+[[abbr]]
+abbr = "CLS"
+expansion = "classification"
+exact = true
+
+[[abbr]]
+abbr = "GAN"
+expansion = "generative adversarial network"
+
+[[abbr]]
+abbr = "MDP"
+expansion = "Markov decision process"
+
+[[abbr]]
+abbr = "MCTS"
+expansion = "Monte Carlo tree search"
+
+[[abbr]]
+abbr = "PUCT"
+expansion = "upper confidence bounds applied to trees"
+
+# ── 2026-09-29: second batch ──
+
+[[abbr]]
+abbr = "SVD"
+expansion = "singular value decomposition"
+
+[[abbr]]
+abbr = "TIES"
+expansion = "trim, elect sign, merge"
+exact = true
+
+[[abbr]]
+abbr = "PaLM"
+expansion = "Pathways Language Model"
+exact = true
+
+[[abbr]]
+abbr = "InfoNCE"
+expansion = "noise-contrastive estimation"
+
+[[abbr]]
+abbr = "SimCLR"
+expansion = "simple framework for contrastive learning"
+
+[[abbr]]
+abbr = "VLA"
+expansion = "vision-language-action"
+
+[[abbr]]
+abbr = "RT-2"
+expansion = "Robotics Transformer"
+
+[[abbr]]
+abbr = "μP"
+expansion = "maximal update parametrization"
+
+[[abbr]]
+abbr = "DP-SGD"
+expansion = "differentially private stochastic gradient descent"
+
+# ── 2026-10-03: evals batch ──
+
+[[abbr]]
+abbr = "BLEU"
+expansion = "Bilingual Evaluation Understudy"
+
+[[abbr]]
+abbr = "ROUGE"
+expansion = "Recall-Oriented Understudy for Gisting Evaluation"
+
+[[abbr]]
+abbr = "GPQA"
+expansion = "Graduate-Level Google-Proof Q&A"
+
+[[abbr]]
+abbr = "GSM8K"
+expansion = "Grade School Math"
+
+[[abbr]]
+abbr = "AIME"
+expansion = "American Invitational Mathematics Examination"
+
+[[abbr]]
+abbr = "ARC-AGI"
+expansion = "Abstraction and Reasoning Corpus for Artificial General Intelligence"
+
+[[abbr]]
+abbr = "HLE"
+expansion = "Humanity's Last Exam"
+
+[[abbr]]
+abbr = "SWE"
+expansion = "software engineering"
+
+[[abbr]]
+abbr = "MRR"
+expansion = "mean reciprocal rank"
+
+[[abbr]]
+abbr = "nDCG"
+expansion = "normalized discounted cumulative gain"
+
+# ── 2026-10-04: batch 4 ──
+
+[[abbr]]
+abbr = "PGR"
+expansion = "performance gap recovered"
+
+[[abbr]]
+abbr = "SAM"
+expansion = "sharpness-aware minimization"
+
+[[abbr]]
+abbr = "EWC"
+expansion = "elastic weight consolidation"
+
+[[abbr]]
+abbr = "NoPE"
+expansion = "no positional encoding"
+exact = true
+
+[[abbr]]
+abbr = "iRoPE"
+expansion = "interleaved RoPE"
+exact = true
+
+[[abbr]]
+abbr = "XOR"
+expansion = "exclusive or"
+
+[[abbr]]
+abbr = "NAND"
+expansion = "not-AND"
+
+[[abbr]]
+abbr = "PCA"
+expansion = "principal component analysis"
+
+[[abbr]]
+abbr = "k-NN"
+expansion = "k-nearest-neighbours"
+
+[[abbr]]
+abbr = "MAP"
+expansion = "maximum a posteriori"
+exact = true
+
+[[abbr]]
+abbr = "MC"
+expansion = "Monte Carlo"
+exact = true
+
+[[abbr]]
+abbr = "LPU"
+expansion = "language processing unit"
+
+[[abbr]]
+abbr = "TSP"
+expansion = "Tensor Streaming Processor"
+
+[[abbr]]
+abbr = "WSE"
+expansion = "Wafer-Scale Engine"
+
+[[abbr]]
+abbr = "CI"
+expansion = "continuous integration"
+exact = true
+
+[[abbr]]
+abbr = "SQL"
+expansion = "Structured Query Language"

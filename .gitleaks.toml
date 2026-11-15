@@ -1,0 +1,25 @@
+# Secret scanning (gitleaks; scripts/gitleaks-check.mjs, docs/security-scanning.md). The default
+# rules, plus allowlists for the false positives this repo has. Each allowlist names what it
+# covers and why; a real secret is removed and rotated, never allowlisted.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Vendored upstream C (libgit2 with its deps, the SQLite amalgamation) and libgit2's version manifest of tarball hashes."
+paths = [
+  '''(^|/)swift/PoutineGitCore/Sources/Clibgit2/''',
+  '''(^|/)swift/PoutineIndexCore/Sources/CSQLite/''',
+]
+
+[[allowlists]]
+description = "CryptoKit key types in Swift declarations (`let key: P256.Signing.PrivateKey`): only when the captured secret is the type name itself."
+regexes = ['''^P256\.(Signing|KeyAgreement)\.PrivateKey$''']
+
+[[allowlists]]
+description = "An RSA-2048 public key (SPKI header MIIBIjAN…): the clipper manifest's key, which Chrome derives the extension id from. A private key has another header."
+regexes = ['''^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA[A-Za-z0-9+/]{300,}={0,2}$''']
+
+[[allowlists]]
+description = "A gate test's fake pass-cache key (scripts/gate.test.mjs)."
+regexes = ['''^abcdef0123456789$''']

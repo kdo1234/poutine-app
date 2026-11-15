@@ -1,0 +1,20 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { archived: false, pinned: false },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    date: 'scalar',
+    id: 'scalar',
+    name: 'text',
+    participants: 'set',
+    pinned: 'scalar',
+    projectId: 'scalar',
+    taskId: 'scalar',
+    taskSuggestions: 'rows',
+    transcript: 'text',
+    updatedAt: 'latest'
+  },
+  rows: { taskSuggestions: { fields: { assignees: 'set' }, key: 'title' } }
+}

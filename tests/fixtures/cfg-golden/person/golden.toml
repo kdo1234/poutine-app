@@ -1,0 +1,19 @@
+format = "poutine.person.v1"
+id = "person_golden01"
+createdAt = 2026-01-01T00:00:00.000Z
+updatedAt = 2026-01-01T00:00:00.000Z
+pinned = false
+archived = false
+firstName = "firstName alpha"
+lastName = "lastName alpha"
+favorite = true
+emails = ["alpha@example.com", "beta@example.com"]
+primaryEmail = "alpha@example.com"
+phones = ["alpha", "beta"]
+organization = "organization alpha"
+jobTitle = "jobTitle alpha"
+mergedIds = ["person_golden03"]
+
+[external]
+origin = "https://example.com"
+fetchedAt = "2026-03-04T05:06:07.000Z"

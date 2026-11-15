@@ -1,0 +1,106 @@
+{
+  "about": "Jira Cloud REST v3 exchanges in the documented response shapes (developer.atlassian.com REST v3 examples), trimmed to one project. Replayed through the Jira connector by jiraFixtures.test.ts; never recorded against a real site from tests.",
+  "site": "https://acme.atlassian.net",
+  "exchanges": [
+    {
+      "request": { "method": "GET", "path": "/rest/api/2/serverInfo" },
+      "response": { "status": 200, "body": { "baseUrl": "https://acme.atlassian.net", "displayUrl": "https://acme.atlassian.net", "version": "1001.0.0-SNAPSHOT", "versionNumbers": [1001, 0, 0], "deploymentType": "Cloud", "buildNumber": 100289, "buildDate": "2026-09-19T07:59:43.000+0000", "serverTime": "2026-09-27T10:00:00.412+0000", "scmInfo": "5f4b9c1e2d3a", "serverTitle": "Jira", "defaultLocale": { "locale": "en_US" }, "serverTimeZone": "Etc/UTC" } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/project/ED" },
+      "response": { "status": 200, "body": { "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight", "self": "https://acme.atlassian.net/rest/api/3/project/10000", "id": "10000", "key": "ED", "name": "Engineering Delivery", "avatarUrls": { "48x48": "https://acme.atlassian.net/rest/api/3/universal_avatar/view/type/project/avatar/10400" }, "projectTypeKey": "software", "simplified": false, "style": "classic", "isPrivate": false, "properties": {} } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/field" },
+      "response": { "status": 200, "body": [
+        { "id": "summary", "key": "summary", "name": "Summary", "custom": false, "orderable": true, "navigable": true, "searchable": true, "clauseNames": ["summary"], "schema": { "type": "string", "system": "summary" } },
+        { "id": "customfield_10001", "key": "customfield_10001", "name": "Team", "untranslatedName": "Team", "custom": true, "orderable": true, "navigable": true, "searchable": true, "clauseNames": ["cf[10001]", "Team", "Team[Team]"], "schema": { "type": "team", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team", "customId": 10001, "configuration": { "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team": true } } },
+        { "id": "customfield_10020", "key": "customfield_10020", "name": "Sprint", "custom": true, "schema": { "type": "array", "items": "json", "custom": "com.pyxis.greenhopper.jira:gh-sprint", "customId": 10020 } }
+      ] }
+    },
+    {
+      "request": { "method": "POST", "path": "/rest/api/3/search/jql", "bodyIncludes": { "jql": "project = \"ED\" ORDER BY key ASC", "maxResults": 100 } },
+      "response": { "status": 200, "body": {
+        "isLast": false,
+        "nextPageToken": "CAEaAggD",
+        "issues": [
+          {
+            "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations,customfield_10010.requestTypePractice",
+            "id": "10068",
+            "self": "https://acme.atlassian.net/rest/api/3/issue/10068",
+            "key": "ED-24",
+            "fields": {
+              "summary": "Rotate the staging certificates",
+              "description": { "type": "doc", "version": 1, "content": [
+                { "type": "paragraph", "content": [ { "type": "text", "text": "Before " }, { "type": "text", "text": "Friday", "marks": [ { "type": "strong" } ] }, { "type": "text", "text": ", ask " }, { "type": "mention", "attrs": { "id": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077", "text": "@Ana Taylor", "accessLevel": "" } } ] },
+                { "type": "bulletList", "content": [ { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "api" } ] } ] }, { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "web" } ] } ] } ] }
+              ] },
+              "status": { "self": "https://acme.atlassian.net/rest/api/3/status/10001", "description": "", "iconUrl": "https://acme.atlassian.net/", "name": "In Review", "id": "10001", "statusCategory": { "self": "https://acme.atlassian.net/rest/api/3/statuscategory/4", "id": 4, "key": "indeterminate", "colorName": "yellow", "name": "In Progress" } },
+              "assignee": { "self": "https://acme.atlassian.net/rest/api/3/user?accountId=557058:f58131cb-b67d-43c7-b30d-6b58d40bd077", "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077", "avatarUrls": { "48x48": "https://secure.gravatar.com/avatar/ana.png" }, "displayName": "Ana Taylor", "active": true, "timeZone": "Australia/Sydney", "accountType": "atlassian" },
+              "duedate": "2026-10-02",
+              "priority": { "self": "https://acme.atlassian.net/rest/api/3/priority/2", "iconUrl": "https://acme.atlassian.net/images/icons/priorities/high.svg", "name": "High", "id": "2" },
+              "labels": ["security"],
+              "updated": "2026-09-20T14:03:11.412+1000",
+              "customfield_10001": { "id": "36885b3c-1bf0-4f85-a357-c5b858c31de4", "name": "Platform", "avatarUrl": "", "isVisible": true, "isVerified": false, "title": "Platform", "isShared": true }
+            },
+            "properties": { "poutine": { "taskId": "task_x7q2" } }
+          },
+          {
+            "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+            "id": "10071",
+            "self": "https://acme.atlassian.net/rest/api/3/issue/10071",
+            "key": "ED-27",
+            "fields": {
+              "summary": "Old spike",
+              "description": null,
+              "status": { "self": "https://acme.atlassian.net/rest/api/3/status/10002", "description": "", "iconUrl": "https://acme.atlassian.net/", "name": "Done", "id": "10002", "statusCategory": { "self": "https://acme.atlassian.net/rest/api/3/statuscategory/3", "id": 3, "key": "done", "colorName": "green", "name": "Done" } },
+              "assignee": { "self": "https://acme.atlassian.net/rest/api/3/user?accountId=5b10a2844c20165700ede21g", "accountId": "5b10a2844c20165700ede21g", "emailAddress": "bo@example.com", "avatarUrls": { "48x48": "https://secure.gravatar.com/avatar/bo.png" }, "displayName": "Bo Chen", "active": true, "timeZone": "Europe/Paris", "accountType": "atlassian" },
+              "duedate": null,
+              "priority": { "self": "https://acme.atlassian.net/rest/api/3/priority/3", "iconUrl": "https://acme.atlassian.net/images/icons/priorities/medium.svg", "name": "Medium", "id": "3" },
+              "labels": ["poutine-archived"],
+              "updated": "2026-09-21T08:00:00.000+0200",
+              "customfield_10001": null
+            },
+            "properties": {}
+          }
+        ]
+      } }
+    },
+    {
+      "request": { "method": "POST", "path": "/rest/api/3/search/jql", "bodyIncludes": { "nextPageToken": "CAEaAggD" } },
+      "response": { "status": 200, "body": { "isLast": true, "issues": [] } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/issue/10068" },
+      "response": { "status": 200, "body": { "id": "10068", "key": "ED-24", "self": "https://acme.atlassian.net/rest/api/3/issue/10068", "fields": { "summary": "Rotate the staging certificates", "description": null, "status": { "name": "To Do", "id": "10000", "statusCategory": { "id": 2, "key": "new", "colorName": "blue-gray", "name": "To Do" } }, "assignee": null, "duedate": null, "priority": { "name": "Medium", "id": "3" }, "labels": [], "updated": "2026-09-22T09:00:00.000+0000", "customfield_10001": null }, "properties": { "poutine": { "taskId": "task_x7q2" } } } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/issue/10068/transitions" },
+      "response": { "status": 200, "body": { "expand": "transitions", "transitions": [
+        { "id": "11", "name": "To Do", "to": { "self": "https://acme.atlassian.net/rest/api/3/status/10000", "description": "", "iconUrl": "https://acme.atlassian.net/", "name": "To Do", "id": "10000", "statusCategory": { "id": 2, "key": "new", "colorName": "blue-gray", "name": "To Do" } }, "hasScreen": false, "isGlobal": true, "isInitial": false, "isAvailable": true, "isConditional": false, "isLooped": false },
+        { "id": "21", "name": "In Progress", "to": { "self": "https://acme.atlassian.net/rest/api/3/status/3", "description": "", "iconUrl": "https://acme.atlassian.net/", "name": "In Progress", "id": "3", "statusCategory": { "id": 4, "key": "indeterminate", "colorName": "yellow", "name": "In Progress" } }, "hasScreen": false, "isGlobal": true, "isInitial": false, "isAvailable": true, "isConditional": false, "isLooped": false },
+        { "id": "31", "name": "Done", "to": { "self": "https://acme.atlassian.net/rest/api/3/status/10002", "description": "", "iconUrl": "https://acme.atlassian.net/", "name": "Done", "id": "10002", "statusCategory": { "id": 3, "key": "done", "colorName": "green", "name": "Done" } }, "hasScreen": false, "isGlobal": true, "isInitial": false, "isAvailable": true, "isConditional": false, "isLooped": false }
+      ] } }
+    },
+    {
+      "request": { "method": "POST", "path": "/rest/api/3/issue/10068/transitions", "bodyIncludes": { "transition": { "id": "21" } } },
+      "response": { "status": 204, "body": "" }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/issue/10068" },
+      "response": { "status": 200, "body": { "id": "10068", "key": "ED-24", "fields": { "summary": "Rotate the staging certificates", "description": null, "status": { "name": "In Progress", "id": "3", "statusCategory": { "id": 4, "key": "indeterminate", "name": "In Progress" } }, "assignee": null, "duedate": null, "priority": { "name": "Medium", "id": "3" }, "labels": [], "updated": "2026-09-22T09:05:00.000+0000", "customfield_10001": null }, "properties": { "poutine": { "taskId": "task_x7q2" } } } }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/user/search", "query": { "query": "ana@example.com" } },
+      "response": { "status": 200, "body": [ { "self": "https://acme.atlassian.net/rest/api/3/user?accountId=557058:f58131cb-b67d-43c7-b30d-6b58d40bd077", "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077", "accountType": "atlassian", "avatarUrls": { "48x48": "https://secure.gravatar.com/avatar/ana.png" }, "displayName": "Ana Taylor", "active": true, "timeZone": "Australia/Sydney", "locale": "en_US" } ] }
+    },
+    {
+      "request": { "method": "GET", "path": "/rest/api/3/project/NOPE" },
+      "response": { "status": 404, "body": { "errorMessages": ["No project could be found with key 'NOPE'."], "errors": {} } }
+    },
+    {
+      "request": { "method": "POST", "path": "/rest/api/3/search/jql", "bodyIncludes": { "jql": "project = \"LIMIT\" ORDER BY key ASC" } },
+      "response": { "status": 429, "headers": { "retry-after": "90", "x-ratelimit-limit": "350", "x-ratelimit-remaining": "0", "x-ratelimit-reset": "2026-09-27T10:01:30Z" }, "body": { "errorMessages": ["Rate limit exceeded."], "errors": {} } }
+    }
+  ]
+}

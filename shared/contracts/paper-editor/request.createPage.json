@@ -1,0 +1,11 @@
+{
+  "methods": ["createPage"],
+  "payload": {
+    "vaultId": "vault_contract",
+    "paperId": "paper_contract_free",
+    "date": "2026-01-01",
+    "name": "Contract freeform",
+    "layout": "freeform"
+  },
+  "result": { "ok": true, "paperId": "paper_contract_free", "updatedAt": "2026-01-01T00:00:00.000Z" }
+}

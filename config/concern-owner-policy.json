@@ -1,0 +1,4 @@
+{
+  "$comment": "How scripts/check-concern-owners.mjs treats a rise. A concern named in warnOnRise is a style or consolidation count: a new file or a higher count prints a warning instead of failing. Every other concern is strict: a rise fails. A fall never fails; node scripts/check-concern-owners.mjs --write re-pins config/concern-owner-allowlist.json. Delete a name here to make that concern strict again. Moving a strict concern into warnOnRise fails principles:check unless the same diff adds warnMoveReasons for that id. Item 89 left warnOnRise empty: child-process-script and text-fold are strict caps that only fall.",
+  "warnOnRise": []
+}

@@ -1,0 +1,690 @@
+.eval-prompt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.eval-prompt-section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eval-prompt-section h2 {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.transcript-section-heading {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+@media (min-width: 980px) {
+  .eval-prompt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.eval-prompt-grid textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 240px;
+  padding: var(--space-2-5);
+  font: inherit;
+  resize: vertical;
+}
+
+.eval-config-toml-editor {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.code-text-editor {
+  position: relative;
+  --code-editor-line-height: 17.4px;
+  --code-editor-chrome-height: 20px;
+}
+
+.code-text-editor .cm-editor {
+  width: 100%;
+  height: calc(var(--code-editor-line-height) * 15 + var(--code-editor-chrome-height));
+  min-height: calc(var(--code-editor-line-height) * 15 + var(--code-editor-chrome-height));
+  max-height: calc(var(--code-editor-line-height) * 15 + var(--code-editor-chrome-height));
+  transition: max-height var(--motion-standard) var(--motion-ease-standard), height var(--motion-standard) var(--motion-ease-standard);
+}
+
+.code-text-editor .cm-scroller {
+  min-height: 100%;
+}
+
+/*
+ * Auto-grow variant: for editors inside panels that own their scrolling
+ * (Settings). The fixed 15-line clamp creates a nested scroll container
+ * whose scrollbar stacks against the panel's and captures wheel events.
+ */
+.code-text-editor.code-text-editor-autogrow .cm-editor {
+  height: auto;
+  min-height: calc(var(--code-editor-line-height) * 5 + var(--code-editor-chrome-height));
+  max-height: none;
+  transition: none;
+}
+
+.code-text-editor.code-text-editor-autogrow .cm-scroller {
+  /* Fully inert: lines wrap (EditorView.lineWrapping), so nothing overflows
+   * in either axis. Any scrollable inner element participates in wheel
+   * routing and CodeMirror's scroll handling — the source of the "scroll
+   * fights/jumps around the editor" behavior in the settings panel. */
+  overflow: hidden;
+}
+
+.code-text-editor.is-expanded .cm-editor {
+  height: 72vh;
+  max-height: 72vh;
+}
+
+.code-text-editor-actions {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: var(--space-2);
+  z-index: 2;
+  display: flex;
+  gap: var(--space-1-5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.code-text-editor-actions .button-base {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+.code-text-editor:focus-within .code-text-editor-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .code-text-editor:hover .code-text-editor-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.code-text-editor-accessible-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+.topbar .button-base {
+  justify-content: center;
+}
+
+.topbar h1 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-display-size);
+  letter-spacing: 0;
+}
+
+.object-form :is(input, textarea, select),
+.object-suggestion-title-field input,
+.object-suggestion-date-field input,
+.eval-top-actions input,
+.eval-prompt-grid textarea,
+.eval-config-toml-editor,
+.settings-field textarea,
+.sql-query-form textarea {
+  border: 1px solid transparent;
+  border-color: transparent;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--type-color-field);
+}
+
+.doc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+}
+
+.doc-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 760px;
+}
+
+.doc-toolbar .doc-search {
+  flex: 1 1 220px;
+  min-width: min(220px, 100%);
+}
+
+.doc-tabs .button-base {
+  font-size: var(--type-body-size);
+}
+
+.docs-content {
+  display: grid;
+  /* minmax(0, 1fr), not the implicit auto track: one long path or code line otherwise sets
+     the column's width and every paragraph runs off a phone screen. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-prose);
+}
+
+.doc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  max-width: 820px;
+  overflow-wrap: anywhere;
+}
+
+.doc-body h2,
+.doc-body h3,
+.doc-body p {
+  margin: 0;
+}
+
+.doc-body h2 {
+  padding: var(--utility-heading-block-padding);
+  color: var(--utility-heading-color);
+  font-size: var(--utility-heading-size);
+  font-weight: var(--utility-heading-weight);
+  line-height: var(--utility-heading-line-height);
+}
+
+.doc-body h3 {
+  margin-top: var(--space-4);
+  padding: var(--utility-heading-block-padding);
+  color: var(--utility-heading-color);
+  font-size: var(--utility-heading-size);
+  font-weight: var(--utility-heading-weight);
+  line-height: var(--utility-heading-line-height);
+}
+
+.doc-body p {
+  margin-top: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-prose);
+}
+
+.doc-body mark {
+  padding: 0 var(--space-0-5);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--type-color-primary);
+}
+
+.doc-body .doc-bullet {
+  padding-inline-start: 0;
+}
+
+.doc-search-count {
+  display: block;
+  margin-bottom: var(--space-0-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+}
+
+.doc-space {
+  height: 5px;
+}
+
+.schema-content {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-height: 0;
+}
+
+.schema-object {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 980px;
+  padding: 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.schema-object-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.schema-object h2 {
+  margin: 0 0 var(--space-1);
+  color: var(--type-color-primary);
+  font-size: var(--type-page-title-size);
+}
+
+.schema-object small {
+  color: var(--type-color-secondary);
+}
+
+.schema-object code {
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: 5px;
+  background: var(--inline-code-bg);
+  color: var(--type-color-primary);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--type-meta-size);
+}
+
+.schema-table code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--type-color-primary);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--type-meta-size);
+}
+
+.schema-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+}
+
+.schema-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--type-body-size);
+}
+
+.schema-table th,
+.schema-table td {
+  padding: 9px var(--space-2-5);
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--type-color-primary);
+  text-align: start;
+  vertical-align: top;
+}
+
+.schema-table th {
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.schema-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.sql-content {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.sql-query-form .sql-query-field {
+  display: grid;
+  gap: var(--space-1-5);
+  color: var(--type-color-secondary);
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.sql-query-form .sql-query-input {
+  width: 100%;
+}
+
+.sql-query-form .sql-query-input textarea {
+  width: 100%;
+  min-height: 96px;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--type-body-size);
+  resize: vertical;
+}
+
+.dock-form-actions.sql-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dock-form-actions.sql-actions .sql-run-query-button {
+  flex: 0 0 auto;
+  width: auto;
+  justify-content: center;
+}
+
+.sql-actions small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+/* The shared field chrome (.field-control.text-input-control) owns border, radius and focus. */
+.sql-table-picker .field-control {
+  min-height: 36px;
+}
+
+.sql-table-picker select {
+  font-weight: var(--type-strong-weight);
+}
+
+.sql-results,
+.sql-result-set {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sql-table td {
+  white-space: pre-wrap;
+}
+
+.settings-content {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-height: 0;
+  overflow: visible;
+  padding: 0;
+}
+
+.settings-section {
+  display: grid;
+  /* One column that never grows past the panel: an implicit `auto` track takes the
+     widest row's min-content, which pushed a whole section off the iPhone screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--density-field-gap);
+  max-width: 760px;
+}
+
+.settings-inline-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap) 14px;
+}
+
+/* A text field that is a section's own control takes the section's whole width, not the browser's 20-character default. */
+.settings-inline-section > .settings-text-input {
+  /* width, not flex-basis: the API key rows are wrapping columns, where a 100% basis is a height and pushes the next item into a second column. */
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.settings-inline-section > h2,
+.settings-inline-section > h3 {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.settings-section h2,
+.settings-section h3 {
+  margin: 0;
+  padding: var(--utility-heading-block-padding);
+  color: var(--utility-heading-color);
+  font-size: var(--utility-heading-size);
+  font-weight: var(--utility-heading-weight);
+  line-height: var(--utility-heading-line-height);
+}
+
+.settings-section p {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-body);
+}
+
+.welcome-panel-content {
+  gap: var(--density-section-gap);
+  overflow: visible;
+}
+
+.welcome-section .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--density-field-gap);
+}
+
+.welcome-section .section-header h2 {
+  margin: 0;
+}
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--density-field-gap);
+}
+
+.first-run-checklist {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.first-run-check {
+  display: grid;
+  grid-template-columns: var(--icon-action-size) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--density-field-gap);
+  min-height: var(--density-input-height);
+  color: var(--type-color-primary);
+}
+
+.first-run-check-icon {
+  display: inline-flex;
+  color: var(--type-color-secondary);
+}
+
+.first-run-check[data-status="passed"] .first-run-check-icon {
+  color: var(--success);
+}
+
+.first-run-check[data-status="failed"] .first-run-check-icon {
+  color: var(--type-color-danger);
+}
+
+.first-run-check-copy {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.first-run-check-copy strong {
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-heading);
+}
+
+.first-run-check-copy small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+  overflow-wrap: anywhere;
+}
+
+.welcome-status {
+  color: var(--type-color-secondary);
+  line-height: var(--type-line-body);
+}
+
+.settings-field {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-strong-weight);
+}
+
+.settings-field textarea {
+  width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--space-2-5) 36px var(--space-2-5) 11px;
+  font: inherit;
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-prose);
+  resize: vertical;
+}
+
+.settings-section .schema-field {
+  min-width: min(280px, 100%);
+}
+
+.settings-section .schema-field,
+.settings-section .schema-control-stack,
+.settings-section .dictatable-control {
+  min-width: 0;
+}
+
+.settings-section .dictatable-control {
+  width: min(320px, 100%);
+}
+
+.settings-section .schema-icon-control input {
+  width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--space-2) 34px var(--space-2) 32px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--type-color-field);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+.backend-options {
+  display: grid;
+  gap: var(--space-2-5);
+}
+
+.theme-options,
+.density-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: auto;
+}
+
+.language-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.backend-option {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: var(--space-2-5);
+  /* A11-8: the option's label is its radio's target (44 pt on iPhone and iPad). */
+  min-height: var(--touch-target-min);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: 8px;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+  cursor: pointer;
+}
+
+.dictation-panel.is-transcribing,
+.field-dictation-popover.is-transcribing,
+.composer-dropzone[data-dragging="true"] .composer {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.backend-option input {
+  margin-top: var(--space-1);
+  cursor: pointer;
+}
+
+.backend-option span,
+.backend-option strong,
+.backend-option small,
+.backend-option em {
+  display: block;
+}
+
+.theme-options .backend-option strong {
+  white-space: nowrap;
+}
+
+.theme-options .backend-option span {
+  white-space: nowrap;
+}
+
+.theme-options .backend-option,
+.density-options .backend-option {
+  align-items: center;
+  min-height: var(--density-input-height);
+  min-width: 96px;
+}
+
+.language-options .backend-option {
+  align-items: center;
+  min-height: var(--density-input-height);
+  width: auto;
+  min-width: 118px;
+  font-weight: var(--type-body-weight);
+}
+
+.language-options .backend-option span {
+  display: flex;
+  align-items: center;
+  font-weight: var(--type-body-weight);
+}
+
+.backend-option small {
+  margin-top: var(--space-1);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-body);
+}
+
+.backend-option em {
+  margin-top: var(--space-1-5);
+  font-size: var(--type-meta-size);
+  font-style: normal;
+  line-height: var(--type-line-body);
+}
+
+.assistant-thread,
+.assistant-thread-viewport {
+  min-height: 0;
+  height: 100%;
+}

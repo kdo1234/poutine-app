@@ -1,0 +1,66 @@
+# An installed Learn pack (docs/learn/pack-contract.md §6): one object per installed pack, so installing
+# on one device installs it on every device that syncs the vault. Removing it uninstalls the pack;
+# progress (study, card, learnday objects) is kept.
+
+kind = "learnpack"
+pluralId = "learnpacks"
+idStrategy = "derived"
+labelSingular = "Learnpack"
+labelPlural = "Learnpacks"
+lucideIcon = "package"
+sfSymbol = "shippingbox"
+userCreatable = false
+storage = "toml"
+
+# No link blocks deleting a card-like object (plan 59).
+[links]
+deleteBlockingFields = []
+
+[navigation]
+sidebarOrder = 78
+showInSidebar = false
+
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt" }
+titleField = "packId"
+
+[[preview]]
+id = "version"
+when = "record.version != ''"
+
+[[fields]]
+key = "packId"
+dictation = false
+blank = ""
+type = "text"
+label = "Pack"
+required = true
+filterable = true
+
+[[fields]]
+key = "version"
+dictation = false
+type = "text"
+label = "Version"
+
+[[fields]]
+key = "installedAt"
+type = "datetime"
+label = "Installed"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "packId"
+type = "string"
+
+[chat]
+writable = false

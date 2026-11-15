@@ -1,0 +1,140 @@
+/* In-app browser panel chrome (docs/in-app-browser-design.md). The page
+   itself is a main-process WebContentsView floating over .browser-view-surface;
+   this file only styles the panel-owned chrome around it. */
+
+/* Layout role: the panel body hosts a fixed chrome row plus a fill surface
+   that must never scroll (the native view is positioned over its rect).
+   The card's first grid row is content-sized. A no-header panel body lands
+   there unless it spans every row (the direct-child rule misses the swipe
+   wrapper), and `.panel-body > :only-child { height: auto }` then collapses
+   the surface to 0 so the view never receives a rect. */
+.workspace-panel-card:has(> .panel-body.panel-body-fill-surface) > .panel-body.panel-body-fill-surface {
+  grid-row: 1 / -1;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.panel-body-fill-surface {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.screen-scroll-tool.panel-body-fill-surface > .browser-panel-body {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.browser-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  height: 100%;
+  min-height: 0;
+}
+
+.browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--density-field-gap) / 2);
+  flex: 0 0 auto;
+}
+
+/* Shared field chrome (.field-control.text-input-control) owns the border,
+   background, padding, focus ring, and control text size; this rule only
+   places the control inside the toolbar row. */
+.browser-address-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Multi-vault M2: "Clip to vault" (VaultDestinationField) sits after the address. */
+.browser-clip-destination {
+  flex: 0 1 11rem;
+  min-width: 0;
+}
+
+.browser-view-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--panel-alt-bg, transparent);
+}
+
+.browser-empty-state,
+.browser-blocked-notice,
+.browser-unavailable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted, inherit);
+  font-size: var(--type-body-size);
+  text-align: center;
+}
+
+.browser-loading-meta {
+  color: var(--muted, inherit);
+  font-size: var(--type-meta-size);
+}
+
+.browser-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-field-gap);
+  flex: 1;
+  min-height: 0;
+}
+
+.browser-history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+}
+
+.browser-history-toolbar .browser-history-search {
+  flex: 1;
+}
+
+.browser-history-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.browser-history-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0-5);
+  width: 100%;
+  text-align: start;
+}
+
+.browser-history-row-title {
+  font-size: var(--type-row-title-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.browser-history-row-meta {
+  color: var(--muted, inherit);
+  font-size: var(--type-meta-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.browser-history-empty {
+  color: var(--muted, inherit);
+  font-size: var(--type-meta-size);
+}

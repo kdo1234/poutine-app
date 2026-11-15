@@ -1,0 +1,17 @@
+{
+  "$comment": "Native iPhone navigation bar (PoutineNavBarPlugin.swift). Menu / ellipsis / action taps come back as window CustomEvents, not plugin events.",
+  "plugin": "PoutineNavBar",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineNavBarPlugin.swift",
+  "types": {
+    "Action": { "id": "string", "label": "string", "systemImage": "string", "disabled?": "boolean" }
+  },
+  "methods": {
+    "setTitle": { "request": { "title": "string", "systemImage?": "string" } },
+    "setMenuButton": { "request": { "label": "string" } },
+    "clearMenuButton": {},
+    "setEllipsisButton": {},
+    "clearEllipsisButton": {},
+    "setActionButtons": { "request": { "actions": "Action[]" } },
+    "setAppearance": { "request": { "theme": "'dark' | 'light'" } }
+  }
+}

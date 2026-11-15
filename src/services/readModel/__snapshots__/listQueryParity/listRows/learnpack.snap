@@ -1,0 +1,272 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"' ],
+        totalCount: 1
+      }
+    },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_core#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"learnpack_core"',
+          'learnpack_archived#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"learnpack_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_core#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"',
+          'learnpack_archived#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 2
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    packId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"' ],
+        totalCount: 1
+      }
+    },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 3 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"' ],
+        totalCount: 3
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_core#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"',
+          'learnpack_archived#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"'
+        ],
+        totalCount: 3
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'learnpack_extra#0 DESC:1 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"learnpack_extra"',
+          'learnpack_archived#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"learnpack_archived"',
+          'learnpack_core#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"learnpack_core"'
+        ],
+        totalCount: 3
+      }
+    }
+  },
+  rows: {
+    learnpack_archived: [
+      {
+        archived: true,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        fields: {
+          archived: 1,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          id: 'learnpack_archived',
+          installedAt: null,
+          packId: 'old',
+          path: 'learnpack/learnpack_archived.toml',
+          pinned: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z',
+          version: '0.0.1'
+        },
+        id: 'learnpack_archived',
+        installedAt: undefined,
+        kind: 'learnpack',
+        packId: 'old',
+        path: 'learnpack/learnpack_archived.toml',
+        pinned: false,
+        title: 'old',
+        updatedAt: '2026-06-04T10:30:00.000Z',
+        version: '0.0.1'
+      }
+    ],
+    learnpack_core: [
+      {
+        archived: false,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          id: 'learnpack_core',
+          installedAt: '2026-06-02T10:00:00.000Z',
+          packId: 'core',
+          path: 'learnpack/learnpack_core.toml',
+          pinned: 0,
+          updatedAt: '2026-06-02T10:30:00.000Z',
+          version: '1.2.0'
+        },
+        id: 'learnpack_core',
+        installedAt: '2026-06-02T10:00:00.000Z',
+        kind: 'learnpack',
+        packId: 'core',
+        path: 'learnpack/learnpack_core.toml',
+        pinned: false,
+        title: 'core',
+        updatedAt: '2026-06-02T10:30:00.000Z',
+        version: '1.2.0'
+      }
+    ],
+    learnpack_extra: [
+      {
+        archived: false,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          id: 'learnpack_extra',
+          installedAt: null,
+          packId: 'extra',
+          path: 'learnpack/learnpack_extra.toml',
+          pinned: 1,
+          updatedAt: '2026-06-03T10:30:00.000Z',
+          version: '0.1.0'
+        },
+        id: 'learnpack_extra',
+        installedAt: undefined,
+        kind: 'learnpack',
+        packId: 'extra',
+        path: 'learnpack/learnpack_extra.toml',
+        pinned: true,
+        title: 'extra',
+        updatedAt: '2026-06-03T10:30:00.000Z',
+        version: '0.1.0'
+      }
+    ]
+  }
+}

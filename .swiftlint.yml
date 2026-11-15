@@ -1,0 +1,77 @@
+# The npm wrapper passes tracked Swift files through SCRIPT_INPUT_FILE_* so
+# SwiftLint does not scan DerivedData, SwiftPM checkouts, Capacitor build
+# output, or other generated dependency trees.
+#
+# Keep this focused on low-noise correctness/style rules. The existing Swift
+# tree has substantial style debt in metrics rules like line_length,
+# file_length, and function_body_length; enabling those should be a separate
+# cleanup, not a blocker for adding the gate.
+only_rules:
+  - blanket_disable_command
+  - block_based_kvo
+  - class_delegate_protocol
+  - compiler_protocol_init
+  - deployment_target
+  - discarded_notification_center_observer
+  - duplicate_conditions
+  - duplicate_enum_cases
+  - duplicate_imports
+  - duplicated_key_in_dictionary_literal
+  - dynamic_inline
+  - empty_count
+  - contains_over_filter_count
+  - fatal_error_message
+  - first_where
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - is_disjoint
+  - notification_center_detachment
+  - nsobject_prefer_isequal
+  - overridden_super_call
+  - private_over_fileprivate
+  - prohibited_super_call
+  - protocol_property_accessors_order
+  - redundant_discardable_let
+  - redundant_objc_attribute
+  - redundant_set_access_control
+  - sorted_first_last
+  - strong_iboutlet
+  - syntactic_sugar
+  - unneeded_break_in_switch
+  - unavailable_function
+  - unowned_variable_capture
+  - unused_closure_parameter
+  - unused_control_flow_label
+  - unused_enumerated
+  - unused_optional_binding
+  - valid_ibinspectable
+  - void_return
+  - weak_delegate
+  - contains_over_first_not_nil
+  - identical_operands
+  - invalid_swiftlint_command
+  - invisible_character
+  - last_where
+  - no_fallthrough_only
+  - ns_number_init_as_function_reference
+  - private_unit_test
+  - redundant_sendable
+  - redundant_void_return
+  - self_in_property_initialization
+  - unavailable_condition
+  - unhandled_throwing_task
+  - unused_setter_value
+  - void_function_in_ternary
+  - xctfail_message
+  - custom_rules
+
+custom_rules:
+  # A release build (whole-module optimization) gives an internal @_cdecl
+  # function's C symbol local linkage, so a module that reaches it through
+  # @_silgen_name fails to link (PoutineVaultPathApple, S14e).
+  public_cdecl:
+    name: "Public @_cdecl"
+    regex: '@_cdecl\("[^"]*"\)(?:\s+(?:@\w+(?:\([^)]*\))?|(?!public\b)[a-z]+))*\s+func\b'
+    message: "Mark a @_cdecl function public: release builds hide an internal one's C symbol."
+    severity: error

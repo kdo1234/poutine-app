@@ -1,0 +1,24 @@
+{
+  bodyField: 'notebook',
+  clockGroups: [ { clock: 'listenedAt', members: [ 'listenedAt', 'listenedUnit', 'listenedSentence' ], name: 'listened' } ],
+  defaults: { archived: false, known: false, pinned: false, state: 'in-progress' },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    doneAt: 'scalar',
+    id: 'scalar',
+    known: 'scalar',
+    listenedAt: 'scalar',
+    listenedSentence: 'scalar',
+    listenedUnit: 'scalar',
+    notebook: 'text',
+    pinned: 'scalar',
+    slug: 'scalar',
+    startedAt: 'scalar',
+    state: 'scalar',
+    upNextAt: 'scalar',
+    upNextReadLater: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

@@ -1,0 +1,7 @@
+{
+  directory: 'routine',
+  fileExtension: 'toml',
+  idPattern: '<regexp ^routine_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'routine',
+  kind: 'routine'
+}

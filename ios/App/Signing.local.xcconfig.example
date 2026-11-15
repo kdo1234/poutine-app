@@ -1,0 +1,2 @@
+// Copy to Signing.local.xcconfig (git-ignored) and set your Apple team id; the Mac build reads it too (docs/technical-guide.md "Set your Apple team").
+DEVELOPMENT_TEAM = YOURTEAMID

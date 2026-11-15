@@ -1,0 +1,95 @@
+import Darwin
+import Foundation
+
+/// The one Swift publisher of file bytes (STORE-4, STORE-9, R29b). Every
+/// `Data.write(to:)` and `FileManager.createFile(atPath:)` lives here. On Darwin
+/// the publish runs inside `NSFileCoordinator`, so a vault file shared with
+/// another process or iCloud is not torn. A nested publish on the same thread
+/// does not coordinate again (the coordinator deadlocks if it does).
+///
+/// Byte-complete vault publishes (full write, fsync, exclusive rename, symlink
+/// refusal) stay in `VaultPathContainment.writeAtomically`, which calls
+/// `coordinateWriting` around that POSIX path.
+public enum VaultFileAccess {
+  private static let depthKey = "poutine.vaultFileAccess.coordinationDepth"
+
+  /// Runs `body` with the URL the coordinator hands out for a replacing write.
+  public static func coordinateWriting<T>(at url: URL, _ body: (URL) throws -> T) throws -> T {
+    #if canImport(Darwin)
+    let depth = (Thread.current.threadDictionary[depthKey] as? Int) ?? 0
+    if depth > 0 { return try body(url) }
+    Thread.current.threadDictionary[depthKey] = depth + 1
+    defer { Thread.current.threadDictionary[depthKey] = depth }
+    var coordinationError: NSError?
+    var outcome: Result<T, Error>?
+    NSFileCoordinator(filePresenter: nil).coordinate(
+      writingItemAt: url,
+      options: .forReplacing,
+      error: &coordinationError
+    ) { coordinated in
+      outcome = Result { try body(coordinated) }
+    }
+    if let coordinationError { throw coordinationError }
+    guard let outcome else {
+      throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path])
+    }
+    return try outcome.get()
+    #else
+    return try body(url)
+    #endif
+  }
+
+  /// Replaces `url` with `data`. A crash leaves the previous file or the whole
+  /// new file when `options` contains `.atomic`. The file and its parent
+  /// directory are synced after the write.
+  public static func replace(_ data: Data, at url: URL, options: Data.WritingOptions = .atomic) throws {
+    try coordinateWriting(at: url) { target in
+      try data.write(to: target, options: options)
+      try fsyncFile(target)
+      fsyncParent(target)
+    }
+  }
+
+  /// UTF-8 (or `encoding`) text, published like `replace(_:at:options:)`.
+  public static func replace(_ text: String, at url: URL, encoding: String.Encoding = .utf8) throws {
+    guard let data = text.data(using: encoding) else {
+      throw CocoaError(.fileWriteInapplicableStringEncoding, userInfo: [NSFilePathErrorKey: url.path])
+    }
+    try replace(data, at: url)
+  }
+
+  /// Creates a file, coordinated. `false` when the create fails, matching
+  /// `FileManager.createFile`.
+  @discardableResult
+  public static func createFile(
+    atPath path: String,
+    contents: Data? = nil,
+    attributes: [FileAttributeKey: Any]? = nil,
+    fileManager: FileManager = .default
+  ) -> Bool {
+    do {
+      try coordinateWriting(at: URL(fileURLWithPath: path)) { target in
+        guard fileManager.createFile(atPath: target.path, contents: contents, attributes: attributes) else {
+          throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: target.path])
+        }
+      }
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  private static func fsyncFile(_ url: URL) throws {
+    let fd = Darwin.open(url.path, O_WRONLY)
+    guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    defer { _ = Darwin.close(fd) }
+    if fsync(fd) != 0 { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+  }
+
+  private static func fsyncParent(_ url: URL) {
+    // best-effort: the bytes are already written; a parent fsync only makes the directory entry durable
+    guard let handle = try? FileHandle(forReadingFrom: url.deletingLastPathComponent()) else { return }
+    defer { try? handle.close() } // best-effort: the parent handle is only for the fsync above
+    try? handle.synchronize() // best-effort: a failed parent fsync still leaves the written file
+  }
+}

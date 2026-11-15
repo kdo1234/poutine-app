@@ -1,0 +1,113 @@
+.hover-action-layer {
+  z-index: var(--z-hover-action-layer);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--motion-ease-out), visibility var(--motion-fast) var(--motion-ease-out);
+}
+
+/*
+ * No `visibility: hidden` above (deliberately, unlike the reveal rules
+ * below): a hidden action's own control must still be reachable by Tab so a
+ * keyboard user can find it without first triggering an ancestor's :hover
+ * or :focus-within — which nothing inside a plain text/icon container (a
+ * raw-file path, a person pill, a chat row) can do on its own. Revealing on
+ * the control's own focus, below, is what makes that possible. Touch is a
+ * tap on the control, which the same rule allows once VoiceOver/keyboard or
+ * a long-press has focus; pointer-events stays none only while nothing has
+ * focused or hovered the layer.
+ */
+.hover-action-layer:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.hover-action-layer.is-active,
+.hover-action-layer.is-visible,
+.hover-action-layer:focus-within,
+.hover-action-container:focus-within .hover-action-layer,
+.search-input .hover-action-layer:focus-within,
+.raw-text-path-meta:focus-within .hover-action-layer,
+.array-reference-chip-input.has-action-anchor .hover-action-layer,
+.array-reference-chip-input .hover-action-layer:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .hover-action-container:hover .hover-action-layer,
+  .search-input:hover .hover-action-layer,
+  .dictatable-control:hover .hover-action-layer,
+  .raw-text-path-meta:hover .hover-action-layer {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+}
+
+/* While its field has the caret, a field's mic hides (hovered or not) unless it is dictating. */
+.dictatable-control:has(:is(input, textarea, select):focus) .hover-action-layer:not(.is-active) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hover-action-layer-static {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  visibility: visible;
+}
+
+/*
+ * Touch has no :hover, and a tap on an invisible, pointer-events:none
+ * target does nothing (the two-step "focus reveals it, then activate it"
+ * keyboard path above doesn't help either — tap-focus isn't reliably
+ * :focus-visible). So on iPad/iPhone a hover action defaults to visible
+ * instead of hover-gated. A feature that deliberately wants no touch
+ * affordance for this action (e.g. field dictation, which iOS's own
+ * keyboard already provides) hides its own anchor with `display: none`
+ * instead, which still wins over this rule.
+ */
+.app-shell[data-device-class="ipad"] .hover-action-layer,
+.app-shell[data-device-class="iphone"] .hover-action-layer {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/*
+ * Placement. A hover action is drawn inside its anchor's own box, at the end, never hanging
+ * under it: the old "top: calc(100% - 3px); inset-inline-start: 50%" layers sat over the next field or row
+ * whenever they showed, covering its content and taking its clicks.
+ *
+ * .hover-action-inline     In flow at the end of the anchor (a flex row: a field, a path, a
+ *                          chat row). Its space is reserved while it is hidden, so revealing it
+ *                          never shifts or covers anything.
+ * .hover-action-overlay-end Over the anchor's own trailing edge, for an anchor that is itself the
+ *                          same control (a person pill, which is one open button): no space is
+ *                          reserved, and it only ever covers its own control.
+ */
+.hover-action-inline {
+  --button-position-transform: translate(0, 0);
+
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.hover-action-overlay-end {
+  --button-position-transform: translate(0, 0);
+
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  inset-inline-start: auto;
+  height: auto;
+  min-height: 0;
+  border-radius: inherit;
+  background: var(--hover-action-overlay-bg, var(--panel));
+}

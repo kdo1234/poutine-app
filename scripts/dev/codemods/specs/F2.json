@@ -1,0 +1,19 @@
+{
+  "report": {
+    "title": { "panelLabel": "Report title", "showError": true },
+    "body": { "panelHidden": true }, "generatedAt": { "panelHidden": true }, "status": { "panelHidden": true },
+    "trigger": { "panelHidden": true }, "occurrence": { "panelHidden": true }, "approvalNote": { "panelHidden": true },
+    "model": { "panelHidden": true }, "durationMs": { "panelHidden": true }
+  },
+  "attachment": {
+    "title": { "panelLabel": "Attachment title", "showError": true },
+    "fileName": { "panelHidden": true }, "mimeType": { "panelHidden": true }, "byteSize": { "panelHidden": true }
+  },
+  "card": {
+    "front": { "panelLabel": "Card front", "showError": true }, "back": { "panelLabel": "Card back" },
+    "sourceId": { "panelHidden": true }, "intervalDays": { "panelHidden": true }, "repetitions": { "panelHidden": true },
+    "lastReviewedAt": { "panelHidden": true }, "cardType": { "panelHidden": true }, "learnRef": { "panelHidden": true },
+    "lapses": { "panelHidden": true }, "fsrsStability": { "panelHidden": true }, "fsrsDifficulty": { "panelHidden": true },
+    "fsrsState": { "panelHidden": true }, "fsrsLastReview": { "panelHidden": true }, "reviewLog": { "panelHidden": true }
+  }
+}

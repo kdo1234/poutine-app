@@ -1,0 +1,16 @@
+[project]
+name = "poutine-fsrs-reference"
+version = "0.1.0"
+description = "Dev-only generator of the FSRS reference vectors (shared/contracts/fsrs/vectors.json, npm run fsrs:vectors) from py-fsrs. Never shipped in the apps."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  # The reference implementation src/domain/fsrs.ts is checked against (D12).
+  "fsrs==5.1.3",
+]
+
+[tool.uv]
+# Virtual project: `uv run --project python/fsrs-reference python generate.py` (see
+# scripts/fsrs-vectors.mjs). Nothing is installed globally, and npm ci never installs it.
+package = false
+# Dependency cooldown: resolve a release only once it is a week old (docs/security-scanning.md).
+exclude-newer = "7 days"

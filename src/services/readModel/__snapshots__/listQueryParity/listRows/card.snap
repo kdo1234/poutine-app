@@ -1,0 +1,715 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"card_suspended"',
+          'card_basic#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"card_basic"',
+          'card_learn#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"card_learn"',
+          'card_unreached#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"card_unreached"',
+          'card_source#0 DESC:0 | ASC:"2026-06-06T10:00:00.000Z" | ASC:"card_source"',
+          'card_archived#0 DESC:0 | ASC:"2026-06-07T10:00:00.000Z" | ASC:"card_archived"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:00:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:00:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:dueDate:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | ASC:"2026-06-01" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | ASC:"" | ASC:"card_archived"',
+          'card_unreached#0 DESC:0 | ASC:"" | ASC:"card_unreached"',
+          'card_basic#0 DESC:0 | ASC:"2026-06-10" | ASC:"card_basic"',
+          'card_source#0 DESC:0 | ASC:"2026-06-15" | ASC:"card_source"',
+          'card_learn#0 DESC:0 | ASC:"2026-06-20" | ASC:"card_learn"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:dueDate:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-01" | ASC:"card_suspended"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-20" | ASC:"card_learn"',
+          'card_source#0 DESC:0 | DESC:"2026-06-15" | ASC:"card_source"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-10" | ASC:"card_basic"',
+          'card_archived#0 DESC:0 | DESC:"" | ASC:"card_archived"',
+          'card_unreached#0 DESC:0 | DESC:"" | ASC:"card_unreached"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:front:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | ASC:"" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | ASC:"Archived card" | ASC:"card_archived"',
+          'card_learn#0 DESC:0 | ASC:"Learn front" | ASC:"card_learn"',
+          'card_source#0 DESC:0 | ASC:"Source card" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | ASC:"Unreached" | ASC:"card_unreached"',
+          'card_basic#0 DESC:0 | ASC:"What is a roadmap?\\nmore" | ASC:"card_basic"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:front:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"" | ASC:"card_suspended"',
+          'card_basic#0 DESC:0 | DESC:"What is a roadmap?\\nmore" | ASC:"card_basic"',
+          'card_unreached#0 DESC:0 | DESC:"Unreached" | ASC:"card_unreached"',
+          'card_source#0 DESC:0 | DESC:"Source card" | ASC:"card_source"',
+          'card_learn#0 DESC:0 | DESC:"Learn front" | ASC:"card_learn"',
+          'card_archived#0 DESC:0 | DESC:"Archived card" | ASC:"card_archived"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"" | ASC:"2026-06-01" | ASC:"card_suspended"',
+          'card_basic#0 DESC:0 | DESC:"What is a roadmap?\\nmore" | ASC:"2026-06-10" | ASC:"card_basic"',
+          'card_unreached#0 DESC:0 | DESC:"Unreached" | ASC:"" | ASC:"card_unreached"',
+          'card_source#0 DESC:0 | DESC:"Source card" | ASC:"2026-06-15" | ASC:"card_source"',
+          'card_learn#0 DESC:0 | DESC:"Learn front" | ASC:"2026-06-20" | ASC:"card_learn"',
+          'card_archived#0 DESC:0 | DESC:"Archived card" | ASC:"" | ASC:"card_archived"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_basic#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"',
+          'card_learn#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_unreached#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_source#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_archived#0 DESC:0 | ASC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"'
+        ],
+        totalCount: 6
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 6
+      }
+    },
+    'suspended:false': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 5
+      }
+    },
+    'suspended:true': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"' ],
+        totalCount: 1
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 5
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"' ],
+        totalCount: 1
+      }
+    },
+    cardType: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 6
+      }
+    },
+    dueOnOrBefore: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 5
+      }
+    },
+    excludeSourceIdPrefix: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    learnRef: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"' ],
+        totalCount: 1
+      }
+    },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"'
+        ],
+        totalCount: 6
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 6 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"' ],
+        totalCount: 6
+      }
+    },
+    reachedLearnCardsOnly: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 5
+      }
+    },
+    review: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_basic#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"',
+          'card_learn#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_unreached#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_source#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_archived#0 DESC:0 | ASC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"'
+        ],
+        totalCount: 6
+      }
+    },
+    sourceId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"' ],
+        totalCount: 1
+      }
+    },
+    sourceIdPrefix: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"'
+        ],
+        totalCount: 2
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'card_suspended#0 DESC:1 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"card_suspended"',
+          'card_archived#0 DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"card_archived"',
+          'card_source#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"card_source"',
+          'card_unreached#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"card_unreached"',
+          'card_learn#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"card_learn"',
+          'card_basic#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"card_basic"'
+        ],
+        totalCount: 6
+      }
+    }
+  },
+  rows: {
+    card_archived: [
+      {
+        archived: true,
+        back: '',
+        buriedUntil: undefined,
+        cardType: undefined,
+        createdAt: '2026-06-07T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 1,
+          back: '',
+          buriedUntil: '',
+          cardType: '',
+          createdAt: '2026-06-07T10:00:00.000Z',
+          dueDate: '',
+          front: 'Archived card',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '',
+          fsrsStability: 0,
+          fsrsState: '',
+          id: 'card_archived',
+          intervalDays: 0,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: '',
+          path: 'card/card_archived.toml',
+          pinned: 0,
+          repetitions: 0,
+          sourceAnchor: '',
+          sourceId: '',
+          suspended: 0,
+          updatedAt: '2026-06-07T10:30:00.000Z'
+        },
+        front: 'Archived card',
+        fsrsDifficulty: 0,
+        fsrsLastReview: undefined,
+        fsrsStability: 0,
+        fsrsState: undefined,
+        id: 'card_archived',
+        intervalDays: 0,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: undefined,
+        path: 'card/card_archived.toml',
+        pinned: false,
+        repetitions: 0,
+        sourceAnchor: undefined,
+        sourceId: undefined,
+        suspended: false,
+        tags: [],
+        title: 'Archived card',
+        updatedAt: '2026-06-07T10:30:00.000Z'
+      }
+    ],
+    card_basic: [
+      {
+        archived: false,
+        back: 'A plan',
+        buriedUntil: undefined,
+        cardType: undefined,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        dueDate: '2026-06-10',
+        fields: {
+          archived: 0,
+          back: 'A plan',
+          buriedUntil: '',
+          cardType: '',
+          createdAt: '2026-06-02T10:00:00.000Z',
+          dueDate: '2026-06-10',
+          front: 'What is a roadmap?\nmore',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '',
+          fsrsStability: 0,
+          fsrsState: '',
+          id: 'card_basic',
+          intervalDays: 3,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: '',
+          path: 'card/card_basic.toml',
+          pinned: 0,
+          repetitions: 2,
+          sourceAnchor: '',
+          sourceId: '',
+          suspended: 0,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        front: 'What is a roadmap?\nmore',
+        fsrsDifficulty: 0,
+        fsrsLastReview: undefined,
+        fsrsStability: 0,
+        fsrsState: undefined,
+        id: 'card_basic',
+        intervalDays: 3,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: undefined,
+        path: 'card/card_basic.toml',
+        pinned: false,
+        repetitions: 2,
+        sourceAnchor: undefined,
+        sourceId: undefined,
+        suspended: false,
+        tags: [],
+        title: 'What is a roadmap?',
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    card_learn: [
+      {
+        archived: false,
+        back: 'Learn back',
+        buriedUntil: undefined,
+        cardType: 'basic',
+        createdAt: '2026-06-03T10:00:00.000Z',
+        dueDate: '2026-06-20',
+        fields: {
+          archived: 0,
+          back: 'Learn back',
+          buriedUntil: '',
+          cardType: 'basic',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          dueDate: '2026-06-20',
+          front: 'Learn front',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '2026-06-09T10:00:00.000Z',
+          fsrsStability: 0,
+          fsrsState: 'review',
+          id: 'card_learn',
+          intervalDays: 0,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: 'alpha#0',
+          path: 'card/card_learn.toml',
+          pinned: 0,
+          repetitions: 0,
+          sourceAnchor: '',
+          sourceId: 'study_alpha',
+          suspended: 0,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        front: 'Learn front',
+        fsrsDifficulty: 0,
+        fsrsLastReview: '2026-06-09T10:00:00.000Z',
+        fsrsStability: 0,
+        fsrsState: 'review',
+        id: 'card_learn',
+        intervalDays: 0,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: 'alpha#0',
+        path: 'card/card_learn.toml',
+        pinned: false,
+        repetitions: 0,
+        sourceAnchor: undefined,
+        sourceId: 'study_alpha',
+        suspended: false,
+        tags: [],
+        title: 'Learn front',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    card_source: [
+      {
+        archived: false,
+        back: 'From source',
+        buriedUntil: undefined,
+        cardType: undefined,
+        createdAt: '2026-06-06T10:00:00.000Z',
+        dueDate: '2026-06-15',
+        fields: {
+          archived: 0,
+          back: 'From source',
+          buriedUntil: '',
+          cardType: '',
+          createdAt: '2026-06-06T10:00:00.000Z',
+          dueDate: '2026-06-15',
+          front: 'Source card',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '',
+          fsrsStability: 0,
+          fsrsState: '',
+          id: 'card_source',
+          intervalDays: 0,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: '',
+          path: 'card/card_source.toml',
+          pinned: 0,
+          repetitions: 0,
+          sourceAnchor: '',
+          sourceId: 'source_alpha',
+          suspended: 0,
+          updatedAt: '2026-06-06T10:30:00.000Z'
+        },
+        front: 'Source card',
+        fsrsDifficulty: 0,
+        fsrsLastReview: undefined,
+        fsrsStability: 0,
+        fsrsState: undefined,
+        id: 'card_source',
+        intervalDays: 0,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: undefined,
+        path: 'card/card_source.toml',
+        pinned: false,
+        repetitions: 0,
+        sourceAnchor: undefined,
+        sourceId: 'source_alpha',
+        suspended: false,
+        tags: [],
+        title: 'Source card',
+        updatedAt: '2026-06-06T10:30:00.000Z'
+      }
+    ],
+    card_suspended: [
+      {
+        archived: false,
+        back: 'Suspended back',
+        buriedUntil: undefined,
+        cardType: undefined,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        dueDate: '2026-06-01',
+        fields: {
+          archived: 0,
+          back: 'Suspended back',
+          buriedUntil: '',
+          cardType: '',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          dueDate: '2026-06-01',
+          front: '',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '',
+          fsrsStability: 0,
+          fsrsState: '',
+          id: 'card_suspended',
+          intervalDays: 0,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: '',
+          path: 'card/card_suspended.toml',
+          pinned: 1,
+          repetitions: 0,
+          sourceAnchor: '',
+          sourceId: '',
+          suspended: 1,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        front: '',
+        fsrsDifficulty: 0,
+        fsrsLastReview: undefined,
+        fsrsStability: 0,
+        fsrsState: undefined,
+        id: 'card_suspended',
+        intervalDays: 0,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: undefined,
+        path: 'card/card_suspended.toml',
+        pinned: true,
+        repetitions: 0,
+        sourceAnchor: undefined,
+        sourceId: undefined,
+        suspended: true,
+        tags: [],
+        title: 'card_suspended',
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    card_unreached: [
+      {
+        archived: false,
+        back: '',
+        buriedUntil: undefined,
+        cardType: 'cloze',
+        createdAt: '2026-06-04T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 0,
+          back: '',
+          buriedUntil: '',
+          cardType: 'cloze',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          dueDate: '',
+          front: 'Unreached',
+          fsrsDifficulty: 0,
+          fsrsLastReview: '',
+          fsrsStability: 0,
+          fsrsState: '',
+          id: 'card_unreached',
+          intervalDays: 0,
+          lapses: 0,
+          lastReviewedAt: '',
+          lastWrongAnswer: '',
+          lastWrongAt: '',
+          learnRef: 'missing#1',
+          path: 'card/card_unreached.toml',
+          pinned: 0,
+          repetitions: 0,
+          sourceAnchor: '',
+          sourceId: 'study_missing',
+          suspended: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        front: 'Unreached',
+        fsrsDifficulty: 0,
+        fsrsLastReview: undefined,
+        fsrsStability: 0,
+        fsrsState: undefined,
+        id: 'card_unreached',
+        intervalDays: 0,
+        kind: 'card',
+        lapses: 0,
+        lastReviewedAt: '',
+        lastWrongAnswer: undefined,
+        lastWrongAt: undefined,
+        learnRef: 'missing#1',
+        path: 'card/card_unreached.toml',
+        pinned: false,
+        repetitions: 0,
+        sourceAnchor: undefined,
+        sourceId: 'study_missing',
+        suspended: false,
+        tags: [],
+        title: 'Unreached',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ]
+  }
+}

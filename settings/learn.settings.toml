@@ -1,0 +1,16 @@
+doc = "Learn."
+
+[[setting]]
+key = "learnDayStartHour"
+store = "app"
+type = "integer"
+min = 0
+max = 23
+default = 4
+onChange = "setLearnDayStartHour"
+label = "Learn: next day starts at"
+ariaLabel = "Next day starts at"
+control = "select"
+group = "appearance"
+labelFrom = "hourOfDayLabel"
+help = "Cards due and the streak roll over at this hour, so a review at 12:10 AM still counts for the day before."

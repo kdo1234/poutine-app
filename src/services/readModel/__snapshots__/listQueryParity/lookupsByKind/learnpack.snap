@@ -1,0 +1,19 @@
+{
+  byIds: [
+    'learnpack/learnpack_archived | old | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | learnpack/learnpack_archived.toml | learnpack/learnpack_archived.toml',
+    'learnpack/learnpack_core | core | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | learnpack/learnpack_core.toml | learnpack/learnpack_core.toml',
+    'learnpack/learnpack_extra | extra | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | learnpack/learnpack_extra.toml | learnpack/learnpack_extra.toml'
+  ],
+  candidates: [ { id: 'learnpack_extra', title: 'extra' }, { id: 'learnpack_core', title: 'core' } ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

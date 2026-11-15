@@ -1,0 +1,327 @@
+{
+  "$comment": "TOML parse-shape vectors: a small curated set written after the categories of the official toml-test suite's valid inputs (github.com/toml-lang/toml-test: strings, integers, floats, booleans, date-times, arrays, keys, tables, inline tables, arrays of tables, comments), as the shared reader (src/domain/tomlReader.ts parseSpecToml: smol-toml, spec TOML only, D6) reads them, crossed as JSON: a date or time is a TOML date, whose JSON is its RFC 3339 text in milliseconds (a local date stays a date, an offset stays as written). Each case also goes through the merge engine's writer and must read back the same. TS: src/domain/tomlSharedContract.test.ts; Swift: MergeContractTests through the JavaScriptCore bridge.",
+  "cases": [
+    {
+      "name": "string: basic escapes",
+      "toml": [
+        "backspace = \"a\\bb\"",
+        "tab = \"a\\tb\"",
+        "newline = \"a\\nb\"",
+        "quote = \"say \\\"hi\\\"\"",
+        "backslash = \"c:\\\\temp\"",
+        "unicode4 = \"\\u00e9\"",
+        "unicode8 = \"\\U0001F600\""
+      ],
+      "expected": {
+        "backspace": "a\bb",
+        "tab": "a\tb",
+        "newline": "a\nb",
+        "quote": "say \"hi\"",
+        "backslash": "c:\\temp",
+        "unicode4": "\u00e9",
+        "unicode8": "\ud83d\ude00"
+      }
+    },
+    {
+      "name": "string: literal strings keep backslashes",
+      "toml": [
+        "winpath = 'C:\\Users\\nodejs\\templates'",
+        "regex = '<\\i\\c*\\s*>'",
+        "quoted = 'Sample \"Dubs\" Example'"
+      ],
+      "expected": {
+        "winpath": "C:\\Users\\nodejs\\templates",
+        "regex": "<\\i\\c*\\s*>",
+        "quoted": "Sample \"Dubs\" Example"
+      }
+    },
+    {
+      "name": "string: empty strings",
+      "toml": [
+        "a = \"\"",
+        "b = ''"
+      ],
+      "expected": {
+        "a": "",
+        "b": ""
+      }
+    },
+    {
+      "name": "integer: forms",
+      "toml": [
+        "plus = +99",
+        "minus = -17",
+        "zero = 0",
+        "underscore = 1_000",
+        "hex = 0xDEAD_BEEF",
+        "octal = 0o755",
+        "binary = 0b1101"
+      ],
+      "expected": {
+        "plus": 99,
+        "minus": -17,
+        "zero": 0,
+        "underscore": 1000,
+        "hex": 3735928559,
+        "octal": 493,
+        "binary": 13
+      }
+    },
+    {
+      "name": "float: forms",
+      "toml": [
+        "fraction = 3.1415",
+        "exponent = 5e+22",
+        "negative = -0.01",
+        "both = 6.626e-34",
+        "underscore = 224_617.445_991"
+      ],
+      "expected": {
+        "fraction": 3.1415,
+        "exponent": 5e+22,
+        "negative": -0.01,
+        "both": 6.626e-34,
+        "underscore": 224617.445991
+      }
+    },
+    {
+      "name": "bool: both values",
+      "toml": [
+        "t = true",
+        "f = false"
+      ],
+      "expected": {
+        "t": true,
+        "f": false
+      }
+    },
+    {
+      "name": "datetime: every form reads as a TOML date",
+      "toml": [
+        "odt1 = 1979-05-27T07:32:00Z",
+        "odt2 = 1979-05-27T00:32:00-07:00",
+        "odt3 = 1979-05-27T00:32:00.999999-07:00",
+        "space = 1979-05-27 07:32:00Z",
+        "ldt = 1979-05-27T07:32:00",
+        "ld = 1979-05-27",
+        "lt = 07:32:00"
+      ],
+      "expected": {
+        "odt1": "1979-05-27T07:32:00.000Z",
+        "odt2": "1979-05-27T00:32:00.000-07:00",
+        "odt3": "1979-05-27T00:32:00.999-07:00",
+        "space": "1979-05-27T07:32:00.000Z",
+        "ldt": "1979-05-27T07:32:00.000",
+        "ld": "1979-05-27",
+        "lt": "07:32:00.000"
+      }
+    },
+    {
+      "name": "array: mixed and nested",
+      "toml": [
+        "ints = [1, 2, 3]",
+        "strings = [\"red\", \"yellow\", \"green\"]",
+        "nested = [[1, 2], [\"a\", \"b\"]]",
+        "mixed = [0.1, \"x\", true]",
+        "trailing = [",
+        "  1,",
+        "  2, # a comment",
+        "]",
+        "empty = []"
+      ],
+      "expected": {
+        "ints": [
+          1,
+          2,
+          3
+        ],
+        "strings": [
+          "red",
+          "yellow",
+          "green"
+        ],
+        "nested": [
+          [
+            1,
+            2
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "mixed": [
+          0.1,
+          "x",
+          true
+        ],
+        "trailing": [
+          1,
+          2
+        ],
+        "empty": []
+      }
+    },
+    {
+      "name": "key: bare, quoted and dotted keys",
+      "toml": [
+        "bare_key = \"value\"",
+        "bare-key = \"value\"",
+        "1234 = \"value\"",
+        "\"127.0.0.1\" = \"value\"",
+        "'quoted \"value\"' = 'value'",
+        "physical.color = \"orange\"",
+        "physical.shape = \"round\""
+      ],
+      "expected": {
+        "bare_key": "value",
+        "bare-key": "value",
+        "1234": "value",
+        "127.0.0.1": "value",
+        "quoted \"value\"": "value",
+        "physical": {
+          "color": "orange",
+          "shape": "round"
+        }
+      }
+    },
+    {
+      "name": "table: headers, sub-tables and whitespace",
+      "toml": [
+        "[dog.\"tater.man\"]",
+        "type.name = \"pug\"",
+        "",
+        "[ j . \"k\" . l ]",
+        "m = 1",
+        "",
+        "[fruit]",
+        "apple.color = \"red\"",
+        "",
+        "[fruit.apple.texture]",
+        "smooth = true"
+      ],
+      "expected": {
+        "dog": {
+          "tater.man": {
+            "type": {
+              "name": "pug"
+            }
+          }
+        },
+        "j": {
+          "k": {
+            "l": {
+              "m": 1
+            }
+          }
+        },
+        "fruit": {
+          "apple": {
+            "color": "red",
+            "texture": {
+              "smooth": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "inline table: nested and in arrays",
+      "toml": [
+        "name = { first = \"Riley\", last = \"Example\" }",
+        "point = { x = 1, y = 2 }",
+        "animal = { type.name = \"pug\" }",
+        "points = [{ x = 1 }, { x = 2 }]"
+      ],
+      "expected": {
+        "name": {
+          "first": "Riley",
+          "last": "Example"
+        },
+        "point": {
+          "x": 1,
+          "y": 2
+        },
+        "animal": {
+          "type": {
+            "name": "pug"
+          }
+        },
+        "points": [
+          {
+            "x": 1
+          },
+          {
+            "x": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "array of tables: rows and sub-tables",
+      "toml": [
+        "[[products]]",
+        "name = \"Hammer\"",
+        "sku = 738594937",
+        "",
+        "[[products]]",
+        "",
+        "[[products]]",
+        "name = \"Nail\"",
+        "color = \"gray\"",
+        "",
+        "[[fruits]]",
+        "name = \"apple\"",
+        "",
+        "[fruits.physical]",
+        "color = \"red\"",
+        "",
+        "[[fruits.varieties]]",
+        "name = \"red delicious\""
+      ],
+      "expected": {
+        "products": [
+          {
+            "name": "Hammer",
+            "sku": 738594937
+          },
+          {},
+          {
+            "name": "Nail",
+            "color": "gray"
+          }
+        ],
+        "fruits": [
+          {
+            "name": "apple",
+            "physical": {
+              "color": "red"
+            },
+            "varieties": [
+              {
+                "name": "red delicious"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "comment: everywhere a comment may go",
+      "toml": [
+        "# a full-line comment",
+        "key = \"value\" # an end-of-line comment",
+        "str = \"# not a comment\"",
+        "[t] # after a header",
+        "k = 1"
+      ],
+      "expected": {
+        "key": "value",
+        "str": "# not a comment",
+        "t": {
+          "k": 1
+        }
+      }
+    }
+  ]
+}

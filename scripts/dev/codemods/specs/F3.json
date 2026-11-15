@@ -1,0 +1,17 @@
+{
+  "team": {
+    "members": { "slot": "after", "placeholder": "Add members" },
+    "leads": { "slot": "after", "placeholder": "Add leads" },
+    "subteams": { "slot": "after", "widget": "teamSubteams" }
+  },
+  "source": {
+    "name": { "panelLabel": "Source Name", "showError": true },
+    "mediaType": { "showError": true }, "uri": { "showError": true }, "canonicalUri": { "showError": true },
+    "projectId": { "slot": "location", "widget": "projectLocation", "showError": true },
+    "contentHash": { "panelHidden": true }, "originalFileName": { "panelHidden": true }, "mimeType": { "panelHidden": true },
+    "readableExtractor": { "panelHidden": true }, "readableExtractedAt": { "panelHidden": true },
+    "readableHtmlPath": { "panelHidden": true }, "readableMarkdownPath": { "panelHidden": true }, "readableText": { "panelHidden": true },
+    "screenshotHash": { "panelHidden": true }, "screenshotPath": { "panelHidden": true }, "screenshotThumbPath": { "panelHidden": true },
+    "assetPath": { "panelHidden": true }, "pageCount": { "panelHidden": true }
+  }
+}

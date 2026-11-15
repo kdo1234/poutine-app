@@ -1,0 +1,93 @@
+{
+  alias: 'd',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { filter: true, key: 'mediaType', list: true },
+    { filter: true, fts: true, key: 'uri', list: true },
+    { filter: true, key: 'projectId', list: true },
+    { filter: true, fts: true, key: 'canonicalUri', list: true, row: 'optional' },
+    { key: 'contentHash' },
+    { fts: true, key: 'originalFileName', list: true, row: 'optional', sort: true },
+    { key: 'mimeType' },
+    { key: 'byteSize' },
+    { filter: true, key: 'taskId', list: true },
+    { key: 'people', reason: 'multi-value person reference represented by source_people', storage: 'excluded' },
+    { filter: true, key: 'chatId', list: true, row: 'optional' },
+    {
+      key: 'readableExtractor',
+      reason: 'readable extraction metadata is loaded from the full source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'readableExtractedAt',
+      reason: 'readable extraction metadata is loaded from the full source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'readableHtmlPath',
+      reason: 'readable artifact paths are loaded from the full source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'readableMarkdownPath',
+      reason: 'readable artifact paths are loaded from the full source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'readableText',
+      reason: 'large readable text is searchable but not a list/owner-table column',
+      storage: 'fts-only'
+    },
+    {
+      key: 'extractionStatus',
+      reason: 'extraction status is loaded from the source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'extractionReason',
+      reason: 'extraction reason is loaded from the source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'extractionExtractor',
+      reason: 'extractor name is loaded from the source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'extractionExtractedAt',
+      reason: 'extraction time is loaded from the source object when needed',
+      storage: 'excluded'
+    },
+    {
+      key: 'extractedTextPath',
+      reason: 'the overflow text path is loaded from the source object when needed',
+      storage: 'excluded'
+    },
+    { key: 'screenshotHash' },
+    { key: 'screenshotPath' },
+    { key: 'screenshotThumbPath' },
+    { key: 'assetPath' },
+    {
+      key: 'pages',
+      reason: 'pages load from the source object when opened; pageCount is the list column',
+      storage: 'excluded'
+    },
+    { key: 'pageCount', list: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [
+    { columns: [ 'projectId' ] },
+    { columns: [ 'mediaType' ] },
+    { columns: [ 'taskId' ] },
+    { columns: [ 'chatId' ] },
+    { columns: [ 'personId', 'sourceId' ], join: 'people' }
+  ],
+  joins: [ 'people' ],
+  kind: 'source',
+  listRow: { relatedPreviewRows: [ 'projectId', 'taskId', 'people' ] },
+  title: { fields: [ 'name', 'originalFileName', 'uri' ] }
+}

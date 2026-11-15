@@ -1,0 +1,6 @@
+format: poutine.settings.v1
+vaultId: vault_golden000001
+createdAt: "2026-01-01T00:00:00.000Z"
+name: Golden
+systemPrompt: Be brief.
+learnCourseChoice: 2026-01-01T00:00:00.000Z course_golden

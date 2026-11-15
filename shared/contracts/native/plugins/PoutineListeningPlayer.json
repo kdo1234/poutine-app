@@ -1,0 +1,64 @@
+{
+  "plugin": "PoutineListeningPlayer",
+  "$comment": "One instance per bridge (iPad window) over the process's one player (ListeningPlayerRuntime) and its one audio session (AudioSessionOwner): playback started in a window takes the player over from another window, and a recording (dictation, live transcript, quick capture) takes the session from playback, which pauses. load and command reject with code AUDIO_SESSION_BUSY when they would play while a recording holds the session (a load still loads the walk, paused). audioSessionState goes to every window: state this-window (this window's player holds the session) | elsewhere (another window's player, or a recording) | free, with the holder's kind.",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineListeningPlayerPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "AUDIO_SESSION_BUSY": "Another feature holds the audio session (AudioSessionBusyError)."
+  },
+  "types": {
+    "Command": "'play' | 'pause' | 'togglePlayPause' | 'nextTrack' | 'previousTrack' | 'repeatSentence' | 'gotIt' | 'missedIt' | 'didntGetIt' | 'addToQueue'",
+    "ResumePosition": { "programId": "string", "chapterIndex": "integer", "segmentIndex": "integer", "sentenceIndex": "integer" },
+    "PlayerState": {
+      "status": "'idle' | 'playing' | 'paused' | 'finished'",
+      "awaitingAnswer": "boolean",
+      "programId?": "string",
+      "chapterIndex": "integer",
+      "chapterCount": "integer",
+      "segmentIndex": "integer",
+      "sentenceIndex": "integer",
+      "segmentElapsedMs": "integer",
+      "chapterElapsedMs": "integer",
+      "chapterDurationMs": "integer",
+      "chapterTitle?": "string",
+      "chapterKind?": "'concept' | 'review'",
+      "segmentTitle?": "string",
+      "segmentKind?": "'speech' | 'quizFront' | 'quizBack'",
+      "cardId?": "string",
+      "usesSystemVoice": "boolean",
+      "rate": "number",
+      "pendingEventCount": "integer"
+    }
+  },
+  "methods": {
+    "load": {
+      "doc": "Loads a ListeningProgram (src/learn/listening/types.ts) and, unless autoplay is false, starts it. audioBaseUrl is where the learn-audio files live: a path relative to the app's web root (default 'learn-audio'), or a file:/http(s): URL. A missing file is read by the system voice.",
+      "request": { "program": "unknown", "audioBaseUrl?": "string", "autoplay?": "boolean", "resume?": "ResumePosition" },
+      "response": "PlayerState"
+    },
+    "command": {
+      "doc": "A player command (on-screen button). During the quiz pause nextTrack = gotIt and previousTrack = missedIt.",
+      "request": { "name": "Command" },
+      "response": "PlayerState"
+    },
+    "setSpeed": {
+      "doc": "Playback rate, pitch preserved; clamped to 0.5–3.",
+      "request": { "rate": "number" },
+      "response": "PlayerState"
+    },
+    "state": { "response": "PlayerState" },
+    "drainEvents": {
+      "doc": "Returns and clears the persisted ListeningEvent log (graded, didntGetIt, addedToQueue, conceptCompleted, position). Ids are unique; the reducer skips ids it has applied.",
+      "response": { "events": "unknown[]" }
+    },
+    "unload": {
+      "doc": "Stops playback, clears Now Playing and releases the audio session. The event log is kept.",
+      "response": "PlayerState"
+    }
+  },
+  "events": {
+    "stateChange": "PlayerState",
+    "audioSessionState": { "state": "'free' | 'this-window' | 'elsewhere'", "kind?": "'recording' | 'streaming' | 'quickCapture' | 'playback'" }
+  }
+}

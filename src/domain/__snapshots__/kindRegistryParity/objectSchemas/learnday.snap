@@ -1,0 +1,114 @@
+{
+  displayField: 'date',
+  fields: [
+    {
+      idPrefix: 'learnday',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'date',
+      label: 'Date',
+      required: true,
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 10, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'device',
+      label: 'Device',
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 20, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'answers',
+      label: 'Answers',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 30, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'correct',
+      label: 'Correct',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 40, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'pages',
+      label: 'Pages finished',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 50, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'solved',
+      label: 'Exercises solved',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 60, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.learnday.v1',
+  kind: 'learnday',
+  tableName: 'learndays',
+  vaultDirectory: 'learnday'
+}

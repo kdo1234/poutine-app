@@ -1,0 +1,16 @@
+format = "poutine.task.v1"
+id = "task_demo_changelog"
+createdAt = 2026-09-03T10:00:00.000Z
+updatedAt = 2026-09-03T10:00:00.000Z
+pinned = false
+archived = false
+name = "Collect changelog entries"
+sequence = 0
+status = "open"
+assignees = ["person_demo_morgan"]
+dueDate = 2026-09-30
+urgent = false
+projectId = "project_demo_launch"
+parentTaskId = "task_demo_release_notes"
+sourceQuoteText = ""
+recurrence = ""

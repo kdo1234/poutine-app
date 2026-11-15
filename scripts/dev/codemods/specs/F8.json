@@ -1,0 +1,20 @@
+{
+  "paper": {
+    "date": { "showError": true },
+    "name": { "panelLabel": "Paper Name", "showError": true, "order": 9 },
+    "projectId": { "slot": "location", "widget": "projectLocation", "showError": true },
+    "taskId": { "slot": "after", "panelLabel": "Linked task", "readOnly": true, "widget": "linkedObject" },
+    "participants": { "slot": "after", "readOnly": true, "widget": "readOnlyPeople" },
+    "layout": { "platforms": ["desktop", "ipad"], "showWhen": "size(record.rows) == 0" },
+    "rows": { "panelHidden": true }
+  },
+  "transcript": {
+    "name": { "panelLabel": "Transcript Name", "showError": true },
+    "date": { "showError": true },
+    "projectId": { "slot": "location", "widget": "projectLocation", "showError": true },
+    "taskId": { "showError": true },
+    "participants": { "slot": "after" },
+    "transcript": { "panelHidden": true },
+    "taskSuggestions": { "panelHidden": true }
+  }
+}

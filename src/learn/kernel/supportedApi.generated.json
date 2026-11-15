@@ -1,0 +1,1070 @@
+{
+  "torch": [
+    {
+      "name": "Size",
+      "kind": "class",
+      "detail": "(iterable=(), /)"
+    },
+    {
+      "name": "Tensor",
+      "kind": "class",
+      "detail": "(data, requires_grad=False)"
+    },
+    {
+      "name": "abs",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "allclose",
+      "kind": "function",
+      "detail": "(input, other, rtol=1e-05, atol=1e-08, equal_nan=False)"
+    },
+    {
+      "name": "arange",
+      "kind": "function",
+      "detail": "(start, end=None, step=1, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "argmax",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False)"
+    },
+    {
+      "name": "argmin",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False)"
+    },
+    {
+      "name": "as_tensor",
+      "kind": "function",
+      "detail": "(data, dtype=None)"
+    },
+    {
+      "name": "autograd",
+      "kind": "module"
+    },
+    {
+      "name": "bmm",
+      "kind": "function",
+      "detail": "(input, mat2)"
+    },
+    {
+      "name": "bool",
+      "kind": "constant"
+    },
+    {
+      "name": "cat",
+      "kind": "function",
+      "detail": "(tensors, dim=0)"
+    },
+    {
+      "name": "clamp",
+      "kind": "function",
+      "detail": "(input, min=None, max=None)"
+    },
+    {
+      "name": "clip",
+      "kind": "function",
+      "detail": "(input, min=None, max=None)"
+    },
+    {
+      "name": "cumsum",
+      "kind": "function",
+      "detail": "(input, dim, dtype=None)"
+    },
+    {
+      "name": "dot",
+      "kind": "function",
+      "detail": "(input, other)"
+    },
+    {
+      "name": "double",
+      "kind": "constant"
+    },
+    {
+      "name": "dtype",
+      "kind": "class",
+      "detail": "(name, np_dtype, is_floating_point)"
+    },
+    {
+      "name": "empty",
+      "kind": "function",
+      "detail": "(*size, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "enable_grad",
+      "kind": "class",
+      "detail": "()"
+    },
+    {
+      "name": "equal",
+      "kind": "function",
+      "detail": "(input, other)"
+    },
+    {
+      "name": "exp",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "eye",
+      "kind": "function",
+      "detail": "(n, m=None, dtype=None)"
+    },
+    {
+      "name": "flatten",
+      "kind": "function",
+      "detail": "(input, start_dim=0, end_dim=-1)"
+    },
+    {
+      "name": "float",
+      "kind": "constant"
+    },
+    {
+      "name": "float16",
+      "kind": "constant"
+    },
+    {
+      "name": "float32",
+      "kind": "constant"
+    },
+    {
+      "name": "float64",
+      "kind": "constant"
+    },
+    {
+      "name": "from_numpy",
+      "kind": "function",
+      "detail": "(array)"
+    },
+    {
+      "name": "full",
+      "kind": "function",
+      "detail": "(size, fill_value, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "full_like",
+      "kind": "function",
+      "detail": "(t, fill_value, dtype=None, requires_grad=False)"
+    },
+    {
+      "name": "gather",
+      "kind": "function",
+      "detail": "(input, dim, index)"
+    },
+    {
+      "name": "get_default_dtype",
+      "kind": "function",
+      "detail": "()"
+    },
+    {
+      "name": "half",
+      "kind": "constant"
+    },
+    {
+      "name": "initial_seed",
+      "kind": "function",
+      "detail": "()"
+    },
+    {
+      "name": "int",
+      "kind": "constant"
+    },
+    {
+      "name": "int16",
+      "kind": "constant"
+    },
+    {
+      "name": "int32",
+      "kind": "constant"
+    },
+    {
+      "name": "int64",
+      "kind": "constant"
+    },
+    {
+      "name": "int8",
+      "kind": "constant"
+    },
+    {
+      "name": "is_grad_enabled",
+      "kind": "function",
+      "detail": "()"
+    },
+    {
+      "name": "is_tensor",
+      "kind": "function",
+      "detail": "(obj)"
+    },
+    {
+      "name": "isclose",
+      "kind": "function",
+      "detail": "(input, other, rtol=1e-05, atol=1e-08, equal_nan=False)"
+    },
+    {
+      "name": "isfinite",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "isinf",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "isnan",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "linspace",
+      "kind": "function",
+      "detail": "(start, end, steps, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "log",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "log_softmax",
+      "kind": "function",
+      "detail": "(input, dim, dtype=None)"
+    },
+    {
+      "name": "long",
+      "kind": "constant"
+    },
+    {
+      "name": "manual_seed",
+      "kind": "function",
+      "detail": "(seed)"
+    },
+    {
+      "name": "masked_fill",
+      "kind": "function",
+      "detail": "(input, mask, value)"
+    },
+    {
+      "name": "matmul",
+      "kind": "function",
+      "detail": "(a, b)"
+    },
+    {
+      "name": "max",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False)"
+    },
+    {
+      "name": "maximum",
+      "kind": "function",
+      "detail": "(input, other)"
+    },
+    {
+      "name": "mean",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False)"
+    },
+    {
+      "name": "min",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False)"
+    },
+    {
+      "name": "minimum",
+      "kind": "function",
+      "detail": "(input, other)"
+    },
+    {
+      "name": "mm",
+      "kind": "function",
+      "detail": "(input, mat2)"
+    },
+    {
+      "name": "multinomial",
+      "kind": "function",
+      "detail": "(input, num_samples, replacement=False, generator=None)"
+    },
+    {
+      "name": "nn",
+      "kind": "module"
+    },
+    {
+      "name": "no_grad",
+      "kind": "class",
+      "detail": "()"
+    },
+    {
+      "name": "numel",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "ones",
+      "kind": "function",
+      "detail": "(*size, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "ones_like",
+      "kind": "function",
+      "detail": "(t, dtype=None, requires_grad=False)"
+    },
+    {
+      "name": "optim",
+      "kind": "module"
+    },
+    {
+      "name": "permute",
+      "kind": "function",
+      "detail": "(input, dims)"
+    },
+    {
+      "name": "pow",
+      "kind": "function",
+      "detail": "(input, exponent)"
+    },
+    {
+      "name": "rand",
+      "kind": "function",
+      "detail": "(*size, dtype=None, requires_grad=False, generator=None, device=None)"
+    },
+    {
+      "name": "rand_like",
+      "kind": "function",
+      "detail": "(t, dtype=None)"
+    },
+    {
+      "name": "randint",
+      "kind": "function",
+      "detail": "(*args, size=None, dtype=None, generator=None, device=None)"
+    },
+    {
+      "name": "randn",
+      "kind": "function",
+      "detail": "(*size, dtype=None, requires_grad=False, generator=None, device=None)"
+    },
+    {
+      "name": "randn_like",
+      "kind": "function",
+      "detail": "(t, dtype=None)"
+    },
+    {
+      "name": "randperm",
+      "kind": "function",
+      "detail": "(n, dtype=None)"
+    },
+    {
+      "name": "relu",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "reshape",
+      "kind": "function",
+      "detail": "(input, shape)"
+    },
+    {
+      "name": "round",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "seed",
+      "kind": "function",
+      "detail": "()"
+    },
+    {
+      "name": "set_default_dtype",
+      "kind": "function",
+      "detail": "(d)"
+    },
+    {
+      "name": "set_grad_enabled",
+      "kind": "class",
+      "detail": "(mode)"
+    },
+    {
+      "name": "short",
+      "kind": "constant"
+    },
+    {
+      "name": "sigmoid",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "softmax",
+      "kind": "function",
+      "detail": "(input, dim, dtype=None)"
+    },
+    {
+      "name": "sort",
+      "kind": "function",
+      "detail": "(input, dim=-1, descending=False, stable=False)"
+    },
+    {
+      "name": "sqrt",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "squeeze",
+      "kind": "function",
+      "detail": "(input, dim=None)"
+    },
+    {
+      "name": "stack",
+      "kind": "function",
+      "detail": "(tensors, dim=0)"
+    },
+    {
+      "name": "std",
+      "kind": "function",
+      "detail": "(input, dim=None, unbiased=None, keepdim=False, *, correction=None)"
+    },
+    {
+      "name": "sum",
+      "kind": "function",
+      "detail": "(input, dim=None, keepdim=False, dtype=None)"
+    },
+    {
+      "name": "tanh",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "tensor",
+      "kind": "function",
+      "detail": "(data, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "topk",
+      "kind": "function",
+      "detail": "(input, k, dim=-1, largest=True, sorted=True)"
+    },
+    {
+      "name": "transpose",
+      "kind": "function",
+      "detail": "(input, dim0, dim1)"
+    },
+    {
+      "name": "tril",
+      "kind": "function",
+      "detail": "(t, diagonal=0)"
+    },
+    {
+      "name": "triu",
+      "kind": "function",
+      "detail": "(t, diagonal=0)"
+    },
+    {
+      "name": "uint8",
+      "kind": "constant"
+    },
+    {
+      "name": "unsqueeze",
+      "kind": "function",
+      "detail": "(input, dim)"
+    },
+    {
+      "name": "var",
+      "kind": "function",
+      "detail": "(input, dim=None, unbiased=None, keepdim=False, *, correction=None)"
+    },
+    {
+      "name": "where",
+      "kind": "function",
+      "detail": "(condition, input, other)"
+    },
+    {
+      "name": "zeros",
+      "kind": "function",
+      "detail": "(*size, dtype=None, requires_grad=False, device=None)"
+    },
+    {
+      "name": "zeros_like",
+      "kind": "function",
+      "detail": "(t, dtype=None, requires_grad=False)"
+    }
+  ],
+  "torch.nn": [
+    {
+      "name": "Dropout",
+      "kind": "class",
+      "detail": "(p=0.5, inplace=False)"
+    },
+    {
+      "name": "Embedding",
+      "kind": "class",
+      "detail": "(num_embeddings, embedding_dim, padding_idx=None, device=None, dtype=None)"
+    },
+    {
+      "name": "Linear",
+      "kind": "class",
+      "detail": "(in_features, out_features, bias=True, device=None, dtype=None)"
+    },
+    {
+      "name": "Module",
+      "kind": "class",
+      "detail": "()"
+    },
+    {
+      "name": "ModuleList",
+      "kind": "class",
+      "detail": "(modules=None)"
+    },
+    {
+      "name": "Parameter",
+      "kind": "class",
+      "detail": "(data=None, requires_grad=True)"
+    },
+    {
+      "name": "ReLU",
+      "kind": "class",
+      "detail": "()"
+    },
+    {
+      "name": "functional",
+      "kind": "module"
+    },
+    {
+      "name": "init",
+      "kind": "module"
+    },
+    {
+      "name": "utils",
+      "kind": "module"
+    }
+  ],
+  "torch.nn.functional": [
+    {
+      "name": "cross_entropy",
+      "kind": "function",
+      "detail": "(input, target, weight=None, size_average=None, ignore_index=-100, reduce=None, reduction='mean', label_smoothing=0.0)"
+    },
+    {
+      "name": "dropout",
+      "kind": "function",
+      "detail": "(input, p=0.5, training=True, inplace=False)"
+    },
+    {
+      "name": "embedding",
+      "kind": "function",
+      "detail": "(input, weight, padding_idx=None, max_norm=None, norm_type=2.0, scale_grad_by_freq=False, sparse=False)"
+    },
+    {
+      "name": "linear",
+      "kind": "function",
+      "detail": "(input, weight, bias=None)"
+    },
+    {
+      "name": "log_softmax",
+      "kind": "function",
+      "detail": "(input, dim=None, dtype=None, _stacklevel=3)"
+    },
+    {
+      "name": "mse_loss",
+      "kind": "function",
+      "detail": "(input, target, reduction='mean')"
+    },
+    {
+      "name": "one_hot",
+      "kind": "function",
+      "detail": "(tensor, num_classes=-1)"
+    },
+    {
+      "name": "relu",
+      "kind": "function",
+      "detail": "(input, inplace=False)"
+    },
+    {
+      "name": "sigmoid",
+      "kind": "function",
+      "detail": "(input)"
+    },
+    {
+      "name": "softmax",
+      "kind": "function",
+      "detail": "(input, dim=None, dtype=None, _stacklevel=3)"
+    },
+    {
+      "name": "tanh",
+      "kind": "function",
+      "detail": "(input)"
+    }
+  ],
+  "Tensor": [
+    {
+      "name": "T",
+      "kind": "property"
+    },
+    {
+      "name": "abs",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "add_",
+      "kind": "method",
+      "detail": "(other, alpha=1)"
+    },
+    {
+      "name": "all",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "allclose",
+      "kind": "method",
+      "detail": "(other, rtol=1e-05, atol=1e-08, equal_nan=False)"
+    },
+    {
+      "name": "any",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "argmax",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "argmin",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "backward",
+      "kind": "method",
+      "detail": "(gradient=None, retain_graph=None, create_graph=False)"
+    },
+    {
+      "name": "bool",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "clamp",
+      "kind": "method",
+      "detail": "(min=None, max=None)"
+    },
+    {
+      "name": "clip",
+      "kind": "method",
+      "detail": "(min=None, max=None)"
+    },
+    {
+      "name": "clone",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "contiguous",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "copy_",
+      "kind": "method",
+      "detail": "(src)"
+    },
+    {
+      "name": "cpu",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "cumsum",
+      "kind": "method",
+      "detail": "(dim)"
+    },
+    {
+      "name": "data",
+      "kind": "property"
+    },
+    {
+      "name": "detach",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "device",
+      "kind": "property"
+    },
+    {
+      "name": "dim",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "div_",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "double",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "dtype",
+      "kind": "property"
+    },
+    {
+      "name": "element_size",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "eq",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "equal",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "exp",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "fill_",
+      "kind": "method",
+      "detail": "(value)"
+    },
+    {
+      "name": "flatten",
+      "kind": "method",
+      "detail": "(start_dim=0, end_dim=-1)"
+    },
+    {
+      "name": "float",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "gather",
+      "kind": "method",
+      "detail": "(dim, index)"
+    },
+    {
+      "name": "ge",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "grad",
+      "kind": "property"
+    },
+    {
+      "name": "grad_fn",
+      "kind": "property"
+    },
+    {
+      "name": "gt",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "int",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "is_contiguous",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "is_leaf",
+      "kind": "property"
+    },
+    {
+      "name": "item",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "le",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "log",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "log_softmax",
+      "kind": "method",
+      "detail": "(dim)"
+    },
+    {
+      "name": "logical_not",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "long",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "lt",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "mT",
+      "kind": "property"
+    },
+    {
+      "name": "masked_fill",
+      "kind": "method",
+      "detail": "(mask, value)"
+    },
+    {
+      "name": "max",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "maximum",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "mean",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "min",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False)"
+    },
+    {
+      "name": "minimum",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "mul_",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "multinomial",
+      "kind": "method",
+      "detail": "(num_samples, replacement=False)"
+    },
+    {
+      "name": "ndim",
+      "kind": "property"
+    },
+    {
+      "name": "ne",
+      "kind": "method",
+      "detail": "(other)"
+    },
+    {
+      "name": "numel",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "numpy",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "permute",
+      "kind": "method",
+      "detail": "(*dims)"
+    },
+    {
+      "name": "pow",
+      "kind": "method",
+      "detail": "(exponent)"
+    },
+    {
+      "name": "relu",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "requires_grad",
+      "kind": "property"
+    },
+    {
+      "name": "requires_grad_",
+      "kind": "method",
+      "detail": "(requires_grad=True)"
+    },
+    {
+      "name": "reshape",
+      "kind": "method",
+      "detail": "(*shape)"
+    },
+    {
+      "name": "round",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "shape",
+      "kind": "property"
+    },
+    {
+      "name": "sigmoid",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "size",
+      "kind": "method",
+      "detail": "(dim=None)"
+    },
+    {
+      "name": "softmax",
+      "kind": "method",
+      "detail": "(dim)"
+    },
+    {
+      "name": "sort",
+      "kind": "method",
+      "detail": "(dim=-1, descending=False)"
+    },
+    {
+      "name": "sqrt",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "squeeze",
+      "kind": "method",
+      "detail": "(dim=None)"
+    },
+    {
+      "name": "std",
+      "kind": "method",
+      "detail": "(dim=None, unbiased=None, keepdim=False, *, correction=None)"
+    },
+    {
+      "name": "stride",
+      "kind": "method",
+      "detail": "(dim=None)"
+    },
+    {
+      "name": "sub_",
+      "kind": "method",
+      "detail": "(other, alpha=1)"
+    },
+    {
+      "name": "sum",
+      "kind": "method",
+      "detail": "(dim=None, keepdim=False, dtype=None)"
+    },
+    {
+      "name": "t",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "tanh",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "to",
+      "kind": "method",
+      "detail": "(*args, **kwargs)"
+    },
+    {
+      "name": "tolist",
+      "kind": "method",
+      "detail": "()"
+    },
+    {
+      "name": "topk",
+      "kind": "method",
+      "detail": "(k, dim=-1, largest=True, sorted=True)"
+    },
+    {
+      "name": "transpose",
+      "kind": "method",
+      "detail": "(dim0, dim1)"
+    },
+    {
+      "name": "tril",
+      "kind": "method",
+      "detail": "(diagonal=0)"
+    },
+    {
+      "name": "triu",
+      "kind": "method",
+      "detail": "(diagonal=0)"
+    },
+    {
+      "name": "type",
+      "kind": "method",
+      "detail": "(dtype=None)"
+    },
+    {
+      "name": "unsqueeze",
+      "kind": "method",
+      "detail": "(dim)"
+    },
+    {
+      "name": "var",
+      "kind": "method",
+      "detail": "(dim=None, unbiased=None, keepdim=False, *, correction=None)"
+    },
+    {
+      "name": "view",
+      "kind": "method",
+      "detail": "(*shape)"
+    },
+    {
+      "name": "zero_",
+      "kind": "method",
+      "detail": "()"
+    }
+  ],
+  "lab": [
+    {
+      "name": "show",
+      "kind": "function",
+      "detail": "(t, name=None)"
+    },
+    {
+      "name": "plot",
+      "kind": "function",
+      "detail": "(ys, xs=None, label=None)"
+    },
+    {
+      "name": "attn",
+      "kind": "function",
+      "detail": "(weights, tokens)"
+    },
+    {
+      "name": "graph",
+      "kind": "function",
+      "detail": "(tensor, max_nodes=200)"
+    },
+    {
+      "name": "tokens",
+      "kind": "function",
+      "detail": "(ids, tokenizer)"
+    },
+    {
+      "name": "snapshot",
+      "kind": "function",
+      "detail": "(snapshot_id, snapshot_dir=None)"
+    }
+  ]
+}

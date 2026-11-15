@@ -1,0 +1,699 @@
+.related-list h2,
+.object-suggestion-section h2 {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+  letter-spacing: 0;
+}
+
+.panel-kind-label {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.panel-kind-status {
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+}
+
+.panel-title-meta {
+  overflow: hidden;
+  color: var(--type-color-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-line-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--button-inline-size);
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+/* Panel header (R26c). In flow while the find bar is open; otherwise the corner header below (R26d). */
+.shared-panel-header {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--button-inline-size);
+}
+
+.shared-panel-header-leading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.shared-panel-header-leading > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.shared-panel-header-trailing {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The corner header keeps the content inset, in flow or over the body. */
+.shared-panel-header-corner {
+  padding-top: var(--panel-content-top);
+  padding-inline-end: var(--panel-content-inset);
+}
+
+/* Corner header (R26d). With the find bar closed, the link count and More actions share the
+   body's grid row and sit in its top-end corner at the content inset; the body scrolls under
+   them. Only a card whose body starts with a row that reserves the corner (the location line,
+   or the chat metadata row) overlaps; any other card keeps the header row in flow. The header
+   is a grid item placed over the body, never absolutely, fixedly or stickily positioned. */
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .panel-body {
+  grid-row: 1 / -1;
+  grid-column: 1;
+}
+
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .shared-panel-header-corner {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  justify-self: end;
+  background: var(--panel);
+}
+
+/* The corner header is a stacking context (z-index 1, under the note's sticky toolbar at
+   --z-editor-chrome), so while its More actions menu is open it takes the menu's layer and the
+   menu draws above the toolbar. */
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .shared-panel-header-corner:has(.phone-action-overflow-menu) {
+  z-index: var(--z-panel-action-menu);
+}
+
+/* The reserve: the first row stops short of the corner header. */
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .panel-body .project-breadcrumb-field {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  padding-inline-end: calc(var(--panel-header-reserve, 0px) + var(--space-2));
+}
+
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .panel-body .chat-panel-metadata-row {
+  padding-inline-end: calc(var(--panel-header-reserve, 0px) + var(--space-2));
+}
+
+.workspace-panel-card:has(> .shared-panel-header-corner):has(> .panel-body :is(.project-breadcrumb-field, .chat-panel-metadata-row)) > .panel-body .chat-panel-metadata-row .project-breadcrumb-field {
+  flex-basis: auto;
+  padding-inline-end: 0;
+}
+
+/* The empty or editing project field's wrapper has no box: the field stays the grid or row item it always
+   was, and the class is there only for the corner header's :has() rule above. */
+.project-breadcrumb-field-input {
+  display: contents;
+}
+
+.panel-kind-label {
+  flex: 0 0 auto;
+  margin-inline-end: auto;
+}
+
+.panel-find-bar {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--button-action-size);
+  min-width: 0;
+  /* In a narrow panel the query field shrinks; the bar never widens the panel. */
+  max-width: 100%;
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--type-color-secondary);
+}
+
+/* The find field's own outline is off; its bar shows focus like every other field (D4f). */
+.panel-find-bar:focus-within {
+  border-color: var(--field-border-focus);
+  box-shadow: var(--field-focus-ring);
+}
+
+.panel-find-bar input {
+  flex: 1 1 16ch;
+  width: 0;
+  min-width: 0;
+  height: var(--button-inline-size);
+  padding: 0 var(--space-0-5);
+  border: 0;
+  background: transparent;
+  color: var(--type-color-field);
+  font: inherit;
+  outline: none;
+}
+
+.panel-find-bar .button-base {
+  width: var(--button-inline-size);
+  height: var(--button-inline-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 5px;
+}
+
+:where([data-tooltip]) {
+  position: relative;
+}
+
+.app-hover-tooltip {
+  position: fixed;
+  z-index: 2147483000;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--border, #d6c8b6);
+  border-radius: 6px;
+  background: var(--panel, #fffefa);
+  color: var(--text, #1f1a14);
+  box-shadow: 0 8px 22px rgb(31 26 20 / 14%);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-line-tight);
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* Path tooltips: file paths and URLs are typically long and have no spaces,
+   so the default 220px max-width wraps them mid-word into an unreadable column.
+   Allow a much wider tooltip and break at the path separators when truly long. */
+.app-hover-tooltip[data-variant='path'] {
+  max-width: min(640px, calc(100vw - 32px));
+  word-break: break-all;
+  text-align: start;
+}
+
+.app-hover-tooltip::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  width: 7px;
+  height: 7px;
+  border-inline-end: 1px solid var(--border, #d6c8b6);
+  border-bottom: 1px solid var(--border, #d6c8b6);
+  background: var(--panel, #fffefa);
+  pointer-events: none;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.app-hover-tooltip[data-placement='top']::before {
+  bottom: -5px;
+}
+
+.app-hover-tooltip[data-placement='bottom']::before {
+  top: -5px;
+  border: 0;
+  border-top: 1px solid var(--border, #d6c8b6);
+  border-inline-start: 1px solid var(--border, #d6c8b6);
+}
+
+body:has(.app-shell[data-theme='dark']) .app-hover-tooltip {
+  border-color: var(--border, #5b4b39);
+  background: var(--panel, #211b15);
+  color: var(--text, #f5eadb);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 42%);
+}
+
+body:has(.app-shell[data-theme='dark']) .app-hover-tooltip::before {
+  border-color: var(--border, #5b4b39);
+  background: var(--panel, #211b15);
+}
+
+.app-shell[data-device-class='iphone'] ~ .app-hover-tooltip,
+.app-shell[data-device-class='ipad'] ~ .app-hover-tooltip {
+  display: none;
+}
+
+.panel-body {
+  --panel-scroll-end-padding: 20px;
+  --screen-scroll-inset-inline: var(--panel-content-inset);
+  --screen-scroll-inset-top: var(--panel-content-top);
+  --screen-scroll-inset-bottom: var(--panel-scroll-end-padding);
+  /* Platform bottom insets come from the app shell (0 on Mac; home indicator and keyboard on
+     iPad/iPhone, see mobile-layout.css). Redefining them as 0 here left every panel body
+     ending 20 px from the bottom edge, under the home indicator and the keyboard (U5). */
+  --screen-scroll-safe-bottom: var(--mobile-safe-area-bottom, 0px);
+  --screen-scroll-keyboard-bottom: var(--mobile-visible-bottom-inset, 0px);
+  --screen-scroll-end-padding: max(var(--screen-scroll-inset-bottom), var(--mobile-scroll-end-padding, 0px));
+  --screen-scrollbar-gutter: stable;
+
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.app-shell[data-device-class="windows"] .panel-body,
+.app-shell[data-device-class="mac"] .panel-body {
+  --panel-scroll-end-padding: 0px;
+}
+
+/* The panel scroller is the containing block for its positioned descendants. Otherwise an
+   absolutely positioned child (an .sr-only label, an overlay) is laid out against an
+   ancestor outside the scroller, does not scroll with the content, and leaks scroll range
+   into that ancestor — on iPhone that turned the panel card into a second scroll container
+   that fast flicks chained into, blanking Settings (U5). */
+.screen-scroll {
+  position: relative;
+  box-sizing: border-box;
+  padding-top: var(--screen-scroll-inset-top);
+  padding-inline-start: var(--screen-scroll-inset-inline);
+  padding-inline-end: var(--screen-scroll-inset-inline);
+  scroll-padding-top: var(--screen-scroll-inset-top);
+}
+
+.screen-content {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  padding: 0;
+}
+
+.screen-subscroll {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.screen-scroll-tool,
+.screen-scroll-scroll,
+.screen-scroll-form {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: var(--screen-scroll-end-padding);
+  scroll-padding-bottom: var(--screen-scroll-end-padding);
+  scrollbar-gutter: var(--screen-scrollbar-gutter);
+}
+
+.screen-scroll-list {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  padding-bottom: var(--screen-scroll-end-padding);
+  scroll-padding-bottom: var(--screen-scroll-end-padding);
+  scrollbar-color: var(--button-text) color-mix(in srgb, var(--border) 64%, transparent);
+  scrollbar-gutter: var(--screen-scrollbar-gutter);
+  scrollbar-width: auto;
+}
+
+.object-list-panel {
+  --dock-list-row-gap: 6px;
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* iPhone and iPad: in a list panel's scroller (a flex column) the list grows with its rows instead
+   of shrinking to the screen: a shrunken list spilled its last rows past the scroller's end
+   padding, so they ended flush with the bottom edge, under the home indicator and the
+   quick-capture button. (The Mac list keeps its own inner scroller.) */
+.app-shell[data-device-class="ipad"] .screen-scroll-list > .object-list-panel,
+.app-shell[data-device-class="iphone"] .screen-scroll-list > .object-list-panel {
+  flex-shrink: 0;
+}
+
+/* A list's extra create command (Schedules: New daily briefing) between the toolbar and
+   the rows: natural width, separated from the first row like the rows are from each other. */
+.object-list-panel > .object-list-secondary-action {
+  align-self: flex-start;
+  margin-block-end: var(--dock-list-row-gap);
+}
+
+.panel-body-list {
+  --dock-list-row-gap: 6px;
+}
+
+.panel-body-list > .main-dock-list,
+.panel-body-list > .object-list-panel > .main-dock-list {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: visible;
+  scrollbar-width: auto;
+}
+
+.panel-body-list > .object-list-panel > /* Task board (kanban) view mode of the tasks list panel */
+.task-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+  min-width: 0;
+}
+
+.task-board-column {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+  padding: var(--space-1-5);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.task-board-column-drop-target {
+  border-color: var(--button-text);
+  background: color-mix(in srgb, var(--panel) 70%, var(--button-text) 8%);
+}
+
+.task-board-column-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-0-5);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.task-board-column-header h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-board-column-header span {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+}
+
+.task-board-column-body {
+  min-width: 0;
+}
+
+.task-planning-groups {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.panel-body-list > .dock-list-controls,
+.panel-body-list > .object-list-controls,
+.panel-body-list > .object-list-panel > .dock-list-controls,
+.panel-body-list > .object-list-panel > .object-list-controls {
+  box-sizing: border-box;
+}
+
+.panel-body-list > .main-dock-list,
+.panel-body-list > .inner-list-scroll,
+.panel-body-list > .object-list-panel > .main-dock-list,
+.panel-body-list > .object-list-panel > .inner-list-scroll {
+  box-sizing: border-box;
+  padding: 0;
+}
+
+.panel-body > :only-child {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.screen-scroll-tool > :only-child,
+.screen-scroll-scroll > :only-child,
+.screen-scroll-form > :only-child,
+.screen-scroll-list > :only-child {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.screen-scroll-chat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  padding-top: var(--screen-scroll-inset-top);
+  padding-inline-start: var(--screen-scroll-inset-inline);
+  scroll-padding-top: var(--screen-scroll-inset-top);
+  scroll-padding-bottom: var(--screen-scroll-end-padding);
+}
+
+.screen-scroll-chat > :only-child {
+  height: 100%;
+  min-height: 0;
+}
+
+.panel-body-raw > :only-child,
+.panel-body-full-height-editor > :only-child {
+  height: 100%;
+}
+
+/* The path row, then the text filling the rest of the panel. */
+.raw-text-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+.raw-text-panel > .raw-text-viewer {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.raw-text-panel-editable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+}
+
+.raw-text-panel-editable .raw-text-editor,
+.raw-text-panel-editable .code-text-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.raw-text-panel-editable .code-text-editor .cm-editor {
+  height: 100%;
+  min-height: 240px;
+  max-height: none;
+}
+
+.raw-text-path-meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+}
+
+.raw-text-path {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Placed by .hover-action-inline (hover-actions.css): at the end of the path, inside its row. */
+.raw-text-path-copy-button {
+  margin-inline-start: var(--space-1);
+}
+
+.raw-text-viewer {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: auto;
+  color: var(--type-color-primary);
+  scrollbar-gutter: stable;
+  font: inherit;
+  font-size: var(--type-prose-size);
+  line-height: var(--type-line-prose);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.calendar-filter {
+  border-radius: 7px;
+}
+
+.calendar-kind-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  column-gap: var(--space-1-5);
+  row-gap: var(--space-2-5);
+}
+
+.calendar-kind-filters .calendar-kind-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--button-text-min-height);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+}
+
+/* The whole chip is the checkbox's label; on iPhone it is a full touch target. */
+.app-shell[data-device-class="iphone"] .calendar-kind-filters .calendar-kind-filter {
+  min-height: var(--density-touch-target);
+}
+
+.calendar-kind-filters input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.dock-list {
+  display: grid;
+  align-content: start;
+  box-sizing: border-box;
+  gap: var(--dock-list-row-gap, 6px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dock-load-more {
+  gap: var(--space-2);
+  width: fit-content;
+  justify-self: center;
+  margin: var(--space-0-5) 0 var(--space-2);
+  padding: var(--space-1-5) var(--space-3);
+  font-size: var(--type-control-size);
+}
+
+.dock-load-more span {
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+.main-dock-list {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding-inline-end: 0;
+  scrollbar-color: var(--button-text) color-mix(in srgb, var(--border) 64%, transparent);
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+}
+
+.task-planning-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 0;
+}
+
+.task-planning-group {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.task-planning-group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-0-5);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.task-planning-group-header h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-planning-group-header span {
+  margin-inline-start: auto;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-planning-list {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.dock-list-select-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: var(--button-inline-size);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+.dock-list-select-toggle span {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-body-weight);
+}

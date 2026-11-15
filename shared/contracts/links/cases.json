@@ -1,0 +1,179 @@
+{
+  "description": "L4 link corpus. parsePoutineNavigationLink (src/domain/poutineNavigationLinks.ts, src/domain/poutineNavigationLinks.test.ts) and PoutineDeepLink (ios/PoutineMobileCore, PoutineDeepLinkTests) answer every case. web is the navigation target; ios is the capture payload (path keeps the id segment; vaultId is set only for an object link). A case is never skipped on one side.",
+  "cases": [
+    {
+      "name": "today tasks",
+      "url": "poutine://tasks?filter=today",
+      "web": { "type": "tasks", "filter": "today" },
+      "ios": { "path": "/tasks", "query": "filter=today", "vaultId": null, "absolute": "poutine://tasks?filter=today" }
+    },
+    {
+      "name": "urgent tasks",
+      "url": "poutine://tasks?filter=urgent",
+      "web": { "type": "tasks", "filter": "urgent" },
+      "ios": { "path": "/tasks", "query": "filter=urgent", "vaultId": null, "absolute": "poutine://tasks?filter=urgent" }
+    },
+    {
+      "name": "bare tasks",
+      "url": "poutine://tasks",
+      "web": { "type": "tasks", "filter": null },
+      "ios": { "path": "/tasks", "query": "", "vaultId": null, "absolute": "poutine://tasks" }
+    },
+    {
+      "name": "unrecognized tasks filter",
+      "url": "poutine://tasks?filter=someday",
+      "web": { "type": "tasks", "filter": null },
+      "ios": { "path": "/tasks", "query": "filter=someday", "vaultId": null, "absolute": "poutine://tasks?filter=someday" }
+    },
+    {
+      "name": "object task",
+      "url": "poutine://object/task_abc123",
+      "web": { "type": "object", "id": "task_abc123", "kind": "task", "vaultId": null },
+      "ios": { "path": "/object/task_abc123", "query": "", "vaultId": null, "absolute": "poutine://object/task_abc123" }
+    },
+    {
+      "name": "object person",
+      "url": "poutine://object/person_alex",
+      "web": { "type": "object", "id": "person_alex", "kind": "person", "vaultId": null },
+      "ios": { "path": "/object/person_alex", "query": "", "vaultId": null, "absolute": "poutine://object/person_alex" }
+    },
+    {
+      "name": "encoded object id",
+      "url": "poutine://object/project%5Flaunch",
+      "web": { "type": "object", "id": "project_launch", "kind": "project", "vaultId": null },
+      "ios": { "path": "/object/project_launch", "query": "", "vaultId": null, "absolute": "poutine://object/project%5Flaunch" }
+    },
+    {
+      "name": "object names a vault",
+      "url": "poutine://object/note_a1?vault=vault_work",
+      "web": { "type": "object", "id": "note_a1", "kind": "note", "vaultId": "vault_work" },
+      "ios": { "path": "/object/note_a1", "query": "vault=vault_work", "vaultId": "vault_work", "absolute": "poutine://object/note_a1?vault=vault_work" }
+    },
+    {
+      "name": "encoded day id",
+      "url": "poutine://object/day%3A2026-10-24",
+      "web": { "type": "object", "id": "day:2026-10-24", "kind": "day", "vaultId": null },
+      "ios": { "path": "/object/day:2026-10-24", "query": "", "vaultId": null, "absolute": "poutine://object/day%3A2026-10-24" }
+    },
+    {
+      "name": "object id with a space",
+      "url": "poutine://object/project_launch%20plan",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/project_launch plan", "query": "", "vaultId": null, "absolute": "poutine://object/project_launch%20plan" }
+    },
+    {
+      "name": "object id that climbs out",
+      "url": "poutine://object/..%2F..%2Fsettings%2Fsettings",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/../../settings/settings", "query": "", "vaultId": null, "absolute": "poutine://object/..%2F..%2Fsettings%2Fsettings" }
+    },
+    {
+      "name": "object id with an embedded slash",
+      "url": "poutine://object/task_abc%2F..%2Fnote_b",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/task_abc/../note_b", "query": "", "vaultId": null, "absolute": "poutine://object/task_abc%2F..%2Fnote_b" }
+    },
+    {
+      "name": "object id in the wrong case",
+      "url": "poutine://object/TASK_ABC",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/TASK_ABC", "query": "", "vaultId": null, "absolute": "poutine://object/TASK_ABC" }
+    },
+    {
+      "name": "unknown kind id",
+      "url": "poutine://object/unknownkind_abc",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/unknownkind_abc", "query": "", "vaultId": null, "absolute": "poutine://object/unknownkind_abc" }
+    },
+    {
+      "name": "empty id suffix",
+      "url": "poutine://object/task_",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/task_", "query": "", "vaultId": null, "absolute": "poutine://object/task_" }
+    },
+    {
+      "name": "day id that is not a day",
+      "url": "poutine://object/day:yesterday",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/day:yesterday", "query": "", "vaultId": null, "absolute": "poutine://object/day:yesterday" }
+    },
+    {
+      "name": "object link with no id",
+      "url": "poutine://object/",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/", "query": "", "vaultId": null, "absolute": "poutine://object/" }
+    },
+    {
+      "name": "malformed percent escape",
+      "url": "poutine://object/%E0%A4%A",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/object/%E0%A4%A", "query": "", "vaultId": null, "absolute": "poutine://object/%25E0%25A4%25A" }
+    },
+    {
+      "name": "unrecognized host",
+      "url": "poutine://bogus/xyz?a=1",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/bogus/xyz", "query": "a=1", "vaultId": null, "absolute": "poutine://bogus/xyz?a=1" }
+    },
+    {
+      "name": "non-poutine scheme",
+      "url": "https://example.com/tasks",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/example.com/tasks", "query": "", "vaultId": null, "absolute": "https://example.com/tasks" }
+    },
+    {
+      "name": "not a url",
+      "url": "not a url",
+      "web": { "type": "unknown" },
+      "ios": { "path": "not a url", "query": "", "vaultId": null, "absolute": "not%20a%20url" }
+    },
+    {
+      "name": "empty url",
+      "url": "",
+      "web": { "type": "unknown" },
+      "ios": null
+    },
+    {
+      "name": "capture link keeps its path",
+      "url": "poutine://capture/type?target=note",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/capture/type", "query": "target=note", "vaultId": null, "absolute": "poutine://capture/type?target=note" }
+    },
+    {
+      "name": "link with no host",
+      "url": "poutine:///pending",
+      "web": { "type": "unknown" },
+      "ios": { "path": "/pending", "query": "", "vaultId": null, "absolute": "poutine:///pending" }
+    },
+    {
+      "name": "object task_123 keeps the id segment",
+      "url": "poutine://object/task_123",
+      "web": { "type": "object", "id": "task_123", "kind": "task", "vaultId": null },
+      "ios": { "path": "/object/task_123", "query": "", "vaultId": null, "absolute": "poutine://object/task_123" }
+    },
+    {
+      "name": "object vault query",
+      "url": "poutine://object/task_1?vault=vault_b",
+      "web": { "type": "object", "id": "task_1", "kind": "task", "vaultId": "vault_b" },
+      "ios": { "path": "/object/task_1", "query": "vault=vault_b", "vaultId": "vault_b", "absolute": "poutine://object/task_1?vault=vault_b" }
+    },
+    {
+      "name": "object without a vault",
+      "url": "poutine://object/task_1",
+      "web": { "type": "object", "id": "task_1", "kind": "task", "vaultId": null },
+      "ios": { "path": "/object/task_1", "query": "", "vaultId": null, "absolute": "poutine://object/task_1" }
+    },
+    {
+      "name": "empty vault query",
+      "url": "poutine://object/task_1?vault=",
+      "web": { "type": "object", "id": "task_1", "kind": "task", "vaultId": null },
+      "ios": { "path": "/object/task_1", "query": "vault=", "vaultId": null, "absolute": "poutine://object/task_1?vault=" }
+    },
+    {
+      "name": "tasks link does not name a vault",
+      "url": "poutine://tasks?vault=vault_b",
+      "web": { "type": "tasks", "filter": null },
+      "ios": { "path": "/tasks", "query": "vault=vault_b", "vaultId": null, "absolute": "poutine://tasks?vault=vault_b" }
+    }
+  ]
+}

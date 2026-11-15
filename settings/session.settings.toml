@@ -1,0 +1,22 @@
+doc = "Window session state: written through the window session APIs, never by the generic writer, and kept in session-state.json."
+
+[[setting]]
+key = "openWindowSessionIds"
+store = "session"
+type = "list"
+itemType = "text"
+writer = "main"
+
+[[setting]]
+key = "lastFocusedWindowId"
+store = "session"
+type = "text"
+nullable = true
+writer = "main"
+
+[[setting]]
+key = "windows"
+store = "session"
+type = "custom"
+parser = "windows"
+writer = "main"

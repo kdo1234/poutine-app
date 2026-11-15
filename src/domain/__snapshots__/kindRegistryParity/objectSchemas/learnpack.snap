@@ -1,0 +1,92 @@
+{
+  displayField: 'packId',
+  fields: [
+    {
+      idPrefix: 'learnpack',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'packId',
+      label: 'Pack',
+      required: true,
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 10, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'version',
+      label: 'Version',
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 20, placeholder: '<undefined>' }
+    },
+    {
+      key: 'installedAt',
+      label: 'Installed',
+      type: 'datetime',
+      ui: { control: 'datetime', lineMode: '<undefined>', order: 30, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.learnpack.v1',
+  kind: 'learnpack',
+  tableName: 'learnpacks',
+  vaultDirectory: 'learnpack'
+}

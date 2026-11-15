@@ -1,0 +1,56 @@
+{
+  alias: 't',
+  equalityFilters: [ 'sourcePaperId', 'sourceChatId', 'sourceChatMessageId' ],
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { filter: true, key: 'status', list: true, sort: true },
+    { key: 'sequence', list: true, sort: true },
+    {
+      key: 'assignees',
+      reason: 'multi-value person reference represented by task_assignees',
+      storage: 'excluded'
+    },
+    {
+      key: 'assigneeTeams',
+      reason: 'multi-value team reference represented by task_assigneeTeams',
+      row: false,
+      storage: 'excluded'
+    },
+    { dateKind: 'date-only', filter: true, key: 'dueDate', list: true, row: 'string', sort: true },
+    { filter: true, key: 'urgent', list: true },
+    { filter: true, key: 'projectId', list: true },
+    { filter: true, key: 'parentTaskId', list: true },
+    { filter: true, key: 'transcriptId', list: true },
+    { filter: true, key: 'sourceId' },
+    {
+      key: 'sourceQuoteText',
+      reason: 'large source quote loaded from the task object when needed',
+      storage: 'excluded'
+    },
+    { key: 'sourceChatId', list: true, row: false },
+    { key: 'sourceChatMessageId', list: true, row: false },
+    { key: 'sourcePaperId' },
+    { key: 'sourcePaperRowId' },
+    { dateKind: 'date-only', key: 'completedAt', sort: true },
+    { filter: true, key: 'recurrence', list: true, row: false },
+    { filter: true, key: 'recurrenceSourceId', list: true, row: false },
+    { dateKind: 'date-only', key: 'recurrenceSuccessorDate', list: true, row: false },
+    { key: 'tags', reason: 'tag list represented by task_tags', storage: 'excluded' },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [
+    { columns: [ 'projectId', 'sequence' ] },
+    { columns: [ 'sourceChatId', 'sourceChatMessageId' ] },
+    { columns: [ 'sourcePaperId', 'sourcePaperRowId' ] },
+    { columns: [ 'personId', 'taskId' ], join: 'assignees' }
+  ],
+  joins: [ 'assignees', 'assigneeTeams', 'tags' ],
+  kind: 'task',
+  listOrder: { priorityDesc: [ 'urgent' ] },
+  listRow: { relatedPreviewRows: [ 'assignees', 'projectId' ] },
+  title: { fallback: 'empty' }
+}

@@ -1,0 +1,25 @@
+{
+  "plugin": "PoutineMLX",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineMLXPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "cancelled": "The operation was cancelled before it finished."
+  },
+  "methods": {
+    "listModels": { "response": { "models": [{ "id": "string", "displayName": "string", "requiresDownload": "boolean", "state": "string", "sizeOnDiskBytes?": "number", "version?": "string" }] } },
+    "getModelState": { "request": { "modelId": "string" }, "response": { "modelId": "string", "state": "string" } },
+    "downloadModel": { "request": { "modelId": "string" }, "response": { "ok": "true", "state": "string" } },
+    "deleteModel": { "request": { "modelId": "string" }, "response": { "ok": "true" } },
+    "warmModel": { "request": { "modelId": "string" }, "response": { "ok": "true", "state": "string" } },
+    "unloadModel": { "request": { "modelId?": "string" }, "requestOptional": true, "response": { "ok": "true" } },
+    "runPrompt": { "request": { "modelId": "string", "prompt": "string", "instructions?": "string", "history?": [{ "role": "'user' | 'assistant'", "content": "string" }], "maxNewTokens?": "integer", "contextTokenLimit?": "integer" }, "response": { "text": "string", "modelId": "string", "durationSeconds": "number" } },
+    "cancelDownload": { "request": { "modelId": "string" }, "response": { "ok": "true" } },
+    "getHuggingFaceSource": { "response": { "defaultUrl": "string", "url?": "string", "tokenSaved": "boolean", "tokenOrigin?": "string" } },
+    "setHuggingFaceSource": { "request": { "url?": "string", "token?": "string" }, "requestOptional": true, "response": { "defaultUrl": "string", "url?": "string", "tokenSaved": "boolean", "tokenOrigin?": "string" } },
+    "testHuggingFaceSource": { "response": { "ok": "boolean", "host": "string", "message": "string" } }
+  },
+  "events": {
+    "modelStateChanged": { "modelId": "string", "state": "string", "errorMessage?": "string" }
+  }
+}

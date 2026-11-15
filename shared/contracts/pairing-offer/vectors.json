@@ -1,0 +1,54 @@
+{
+  "acceptance" : {
+    "input" : {
+      "acceptedAtMs" : 1767323045678,
+      "acceptedDeviceId" : "phone-91AB",
+      "acceptedDeviceName" : "Sam's iPhone",
+      "acceptedPublicKey" : "MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcQ==",
+      "acceptedSyncKeyAgreementPublicKey" : "lpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6\/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1Q==",
+      "acceptingDeviceId" : "mac-6F1C",
+      "acceptingDeviceName" : "Alex's MacBook Pro",
+      "acceptingPublicKey" : "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4\/QA==",
+      "acceptingSyncKeyAgreementPublicKey" : "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGiow==",
+      "nonce" : "yMnKy8zNzs\/Q0dLT1NXW1w==",
+      "pairingSessionId" : "00000000-0000-4000-8000-000000000001",
+      "tagBlob" : "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2"
+    },
+    "signingPayload" : "poutine.bluetooth.pairing.acceptance.v3\n00000000-0000-4000-8000-000000000001\nmac-6F1C\nAlex's MacBook Pro\nAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4\/QA==\nZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGiow==\nphone-91AB\nSam's iPhone\nMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcQ==\nlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6\/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1Q==\nBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2\nj6mpWopGof4ymM4k\nhbPxv2KHt17erxM7jkq5HN026Y7f3y214l7n1RczO1o\n2026-01-02T03:04:05.678Z\nyMnKy8zNzs\/Q0dLT1NXW1w=="
+  },
+  "code" : "ABCDEFGHJKMNPQRSTVWXYZ0123R6VZ",
+  "codeBody" : "ABCDEFGHJKMNPQRSTVWXYZ0123",
+  "description" : "Fixed inputs and outputs for the pairing locator (pt), the sealed pairing offer, the acceptance v3 signing payload and the signed heads (pv). Swift half: swift\/PoutineSyncCore\/Tests\/PoutineSyncCoreTests\/PairingOfferContractTests.swift. Any other reader of the Bonjour pt record or the offer must reproduce these bytes.",
+  "heads" : {
+    "input" : {
+      "createdAtMs" : 1767323045678,
+      "deviceId" : "mac-6F1C",
+      "deviceName" : "Alex's MacBook Pro",
+      "heads" : {
+        "main" : "abc123"
+      },
+      "nonce" : "Hh8gISIjJCUmJygpKissLQ==",
+      "platform" : "mac",
+      "recipientKeyId" : "rk",
+      "repoId" : "vault",
+      "senderKeyId" : "sk",
+      "timeZone" : "UTC",
+      "vaultId" : "vault-1"
+    },
+    "protocolVersion" : "5",
+    "signingPayload" : "{\"createdAt\":\"2026-01-02T03:04:05Z\",\"deviceId\":\"mac-6F1C\",\"deviceName\":\"Alex's MacBook Pro\",\"expiresAt\":\"\",\"heads\":{\"main\":\"abc123\"},\"nonce\":\"Hh8gISIjJCUmJygpKissLQ==\",\"platform\":\"mac\",\"protocolVersion\":\"5\",\"recipientKeyId\":\"rk\",\"repoId\":\"vault\",\"sealedTagKey\":\"\",\"senderKeyId\":\"sk\",\"sharesOllama\":false,\"timeZone\":\"UTC\",\"vaultId\":\"vault-1\"}"
+  },
+  "offer" : {
+    "digest" : "hbPxv2KHt17erxM7jkq5HN026Y7f3y214l7n1RczO1o",
+    "identity" : {
+      "deviceId" : "mac-6F1C",
+      "deviceName" : "Alex's MacBook Pro",
+      "nonce" : "AAECAwQFBgcICQoLDA0ODw==",
+      "pairingSessionId" : "00000000-0000-4000-8000-000000000001",
+      "publicKey" : "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4\/QA==",
+      "syncKeyAgreementPublicKey" : "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGiow=="
+    },
+    "sealed" : "rFahW8g8JNJe+uTyRprn3oXFLmzKWDKbUhhMxtD98rENAAmV+nPeYXb76eehyClZEPnHr3HVwWA0SCgNgQM8IfeX5Bntk0lvZeO8rh+JgF2E6rSOjQNrvUTo1ZFN3Ve4RAjMpG3h9C2H45fTVnVCcZmjd773dzYqI6qo4BRD5YAMAD74rDZb+EyFk3ax4KpbTi\/HFlzDNsdMu4cKaGcCRHtsyqh71M5RY8lS0iRwHhcM+kUMbkWCtE6GYOcS5sv\/Vyxuc2KxeOMswAk4ZupkmXiQn3D10Ao62PKKctlw2fyc4g5dy793Iry4A\/YQnUMu2suKcoG9PMkfFjTnXfWgeSbg2D+y1mq\/cVPpcllag+0yaxSrpHHwzpSJyHAkxtp4BPpmqlhlW+TQZ5x9UmnRDIXLveQgNcHB6YeOml3Rmltl0Gj+6UyQ2JpsV7fGJBW\/0APc+dGQq\/sFoIHJOehcq7EheLJlJ2wshbkQZuaxBx\/PaFbLTWyrL9BlB8a44pDf5SXcnHuy1HcarDRAMQ7BZEQ="
+  },
+  "pt" : "j6mpWopGof4ymM4k"
+}

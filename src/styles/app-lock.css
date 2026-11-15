@@ -1,0 +1,70 @@
+.app-lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lock);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg, #fbf8f1);
+  opacity: 1;
+  /* --z-lock (theme.css, :root) covers panels, modals and hover tooltips. */
+}
+
+:root[data-theme="dark"] .app-lock-screen {
+  background: var(--bg, #17130f);
+}
+
+.app-lock-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 32px;
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+}
+
+.app-lock-icon {
+  font-size: var(--type-hero-size);
+  line-height: var(--type-line-single);
+  margin-bottom: 4px;
+}
+
+.app-lock-title {
+  font-size: var(--type-display-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-primary);
+  letter-spacing: 0;
+}
+
+.app-lock-subtitle {
+  font-size: var(--type-prose-size);
+  color: var(--type-color-secondary);
+  margin-top: -4px;
+}
+
+.app-lock-error {
+  font-size: var(--type-body-size);
+  color: var(--tone-urgent, #e05555);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone-urgent, #e05555) 12%, transparent);
+}
+
+.app-lock-button {
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 0 24px;
+  min-width: 200px;
+}
+
+/* src/app/quitInputLock.ts: once the quit's last flush starts, this covers the inert app. */
+.app-quit-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lock);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}

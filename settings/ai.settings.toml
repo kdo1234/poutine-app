@@ -1,0 +1,82 @@
+doc = "Models, embeddings and speech on this device."
+
+[[setting]]
+key = "ollamaBaseUrl"
+store = "app"
+type = "text"
+default = "http://localhost:11434"
+normalize = "ollamaBaseUrl"
+
+[[setting]]
+key = "embeddingModel"
+store = "app"
+type = "text"
+default = ""
+computedDefault = "embeddingModelFromCatalog"
+normalize = "trimmedText"
+
+[[setting]]
+key = "transcriptBackend"
+store = "app"
+type = "enum"
+options = ["apple-speech", "whisper-cpp", "mlx-whisper", "distil-whisper", "canary", "granite-speech"]
+default = "apple-speech"
+platforms = ["desktop"]
+
+[[setting]]
+key = "transcriptLanguage"
+store = "app"
+type = "enum"
+options = ["en", "auto"]
+default = "en"
+
+[[setting]]
+key = "transcriptOnDeviceOnly"
+store = "app"
+type = "boolean"
+default = true
+
+[[setting]]
+key = "lanOllamaEnabled"
+store = "app"
+type = "boolean"
+default = true
+platforms = ["ipad", "iphone"]
+
+[[setting]]
+key = "selectedModel"
+store = "app"
+type = "custom"
+parser = "selectedModel"
+
+[[setting]]
+key = "usageTotals"
+store = "app"
+type = "custom"
+parser = "usageTotals"
+writeMode = "add"
+
+[[setting]]
+key = "ollamaModelSource"
+store = "app"
+type = "custom"
+parser = "ollamaModelSource"
+
+[[setting]]
+key = "ollamaShareEnabled"
+store = "app"
+type = "boolean"
+default = false
+platforms = ["desktop"]
+label = "Share this Mac's Ollama models with paired devices"
+control = "toggle"
+group = "ai"
+help = "Off by default. When on, only devices you paired reach this Mac's Ollama models, over the encrypted LAN sync link; Ollama itself stays on 127.0.0.1 and is never opened to the network. Prompts, including vault text a chat sends, go to this Mac over that link."
+
+[[section]]
+id = "ollamaShare"
+title = "Share Ollama"
+group = "ai"
+order = 25
+platforms = ["desktop"]
+keys = ["ollamaShareEnabled"]

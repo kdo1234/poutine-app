@@ -1,0 +1,17 @@
+{
+  "plugin": "PoutineDialog",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineDialogPlugin.swift",
+  "methods": {
+    "confirmDestructive": {
+      "request": { "title": "string", "message": "string", "confirmTitle?": "string", "cancelTitle?": "string", "choices?": "string[]", "defaultChoice?": "integer" },
+      "response": { "confirmed": "boolean", "choice?": "integer" }
+    },
+    "approvedConnectOrigins": {
+      "response": { "origins": "string[]" }
+    },
+    "approveConnectOrigin": {
+      "request": { "origin": "string" },
+      "response": { "approved": "boolean" }
+    }
+  }
+}

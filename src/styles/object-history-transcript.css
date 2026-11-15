@@ -1,0 +1,556 @@
+.object-history-panel {
+  --object-history-inline-margin: 12px;
+  --object-history-diff-min-width: 960px;
+  --object-history-compare-label-width: 4ch;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(280px, 1fr);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.workspace-tab-panel > .object-history-panel {
+  height: 100%;
+  box-shadow: none;
+}
+
+.object-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.object-history-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--type-color-secondary);
+}
+
+.object-history-heading > div {
+  min-width: 0;
+}
+
+.object-history-header > .panel-raw-button {
+  flex: 0 0 auto;
+}
+
+.object-history-title {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-heading);
+}
+
+.object-history-heading p {
+  margin: var(--space-0-5) 0 0;
+  overflow: hidden;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.object-history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+  margin-inline: var(--object-history-inline-margin);
+  padding: var(--space-2-5) 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.object-history-controls label {
+  display: inline-grid;
+  grid-template-columns: var(--object-history-compare-label-width) minmax(180px, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-width: min(280px, 100%);
+  color: var(--type-color-secondary);
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-heading);
+}
+
+/* The shared field chrome (.field-control.text-input-control) owns border, radius and focus. */
+.object-history-select {
+  max-width: min(420px, 100%);
+}
+
+.object-history-select select {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--type-body-weight);
+}
+
+.object-history-restore {
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2-5);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-body-weight);
+  /* Browser control alignment: keep the button label centered to native select/input metrics. */
+  line-height: normal;
+}
+
+.object-history-error,
+.object-history-empty,
+.object-history-stale,
+.object-history-progress {
+  margin-inline: var(--object-history-inline-margin);
+  padding: var(--space-2) 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-body-weight);
+}
+
+.object-history-blocked {
+  margin-inline: var(--object-history-inline-margin);
+  padding: var(--space-2) 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-prose-size);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.object-history-progress {
+  justify-content: start;
+  justify-items: start;
+}
+
+.object-history-error {
+  color: var(--type-color-danger);
+}
+
+.object-history-diff {
+  grid-row: 4;
+  width: calc(100% - (var(--object-history-inline-margin) * 2));
+  min-width: 0;
+  min-height: 0;
+  margin: 0 var(--object-history-inline-margin);
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+}
+
+/* Outside a workspace tab (not embedded) the panel fills a large CenteredPopup: the
+   popup shell owns the backdrop, frame, safe-area insets, Escape and motion. */
+.popup-frame.object-history-popup {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.object-history-popup-body,
+.object-history-popup-body > .object-history-panel {
+  min-height: 0;
+  height: 100%;
+}
+
+.object-history-diff-text {
+  box-sizing: border-box;
+  width: max(100%, var(--object-history-diff-min-width));
+  min-width: var(--object-history-diff-min-width);
+  min-height: 100%;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-3) 0;
+  color: var(--type-color-primary);
+  font: var(--type-body-weight) var(--type-code-size) / var(--type-code-line-height) ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.app-shell[data-device-class="iphone"] .object-history-panel {
+  --object-history-diff-min-width: 1040px;
+}
+
+.app-shell[data-device-class="iphone"] .object-history-controls select,
+.app-shell[data-device-class="iphone"] .object-history-restore {
+  font-size: var(--type-control-size);
+}
+
+/* Title and recorder share one row. Stacking them under the in-flow panel header
+   dropped Start recording onto the spot a narrow panel uses to focus before find. */
+.transcript-body-section {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1-5);
+  align-items: center;
+  min-width: 0;
+}
+
+.transcript-body-section > .transcript-section-heading {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.transcript-body-section > .transcript-status {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.transcript-body-section > :not(.transcript-section-heading):not(.transcript-status) {
+  grid-column: 1 / -1;
+}
+
+.transcript-readable-shell {
+  position: relative;
+  min-width: 0;
+}
+
+/* Collapsed: exactly five whole lines plus the padding — a fixed 7.5em (padding
+   included) cut the fifth line through the middle of its glyphs. */
+.transcript-readable-text {
+  max-height: calc(5em * var(--type-line-prose) + 16px);
+  min-height: var(--density-input-height);
+  overflow: hidden;
+  margin: 0;
+  padding: var(--space-2) var(--space-2-5);
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--type-color-primary);
+  font-size: var(--type-prose-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-prose);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Collapsed preview longer than its box: fade the last line out (TranscriptTextDisplay sets
+   data-clipped) instead of cutting it mid-line; the chevron expands it. */
+.transcript-readable-text[data-clipped] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2em), transparent);
+}
+
+.transcript-readable-shell.is-expanded .transcript-readable-text {
+  max-height: min(62vh, 680px);
+  overflow: auto;
+}
+
+.transcript-readable-placeholder {
+  color: var(--field-placeholder);
+}
+
+/* Live partial (speech engine volatile result) after the committed text. */
+.transcript-ghost-text {
+  color: var(--field-placeholder);
+  font-style: italic;
+}
+
+.transcript-readable-expand-button {
+  z-index: 5;
+  inset-inline-end: var(--space-1-5);
+}
+
+.transcript-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+}
+
+/* E2: "Retry transcription" sits on its own row under the record button and the status text, so it never
+   widens the row past a narrow panel. */
+.transcript-status.has-retry > .button-base:last-child {
+  grid-column: 1 / -1;
+}
+
+.transcript-status .transcript-status-retry-detail.is-error {
+  color: var(--type-color-danger);
+}
+
+.transcript-status-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.transcript-status-main span:last-child {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.transcript-status strong {
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.transcript-status small {
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.transcript-debug-trace {
+  grid-column: 1 / -1;
+  max-width: 100%;
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+}
+
+.transcript-debug-trace summary {
+  cursor: pointer;
+}
+
+.transcript-debug-trace ol {
+  display: grid;
+  gap: var(--space-0-5);
+  max-height: 150px;
+  margin: var(--space-1) 0 0;
+  padding-inline-start: 18px;
+  overflow: auto;
+}
+
+.transcript-debug-trace li {
+  overflow-wrap: anywhere;
+}
+
+.transcript-status .button-base {
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.transcript-status-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  height: 18px;
+}
+
+.transcript-status-meter i {
+  background: var(--muted);
+}
+
+.transcript-status.is-recording {
+  color: var(--type-color-primary);
+}
+
+.transcript-status.is-recording .transcript-status-meter i {
+  background: var(--recording-bg);
+}
+
+.transcript-status.is-transcribing .transcript-status-meter i,
+.transcript-status.is-task-extracting .transcript-status-meter i {
+  animation: transcript-meter-pulse var(--motion-recording-spin) var(--motion-ease-pulse) infinite;
+}
+
+@keyframes transcript-meter-pulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.transcript-status.is-ignored {
+  color: var(--type-color-danger);
+}
+
+.transcript-status.is-error {
+  color: var(--type-color-danger);
+}
+
+.transcript-status.is-added {
+  color: var(--type-color-primary);
+}
+
+.vault-error-tray {
+  position: fixed;
+  inset-inline-end: var(--space-4);
+  bottom: 16px;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  width: min(420px, calc(100vw - 320px));
+  /* FR55: a long stack scrolls inside the tray, so "Close all errors" stays reachable. */
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  /* The tray's box never takes a click; its cards do, except a toast (below). */
+  pointer-events: none;
+}
+
+.vault-error-tray > * {
+  pointer-events: auto;
+}
+
+.vault-error-tray > .error-notice[data-toast="true"] {
+  pointer-events: none;
+}
+
+/* A toast's close X is the one part that takes a click. */
+.vault-error-tray > .error-notice[data-toast="true"] .error-notice-actions {
+  pointer-events: auto;
+}
+
+.object-form {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.object-id-meta {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+}
+
+.object-time-meta {
+  display: contents;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+}
+
+.object-time-meta time {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.object-meta-dot {
+  flex: 0 0 auto;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-single);
+}
+
+.object-id-meta code {
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Recording readout composed from DictationAction (E2): label first in the
+   DOM, meter shown first like the idle task-extraction status. */
+.transcript-status-main .transcript-status-meter {
+  order: -1;
+}
+
+.transcript-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  color: var(--type-color-primary);
+}
+
+.transcript-status-label > span {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+/* Report Compare (B16): two runs of a routine side by side. */
+.report-compare-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.report-compare-header,
+.report-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+}
+
+.report-compare-header {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.report-compare-title {
+  min-width: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-row-title-size);
+  overflow-wrap: anywhere;
+}
+
+.report-compare-summary {
+  padding: var(--space-1-5) var(--space-3);
+  color: var(--type-color-secondary);
+}
+
+.report-compare-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.report-compare-cell {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-0-5) var(--space-2);
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-compare-cell.is-removed {
+  background: var(--overdue-bg);
+  color: var(--overdue);
+}
+
+.report-compare-cell.is-added {
+  background: var(--success-bg);
+  color: var(--success);
+}

@@ -1,0 +1,6 @@
+# MLX Whisper / Distil-Whisper transcription. Top-level pin of the mlx-whisper component (Apple silicon only).
+# Edit, then regenerate its lock:
+#   node scripts/sandbox-runtime-lock.mjs --component mlx-whisper
+# which rewrites components/locks/mlx-whisper.lock.json (every wheel + the pinned
+# standalone CPython, each with its sha256). The app installs exactly the lock.
+mlx-whisper==0.4.3

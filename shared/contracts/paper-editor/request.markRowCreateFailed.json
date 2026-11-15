@@ -1,0 +1,10 @@
+{
+  "$comment": "Report that JS could not create the object for a paper row. WebKit form adds action=markRowCreateFailed.",
+  "methods": ["markRowCreateFailed"],
+  "webKitAction": "markRowCreateFailed",
+  "payload": {
+    "paperId": "paper_contract_free",
+    "rowId": "rgroup_contract_1",
+    "errorMessage": "Title is required."
+  }
+}

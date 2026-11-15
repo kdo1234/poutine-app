@@ -1,0 +1,585 @@
+{
+  "$comment": "Vectors for the per-vault write queue (protocol.json in this folder; its caseFormat documents every field). Run by electron/vaultWriteQueue.test.ts against electron/vaultWriteQueue.ts, and by the iOS native queue's Swift tests (RULE-1, STORE-9, SYNC-3).",
+  "cases": [
+    {
+      "name": "writes run one at a time in submission order and one auto commit takes the burst",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1", "blocked": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } },
+        { "submit": { "id": "w3", "type": "write", "path": "note/a.md", "content": "3" } },
+        { "release": "w1" }
+      ],
+      "expect": {
+        "order": ["w1", "w2", "w3", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/a.md": "3", "note/b.md": "2" } }],
+        "results": { "w1": { "ok": true, "revisionOf": "1" }, "w2": { "ok": true, "revisionOf": "2" }, "w3": { "ok": true, "revisionOf": "3" } },
+        "files": { "note/a.md": "3", "note/b.md": "2" },
+        "changes": [
+          { "job": "w1", "path": "note/a.md", "event": "change" },
+          { "job": "w2", "path": "note/b.md", "event": "change" },
+          { "job": "w3", "path": "note/a.md", "event": "change" }
+        ]
+      }
+    },
+    {
+      "name": "two windows writing one file serialise: the later compare-before-write sees the earlier write",
+      "files": { "settings/settings.yaml": "v0" },
+      "steps": [
+        { "submit": { "id": "wA", "type": "write", "path": "settings/settings.yaml", "content": "vA", "expectedRevisionOf": "v0", "origin": "window-a", "blocked": true } },
+        { "submit": { "id": "wB", "type": "write", "path": "settings/settings.yaml", "content": "vB", "expectedRevisionOf": "v0", "origin": "window-b" } },
+        { "release": "wA" }
+      ],
+      "expect": {
+        "order": ["wA", "wB", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "settings/settings.yaml": "vA" } }],
+        "results": { "wA": { "ok": true, "revisionOf": "vA" }, "wB": { "ok": false, "reason": "changed", "currentRevisionOf": "vA" } },
+        "files": { "settings/settings.yaml": "vA" },
+        "changes": [{ "job": "wA", "path": "settings/settings.yaml", "event": "change" }]
+      }
+    },
+    {
+      "name": "a commit never includes a write submitted after it started",
+      "files": { "note/a.md": "0" },
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } },
+        { "submit": { "id": "c1", "type": "commit", "paths": "all", "blocked": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/a.md", "content": "2" } },
+        { "release": "c1" }
+      ],
+      "expect": {
+        "order": ["w1", "c1", "w2", "auto#1"],
+        "commits": [
+          { "job": "c1", "files": { "note/a.md": "1" } },
+          { "job": "auto#1", "files": { "note/a.md": "2" } }
+        ],
+        "results": { "w1": { "ok": true, "revisionOf": "1" }, "c1": { "ok": true, "committed": true }, "w2": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/a.md": "2" }
+      }
+    },
+    {
+      "name": "an explicit commit of listed paths leaves the other pending paths to the auto commit",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } },
+        { "submit": { "id": "c1", "type": "commit", "paths": ["note/a.md"] } }
+      ],
+      "expect": {
+        "order": ["w1", "w2", "c1", "auto#1"],
+        "commits": [
+          { "job": "c1", "files": { "note/a.md": "1" } },
+          { "job": "auto#1", "files": { "note/b.md": "2" } }
+        ],
+        "results": { "c1": { "ok": true, "committed": true } },
+        "files": { "note/a.md": "1", "note/b.md": "2" }
+      }
+    },
+    {
+      "name": "quitting with writes queued commits all of them in the drain",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1", "blocked": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "task/b.toml", "content": "2" } },
+        { "submit": { "id": "w3", "type": "write", "path": "chat/c.json", "content": "3" } },
+        { "submit": { "id": "q1", "type": "drain" } },
+        { "release": "w1" }
+      ],
+      "expect": {
+        "order": ["w1", "w2", "w3", "q1"],
+        "commits": [{ "job": "q1", "files": { "note/a.md": "1", "task/b.toml": "2", "chat/c.json": "3" } }],
+        "results": { "q1": { "ok": true, "committed": true } },
+        "files": { "note/a.md": "1", "task/b.toml": "2", "chat/c.json": "3" }
+      }
+    },
+    {
+      "name": "a drain with nothing pending commits nothing",
+      "files": { "note/a.md": "0" },
+      "steps": [
+        { "submit": { "id": "q1", "type": "drain" } }
+      ],
+      "expect": {
+        "order": ["q1"],
+        "commits": [],
+        "results": { "q1": { "ok": true, "committed": false } },
+        "files": { "note/a.md": "0" }
+      }
+    },
+    {
+      "name": "a restore is exclusive and empties the pending set",
+      "files": { "note/a.md": "0" },
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } },
+        { "submit": { "id": "r1", "type": "restore", "files": { "note/a.md": "backup" }, "blocked": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } },
+        { "release": "r1" }
+      ],
+      "expect": {
+        "order": ["w1", "auto#1", "r1", "w2", "auto#2"],
+        "commits": [
+          { "job": "auto#1", "files": { "note/a.md": "1" } },
+          { "job": "auto#2", "files": { "note/b.md": "2" } }
+        ],
+        "results": { "r1": { "ok": true }, "w2": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/a.md": "backup", "note/b.md": "2" }
+      }
+    },
+    {
+      "name": "a failed write reports its error and the next job runs",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1", "fail": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } }
+      ],
+      "expect": {
+        "order": ["w1", "w2", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/b.md": "2" } }],
+        "results": { "w1": { "error": true }, "w2": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/b.md": "2" }
+      }
+    },
+    {
+      "name": "a failed sync section reports its error and the next job runs",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "m1", "type": "sync", "writes": { "paper/x.md": "x" }, "fail": true } },
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } }
+      ],
+      "expect": {
+        "order": ["m1", "w1", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/a.md": "1" } }],
+        "results": { "m1": { "error": true }, "w1": { "ok": true, "revisionOf": "1" } },
+        "files": { "note/a.md": "1" }
+      }
+    },
+    {
+      "name": "a failed commit keeps its paths pending and the next commit takes them with the new write",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } },
+        { "submit": { "id": "c1", "type": "commit", "paths": "all", "fail": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } }
+      ],
+      "expect": {
+        "order": ["w1", "c1", "w2", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/a.md": "1", "note/b.md": "2" } }],
+        "results": { "c1": { "error": true }, "w2": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/a.md": "1", "note/b.md": "2" },
+        "health": { "state": "ok" }
+      }
+    },
+    {
+      "name": "create-only refuses a file that exists and creates one that does not",
+      "files": { "settings/members.yaml": "m" },
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "settings/members.yaml", "content": "x", "createOnly": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "settings/new.yaml", "content": "n", "createOnly": true } }
+      ],
+      "expect": {
+        "order": ["w1", "w2", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "settings/new.yaml": "n" } }],
+        "results": { "w1": { "ok": false, "reason": "exists", "currentRevisionOf": "m" }, "w2": { "ok": true, "revisionOf": "n" } },
+        "files": { "settings/members.yaml": "m", "settings/new.yaml": "n" }
+      }
+    },
+    {
+      "name": "compare-before-write against an absent file is changed and writes nothing",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "x", "expectedRevisionOf": "old" } }
+      ],
+      "expect": {
+        "order": ["w1"],
+        "commits": [],
+        "results": { "w1": { "ok": false, "reason": "changed", "currentRevisionOf": null } },
+        "files": {}
+      }
+    },
+    {
+      "name": "a batch checks every precondition before it writes anything, then applies its ops in order",
+      "files": { "note/a.md": "0", "note/b.md": "0", "note/c.md": "c" },
+      "steps": [
+        { "submit": { "id": "b1", "type": "batch", "ops": [
+          { "type": "write", "path": "note/a.md", "content": "1", "expectedRevisionOf": "0" },
+          { "type": "write", "path": "note/b.md", "content": "1", "expectedRevisionOf": "stale" }
+        ] } },
+        { "submit": { "id": "b2", "type": "batch", "ops": [
+          { "type": "write", "path": "note/a.md", "content": "1", "expectedRevisionOf": "0" },
+          { "type": "delete", "path": "note/b.md" },
+          { "type": "move", "from": "note/c.md", "to": "note/d.md" }
+        ] } }
+      ],
+      "expect": {
+        "order": ["b1", "b2", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/a.md": "1", "note/b.md": null, "note/c.md": null, "note/d.md": "c" } }],
+        "results": { "b1": { "ok": false, "reason": "changed", "currentRevisionOf": "0" }, "b2": { "ok": true } },
+        "files": { "note/a.md": "1", "note/d.md": "c" },
+        "changes": [
+          { "job": "b2", "path": "note/a.md", "event": "change" },
+          { "job": "b2", "path": "note/b.md", "event": "unlink" },
+          { "job": "b2", "path": "note/c.md", "event": "unlink" },
+          { "job": "b2", "path": "note/d.md", "event": "change" }
+        ]
+      }
+    },
+    {
+      "name": "a batch deletes a file with an expected revision only while it still has it, checked before any op",
+      "files": { "assets/s/old.md": "old", "assets/s/edited.md": "edited later" },
+      "steps": [
+        { "submit": { "id": "b1", "type": "batch", "ops": [
+          { "type": "write", "path": "assets/s/new.md", "content": "new" },
+          { "type": "delete", "path": "assets/s/edited.md", "expectedRevisionOf": "as clipped" }
+        ] } },
+        { "submit": { "id": "b2", "type": "batch", "ops": [
+          { "type": "delete", "path": "assets/s/gone.md", "expectedRevisionOf": "gone" }
+        ] } },
+        { "submit": { "id": "b3", "type": "batch", "ops": [
+          { "type": "delete", "path": "assets/s/old.md", "expectedRevisionOf": "old" }
+        ] } }
+      ],
+      "expect": {
+        "order": ["b1", "b2", "b3", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "assets/s/old.md": null } }],
+        "results": {
+          "b1": { "ok": false, "reason": "changed", "currentRevisionOf": "edited later" },
+          "b2": { "ok": false, "reason": "changed", "currentRevisionOf": null },
+          "b3": { "ok": true }
+        },
+        "files": { "assets/s/edited.md": "edited later" },
+        "changes": [{ "job": "b3", "path": "assets/s/old.md", "event": "unlink" }]
+      }
+    },
+    {
+      "name": "a batch whose op throws undoes the ops before it, last first: nothing changes, nothing is pending, no change is told",
+      "files": { "note/a.md": "0", "note/c.md": "c", "assets/old.png": "OLD" },
+      "steps": [
+        { "submit": { "id": "b1", "type": "batch", "ops": [
+          { "type": "write", "path": "note/new.md", "content": "n" },
+          { "type": "writeBinary", "path": "assets/x.png", "content": "PNG" },
+          { "type": "write", "path": "note/a.md", "content": "1", "expectedRevisionOf": "0" },
+          { "type": "write", "path": "note/a.md", "content": "2" },
+          { "type": "delete", "path": "assets/old.png" },
+          { "type": "move", "from": "note/c.md", "to": "note/d.md" },
+          { "type": "move", "from": "note/missing.md", "to": "note/e.md" }
+        ] } },
+        { "submit": { "id": "w1", "type": "write", "path": "note/b.md", "content": "b" } }
+      ],
+      "expect": {
+        "order": ["b1", "w1", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/b.md": "b" } }],
+        "results": { "b1": { "error": true }, "w1": { "ok": true, "revisionOf": "b" } },
+        "files": { "note/a.md": "0", "note/b.md": "b", "note/c.md": "c", "assets/old.png": "OLD" },
+        "changes": [{ "job": "w1", "path": "note/b.md", "event": "change" }]
+      }
+    },
+    {
+      "name": "a batch never undoes a deleted symlink into a copy of its target: the link stays deleted, is told, and the error names it",
+      "files": { "note/a.md": "a" },
+      "links": { "assets/link.md": "../note/a.md" },
+      "steps": [
+        { "submit": { "id": "b1", "type": "batch", "ops": [
+          { "type": "delete", "path": "assets/link.md" },
+          { "type": "move", "from": "note/missing.md", "to": "note/e.md" }
+        ] } }
+      ],
+      "expect": {
+        "order": ["b1", "auto#1"],
+        "commits": [],
+        "results": { "b1": { "error": true } },
+        "files": { "note/a.md": "a" },
+        "changes": [{ "job": "b1", "path": "assets/link.md", "event": "unlink" }]
+      }
+    },
+    {
+      "name": "a batch that keeps a path it cannot undo tells every path it touched once, as it is on disk at the end",
+      "files": { "note/a.md": "a" },
+      "links": { "assets/l.md": "../note/a.md" },
+      "steps": [
+        { "submit": { "id": "b1", "type": "batch", "ops": [
+          { "type": "delete", "path": "assets/l.md" },
+          { "type": "write", "path": "assets/l.md", "content": "copy" },
+          { "type": "write", "path": "note/a.md", "content": "1" },
+          { "type": "move", "from": "note/missing.md", "to": "note/e.md" }
+        ] } }
+      ],
+      "expect": {
+        "order": ["b1", "auto#1"],
+        "commits": [],
+        "results": { "b1": { "error": true } },
+        "files": { "note/a.md": "a" },
+        "changes": [
+          { "job": "b1", "path": "assets/l.md", "event": "unlink" },
+          { "job": "b1", "path": "note/a.md", "event": "change" }
+        ]
+      }
+    },
+    {
+      "name": "a snapshot commits every dirty path, including one a crash left uncommitted, and empties the pending set",
+      "files": { "note/a.md": "0" },
+      "dirty": { "note/a.md": "written before a crash" },
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/b.md", "content": "1" } },
+        { "submit": { "id": "s1", "type": "snapshot" } }
+      ],
+      "expect": {
+        "order": ["w1", "s1"],
+        "commits": [{ "job": "s1", "files": { "note/a.md": "written before a crash", "note/b.md": "1" } }],
+        "results": { "s1": { "ok": true, "committed": true } },
+        "files": { "note/a.md": "written before a crash", "note/b.md": "1" }
+      }
+    },
+    {
+      "name": "appends, binary writes, deletes and moves join the pending set",
+      "files": { "chat/c.jsonl": "a\n", "assets/old.png": "OLD", "note/m.md": "m" },
+      "steps": [
+        { "submit": { "id": "a1", "type": "append", "path": "chat/c.jsonl", "content": "b\n" } },
+        { "submit": { "id": "x1", "type": "writeBinary", "path": "assets/x.png", "content": "PNG" } },
+        { "submit": { "id": "d1", "type": "delete", "path": "assets/old.png" } },
+        { "submit": { "id": "v1", "type": "move", "from": "note/m.md", "to": "note/n.md" } }
+      ],
+      "expect": {
+        "order": ["a1", "x1", "d1", "v1", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "chat/c.jsonl": "a\nb\n", "assets/x.png": "PNG", "assets/old.png": null, "note/m.md": null, "note/n.md": "m" } }],
+        "results": { "a1": { "ok": true }, "x1": { "ok": true }, "d1": { "ok": true }, "v1": { "ok": true } },
+        "files": { "chat/c.jsonl": "a\nb\n", "assets/x.png": "PNG", "note/n.md": "m" },
+        "changes": [
+          { "job": "a1", "path": "chat/c.jsonl", "event": "change" },
+          { "job": "x1", "path": "assets/x.png", "event": "change" },
+          { "job": "d1", "path": "assets/old.png", "event": "unlink" },
+          { "job": "v1", "path": "note/m.md", "event": "unlink" },
+          { "job": "v1", "path": "note/n.md", "event": "change" }
+        ]
+      }
+    },
+    {
+      "name": "a move from a missing source fails and the next job runs",
+      "files": {},
+      "steps": [
+        { "submit": { "id": "m1", "type": "move", "from": "note/missing.md", "to": "note/x.md" } },
+        { "submit": { "id": "w1", "type": "write", "path": "note/b.md", "content": "2" } }
+      ],
+      "expect": {
+        "order": ["m1", "w1", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/b.md": "2" } }],
+        "results": { "m1": { "error": true }, "w1": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/b.md": "2" }
+      }
+    },
+    {
+      "name": "a path outside the vault or inside .git fails and the next job runs",
+      "platforms": ["ios"],
+      "files": {},
+      "steps": [
+        { "submit": { "id": "up", "type": "write", "path": "../outside.md", "content": "x" } },
+        { "submit": { "id": "git", "type": "write", "path": ".git/config", "content": "x" } },
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } }
+      ],
+      "expect": {
+        "order": ["up", "git", "w1", "auto#1"],
+        "commits": [{ "job": "auto#1", "files": { "note/a.md": "1" } }],
+        "results": { "up": { "error": true }, "git": { "error": true }, "w1": { "ok": true, "revisionOf": "1" } },
+        "files": { "note/a.md": "1" }
+      }
+    },
+    {
+      "name": "a sync is exclusive: pending writes are committed before it and writes submitted during it wait",
+      "files": { "note/a.md": "0" },
+      "steps": [
+        { "submit": { "id": "w1", "type": "write", "path": "note/a.md", "content": "1" } },
+        { "submit": { "id": "s1", "type": "sync", "writes": { "note/peer.md": "from peer" }, "blocked": true } },
+        { "submit": { "id": "w2", "type": "write", "path": "note/b.md", "content": "2" } },
+        { "release": "s1" }
+      ],
+      "expect": {
+        "order": ["w1", "auto#1", "s1", "w2", "auto#2"],
+        "commits": [
+          { "job": "auto#1", "files": { "note/a.md": "1" } },
+          { "job": "s1", "files": { "note/peer.md": "from peer" } },
+          { "job": "auto#2", "files": { "note/b.md": "2" } }
+        ],
+        "results": { "s1": { "ok": true }, "w2": { "ok": true, "revisionOf": "2" } },
+        "files": { "note/a.md": "1", "note/peer.md": "from peer", "note/b.md": "2" }
+      }
+    },
+    {
+      "name": "a delete operation's batch writes its manifest first and moves files into its folder, as one job",
+      "files": {
+        "report/report_a.toml": "a",
+        "report/report_b.toml": "b"
+      },
+      "steps": [
+        {
+          "submit": {
+            "id": "b1",
+            "type": "batch",
+            "ops": [
+              {
+                "type": "write",
+                "path": "hold/op/manifest.json",
+                "content": "m",
+                "createOnly": true
+              },
+              {
+                "type": "move",
+                "from": "report/report_a.toml",
+                "to": "hold/op/moved/report/report_a.toml"
+              },
+              {
+                "type": "move",
+                "from": "report/report_b.toml",
+                "to": "hold/op/moved/report/report_b.toml"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "order": [
+          "b1",
+          "auto#1"
+        ],
+        "commits": [
+          {
+            "job": "auto#1",
+            "files": {
+              "hold/op/manifest.json": "m",
+              "hold/op/moved/report/report_a.toml": "a",
+              "hold/op/moved/report/report_b.toml": "b",
+              "report/report_a.toml": null,
+              "report/report_b.toml": null
+            }
+          }
+        ],
+        "results": {
+          "b1": {
+            "ok": true
+          }
+        },
+        "files": {
+          "hold/op/manifest.json": "m",
+          "hold/op/moved/report/report_a.toml": "a",
+          "hold/op/moved/report/report_b.toml": "b"
+        }
+      }
+    },
+    {
+      "name": "a delete operation's batch whose later move fails undoes the manifest and the moves before it",
+      "files": {
+        "report/report_a.toml": "a"
+      },
+      "steps": [
+        {
+          "submit": {
+            "id": "b1",
+            "type": "batch",
+            "ops": [
+              {
+                "type": "write",
+                "path": "hold/op/manifest.json",
+                "content": "m",
+                "createOnly": true
+              },
+              {
+                "type": "move",
+                "from": "report/report_a.toml",
+                "to": "hold/op/moved/report/report_a.toml"
+              },
+              {
+                "type": "move",
+                "from": "report/missing.toml",
+                "to": "hold/op/moved/report/missing.toml"
+              }
+            ]
+          }
+        },
+        {
+          "submit": {
+            "id": "w1",
+            "type": "write",
+            "path": "note/b.md",
+            "content": "b"
+          }
+        }
+      ],
+      "expect": {
+        "order": [
+          "b1",
+          "w1",
+          "auto#1"
+        ],
+        "commits": [
+          {
+            "job": "auto#1",
+            "files": {
+              "note/b.md": "b"
+            }
+          }
+        ],
+        "results": {
+          "b1": {
+            "error": true
+          },
+          "w1": {
+            "ok": true,
+            "revisionOf": "b"
+          }
+        },
+        "files": {
+          "report/report_a.toml": "a",
+          "note/b.md": "b"
+        },
+        "changes": [
+          {
+            "job": "w1",
+            "path": "note/b.md",
+            "event": "change"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a batch move onto an existing path fails and undoes the batch: nothing is overwritten",
+      "files": {
+        "report/report_a.toml": "a",
+        "hold/op/moved/report/report_a.toml": "kept",
+        "report/report_b.toml": "b"
+      },
+      "steps": [
+        {
+          "submit": {
+            "id": "b1",
+            "type": "batch",
+            "ops": [
+              {
+                "type": "move",
+                "from": "report/report_b.toml",
+                "to": "hold/op/moved/report/report_b.toml"
+              },
+              {
+                "type": "move",
+                "from": "report/report_a.toml",
+                "to": "hold/op/moved/report/report_a.toml"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "order": [
+          "b1"
+        ],
+        "commits": [],
+        "results": {
+          "b1": {
+            "error": true
+          }
+        },
+        "files": {
+          "report/report_a.toml": "a",
+          "hold/op/moved/report/report_a.toml": "kept",
+          "report/report_b.toml": "b"
+        }
+      }
+    }
+  ]
+}

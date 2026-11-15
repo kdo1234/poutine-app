@@ -1,0 +1,23 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { archived: false, favorite: false, pinned: false },
+  fields: {
+    'external.fetchedAt': 'latest',
+    archived: 'scalar',
+    createdAt: 'earliest',
+    emails: 'set',
+    favorite: 'scalar',
+    firstName: 'text',
+    id: 'scalar',
+    jobTitle: 'text',
+    lastName: 'text',
+    mergedIds: 'set',
+    organization: 'text',
+    phones: 'set',
+    pinned: 'scalar',
+    primaryEmail: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

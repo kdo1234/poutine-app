@@ -1,0 +1,22 @@
+doc = "Lock and network trust."
+
+[[setting]]
+key = "lockEnabled"
+store = "app"
+type = "boolean"
+default = false
+
+[[setting]]
+key = "lockTimeout"
+store = "app"
+type = "enum"
+options = ["immediately", "1min", "5min", "onRestart"]
+default = "onRestart"
+
+[[setting]]
+key = "approvedConnectOrigins"
+store = "app"
+type = "list"
+itemType = "text"
+normalize = "connectOriginList"
+writer = "main"

@@ -1,0 +1,118 @@
+[
+  {
+    "name": "done sets completedAt",
+    "old": {
+      "status": "open",
+      "completedAt": null,
+      "assignees": []
+    },
+    "record": {
+      "status": "done",
+      "completedAt": null,
+      "assignees": []
+    },
+    "context": {
+      "today": "2026-05-25",
+      "currentUserId": "person_alex"
+    },
+    "expected": {
+      "status": "done",
+      "completedAt": "2026-05-25",
+      "assignees": []
+    }
+  },
+  {
+    "name": "done keeps an existing completedAt",
+    "old": {
+      "status": "done",
+      "completedAt": "2026-05-01",
+      "assignees": []
+    },
+    "record": {
+      "status": "done",
+      "completedAt": "2026-05-01",
+      "assignees": []
+    },
+    "context": {
+      "today": "2026-05-25",
+      "currentUserId": "person_alex"
+    },
+    "expected": {
+      "status": "done",
+      "completedAt": "2026-05-01",
+      "assignees": []
+    }
+  },
+  {
+    "name": "not done clears completedAt",
+    "old": {
+      "status": "done",
+      "completedAt": "2026-05-24",
+      "assignees": []
+    },
+    "record": {
+      "status": "open",
+      "completedAt": "2026-05-24",
+      "assignees": [
+        "person_alex"
+      ]
+    },
+    "context": {
+      "today": "2026-05-25",
+      "currentUserId": "person_alex"
+    },
+    "expected": {
+      "status": "open",
+      "assignees": [
+        "person_alex"
+      ]
+    }
+  },
+  {
+    "name": "open assigns current user",
+    "old": {
+      "status": "new",
+      "assignees": []
+    },
+    "record": {
+      "status": "open",
+      "assignees": []
+    },
+    "context": {
+      "today": "2026-05-25",
+      "currentUserId": "person_alex"
+    },
+    "expected": {
+      "status": "open",
+      "assignees": [
+        "person_alex"
+      ]
+    }
+  },
+  {
+    "name": "a team-owned open task is not given to whoever saves it (Wave 7: teams)",
+    "old": {
+      "status": "open",
+      "assignees": [],
+      "assigneeTeams": []
+    },
+    "record": {
+      "status": "open",
+      "assignees": [],
+      "assigneeTeams": [
+        "team_launch"
+      ]
+    },
+    "context": {
+      "today": "2026-05-25",
+      "currentUserId": "person_alex"
+    },
+    "expected": {
+      "status": "open",
+      "assignees": [],
+      "assigneeTeams": [
+        "team_launch"
+      ]
+    }
+  }
+]

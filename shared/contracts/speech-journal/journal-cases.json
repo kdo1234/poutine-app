@@ -1,0 +1,62 @@
+{
+  "description": "Scenarios for the speech transcript journal (text finals kept natively until the web view commits them). Each case replays its steps against the journal: append returns the segment index, acknowledge drops a recording's segments through an index, pending lists what is left (sorted by recordingId then index) with the recordings named in excluding left out. The native journal (ios/PoutineSpeechCore SpeechTranscriptJournalTests) and the TypeScript stand-in (src/app/speechJournalRecovery.test.ts) both replay every case.",
+  "cases": [
+    {
+      "name": "appends number each recording's finals from zero",
+      "steps": [
+        { "op": "append", "recordingId": "rec-1", "ownerId": "transcript_a", "text": "First sentence.", "index": 0 },
+        { "op": "append", "recordingId": "rec-1", "ownerId": "transcript_a", "text": "Second sentence.", "index": 1 },
+        { "op": "append", "recordingId": "rec-2", "ownerId": "transcript_b", "text": "Other recording.", "index": 0 },
+        { "op": "pending", "expect": [
+          { "recordingId": "rec-1", "ownerId": "transcript_a", "index": 0, "text": "First sentence." },
+          { "recordingId": "rec-1", "ownerId": "transcript_a", "index": 1, "text": "Second sentence." },
+          { "recordingId": "rec-2", "ownerId": "transcript_b", "index": 0, "text": "Other recording." }
+        ] }
+      ]
+    },
+    {
+      "name": "indexes keep counting after an acknowledgement",
+      "steps": [
+        { "op": "append", "recordingId": "rec-1", "ownerId": "t", "text": "One.", "index": 0 },
+        { "op": "append", "recordingId": "rec-1", "ownerId": "t", "text": "Two.", "index": 1 },
+        { "op": "append", "recordingId": "rec-1", "ownerId": "t", "text": "Three.", "index": 2 },
+        { "op": "acknowledge", "recordingId": "rec-1", "throughIndex": 1 },
+        { "op": "pending", "expect": [{ "recordingId": "rec-1", "ownerId": "t", "index": 2, "text": "Three." }] },
+        { "op": "append", "recordingId": "rec-1", "ownerId": "t", "text": "Four.", "index": 3 },
+        { "op": "acknowledge", "recordingId": "rec-1", "throughIndex": 3 },
+        { "op": "pending", "expect": [] }
+      ]
+    },
+    {
+      "name": "acknowledging twice, or an unknown recording, changes nothing",
+      "steps": [
+        { "op": "append", "recordingId": "rec-1", "ownerId": "t", "text": "One.", "index": 0 },
+        { "op": "acknowledge", "recordingId": "rec-1", "throughIndex": 0 },
+        { "op": "acknowledge", "recordingId": "rec-1", "throughIndex": 0 },
+        { "op": "acknowledge", "recordingId": "unknown", "throughIndex": 5 },
+        { "op": "pending", "expect": [] }
+      ]
+    },
+    {
+      "name": "an acknowledgement touches only its own recording",
+      "steps": [
+        { "op": "append", "recordingId": "rec-a", "ownerId": "t1", "text": "A0", "index": 0 },
+        { "op": "append", "recordingId": "rec-b", "ownerId": "t2", "text": "B0", "index": 0 },
+        { "op": "append", "recordingId": "rec-a", "ownerId": "t1", "text": "A1", "index": 1 },
+        { "op": "acknowledge", "recordingId": "rec-b", "throughIndex": 0 },
+        { "op": "pending", "expect": [
+          { "recordingId": "rec-a", "ownerId": "t1", "index": 0, "text": "A0" },
+          { "recordingId": "rec-a", "ownerId": "t1", "index": 1, "text": "A1" }
+        ] }
+      ]
+    },
+    {
+      "name": "a recording still being recorded is not pending",
+      "steps": [
+        { "op": "append", "recordingId": "rec-live", "ownerId": "transcript_a", "text": "Still talking.", "index": 0 },
+        { "op": "append", "recordingId": "rec-killed", "ownerId": "transcript_b", "text": "Left over.", "index": 0 },
+        { "op": "pending", "excluding": ["rec-live"], "expect": [{ "recordingId": "rec-killed", "ownerId": "transcript_b", "index": 0, "text": "Left over." }] }
+      ]
+    }
+  ]
+}

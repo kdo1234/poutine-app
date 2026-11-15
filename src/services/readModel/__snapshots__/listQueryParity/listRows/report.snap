@@ -1,0 +1,431 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"' ],
+        totalCount: 1
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"report_ok"',
+          'report_error#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"report_error"',
+          'report_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"report_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"report_plain"',
+          'report_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"report_error"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:generatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | ASC:null | ASC:"report_plain"',
+          'report_archived#0 DESC:0 | ASC:null | ASC:"report_archived"',
+          'report_error#0 DESC:0 | ASC:null | ASC:"report_error"',
+          'report_ok#0 DESC:0 | ASC:"2026-06-11T10:00:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:generatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:null | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-11T10:00:00.000Z" | ASC:"report_ok"',
+          'report_archived#0 DESC:0 | DESC:null | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:null | ASC:"report_error"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"Plain report" | ASC:null | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | DESC:"Roadmap report" | ASC:"2026-06-11T10:00:00.000Z" | ASC:"report_ok"',
+          'report_archived#0 DESC:0 | DESC:"Archived report" | ASC:null | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"" | ASC:null | ASC:"report_error"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:title:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | ASC:"Plain report" | ASC:"report_plain"',
+          'report_error#0 DESC:0 | ASC:"" | ASC:"report_error"',
+          'report_archived#0 DESC:0 | ASC:"Archived report" | ASC:"report_archived"',
+          'report_ok#0 DESC:0 | ASC:"Roadmap report" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:title:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"Plain report" | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | DESC:"Roadmap report" | ASC:"report_ok"',
+          'report_archived#0 DESC:0 | DESC:"Archived report" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"" | ASC:"report_error"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"',
+          'report_error#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'report_plain#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"' ],
+        totalCount: 4
+      }
+    },
+    routineId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"' ],
+        totalCount: 1
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_ok#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"',
+          'report_error#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    status: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"' ],
+        totalCount: 1
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'report_plain#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"report_plain"',
+          'report_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"report_archived"',
+          'report_error#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"report_error"',
+          'report_ok#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"report_ok"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    report_archived: [
+      {
+        approvalNote: '',
+        archived: true,
+        bodyLength: 0,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        durationMs: undefined,
+        excerpt: '',
+        fields: {
+          approvalNote: null,
+          archived: 1,
+          body_length: '0',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          durationMs: null,
+          excerpt: '',
+          generatedAt: null,
+          id: 'report_archived',
+          model: null,
+          occurrence: null,
+          path: 'report/report_archived.toml',
+          pinned: 0,
+          reads: '[]',
+          routineId: null,
+          status: 'ok',
+          title: 'Archived report',
+          trigger: null,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        generatedAt: '',
+        id: 'report_archived',
+        kind: 'report',
+        model: '',
+        occurrence: '',
+        path: 'report/report_archived.toml',
+        pinned: false,
+        routine: undefined,
+        routineId: undefined,
+        status: 'ok',
+        title: 'Archived report',
+        trigger: '',
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    report_error: [
+      {
+        approvalNote: '',
+        archived: false,
+        bodyLength: 13,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        durationMs: undefined,
+        excerpt: 'Launch failed',
+        fields: {
+          approvalNote: null,
+          archived: 0,
+          body_length: '13',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          durationMs: null,
+          excerpt: 'Launch failed',
+          generatedAt: null,
+          id: 'report_error',
+          model: null,
+          occurrence: null,
+          path: 'report/report_error.toml',
+          pinned: 0,
+          reads: '[]',
+          routineId: 'routine_missing',
+          status: 'error',
+          title: '',
+          trigger: null,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        generatedAt: '',
+        id: 'report_error',
+        kind: 'report',
+        model: '',
+        occurrence: '',
+        path: 'report/report_error.toml',
+        pinned: false,
+        routine: { exists: false, id: 'routine_missing', name: 'routine_missing' },
+        routineId: 'routine_missing',
+        status: 'error',
+        title: 'report_error',
+        trigger: '',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    report_ok: [
+      {
+        approvalNote: '',
+        archived: false,
+        bodyLength: 8,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        durationMs: undefined,
+        excerpt: 'All good',
+        fields: {
+          approvalNote: null,
+          archived: 0,
+          body_length: '8',
+          createdAt: '2026-06-02T10:00:00.000Z',
+          durationMs: null,
+          excerpt: 'All good',
+          generatedAt: '2026-06-11T10:00:00.000Z',
+          id: 'report_ok',
+          model: null,
+          occurrence: null,
+          path: 'report/report_ok.toml',
+          pinned: 0,
+          reads: '[]',
+          routineId: 'routine_daily',
+          status: 'ok',
+          title: 'Roadmap report',
+          trigger: null,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        generatedAt: '2026-06-11T10:00:00.000Z',
+        id: 'report_ok',
+        kind: 'report',
+        model: '',
+        occurrence: '',
+        path: 'report/report_ok.toml',
+        pinned: false,
+        routine: { exists: true, id: 'routine_daily', name: 'Daily digest' },
+        routineId: 'routine_daily',
+        status: 'ok',
+        title: 'Roadmap report',
+        trigger: '',
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    report_plain: [
+      {
+        approvalNote: '',
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        durationMs: undefined,
+        excerpt: '',
+        fields: {
+          approvalNote: null,
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          durationMs: null,
+          excerpt: '',
+          generatedAt: null,
+          id: 'report_plain',
+          model: null,
+          occurrence: null,
+          path: 'report/report_plain.toml',
+          pinned: 1,
+          reads: '[]',
+          routineId: null,
+          status: 'ok',
+          title: 'Plain report',
+          trigger: null,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        generatedAt: '',
+        id: 'report_plain',
+        kind: 'report',
+        model: '',
+        occurrence: '',
+        path: 'report/report_plain.toml',
+        pinned: true,
+        routine: undefined,
+        routineId: undefined,
+        status: 'ok',
+        title: 'Plain report',
+        trigger: '',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ]
+  }
+}

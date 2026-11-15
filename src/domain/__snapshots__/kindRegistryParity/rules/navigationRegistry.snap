@@ -1,0 +1,335 @@
+{
+  objects: {
+    calendar: {
+      display: { icon: 'calendar-days', label: 'Calendar', listSymbol: 'calendar' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 80,
+        listAction: 'navigate.calendar',
+        showInSidebar: true,
+        sidebarOrder: 80
+      }
+    },
+    cards: {
+      display: { icon: 'layers', label: 'Cards', listSymbol: 'rectangle.on.rectangle', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 74,
+        listAction: 'navigate.cards',
+        newAction: 'new.card',
+        newCommandOrder: 74,
+        showInSidebar: false,
+        sidebarOrder: 74
+      }
+    },
+    chats: {
+      display: { icon: 'message-square', label: 'Chats', listSymbol: 'message', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 10,
+        listAction: 'navigate.chats',
+        newAction: 'new.chat',
+        newCommandOrder: 10,
+        showInSidebar: true,
+        sidebarOrder: 10
+      }
+    },
+    learndays: {
+      display: { icon: 'calendar-check', label: 'Learn days', listSymbol: 'calendar.badge.checkmark', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 77,
+        listAction: 'navigate.learndays',
+        newAction: 'new.learnday',
+        newCommandOrder: 77,
+        showInSidebar: false,
+        sidebarOrder: 77
+      }
+    },
+    learnpacks: {
+      display: { icon: 'package', label: 'Learnpacks', listSymbol: 'shippingbox', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 78,
+        listAction: 'navigate.learnpacks',
+        newAction: 'new.learnpack',
+        newCommandOrder: 78,
+        showInSidebar: false,
+        sidebarOrder: 78
+      }
+    },
+    notes: {
+      display: { icon: 'file-text', label: 'Notes', listSymbol: 'doc.text', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 30,
+        listAction: 'navigate.notes',
+        newAction: 'new.note',
+        newCommandOrder: 30,
+        showInSidebar: true,
+        sidebarOrder: 50
+      }
+    },
+    papers: {
+      display: { icon: 'book-text', label: 'Papers', listSymbol: 'book.pages', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 70,
+        listAction: 'navigate.papers',
+        newAction: 'new.paper',
+        newCommandOrder: 70,
+        showInSidebar: true,
+        sidebarOrder: 70
+      }
+    },
+    people: {
+      display: { icon: 'user', label: 'People', listSymbol: 'person.2', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 50,
+        listAction: 'navigate.people',
+        newAction: 'new.person',
+        newCommandOrder: 50,
+        showInSidebar: true,
+        sidebarOrder: 20
+      }
+    },
+    projects: {
+      display: { icon: 'folder', label: 'Projects', listSymbol: 'folder', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 40,
+        listAction: 'navigate.projects',
+        newAction: 'new.project',
+        newCommandOrder: 40,
+        showInSidebar: true,
+        sidebarOrder: 30
+      }
+    },
+    reports: {
+      display: { icon: 'file-chart-column', label: 'Reports', listSymbol: 'doc.text.below.ecg', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 73,
+        listAction: 'navigate.reports',
+        newAction: 'new.report',
+        newCommandOrder: 73,
+        showInSidebar: false,
+        sidebarOrder: 73
+      }
+    },
+    routines: {
+      display: { icon: 'calendar-clock', label: 'Routines', listSymbol: 'clock.arrow.circlepath', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 72,
+        listAction: 'navigate.routines',
+        newAction: 'new.routine',
+        newCommandOrder: 72,
+        showInSidebar: true,
+        sidebarOrder: 72
+      }
+    },
+    search: {
+      display: { icon: 'search', label: 'Search', listSymbol: 'magnifyingglass' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 90,
+        listAction: 'navigate.search',
+        showInSidebar: true,
+        sidebarOrder: 90
+      }
+    },
+    sources: {
+      display: { icon: 'scroll-text', label: 'Sources', listSymbol: 'doc.richtext', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 71,
+        listAction: 'navigate.sources',
+        newAction: 'new.source',
+        newCommandOrder: 71,
+        showInSidebar: true,
+        sidebarOrder: 71
+      }
+    },
+    studies: {
+      display: { icon: 'graduation-cap', label: 'Studies', listSymbol: 'graduationcap', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 75,
+        listAction: 'navigate.studies',
+        newAction: 'new.study',
+        newCommandOrder: 75,
+        showInSidebar: false,
+        sidebarOrder: 75
+      }
+    },
+    tasks: {
+      display: { icon: 'task-status', label: 'Tasks', listSymbol: 'list.bullet.clipboard', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 20,
+        listAction: 'navigate.tasks',
+        newAction: 'new.task',
+        newCommandOrder: 20,
+        showInSidebar: true,
+        sidebarOrder: 40
+      }
+    },
+    teams: {
+      display: { icon: 'network', label: 'Teams', listSymbol: 'person.3', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 76,
+        listAction: 'navigate.teams',
+        newAction: 'new.team',
+        newCommandOrder: 76,
+        showInSidebar: true,
+        sidebarOrder: 76
+      }
+    },
+    transcripts: {
+      display: { icon: 'mic', label: 'Transcripts', listSymbol: 'waveform', newIcon: 'plus' },
+      navigation: {
+        advancedOnly: false,
+        commandOrder: 60,
+        listAction: 'navigate.transcripts',
+        newAction: 'new.transcript',
+        newCommandOrder: 60,
+        showInSidebar: true,
+        sidebarOrder: 60
+      }
+    }
+  },
+  sidebarContextMenu: {
+    objectList: {
+      opened: [
+        { enableWhen: 'true', handler: 'navigation.focusOpenTab', id: 'focusOpenTab', label: 'Focus open tab' },
+        {
+          enableWhen: 'true',
+          handler: 'navigation.openNewListInstanceInNewGroup',
+          id: 'openNewInstanceInNewGroup',
+          label: 'Open new instance in new group',
+          mode: 'new-group'
+        },
+        {
+          enableWhen: 'platform.supportsMultiplePanelGroups',
+          handler: 'navigation.openNewListInstanceInSameGroup',
+          id: 'openNewInstanceInSameGroup',
+          label: 'Open new instance in same group',
+          mode: 'same-group'
+        }
+      ],
+      unopened: [ { action: 'open.newGroup' }, { action: 'open.sameGroup' }, { action: 'open.replace' } ]
+    },
+    placement: [ { action: 'open.newGroup' }, { action: 'open.sameGroup' }, { action: 'open.replace' } ]
+  },
+  utilities: {
+    alerts: {
+      display: { icon: 'bell', label: 'Alerts' },
+      navigation: { action: 'toggle.alerts', advancedOnly: false, showInSidebar: true, sidebarOrder: 110 }
+    },
+    docs: {
+      display: { icon: 'life-buoy', label: 'Guides' },
+      navigation: { action: 'utility.docs', advancedOnly: false, showInSidebar: true, sidebarOrder: 140, view: 'docs' }
+    },
+    eval: {
+      display: { icon: 'eval-question', label: 'Eval' },
+      navigation: { action: 'eval.extractor', advancedOnly: true, showInSidebar: true, sidebarOrder: 310, view: 'eval' }
+    },
+    files: {
+      display: { icon: 'folder-tree', label: 'Files' },
+      navigation: { action: 'utility.files', advancedOnly: true, showInSidebar: true, sidebarOrder: 340, view: 'files' }
+    },
+    flashcards: {
+      display: { icon: 'repeat', label: 'Review' },
+      navigation: {
+        action: 'utility.flashcards',
+        advancedOnly: false,
+        showInSidebar: false,
+        sidebarOrder: 105,
+        view: 'flashcards'
+      }
+    },
+    history: {
+      display: { icon: 'git-commit-vertical', label: 'History' },
+      navigation: {
+        action: 'utility.history',
+        advancedOnly: false,
+        showInSidebar: true,
+        sidebarOrder: 150,
+        view: 'history'
+      }
+    },
+    integrity: {
+      display: { icon: 'shield-check', label: 'Integrity' },
+      navigation: {
+        action: 'utility.integrity',
+        advancedOnly: false,
+        showInSidebar: true,
+        sidebarOrder: 345,
+        view: 'integrity'
+      }
+    },
+    jobs: {
+      display: { countKey: 'activeBackgroundJobCount', icon: 'zap', label: 'Jobs' },
+      navigation: { action: 'utility.jobs', advancedOnly: false, showInSidebar: true, sidebarOrder: 330, view: 'jobs' }
+    },
+    lanSync: {
+      display: { icon: 'wifi', label: 'Sync' },
+      navigation: {
+        action: 'utility.lanSync',
+        advancedOnly: false,
+        showInSidebar: true,
+        sidebarOrder: 131,
+        view: 'lan-sync'
+      }
+    },
+    learn: {
+      display: { countKey: 'dueFlashcardCount', icon: 'lightbulb', label: 'Learn' },
+      navigation: { action: 'utility.learn', advancedOnly: false, showInSidebar: true, sidebarOrder: 104, view: 'learn' }
+    },
+    modelInfo: {
+      display: { icon: 'brain', label: 'Models' },
+      navigation: {
+        action: 'utility.modelInfo',
+        advancedOnly: false,
+        showInSidebar: true,
+        sidebarOrder: 120,
+        view: 'model-info'
+      }
+    },
+    models: {
+      display: { icon: 'compare-vs', label: 'Compare' },
+      navigation: {
+        action: 'eval.models',
+        advancedOnly: true,
+        showInSidebar: true,
+        sidebarOrder: 320,
+        view: 'model-comparison'
+      }
+    },
+    pairs: {
+      display: { icon: 'comparison-diamonds', label: 'Pairs' },
+      navigation: { action: 'eval.pairs', advancedOnly: true, showInSidebar: true, sidebarOrder: 300, view: 'pairs' }
+    },
+    schema: {
+      display: { icon: 'table-properties', label: 'Schema' },
+      navigation: { action: 'utility.schema', advancedOnly: true, showInSidebar: true, sidebarOrder: 350, view: 'schema' }
+    },
+    settings: {
+      display: { icon: 'settings', label: 'Settings' },
+      navigation: {
+        action: 'utility.settings',
+        advancedOnly: false,
+        showInSidebar: true,
+        sidebarOrder: 100,
+        view: 'settings'
+      }
+    },
+    sql: {
+      display: { icon: 'database', label: 'SQL' },
+      navigation: { action: 'utility.sql', advancedOnly: true, showInSidebar: true, sidebarOrder: 360, view: 'sql' }
+    }
+  }
+}

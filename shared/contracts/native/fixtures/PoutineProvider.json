@@ -1,0 +1,82 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineProvider.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineProvider",
+  "methods": {
+    "providerKeyStatus": {
+      "response": [
+        {
+          "saved": {
+            "key": true
+          },
+          "unreadable": [
+            "unreadable-sample"
+          ]
+        }
+      ]
+    },
+    "setProviderKey": {
+      "request": [
+        {
+          "provider": "provider-sample",
+          "value": "value-sample",
+          "destination": "destination-sample"
+        }
+      ],
+      "response": [
+        {
+          "saved": true
+        }
+      ]
+    },
+    "deleteProviderKey": {
+      "request": [
+        {
+          "provider": "provider-sample"
+        }
+      ],
+      "response": [
+        {
+          "deleted": true
+        }
+      ]
+    },
+    "reinstallProviderKeys": {
+      "request": [
+        {
+          "removing": [
+            "removing-sample"
+          ]
+        }
+      ],
+      "response": [
+        {
+          "prompt": true,
+          "accounts": [
+            "accounts-sample"
+          ]
+        }
+      ]
+    },
+    "send": {
+      "request": [
+        {
+          "provider": "provider-sample",
+          "path": "path-sample",
+          "body": "body-sample",
+          "method": "method-sample",
+          "contentType": "contentType-sample",
+          "accept": "accept-sample",
+          "anthropicVersion": "anthropicVersion-sample",
+          "anthropicBeta": "anthropicBeta-sample"
+        }
+      ],
+      "response": [
+        {
+          "status": 2,
+          "body": "body-sample"
+        }
+      ]
+    }
+  },
+  "events": {}
+}

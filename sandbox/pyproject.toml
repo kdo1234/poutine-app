@@ -1,0 +1,32 @@
+[project]
+name = "poutine-sandbox-agent"
+version = "0.1.0"
+description = "Sandboxed Poutine agent sidecar: Pydantic AI loop over the Electron bridge (no vault or API-key access)."
+requires-python = ">=3.11"
+dependencies = [
+  # Slim distribution: pydantic + core agent loop only, no provider SDKs.
+  # Capped below 3: a major bump may change the Model API BridgeModel implements;
+  # uv.lock pins the exact version.
+  # Provider SDKs are intentionally absent — all model calls proxy through the
+  # bridge's run_model, so API keys never enter this process. This project
+  # only runs the sidecar's pytest suite; the app installs the exact set in
+  # sandbox/runtime-lock.json (from sandbox/runtime-requirements.in, which
+  # pins pydantic-ai-slim==2.51.0 — keep it inside this range).
+  "pydantic-ai-slim>=1.0,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+# Virtual project: `uv run --project sandbox pytest` installs dependencies
+# without building the package. In the app the sidecar runs on the pinned
+# runtime (sandbox/runtime-lock.json) with this directory on PYTHONPATH.
+package = false
+# Supply chain: resolve only releases at least a week old (Semgrep uv-missing-dependency-cooldown).
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Same reason as above: the package is not installed, so put this dir on sys.path.
+pythonpath = ["."]

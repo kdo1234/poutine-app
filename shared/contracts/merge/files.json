@@ -1,0 +1,308 @@
+{
+  "$comment": "Merge vectors for vault files that are not objects (merge.yaml `files`: settings/settings.yaml, merged by top-level key). Run by src/domain/objectMergeContract.test.ts against the TS engine and by the Swift MergeContractTests through the JavaScriptCore bridge. base/ours/theirs are the file as lines (joined with \\n plus a final newline; crlf names a side written with CRLF line ends; base null = both sides created the file). expected.text is the merged file as lines (the same bytes with ours and theirs swapped); expected.conflict true means the file is a whole-file conflict both ways round.",
+  "cases": [
+    {
+      "name": "join: a device joining a vault takes its identity and earliest createdAt; an empty value never beats a real one",
+      "path": "settings/settings.yaml",
+      "base": null,
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: \"\"",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-09-20T10:00:00.000Z",
+        "name: iPhone Vault"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Keep answers short.",
+          "currentUserId: \"\"",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Work"
+        ]
+      }
+    },
+    {
+      "name": "join: CRLF line ends merge the same and come out LF",
+      "path": "settings/settings.yaml",
+      "base": null,
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: \"\"",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-09-20T10:00:00.000Z",
+        "name: iPhone Vault"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Keep answers short.",
+          "currentUserId: \"\"",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Work"
+        ]
+      },
+      "crlf": "ours"
+    },
+    {
+      "name": "join: two different vault ids (no handshake, e.g. a relay): the older vault's identity wins on both devices",
+      "path": "settings/settings.yaml",
+      "base": null,
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: \"\"",
+        "currentUserId: \"\"",
+        "vaultId: vault_aaaa_newer",
+        "createdAt: 2026-09-20T10:00:00.000Z",
+        "name: iPhone Vault"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Keep answers short.",
+          "currentUserId: \"\"",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Work"
+        ]
+      }
+    },
+    {
+      "name": "primary: createdAt compares instants, not text (a whole second is earlier than half a second later)",
+      "path": "settings/settings.yaml",
+      "base": null,
+      "ours": [
+        "vaultId: vault_newer",
+        "name: Vault newer",
+        "createdAt: \"2026-10-01T09:00:00.500Z\""
+      ],
+      "theirs": [
+        "vaultId: vault_older",
+        "name: Vault older",
+        "createdAt: \"2026-10-01T09:00:00Z\""
+      ],
+      "expected": {
+        "text": [
+          "vaultId: vault_older",
+          "name: Vault older",
+          "createdAt: \"2026-10-01T09:00:00Z\""
+        ]
+      }
+    },
+    {
+      "name": "primary: createdAt compares instants across offsets",
+      "path": "settings/settings.yaml",
+      "base": null,
+      "ours": [
+        "vaultId: vault_newer",
+        "name: Vault newer",
+        "createdAt: \"2026-10-01T09:00:00Z\""
+      ],
+      "theirs": [
+        "vaultId: vault_older",
+        "name: Vault older",
+        "createdAt: \"2026-10-01T10:00:00+02:00\""
+      ],
+      "expected": {
+        "text": [
+          "vaultId: vault_older",
+          "name: Vault older",
+          "createdAt: \"2026-10-01T10:00:00+02:00\""
+        ]
+      }
+    },
+    {
+      "name": "base: a key one side changed takes that change",
+      "path": "settings/settings.yaml",
+      "base": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work vault"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Be brief.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Be brief.",
+          "currentUserId: \"\"",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Work vault"
+        ]
+      }
+    },
+    {
+      "name": "base: two devices chose a Learn course: the later choice wins whole, on both, never a conflict",
+      "path": "settings/settings.yaml",
+      "base": ["format: poutine.settings.v1","vaultId: vault_established01","createdAt: 2026-01-02T03:04:05.000Z","name: Work","learnCourseChoice: 2026-11-01T08:00:00.000Z models"],
+      "ours": ["format: poutine.settings.v1","vaultId: vault_established01","createdAt: 2026-01-02T03:04:05.000Z","name: Work","learnCourseChoice: 2026-11-01T09:00:00.000Z zebra"],
+      "theirs": ["format: poutine.settings.v1","vaultId: vault_established01","createdAt: 2026-01-02T03:04:05.000Z","name: Work","learnCourseChoice: 2026-11-01T10:00:00.000Z hardware"],
+      "expected": {
+        "text": ["format: poutine.settings.v1","vaultId: vault_established01","createdAt: 2026-01-02T03:04:05.000Z","name: Work","learnCourseChoice: 2026-11-01T10:00:00.000Z hardware"]
+      }
+    },
+    {
+      "name": "base: a key both sides changed differently conflicts (never a silent pick)",
+      "path": "settings/settings.yaml",
+      "base": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: From A.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: From B.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "expected": {
+        "conflict": true
+      }
+    },
+    {
+      "name": "base: a key one side removed and the other left alone is removed; a key one side added is kept",
+      "path": "settings/settings.yaml",
+      "base": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work",
+        "theme: dark"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Keep answers short.",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Work",
+          "theme: dark"
+        ]
+      }
+    },
+    {
+      "name": "base: indented continuation lines belong to their key",
+      "path": "settings/settings.yaml",
+      "base": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work",
+        "models:",
+        "  - small"
+      ],
+      "ours": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Work",
+        "models:",
+        "  - small",
+        "  - large"
+      ],
+      "theirs": [
+        "format: poutine.settings.v1",
+        "systemPrompt: Keep answers short.",
+        "currentUserId: \"\"",
+        "vaultId: vault_established01",
+        "createdAt: 2026-01-02T03:04:05.000Z",
+        "name: Home",
+        "models:",
+        "  - small"
+      ],
+      "expected": {
+        "text": [
+          "format: poutine.settings.v1",
+          "systemPrompt: Keep answers short.",
+          "currentUserId: \"\"",
+          "vaultId: vault_established01",
+          "createdAt: 2026-01-02T03:04:05.000Z",
+          "name: Home",
+          "models:",
+          "  - small",
+          "  - large"
+        ]
+      }
+    }
+  ]
+}

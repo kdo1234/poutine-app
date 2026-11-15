@@ -1,0 +1,12 @@
+[
+  { "id": "lev_fixture_1", "at": "2026-10-04T12:01:00.000Z", "type": "graded", "cardId": "card_fixturesoftmaxsum", "result": "gotIt" },
+  { "id": "lev_fixture_2", "at": "2026-10-04T12:01:05.000Z", "type": "didntGetIt", "conceptSlug": "softmax" },
+  { "id": "lev_fixture_3", "at": "2026-10-04T12:01:10.000Z", "type": "addedToQueue", "conceptSlug": "softmax" },
+  { "id": "lev_fixture_4", "at": "2026-10-04T12:01:15.000Z", "type": "conceptCompleted", "conceptSlug": "softmax" },
+  {
+    "id": "lev_fixture_5",
+    "at": "2026-10-04T12:01:20.500Z",
+    "type": "position",
+    "position": { "programId": "program_fixture", "chapterIndex": 1, "segmentIndex": 0, "sentenceIndex": 0 }
+  }
+]

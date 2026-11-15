@@ -1,0 +1,234 @@
+{
+  bodyBacklinks: true,
+  bodyField: 'body',
+  calendar: { dateField: 'createdAt' },
+  cardsFromSelection: true,
+  displayField: 'body',
+  fields: [
+    {
+      idPrefix: 'note',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'body',
+      label: 'Body',
+      type: 'text',
+      ui: {
+        control: 'textarea',
+        lineMode: 'multiline',
+        order: 20,
+        placeholder: '<undefined>',
+        slot: 'body',
+        widget: 'markdownBody'
+      }
+    },
+    {
+      default: 0,
+      key: 'sequence',
+      label: 'Sequence',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 25, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'task',
+      key: 'taskId',
+      label: 'Belongs to task',
+      references: 'task',
+      type: 'id',
+      ui: { control: 'reference', lineMode: '<undefined>', order: 30, placeholder: '<undefined>', slot: 'after' }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'people',
+      label: 'People',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 40,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      idPrefix: 'project',
+      key: 'projectId',
+      label: 'Project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 50,
+        placeholder: '<undefined>',
+        slot: 'location',
+        widget: 'projectLocation'
+      }
+    },
+    {
+      idPrefix: 'transcript',
+      key: 'transcriptId',
+      label: 'Transcript',
+      references: 'transcript',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 35,
+        placeholder: '<undefined>',
+        showWhen: 'has(record.transcriptId)',
+        slot: 'after'
+      }
+    },
+    {
+      idPrefix: 'source',
+      key: 'sourceId',
+      label: 'Source',
+      references: 'source',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 45,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'sourceQuoteText',
+      label: 'Source quote text',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 71, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'chat',
+      key: 'sourceChatId',
+      label: 'From chat',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 29,
+        placeholder: '<undefined>',
+        slot: 'after',
+        widget: 'sourceChatRef',
+        widgetFields: [ 'sourceChatId', 'sourceChatMessageId' ]
+      }
+    },
+    {
+      key: 'sourceChatMessageId',
+      label: 'From chat message',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 81, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      idPrefix: 'paper',
+      key: 'sourcePaperId',
+      label: 'Source paper',
+      references: 'paper',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 82,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'sourcePaperRowId',
+      label: 'Source paper row',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 83, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'mergedIds',
+      label: 'Merged IDs',
+      type: 'string[]',
+      ui: {
+        control: 'tag-list',
+        lineMode: '<undefined>',
+        order: 92,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'tags',
+      label: 'Tags',
+      type: 'string[]',
+      ui: { control: 'tag-list', lineMode: '<undefined>', order: 55, placeholder: '<undefined>', slot: 'after' }
+    }
+  ],
+  fileExtension: 'md',
+  format: 'poutine.note.v1',
+  hasAssets: true,
+  kind: 'note',
+  markdownDocument: true,
+  referenceTarget: { creatable: true },
+  sandboxWritable: true,
+  tableName: 'notes',
+  vaultDirectory: 'note'
+}

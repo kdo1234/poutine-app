@@ -1,0 +1,4 @@
+{
+  "event": "paperClosed",
+  "payload": { "paperId": "paper_contract_grid" }
+}

@@ -1,0 +1,629 @@
+{
+  results: {
+    'all:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'hasOverdueTasks:noToday': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'personId:owner': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'pinned:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'pinned:no': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 4
+      }
+    },
+    'pinned:yes': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:alpha:noRelated': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:beta': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"' ],
+        totalCount: 1
+      }
+    },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"' ],
+        totalCount: 1
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:activity:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:6 | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:0 | ASC:"project_archived"',
+          'project_child#0 DESC:0 | ASC:0 | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:0 | ASC:"project_lower"',
+          'project_beta#0 DESC:0 | ASC:2 | ASC:"project_beta"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:activity:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | DESC:6 | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | DESC:2 | ASC:"project_beta"',
+          'project_archived#0 DESC:0 | DESC:0 | ASC:"project_archived"',
+          'project_child#0 DESC:0 | DESC:0 | ASC:"project_child"',
+          'project_lower#0 DESC:0 | DESC:0 | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"project_child"',
+          'project_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"project_archived"',
+          'project_lower#0 DESC:0 | ASC:"2026-06-06T10:00:00.000Z" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | DESC:"2026-06-06T10:00:00.000Z" | ASC:"project_lower"',
+          'project_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"project_archived"',
+          'project_child#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"project_child"',
+          'project_beta#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"project_beta"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | DESC:"Alpha Project" | ASC:6 | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | DESC:"alpha lowercase" | ASC:0 | ASC:"project_lower"',
+          'project_child#0 DESC:0 | DESC:"Child Project" | ASC:0 | ASC:"project_child"',
+          'project_beta#0 DESC:0 | DESC:"Beta Project" | ASC:2 | ASC:"project_beta"',
+          'project_archived#0 DESC:0 | DESC:"Archived Project" | ASC:0 | ASC:"project_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | DESC:"Alpha Project" | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | DESC:"alpha lowercase" | ASC:"project_lower"',
+          'project_child#0 DESC:0 | DESC:"Child Project" | ASC:"project_child"',
+          'project_beta#0 DESC:0 | DESC:"Beta Project" | ASC:"project_beta"',
+          'project_archived#0 DESC:0 | DESC:"Archived Project" | ASC:"project_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"project_child"',
+          'project_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"project_archived"',
+          'project_lower#0 DESC:0 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"project_alpha"',
+          'project_lower#0 DESC:0 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"project_lower"',
+          'project_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"project_archived"',
+          'project_child#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"project_child"',
+          'project_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"project_beta"'
+        ],
+        totalCount: 5
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 4
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    hasNotes: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    hasOpenTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"'
+        ],
+        totalCount: 2
+      }
+    },
+    hasOverdueTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    hasTranscripts: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"'
+        ],
+        totalCount: 2
+      }
+    },
+    hasUrgentOpenTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 1
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    ownerId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"' ],
+        totalCount: 1
+      }
+    },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"'
+        ],
+        totalCount: 5
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 5 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"' ],
+        totalCount: 5
+      }
+    },
+    parentProjectId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"' ],
+        totalCount: 1
+      }
+    },
+    personId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"'
+        ],
+        totalCount: 2
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'project_alpha#0 DESC:1 | ASC:"Alpha Project" | ASC:"project_alpha"',
+          'project_archived#0 DESC:0 | ASC:"Archived Project" | ASC:"project_archived"',
+          'project_beta#0 DESC:0 | ASC:"Beta Project" | ASC:"project_beta"',
+          'project_child#0 DESC:0 | ASC:"Child Project" | ASC:"project_child"',
+          'project_lower#0 DESC:0 | ASC:"alpha lowercase" | ASC:"project_lower"'
+        ],
+        totalCount: 5
+      }
+    }
+  },
+  rows: {
+    project_alpha: [
+      {
+        activityCount: 6,
+        ancestorPath: [],
+        archived: false,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        description: 'Roadmap work',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          description: 'Roadmap work',
+          favorite: 0,
+          id: 'project_alpha',
+          name: 'Alpha Project',
+          ownerId: 'person_riley',
+          parentProjectId: null,
+          path: 'project/project_alpha.toml',
+          pinned: 1,
+          system: 0,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'project_alpha',
+        kind: 'project',
+        members: [ { exists: true, id: 'person_mira', name: 'Mira Singh' } ],
+        name: 'Alpha Project',
+        openSubtaskCount: 2,
+        owner: { exists: true, id: 'person_riley', name: 'Riley Tan' },
+        ownerId: 'person_riley',
+        parentProject: undefined,
+        parentProjectId: undefined,
+        path: 'project/project_alpha.toml',
+        pinned: true,
+        subprojectCount: 1,
+        subtreeTaskCount: 3,
+        taskCount: 3,
+        title: 'Alpha Project',
+        transcriptCount: 1,
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    project_archived: [
+      {
+        activityCount: 0,
+        ancestorPath: [],
+        archived: true,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        description: '',
+        favorite: false,
+        fields: {
+          archived: 1,
+          createdAt: '2026-06-05T10:00:00.000Z',
+          description: '',
+          favorite: 0,
+          id: 'project_archived',
+          name: 'Archived Project',
+          ownerId: null,
+          parentProjectId: null,
+          path: 'project/project_archived.toml',
+          pinned: 0,
+          system: 0,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'project_archived',
+        kind: 'project',
+        members: [],
+        name: 'Archived Project',
+        openSubtaskCount: 0,
+        owner: undefined,
+        ownerId: undefined,
+        parentProject: undefined,
+        parentProjectId: undefined,
+        path: 'project/project_archived.toml',
+        pinned: false,
+        subprojectCount: 0,
+        subtreeTaskCount: 0,
+        taskCount: 0,
+        title: 'Archived Project',
+        transcriptCount: 0,
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    project_beta: [
+      {
+        activityCount: 2,
+        ancestorPath: [],
+        archived: false,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        description: 'Launch',
+        favorite: true,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          description: 'Launch',
+          favorite: 1,
+          id: 'project_beta',
+          name: 'Beta Project',
+          ownerId: null,
+          parentProjectId: null,
+          path: 'project/project_beta.toml',
+          pinned: 0,
+          system: 0,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'project_beta',
+        kind: 'project',
+        members: [
+          { exists: false, id: 'person_ghost', name: 'person_ghost' },
+          { exists: true, id: 'person_quill', name: 'Quill' }
+        ],
+        name: 'Beta Project',
+        openSubtaskCount: 0,
+        owner: undefined,
+        ownerId: undefined,
+        parentProject: undefined,
+        parentProjectId: undefined,
+        path: 'project/project_beta.toml',
+        pinned: false,
+        subprojectCount: 0,
+        subtreeTaskCount: 1,
+        taskCount: 1,
+        title: 'Beta Project',
+        transcriptCount: 1,
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    project_child: [
+      {
+        activityCount: 0,
+        ancestorPath: [ 'Alpha Project' ],
+        archived: false,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        description: '',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          description: '',
+          favorite: 0,
+          id: 'project_child',
+          name: 'Child Project',
+          ownerId: 'person_mira',
+          parentProjectId: 'project_alpha',
+          path: 'project/project_child.toml',
+          pinned: 0,
+          system: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'project_child',
+        kind: 'project',
+        members: [],
+        name: 'Child Project',
+        openSubtaskCount: 0,
+        owner: { exists: true, id: 'person_mira', name: 'Mira Singh' },
+        ownerId: 'person_mira',
+        parentProject: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        parentProjectId: 'project_alpha',
+        path: 'project/project_child.toml',
+        pinned: false,
+        subprojectCount: 0,
+        subtreeTaskCount: 0,
+        taskCount: 0,
+        title: 'Child Project',
+        transcriptCount: 0,
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ],
+    project_lower: [
+      {
+        activityCount: 0,
+        ancestorPath: [],
+        archived: false,
+        createdAt: '2026-06-06T10:00:00.000Z',
+        description: '',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-06T10:00:00.000Z',
+          description: '',
+          favorite: 0,
+          id: 'project_lower',
+          name: 'alpha lowercase',
+          ownerId: null,
+          parentProjectId: null,
+          path: 'project/project_lower.toml',
+          pinned: 0,
+          system: 1,
+          updatedAt: '2026-06-06T10:30:00.000Z'
+        },
+        id: 'project_lower',
+        kind: 'project',
+        members: [],
+        name: 'alpha lowercase',
+        openSubtaskCount: 0,
+        owner: undefined,
+        ownerId: undefined,
+        parentProject: undefined,
+        parentProjectId: undefined,
+        path: 'project/project_lower.toml',
+        pinned: false,
+        subprojectCount: 0,
+        subtreeTaskCount: 0,
+        taskCount: 0,
+        title: 'alpha lowercase',
+        transcriptCount: 0,
+        updatedAt: '2026-06-06T10:30:00.000Z'
+      }
+    ]
+  }
+}

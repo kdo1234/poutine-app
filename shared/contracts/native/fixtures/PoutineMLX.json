@@ -1,0 +1,165 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineMLX.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineMLX",
+  "methods": {
+    "listModels": {
+      "response": [
+        {
+          "models": [
+            {
+              "id": "id-sample",
+              "displayName": "displayName-sample",
+              "requiresDownload": true,
+              "state": "state-sample",
+              "sizeOnDiskBytes": 1.5,
+              "version": "version-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "getModelState": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "modelId": "modelId-sample",
+          "state": "state-sample"
+        }
+      ]
+    },
+    "downloadModel": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "state": "state-sample"
+        }
+      ]
+    },
+    "deleteModel": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "warmModel": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "state": "state-sample"
+        }
+      ]
+    },
+    "unloadModel": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "runPrompt": {
+      "request": [
+        {
+          "modelId": "modelId-sample",
+          "prompt": "prompt-sample",
+          "instructions": "instructions-sample",
+          "history": [
+            {
+              "role": "user",
+              "content": "content-sample"
+            }
+          ],
+          "maxNewTokens": 2,
+          "contextTokenLimit": 2
+        }
+      ],
+      "response": [
+        {
+          "text": "text-sample",
+          "modelId": "modelId-sample",
+          "durationSeconds": 1.5
+        }
+      ]
+    },
+    "cancelDownload": {
+      "request": [
+        {
+          "modelId": "modelId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getHuggingFaceSource": {
+      "response": [
+        {
+          "defaultUrl": "defaultUrl-sample",
+          "url": "url-sample",
+          "tokenSaved": true,
+          "tokenOrigin": "tokenOrigin-sample"
+        }
+      ]
+    },
+    "setHuggingFaceSource": {
+      "request": [
+        {
+          "url": "url-sample",
+          "token": "token-sample"
+        }
+      ],
+      "response": [
+        {
+          "defaultUrl": "defaultUrl-sample",
+          "url": "url-sample",
+          "tokenSaved": true,
+          "tokenOrigin": "tokenOrigin-sample"
+        }
+      ]
+    },
+    "testHuggingFaceSource": {
+      "response": [
+        {
+          "ok": true,
+          "host": "host-sample",
+          "message": "message-sample"
+        }
+      ]
+    }
+  },
+  "events": {
+    "modelStateChanged": [
+      {
+        "modelId": "modelId-sample",
+        "state": "state-sample",
+        "errorMessage": "errorMessage-sample"
+      }
+    ]
+  }
+}

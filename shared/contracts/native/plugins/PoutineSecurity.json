@@ -1,0 +1,24 @@
+{
+  "plugin": "PoutineSecurity",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineSecurityPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "refused": "Poutine refuses this request by design.",
+    "trust-store-missing": "No pairing trust store exists yet: nothing is paired on this device."
+  },
+  "methods": {
+    "generateDeviceKeyPair": { "response": { "publicKey": "string", "keyAgreementPublicKey": "string" } },
+    "getDevicePublicKey": { "response": { "publicKey": "string", "keyAgreementPublicKey": "string" } },
+    "listPairedDevices": { "response": { "devices": [{ "deviceId": "string", "deviceName?": "string", "publicKey": "string", "keyAgreementPublicKey": "string", "keyId": "string", "isRevoked": "boolean", "platform?": "'mac' | 'ios'", "timeZone?": "string", "lastSeenAt?": "string" }] } },
+    "clearPairedDevices": { "response": { "ok": "true" } },
+    "pairDevice": { "request": { "deviceId": "string", "deviceName?": "string", "publicKey": "string", "keyAgreementPublicKey": "string", "keyId?": "string" }, "response": { "ok": "true" } },
+    "revokeDevice": { "request": { "deviceId": "string" }, "response": { "ok": "true" } },
+    "forgetDevice": { "request": { "deviceId": "string" }, "response": { "ok": "true", "removed": "boolean" } },
+    "rotateKey": { "request": { "deviceId": "string", "newPublicKey": "string", "rotationSignature": "string", "keyId?": "string" }, "response": { "ok": "true" }, "doc": "Re-pin a paired peer's signing key. rotationSignature: base64 DER signature by the peer's CURRENTLY pinned key over PairingKeyRotation.signingPayload; without it native refuses." },
+    "validateChallenge": { "request": { "deviceId": "string", "nonce": "string", "signature": "string" }, "response": { "valid": "boolean" } },
+    "checkBiometricAvailability": { "response": { "available": "boolean", "biometryType": "'faceID' | 'touchID' | 'opticID' | 'passcode' | 'none'", "biometryDenied?": "boolean" } },
+    "openSettings": { "response": { "ok": "boolean" } },
+    "authenticateWithBiometrics": { "request": { "reason?": "string" }, "requestOptional": true, "response": { "success": "boolean", "error?": "string" } }
+  }
+}

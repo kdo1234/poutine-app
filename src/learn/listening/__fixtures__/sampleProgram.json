@@ -1,0 +1,75 @@
+{
+  "format": "poutine.listening_program.v1",
+  "id": "program_fixture",
+  "createdAt": "2026-10-04T12:00:00.000Z",
+  "chapters": [
+    {
+      "id": "chapter_softmax",
+      "kind": "concept",
+      "conceptSlug": "softmax",
+      "title": "Softmax",
+      "segments": [
+        {
+          "unitId": "section:softmax:sentence",
+          "kind": "speech",
+          "conceptSlug": "softmax",
+          "title": "Softmax — In one sentence",
+          "file": "fixture-sentence.m4a",
+          "sentences": ["Softmax turns a list of scores into probabilities.", "Every output is between zero and one, and they add up to one."],
+          "sentenceOffsetsMs": [0, 2900],
+          "durationMs": 6539
+        },
+        {
+          "unitId": "section:softmax:how",
+          "kind": "speech",
+          "conceptSlug": "softmax",
+          "title": "Softmax — How it works",
+          "file": "fixture-how.m4a",
+          "sentences": ["Take e to the power of each score.", "Then divide each one by the sum of all of them."],
+          "sentenceOffsetsMs": [0, 1900],
+          "durationMs": 4318
+        },
+        {
+          "unitId": "section:softmax:mistake",
+          "kind": "speech",
+          "conceptSlug": "softmax",
+          "title": "Softmax — Common mistake",
+          "file": null,
+          "sentences": ["A common mistake: softmax picks the single largest score.", "Actually: it keeps every option, weighted by how large its score is."],
+          "sentenceOffsetsMs": [],
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "chapter_review_softmax_sum",
+      "kind": "review",
+      "conceptSlug": "softmax",
+      "title": "Review: Softmax",
+      "segments": [
+        {
+          "unitId": "card:softmax#sum:front",
+          "kind": "quizFront",
+          "conceptSlug": "softmax",
+          "title": "Review: Softmax",
+          "file": "fixture-front.m4a",
+          "sentences": ["What do softmax outputs always add up to?"],
+          "sentenceOffsetsMs": [0],
+          "durationMs": 2521,
+          "cardId": "card_fixturesoftmaxsum"
+        },
+        {
+          "unitId": "card:softmax#sum:back",
+          "kind": "quizBack",
+          "conceptSlug": "softmax",
+          "title": "Review: Softmax",
+          "file": "fixture-back.m4a",
+          "sentences": ["One. They form a probability distribution."],
+          "sentenceOffsetsMs": [0],
+          "durationMs": 2742,
+          "cardId": "card_fixturesoftmaxsum"
+        }
+      ]
+    }
+  ]
+}

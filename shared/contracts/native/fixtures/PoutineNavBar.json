@@ -1,0 +1,46 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineNavBar.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineNavBar",
+  "methods": {
+    "setTitle": {
+      "request": [
+        {
+          "title": "title-sample",
+          "systemImage": "systemImage-sample"
+        }
+      ]
+    },
+    "setMenuButton": {
+      "request": [
+        {
+          "label": "label-sample"
+        }
+      ]
+    },
+    "clearMenuButton": {},
+    "setEllipsisButton": {},
+    "clearEllipsisButton": {},
+    "setActionButtons": {
+      "request": [
+        {
+          "actions": [
+            {
+              "id": "id-sample",
+              "label": "label-sample",
+              "systemImage": "systemImage-sample",
+              "disabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "setAppearance": {
+      "request": [
+        {
+          "theme": "dark"
+        }
+      ]
+    }
+  },
+  "events": {}
+}

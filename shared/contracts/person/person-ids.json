@@ -1,0 +1,63 @@
+{
+  "format": "poutine.contract.people.person-ids.v1",
+  "description": "Shared cases for person ids. Email-born id = \"person_e_\" + lowercase RFC 4648 base32 (no padding) of SHA-256(UTF-8 \"poutine.person.email-id.v1\\n\" + vaultId + \"\\n\" + normalizedEmail), first 16 characters. The survivor of an auto-merge group is the lowest by (email-born first, createdAt ascending, id ascending) — a pure function of file contents, so every device picks the same survivor. TS: src/domain/personEmailBornId.ts (id) + personIds.ts (survivor); Swift: PoutineSyncCore PersonIdentity.swift.",
+  "emailBornIds": [
+    { "email": "alex.kim@example.com", "vaultId": "", "id": "person_e_gghyhg7ctd2atww7" },
+    { "email": "alex.kim@example.com", "vaultId": "vault_9f2c1a7e", "id": "person_e_hamzehcbg6r4c754" },
+    { "email": "  Alex.Kim@Example.COM ", "vaultId": "vault_9f2c1a7e", "id": "person_e_hamzehcbg6r4c754" },
+    { "email": "team@example.com", "vaultId": "vault_9f2c1a7e", "id": "person_e_2xqst2jiddqxbknw" },
+    { "email": "jos\u00e9@example.com", "vaultId": "vault_9f2c1a7e", "id": "person_e_nvcd2a4ntcrkigq2" },
+    { "email": "user@B\u00fccher.de", "vaultId": "vault_other", "id": "person_e_vut4bxaakzna6abk" },
+    { "email": "not an email", "vaultId": "vault_9f2c1a7e", "id": "" }
+  ],
+  "isEmailBorn": [
+    { "id": "person_e_hamzehcbg6r4c754", "expected": true },
+    { "id": "person_e_smith", "expected": false },
+    { "id": "person_alex_kim", "expected": false },
+    { "id": "person_k3v9q2m7", "expected": false },
+    { "id": "person_e_HAMZEHCBG6R4C754", "expected": false }
+  ],
+  "survivors": [
+    {
+      "name": "email-born id wins over an older random id",
+      "people": [
+        { "id": "person_k3v9q2m7", "createdAt": "2026-01-01T00:00:00.000Z" },
+        { "id": "person_e_hamzehcbg6r4c754", "createdAt": "2026-09-01T00:00:00.000Z" }
+      ],
+      "survivor": "person_e_hamzehcbg6r4c754"
+    },
+    {
+      "name": "oldest createdAt wins among non-email-born ids",
+      "people": [
+        { "id": "person_alex_kim", "createdAt": "2026-03-01T00:00:00.000Z" },
+        { "id": "person_a1b2c3d4", "createdAt": "2026-02-01T00:00:00.000Z" },
+        { "id": "person_zz000000", "createdAt": "2026-04-01T00:00:00.000Z" }
+      ],
+      "survivor": "person_a1b2c3d4"
+    },
+    {
+      "name": "id breaks a createdAt tie",
+      "people": [
+        { "id": "person_m0000000", "createdAt": "2026-02-01T00:00:00.000Z" },
+        { "id": "person_b0000000", "createdAt": "2026-02-01T00:00:00.000Z" }
+      ],
+      "survivor": "person_b0000000"
+    },
+    {
+      "name": "two email-born ids: oldest wins",
+      "people": [
+        { "id": "person_e_2xqst2jiddqxbknw", "createdAt": "2026-05-01T00:00:00.000Z" },
+        { "id": "person_e_hamzehcbg6r4c754", "createdAt": "2026-06-01T00:00:00.000Z" }
+      ],
+      "survivor": "person_e_2xqst2jiddqxbknw"
+    },
+    {
+      "name": "missing createdAt sorts last",
+      "people": [
+        { "id": "person_a0000000", "createdAt": "" },
+        { "id": "person_b0000000", "createdAt": "2026-06-01T00:00:00.000Z" }
+      ],
+      "survivor": "person_b0000000"
+    }
+  ]
+}

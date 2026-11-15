@@ -1,0 +1,7 @@
+{
+  "$comment": "The vault's runtime debug log on every platform (PV7): appends go to livePath, which rotates into previousPath (the one older file kept) once it reaches rotateAtBytes, checked before each append. An export reads the newest exportMaxBytes across both files through a bounded read: the live file's tail, then, when the live file was read whole, the previous file's tail for the bytes left. A bounded read of a file larger than its bound takes the newest maxBytes bytes plus the one byte before them and starts after the first line break, so it never begins with a torn line (one line longer than the bound reads as empty); tail-cases.json pins it (kept apart so the iOS index bundle, which bundles this file, does not carry the test vectors). TS: src/domain/vaultLogRetention.ts imports this file (src/domain/vaultLogRetention.test.ts and electron/vaultPathTrust.test.ts run tail-cases.json); Swift: MobileRuntimeInternalPaths and VaultFileTail mirror it (MobileRuntimeInternalPathsTests runs every case in tail-cases.json).",
+  "livePath": ".poutine/diagnostics/runtime-debug.jsonl",
+  "previousPath": ".poutine/diagnostics/runtime-debug.1.jsonl",
+  "rotateAtBytes": 5242880,
+  "exportMaxBytes": 5242880
+}

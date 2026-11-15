@@ -1,0 +1,11 @@
+doc = "Integrations with other apps."
+
+[[setting]]
+key = "browserExtensionInstalled"
+store = "app"
+type = "map"
+mapKey = "browser"
+valueType = "record"
+entryRequires = ["version"]
+writer = "main"
+platforms = ["desktop"]

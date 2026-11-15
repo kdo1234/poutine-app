@@ -1,0 +1,19 @@
+format = "poutine.paper.v1"
+id = "paper_golden01"
+createdAt = 2026-01-01T00:00:00.000Z
+updatedAt = 2026-01-01T00:00:00.000Z
+pinned = false
+archived = false
+date = 2026-03-04
+name = "name alpha"
+projectId = "project_golden02"
+taskId = "task_golden02"
+participants = ["person_golden02", "person_golden03"]
+layout = "freeform"
+
+[[rows]]
+rowId = "row_a"
+type = "task"
+height = 72
+title = "Row alpha"
+urgent = false

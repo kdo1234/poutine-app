@@ -1,0 +1,251 @@
+{
+  displayField: 'front',
+  fields: [
+    {
+      idPrefix: 'card',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'front',
+      label: 'Front',
+      required: true,
+      type: 'text',
+      ui: {
+        control: 'textarea',
+        dictation: false,
+        lineMode: 'multiline',
+        order: 10,
+        panelLabel: 'Card front',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: '',
+      key: 'back',
+      label: 'Back',
+      type: 'text',
+      ui: {
+        control: 'textarea',
+        dictation: false,
+        lineMode: 'multiline',
+        order: 20,
+        panelLabel: 'Card back',
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'sourceId',
+      label: 'Source',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 30, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'intervalDays',
+      label: 'Interval (days)',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 40, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'repetitions',
+      label: 'Repetitions',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 50, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'dueDate',
+      label: 'Due',
+      type: 'date',
+      ui: { control: 'date', icon: 'due', lineMode: '<undefined>', order: 60, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'lastReviewedAt',
+      label: 'Last reviewed',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 70,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'suspended',
+      label: 'Suspended',
+      type: 'boolean',
+      ui: { control: 'checkbox', lineMode: '<undefined>', order: 80, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'cardType',
+      label: 'Card type',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 95, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'learnRef',
+      label: 'Learn ref',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 96, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'lapses',
+      label: 'Lapses',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 97, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'fsrsStability',
+      label: 'FSRS stability',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 99, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: 0,
+      key: 'fsrsDifficulty',
+      label: 'FSRS difficulty',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 100, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'fsrsState',
+      label: 'FSRS state',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 101, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'fsrsLastReview',
+      label: 'FSRS last review',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 102,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '[]',
+      key: 'reviewLog',
+      label: 'Review log',
+      type: 'text',
+      ui: { control: 'text', lineMode: 'single-line', order: 103, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'tags',
+      label: 'Tags',
+      type: 'string[]',
+      ui: { control: 'tag-list', lineMode: '<undefined>', order: 104, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'buriedUntil',
+      label: 'Buried until',
+      type: 'date',
+      ui: { control: 'date', lineMode: '<undefined>', order: 105, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'sourceAnchor',
+      label: 'Source anchor',
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 106, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'lastWrongAnswer',
+      label: 'Last wrong answer',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 107, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'lastWrongAt',
+      label: 'Last wrong at',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 108,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.card.v1',
+  kind: 'card',
+  tableName: 'cards',
+  vaultDirectory: 'card'
+}

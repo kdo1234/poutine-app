@@ -1,0 +1,163 @@
+{
+  bodyField: 'transcript',
+  calendar: { dateField: 'date' },
+  cardsFromSelection: true,
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'transcript',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'name',
+      label: 'Name',
+      type: 'string',
+      ui: {
+        control: 'text',
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 9,
+        panelLabel: 'Transcript Name',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      key: 'date',
+      label: 'Date',
+      type: 'date',
+      ui: { control: 'date', lineMode: '<undefined>', order: 10, placeholder: '<undefined>', showError: true }
+    },
+    {
+      idPrefix: 'project',
+      key: 'projectId',
+      label: 'Project',
+      references: 'project',
+      type: 'id',
+      ui: {
+        control: 'reference',
+        lineMode: '<undefined>',
+        order: 15,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'location',
+        widget: 'projectLocation'
+      }
+    },
+    {
+      idPrefix: 'task',
+      key: 'taskId',
+      label: 'Task',
+      references: 'task',
+      type: 'id',
+      ui: { control: 'reference', lineMode: '<undefined>', order: 16, placeholder: '<undefined>', showError: true }
+    },
+    {
+      default: [],
+      idPrefix: 'person',
+      key: 'participants',
+      label: 'Participants',
+      references: 'person',
+      type: 'id[]',
+      ui: {
+        control: 'reference-list',
+        lineMode: '<undefined>',
+        order: 20,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      default: '',
+      key: 'transcript',
+      label: 'Transcript',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 30, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: [],
+      key: 'taskSuggestions',
+      label: 'Task suggestions',
+      type: 'taskSuggestion[]',
+      ui: {
+        control: 'textarea',
+        lineMode: '<undefined>',
+        order: 40,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'speechSegments',
+      label: 'Recorded segments',
+      type: 'table',
+      ui: { control: 'text', lineMode: '<undefined>', order: 50, panelHidden: true, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.transcript.v1',
+  kind: 'transcript',
+  referenceLabelDateField: 'date',
+  sandboxWritable: true,
+  tableName: 'transcripts',
+  vaultDirectory: 'transcript'
+}

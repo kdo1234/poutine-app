@@ -1,0 +1,752 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineVault.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineVault",
+  "methods": {
+    "bootstrap": {
+      "response": [
+        {
+          "status": "ready",
+          "repoPath": "repoPath-sample",
+          "gitBackendAvailable": true,
+          "restoreLeftovers": {
+            "folder": "folder-sample",
+            "count": 1.5
+          }
+        }
+      ]
+    },
+    "chooseVault": {
+      "request": [
+        {
+          "initialPath": "initialPath-sample"
+        }
+      ],
+      "response": [
+        {
+          "path": "path-sample",
+          "previousRoot": "previousRoot-sample"
+        }
+      ]
+    },
+    "getVaultRoot": {
+      "response": [
+        {
+          "path": "path-sample"
+        }
+      ]
+    },
+    "mountVault": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "root": "root-sample",
+          "readOnly": "readOnly-sample"
+        }
+      ]
+    },
+    "pickVaultFolder": {
+      "response": [
+        {
+          "path": "path-sample"
+        }
+      ]
+    },
+    "listMountedFolderGrants": {
+      "response": [
+        {
+          "grants": [
+            {
+              "path": "path-sample",
+              "state": "granted"
+            }
+          ]
+        }
+      ]
+    },
+    "forgetMountedFolderGrant": {
+      "request": [
+        {
+          "path": "path-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "unmountVault": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getWindowIdentity": {
+      "response": [
+        {
+          "windowId": "windowId-sample",
+          "sceneId": "sceneId-sample",
+          "platform": "platform-sample"
+        }
+      ]
+    },
+    "getDeviceKind": {
+      "response": [
+        {
+          "kind": "ipad"
+        }
+      ]
+    },
+    "getLocalePreferences": {
+      "response": [
+        {
+          "tag": "tag-sample",
+          "hourCycle": "h12",
+          "firstWeekday": 1.5
+        }
+      ]
+    },
+    "getDeviceInfo": {
+      "response": [
+        {
+          "kind": "ipad",
+          "deviceId": "deviceId-sample",
+          "name": "name-sample",
+          "modelName": "modelName-sample",
+          "systemName": "systemName-sample",
+          "systemVersion": "systemVersion-sample",
+          "displayName": "displayName-sample"
+        }
+      ]
+    },
+    "readFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "content": "content-sample"
+        }
+      ]
+    },
+    "readFileTail": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "maxBytes": 1.5
+        }
+      ],
+      "response": [
+        {
+          "content": "content-sample",
+          "truncated": true
+        }
+      ]
+    },
+    "readBinaryFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "data": "data-sample"
+        }
+      ]
+    },
+    "fileExists": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "exists": true
+        }
+      ]
+    },
+    "writeFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "content": "content-sample",
+          "root": "root-sample",
+          "expectedRevision": "expectedRevision-sample",
+          "createOnly": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "reason": "changed",
+          "currentRevision": "currentRevision-sample"
+        }
+      ]
+    },
+    "writeBinaryFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "data": "data-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "appendFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "content": "content-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "deleteFile": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "moveFile": {
+      "request": [
+        {
+          "fromPath": "fromPath-sample",
+          "toPath": "toPath-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "fileBatch": {
+      "request": [
+        {
+          "root": "root-sample",
+          "ops": [
+            {
+              "type": "type-sample",
+              "path": "path-sample",
+              "from": "from-sample",
+              "to": "to-sample",
+              "content": "content-sample",
+              "createOnly": true
+            }
+          ]
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "reason": "changed",
+          "failedOp": 1.5
+        }
+      ]
+    },
+    "pathExists": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "exists": true
+        }
+      ]
+    },
+    "keepChatsLocal": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "reason": "no-repository"
+        }
+      ]
+    },
+    "listFiles": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "files": [
+            {
+              "path": "path-sample",
+              "updatedAt": "updatedAt-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "listDirectory": {
+      "request": [
+        {
+          "root": "root-sample",
+          "path": "path-sample"
+        }
+      ],
+      "response": [
+        {
+          "entries": [
+            {
+              "name": "name-sample",
+              "directory": true
+            }
+          ]
+        }
+      ]
+    },
+    "listMarkdown": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "files": [
+            {
+              "path": "path-sample",
+              "updatedAt": "updatedAt-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "listChatFiles": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "files": [
+            {
+              "path": "path-sample",
+              "updatedAt": "updatedAt-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "indexVaultReady": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "vaultId": "vaultId-sample",
+          "readErrors": [
+            {
+              "path": "path-sample",
+              "message": "message-sample"
+            }
+          ]
+        },
+        {
+          "ok": false,
+          "code": "vault-root-conflict",
+          "vaultId": "vaultId-sample",
+          "existingRoot": "existingRoot-sample"
+        },
+        {
+          "ok": false,
+          "code": "not-a-vault",
+          "message": "message-sample"
+        }
+      ]
+    },
+    "indexVaultIndexed": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "indexed": {
+            "vaultId": "vaultId-sample",
+            "indexVersion": 2,
+            "changed": 2
+          }
+        }
+      ]
+    },
+    "rebuildVaultIndex": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "indexed": {
+            "vaultId": "vaultId-sample",
+            "indexVersion": 2,
+            "changed": 2
+          }
+        }
+      ]
+    },
+    "indexedCopyOriginal": {
+      "request": [
+        {
+          "vaultId": "vaultId-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "root": "root-sample"
+        }
+      ]
+    },
+    "backupVaultGitRepo": {
+      "request": [
+        {
+          "password": "password-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "reason": "reason-sample",
+          "path": "path-sample"
+        }
+      ]
+    },
+    "gitRepoBackupStatus": {
+      "request": [
+        {
+          "sinceHours": 1.5
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "needsBackup": true,
+          "latestCommitAt": "latestCommitAt-sample",
+          "latestCommit": "latestCommit-sample",
+          "latestArchiveAt": "latestArchiveAt-sample",
+          "archiveCount": 2
+        },
+        {
+          "ok": false,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "listVaultGitRepoArchives": {
+      "response": [
+        {
+          "ok": true,
+          "archives": [
+            {
+              "path": "path-sample",
+              "name": "name-sample",
+              "updatedAt": "updatedAt-sample",
+              "size": 1.5,
+              "encrypted": true
+            }
+          ],
+          "extracts": [
+            {
+              "path": "path-sample",
+              "name": "name-sample",
+              "updatedAt": "updatedAt-sample",
+              "size": 1.5,
+              "encrypted": true,
+              "files": [
+                {
+                  "path": "path-sample",
+                  "updatedAt": "updatedAt-sample",
+                  "size": 1.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ok": false,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "extractVaultGitRepoArchive": {
+      "request": [
+        {
+          "path": "path-sample",
+          "password": "password-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "reason": "reason-sample",
+          "path": "path-sample"
+        }
+      ]
+    },
+    "restoreVaultGitRepoArchiveExtract": {
+      "request": [
+        {
+          "path": "path-sample",
+          "password": "password-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "backupPath": "backupPath-sample",
+          "restoredCommit": {
+            "hash": "hash-sample",
+            "shortHash": "shortHash-sample",
+            "committedAt": "committedAt-sample",
+            "subject": "subject-sample"
+          },
+          "leftovers": {
+            "folder": "folder-sample",
+            "count": 1.5
+          }
+        },
+        {
+          "ok": false,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "restoreVaultGitRepoArchiveExtractFresh": {
+      "request": [
+        {
+          "path": "path-sample",
+          "password": "password-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "backupPath": "backupPath-sample",
+          "restoredCommit": {
+            "hash": "hash-sample",
+            "shortHash": "shortHash-sample",
+            "committedAt": "committedAt-sample",
+            "subject": "subject-sample"
+          },
+          "leftovers": {
+            "folder": "folder-sample",
+            "count": 1.5
+          }
+        },
+        {
+          "ok": false,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "deleteVaultGitRepoItem": {
+      "request": [
+        {
+          "path": "path-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "pickSourceFile": {
+      "response": [
+        {
+          "cancelled": true,
+          "path": "path-sample",
+          "fileName": "fileName-sample",
+          "byteSize": 1.5
+        }
+      ]
+    },
+    "pickBackupFolder": {
+      "response": [
+        {
+          "ok": true,
+          "cancelled": true,
+          "path": "path-sample",
+          "type": "type-sample",
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "getBackupFolderInfo": {
+      "response": [
+        {
+          "path": "path-sample",
+          "type": "type-sample"
+        }
+      ]
+    },
+    "clearCustomBackupFolder": {
+      "response": [
+        {
+          "ok": true,
+          "path": "path-sample",
+          "type": "type-sample"
+        }
+      ]
+    },
+    "cancelBackupOperation": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "vaultRestored": [
+      {
+        "root": "root-sample",
+        "backupPath": "backupPath-sample"
+      }
+    ],
+    "primaryVaultChanged": [
+      {
+        "root": "root-sample",
+        "previousRoot": "previousRoot-sample",
+        "thisWindow": true
+      }
+    ],
+    "backupProgress": [
+      {
+        "message": "message-sample"
+      }
+    ],
+    "extractProgress": [
+      {
+        "message": "message-sample"
+      }
+    ],
+    "archiveOperation": [
+      {
+        "state": "running",
+        "kind": "backup",
+        "message": "message-sample",
+        "thisWindow": true
+      }
+    ],
+    "restoreProgress": [
+      {
+        "message": "message-sample"
+      }
+    ],
+    "vaultFilesChanged": [
+      {
+        "root": "root-sample",
+        "source": "source-sample",
+        "jobId": 2,
+        "changes": [
+          {
+            "relativePath": "relativePath-sample",
+            "event": "change",
+            "contentHash": "contentHash-sample"
+          }
+        ]
+      }
+    ],
+    "indexChanged": [
+      {
+        "vaultId": "vaultId-sample",
+        "indexVersion": 2,
+        "changed": [
+          {
+            "kind": "kind-sample",
+            "id": "id-sample"
+          }
+        ],
+        "source": "source-sample",
+        "transitions": [
+          {
+            "kind": "kind-sample",
+            "id": "id-sample",
+            "field": "field-sample",
+            "before": "before-sample",
+            "after": "after-sample"
+          }
+        ]
+      }
+    ],
+    "vaultReadErrors": [
+      {
+        "root": "root-sample",
+        "readPaths": [
+          "readPaths-sample"
+        ],
+        "errors": [
+          {
+            "path": "path-sample",
+            "message": "message-sample"
+          }
+        ]
+      }
+    ]
+  }
+}

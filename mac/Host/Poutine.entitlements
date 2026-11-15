@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- The packaged host (scripts/mac-sign.mjs entitlementsForSignedPath). allow-jit is V8's.
+         allow-unsigned-executable-memory and disable-library-validation stay until a signed
+         Mac run shows the app works without them (SG6). -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    <!-- IN14: under the hardened runtime, Apple Events (restarting Ollama, Send to Inbox's copy of
+         the frontmost app's selection) need this entitlement or they fail with -1743 without a
+         prompt; NSAppleEventsUsageDescription (package.json extendInfo) is the prompt's text. -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+    <!-- Dictation captures the microphone in the renderer (src/platform/pcmCapture.ts); under
+         the hardened runtime a signed build gets no prompt and no audio without this. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- The docked capture window (electron/captureWindow.ts) shows the camera in the renderer;
+         NSCameraUsageDescription (package.json extendInfo) is the prompt's text. -->
+    <key>com.apple.security.device.camera</key>
+    <true/>
+    <!-- The Mac Share extension's handoff folder (mac/ShareExtension/PoutineShareExtension.entitlements,
+         electron/macShareQueue.ts): the host reads <group container>/incoming/
+         as a member of the group, without macOS 15+'s "access data from other apps" prompt.
+         Team-ID prefixed, so a Developer ID build needs no provisioning profile. scripts/mac-sign.mjs
+         fills $(TeamIdentifierPrefix) from the builder's team (ios/App/Signing.local.xcconfig). -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>$(TeamIdentifierPrefix)com.poutine.desktop.share</string>
+    </array>
+  </dict>
+</plist>

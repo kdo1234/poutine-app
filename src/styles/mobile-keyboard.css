@@ -1,0 +1,23 @@
+/* ── iPhone keyboard avoidance ───────────────────────────────────────── */
+
+/* Use the large viewport height so the app shell does NOT resize when the
+   software keyboard appears. Capacitor Keyboard plugin is configured with
+   resize:'none' so WKWebView keeps its full-screen dimensions. */
+.app-shell[data-device-class="iphone"] {
+  height: 100lvh !important;
+}
+
+/* Push the chat composer footer above the keyboard.
+   --keyboard-height is set by the shared mobile keyboard inset service.
+   Falls back to env(safe-area-inset-bottom) when keyboard is hidden (home indicator). */
+.app-shell[data-device-class="ipad"] .assistant-viewport-footer,
+.app-shell[data-device-class="iphone"] .assistant-viewport-footer {
+  padding-bottom: var(--mobile-scroll-end-inset);
+  transition: padding-bottom var(--mobile-keyboard-transition-duration) var(--motion-ease-standard);
+}
+
+/* Also prevent scroll-into-view from shifting the full screen when any input
+   is focused inside the chat area on iPhone. */
+.app-shell[data-device-class="iphone"] .workspace-panel-card {
+  overscroll-behavior: contain;
+}

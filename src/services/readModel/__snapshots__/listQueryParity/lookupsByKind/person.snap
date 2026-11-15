@@ -1,0 +1,26 @@
+{
+  byIds: [
+    'person/person_archived | Archived Person | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | person/person_archived.toml | person/person_archived.toml',
+    'person/person_blank | person_blank | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | person/person_blank.toml | person/person_blank.toml',
+    'person/person_mira | Mira Singh | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | person/person_mira.toml | person/person_mira.toml',
+    'person/person_quill | Quill | 2026-06-03T10:00:00.000Z | 2026-06-02T10:30:00.000Z | person/person_quill.toml | person/person_quill.toml',
+    'person/person_riley | Riley Tan | 2026-06-01T10:00:00.000Z | 2026-06-01T10:30:00.000Z | person/person_riley.toml | person/person_riley.toml'
+  ],
+  candidates: [
+    { id: 'person_blank', title: 'person_blank' },
+    { id: 'person_mira', title: 'Mira Singh' },
+    { id: 'person_quill', title: 'Quill' },
+    { id: 'person_riley', title: 'Riley Tan' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [ 'person_riley' ] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  bodyField: 'notebook',
+  displayField: 'slug',
+  fields: [
+    {
+      idPrefix: 'study',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'slug',
+      label: 'Slug',
+      required: true,
+      type: 'string',
+      ui: { control: 'text', dictation: false, lineMode: 'single-line', order: 10, placeholder: '<undefined>' }
+    },
+    {
+      default: 'in-progress',
+      enumValues: [ 'in-progress', 'done' ],
+      key: 'state',
+      label: 'State',
+      type: 'enum',
+      ui: { control: 'select', lineMode: '<undefined>', order: 20, placeholder: '<undefined>' }
+    },
+    {
+      default: false,
+      key: 'known',
+      label: 'Known',
+      type: 'boolean',
+      ui: { control: 'checkbox', lineMode: '<undefined>', order: 30, placeholder: '<undefined>' }
+    },
+    {
+      key: 'startedAt',
+      label: 'Started',
+      type: 'datetime',
+      ui: { control: 'datetime', lineMode: '<undefined>', order: 40, placeholder: '<undefined>' }
+    },
+    {
+      key: 'doneAt',
+      label: 'Done',
+      type: 'datetime',
+      ui: { control: 'datetime', lineMode: '<undefined>', order: 50, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'notebook',
+      label: 'Notebook',
+      type: 'text',
+      ui: { control: 'textarea', lineMode: 'multiline', order: 60, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'upNextAt',
+      label: 'Up next since',
+      type: 'datetime',
+      ui: { control: 'datetime', lineMode: '<undefined>', order: 70, placeholder: '<undefined>' }
+    },
+    {
+      key: 'upNextReadLater',
+      label: 'Read later',
+      type: 'boolean',
+      ui: { control: 'checkbox', lineMode: '<undefined>', order: 80, placeholder: '<undefined>' }
+    },
+    {
+      key: 'listenedAt',
+      label: 'Listened at',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 90,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'listenedUnit',
+      label: 'Listened unit',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 100, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'listenedSentence',
+      label: 'Listened sentence',
+      type: 'number',
+      ui: { control: 'text', lineMode: '<undefined>', order: 110, panelHidden: true, placeholder: '<undefined>' }
+    }
+  ],
+  fileExtension: 'md',
+  format: 'poutine.study.v1',
+  kind: 'study',
+  markdownDocument: true,
+  tableName: 'studies',
+  vaultDirectory: 'study'
+}

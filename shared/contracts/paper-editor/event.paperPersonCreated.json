@@ -1,0 +1,11 @@
+{
+  "event": "paperPersonCreated",
+  "windowEvent": true,
+  "payload": {
+    "paperId": "paper_contract_grid",
+    "rowId": "row_contract_1",
+    "personId": "person_contract_new",
+    "firstName": "Contract",
+    "lastName": "Person"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Self-alias strings for currentUserReferencePersonId and digitalPageCurrentUserAliasPersonId. Trim, then a locale-invariant lowercase (JavaScript toLowerCase, not the current locale), then me or i. personId is the TypeScript result: the current user id, or an empty string when the text is not an alias or the user id is empty. Swift returns nil where personId is empty.",
+  "cases": [
+    { "name": "me", "value": "me", "currentUserId": "person_current", "personId": "person_current" },
+    { "name": "i", "value": "i", "currentUserId": "person_current", "personId": "person_current" },
+    { "name": "capital i", "value": "I", "currentUserId": "person_current", "personId": "person_current" },
+    { "name": "padded me", "value": " ME ", "currentUserId": "person_current", "personId": "person_current" },
+    { "name": "dotted capital i", "value": "İ", "currentUserId": "person_current", "personId": "" },
+    { "name": "dotless i", "value": "ı", "currentUserId": "person_current", "personId": "" },
+    { "name": "empty user id", "value": "me", "currentUserId": "", "personId": "" },
+    { "name": "other word", "value": "Riley", "currentUserId": "person_current", "personId": "" }
+  ]
+}

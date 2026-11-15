@@ -1,0 +1,12 @@
+{
+  "event": "recognitionUpdated",
+  "payload": {
+    "paperId": "paper_contract_free",
+    "rowId": "rgroup_contract_1",
+    "cellKey": "title",
+    "status": "recognizing",
+    "phase": "htr",
+    "text": "Ship it",
+    "errorMessage": "Vision failed."
+  }
+}

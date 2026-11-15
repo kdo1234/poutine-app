@@ -1,0 +1,252 @@
+{
+  displayField: 'name',
+  fields: [
+    {
+      idPrefix: 'routine',
+      key: 'id',
+      label: 'ID',
+      required: true,
+      type: 'id',
+      ui: { control: 'text', lineMode: '<undefined>', order: 0, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'createdAt',
+      label: 'Created',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 900,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'updatedAt',
+      label: 'Updated',
+      required: true,
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 901,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'pinned',
+      label: 'Pinned',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 902,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: false,
+      key: 'archived',
+      label: 'Archived',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 903,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'name',
+      label: 'Name',
+      required: true,
+      type: 'string',
+      ui: {
+        control: 'text',
+        dictation: false,
+        icon: 'title',
+        lineMode: 'single-line',
+        order: 10,
+        panelLabel: 'Routine name',
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      default: '0 5 * * *',
+      format: 'cron',
+      key: 'cron',
+      label: 'When',
+      required: true,
+      type: 'string',
+      ui: {
+        control: 'text',
+        lineMode: 'single-line',
+        order: 20,
+        placeholder: '0 5 * * * or @daily',
+        showError: true
+      }
+    },
+    {
+      default: false,
+      key: 'enabled',
+      label: 'Enabled',
+      required: true,
+      type: 'boolean',
+      ui: {
+        control: 'checkbox',
+        lineMode: '<undefined>',
+        order: 30,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: 'prompt',
+      enumValues: [ 'prompt', 'sandbox' ],
+      key: 'actionType',
+      label: 'Action',
+      required: true,
+      type: 'enum',
+      ui: { control: 'select', lineMode: '<undefined>', order: 40, placeholder: '<undefined>', showError: true }
+    },
+    {
+      default: '',
+      key: 'prompt',
+      label: 'Prompt',
+      type: 'text',
+      ui: {
+        control: 'textarea',
+        dictation: false,
+        lineMode: 'multiline',
+        order: 50,
+        placeholder: '<undefined>',
+        showError: true
+      }
+    },
+    {
+      enumValues: [ 'openai', 'openaiCompatible', 'ollama', 'mlx', 'anthropic', 'azure' ],
+      key: 'modelProvider',
+      label: 'Model provider',
+      type: 'enum',
+      ui: {
+        control: 'select',
+        lineMode: '<undefined>',
+        order: 60,
+        placeholder: '<undefined>',
+        slot: 'after',
+        widget: 'routineModel',
+        widgetFields: [ 'modelProvider', 'model', 'modelBaseUrl' ]
+      }
+    },
+    {
+      default: '',
+      key: 'model',
+      label: 'Model',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 61, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      default: '',
+      key: 'modelBaseUrl',
+      label: 'Model base URL',
+      type: 'string',
+      ui: { control: 'text', lineMode: 'single-line', order: 62, panelHidden: true, placeholder: '<undefined>' }
+    },
+    {
+      key: 'enabledAt',
+      label: 'Turned on',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 70,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      default: '',
+      key: 'runsOnDeviceId',
+      label: 'Runs on device',
+      type: 'string',
+      ui: {
+        control: 'text',
+        lineMode: 'single-line',
+        order: 55,
+        placeholder: '<undefined>',
+        showError: true,
+        slot: 'after',
+        widget: 'routineRunsOn'
+      }
+    },
+    {
+      default: 'queue',
+      enumValues: [ 'queue', 'allow', 'deny' ],
+      key: 'writeApproval',
+      label: 'Writes',
+      required: true,
+      type: 'enum',
+      ui: {
+        control: 'select',
+        lineMode: '<undefined>',
+        optionLabels: { allow: 'Allow', deny: 'Deny', queue: 'Ask (scheduled runs wait until 8:00 AM)' },
+        order: 72,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      default: 'run',
+      enumValues: [ 'run', 'skip' ],
+      key: 'missedRun',
+      label: 'If the Mac was asleep',
+      required: true,
+      type: 'enum',
+      ui: {
+        control: 'select',
+        lineMode: '<undefined>',
+        optionLabels: { run: 'Run once when it wakes', skip: 'Skip the missed run' },
+        order: 71,
+        placeholder: '<undefined>',
+        slot: 'after'
+      }
+    },
+    {
+      key: 'reads',
+      label: 'Reads',
+      type: 'string[]',
+      ui: {
+        control: 'tag-list',
+        lineMode: '<undefined>',
+        order: 73,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    },
+    {
+      key: 'runRequestedAt',
+      label: 'Run requested',
+      type: 'datetime',
+      ui: {
+        control: 'datetime',
+        lineMode: '<undefined>',
+        order: 74,
+        panelHidden: true,
+        placeholder: '<undefined>'
+      }
+    }
+  ],
+  fileExtension: 'toml',
+  format: 'poutine.routine.v1',
+  kind: 'routine',
+  tableName: 'routines',
+  vaultDirectory: 'routine'
+}

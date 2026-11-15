@@ -1,0 +1,24 @@
+{
+  byIds: [
+    'source/source_alpha | Roadmap document | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | source/source_alpha.toml | source/source_alpha.toml',
+    'source/source_archived | Archived document | 2026-06-05T10:00:00.000Z | 2026-06-05T10:30:00.000Z | source/source_archived.toml | source/source_archived.toml',
+    'source/source_file | notes.txt | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | source/source_file.toml | source/source_file.toml',
+    'source/source_web | https://example.test/launch | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | source/source_web.toml | source/source_web.toml'
+  ],
+  candidates: [
+    { id: 'source_file', title: 'notes.txt' },
+    { id: 'source_web', title: 'https://example.test/launch' },
+    { id: 'source_alpha', title: 'Roadmap document' }
+  ],
+  exact: [
+    [ 'Alpha Project', [] ],
+    [ 'riley tan', [] ],
+    [ 'roadmap transcript', [] ],
+    [ 'core team', [] ],
+    [ '', [] ],
+    [ 'New Note', [] ],
+    [ 'alpha', [] ],
+    [ 'Spaced name', [] ],
+    [ 'beta chat', [] ]
+  ]
+}

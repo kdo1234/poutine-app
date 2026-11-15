@@ -1,0 +1,16 @@
+{
+  "plugin": "PoutineShare",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineSharePlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "unavailable": "What the call needs is not available on this device right now.",
+    "unreadable": "The file is there but cannot be read."
+  },
+  "methods": {
+    "share": { "request": { "text?": "string", "url?": "string", "title?": "string" }, "response": { "completed": "boolean" } },
+    "previewFile": { "request": { "path": "string" }, "response": { "presented": "boolean" } },
+    "canPreviewFile": { "request": { "path": "string" }, "response": { "previewable": "boolean" } },
+    "shareFile": { "request": { "path": "string" }, "response": { "completed": "boolean" } }
+  }
+}

@@ -1,0 +1,523 @@
+# Sources: a captured web page, PDF, file, email, image or office document, with its readable
+# text and screenshot assets (hasAssets). Stored in source/.
+
+kind = "source"
+pluralId = "sources"
+labelSingular = "Source"
+labelPlural = "Sources"
+lucideIcon = "scroll-text"
+sfSymbol = "doc.richtext"
+storage = "toml"
+bodyField = "readableText"
+hasAssets = true
+dragOut = "asset"
+assetDirectory = "assets"            # assets/<id>/ (not source/assets/<id>/)
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 71
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes"
+objectType = "note"
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Tasks"
+objectType = "task"
+
+[list]
+readModelFilterFields = ["archive", "mediaType", "taskId", "projectId", "chatId", "fromChats"]
+sortColumns = { updated = "updatedAt", name = "name", fileName = "originalFileName" }
+directDraftSave = true
+filterControl = "source"
+titleField = "name"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "name", label = "Name" },
+  { value = "fileName", label = "File name" },
+]
+
+[readModel]
+alias = "d"
+relatedPreviewRows = ["projectId", "taskId", "people"]
+
+[[readModel.indexes]]
+columns = ["projectId"]
+
+[[readModel.indexes]]
+columns = ["mediaType"]
+
+[[readModel.indexes]]
+columns = ["taskId"]
+
+[[readModel.indexes]]
+columns = ["chatId"]
+
+[[readModel.indexes]]
+join = "people"
+columns = ["personId", "sourceId"]
+
+[readModel.title]
+fields = ["name", "originalFileName", "uri"]
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "projectId", "mediaType", "taskId", "personId"]
+sorts = ["createdAt", "updatedAt", "name"]
+columns = ["name", "mediaType"]
+contextFilters = []
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+deletable = true
+
+# The app names a file source by these two; create_object may pass them (attach_file, the sandbox store).
+[chat]
+createFields = ["originalFileName", "mimeType"]
+
+# The object chat menu can make a card from selected text of it.
+[cards]
+fromSelection = true
+
+[[fields]]
+key = "name"
+panelLabel = "Source Name"
+showError = true
+dictation = false
+icon = "title"
+blank = ""
+merge = "text"
+type = "text"
+filterable = true
+sortable = true
+
+[[fields]]
+key = "mediaType"
+showError = true
+type = "select"
+options = ["web", "pdf", "text", "email", "image", "office", "other"]
+optionLabels = { web = "Web", pdf = "PDF", text = "Text", email = "Email", image = "Image", office = "Office", other = "Other" }
+required = true
+filterable = true
+
+[[fields]]
+key = "uri"
+showError = true
+dictation = false
+whenEmpty = "absent"
+type = "text"
+label = "URI"
+filterable = true
+
+[[fields]]
+key = "projectId"
+slot = "location"
+widget = "projectLocation"
+showError = true
+whenEmpty = "absent"
+type = "reference"
+label = "Project"
+refKind = "project"
+order = 35
+filterable = true
+
+[[fields]]
+key = "canonicalUri"
+showError = true
+dictation = false
+whenEmpty = "absent"
+aiWritable = false
+type = "text"
+label = "Original link"
+order = 31
+filterable = true
+row = "optional"
+
+[[fields]]
+key = "contentHash"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+label = "Fingerprint"
+type = "text"
+order = 40
+showInList = false
+searchable = false
+
+[[fields]]
+key = "originalFileName"
+sortable = true
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+writer = "machine"
+type = "text"
+order = 45
+row = "optional"
+
+[[fields]]
+key = "mimeType"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+writer = "machine"
+type = "text"
+label = "File type"
+order = 46
+showInList = false
+searchable = false
+
+[[fields]]
+key = "byteSize"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+writer = "machine"
+type = "number"
+label = "Size (bytes)"
+order = 47
+showInList = false
+searchable = false
+
+[[fields]]
+key = "taskId"
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+type = "reference"
+label = "Task"
+refKind = "task"
+filterable = true
+
+[[fields]]
+key = "people"
+panelHidden = true
+aiVisible = true
+type = "people"
+join = true
+
+# The chat that created the source (a chat file). Deleting that chat deletes the source too,
+# unless something else in the vault still references it (D5): then only this field is cleared.
+[[fields]]
+key = "chatId"
+filterable = true
+writer = "machine"
+aiVisible = false
+doc = "The chat that created it: that chat's delete deletes it unless something else references it (D5)."
+whenEmpty = "absent"
+type = "reference"
+label = "Chat"
+idPrefix = "chat"
+row = "optional"
+panelHidden = true
+
+[[fields]]
+key = "readableExtractor"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+order = 50
+storage = "excluded"
+storageReason = "readable extraction metadata is loaded from the full source object when needed"
+
+[[fields]]
+key = "readableExtractedAt"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+type = "datetime"
+label = "Reader view created"
+order = 51
+storage = "excluded"
+storageReason = "readable extraction metadata is loaded from the full source object when needed"
+
+[[fields]]
+key = "readableHtmlPath"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+label = "Reader view file (HTML)"
+order = 52
+storage = "excluded"
+storageReason = "readable artifact paths are loaded from the full source object when needed"
+
+[[fields]]
+key = "readableMarkdownPath"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+label = "Reader view file (Markdown)"
+order = 53
+storage = "excluded"
+storageReason = "readable artifact paths are loaded from the full source object when needed"
+
+[[fields]]
+key = "readableText"
+markdown = true
+panelHidden = true
+aiVisible = true
+whenEmpty = "absent"
+writer = "machine"
+type = "longtext"
+order = 54
+storage = "fts-only"
+storageReason = "large readable text is searchable but not a list/owner-table column"
+
+# Whether text extraction worked. No pending value: nothing is written until it finishes (102e).
+[[fields]]
+key = "extractionStatus"
+panelHidden = true
+writer = "machine"
+aiVisible = true
+whenEmpty = "absent"
+type = "select"
+typeName = "SourceExtractionStatus"
+options = ["extracted", "partial", "unavailable", "failed"]
+optional = true
+order = 55
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "extraction status is loaded from the source object when needed"
+
+[[fields]]
+key = "extractionReason"
+panelHidden = true
+writer = "machine"
+aiVisible = true
+whenEmpty = "absent"
+type = "text"
+optional = true
+order = 56
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "extraction reason is loaded from the source object when needed"
+
+[[fields]]
+key = "extractionExtractor"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+whenEmpty = "absent"
+type = "text"
+label = "Extractor"
+optional = true
+order = 57
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "extractor name is loaded from the source object when needed"
+
+[[fields]]
+key = "extractionExtractedAt"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+whenEmpty = "absent"
+type = "datetime"
+label = "Text extracted"
+optional = true
+order = 58
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "extraction time is loaded from the source object when needed"
+
+# Set only when readableText cannot hold the whole extract. The file at this path holds all of it.
+[[fields]]
+key = "extractedTextPath"
+panelHidden = true
+writer = "machine"
+aiVisible = false
+whenEmpty = "absent"
+type = "text"
+optional = true
+order = 59
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "the overflow text path is loaded from the source object when needed"
+
+[[fields]]
+key = "screenshotHash"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+order = 60
+showInList = false
+searchable = false
+
+[[fields]]
+key = "screenshotPath"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+label = "Screenshot"
+order = 61
+showInList = false
+searchable = false
+
+[[fields]]
+key = "screenshotThumbPath"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+label = "Screenshot thumbnail"
+order = 62
+showInList = false
+searchable = false
+
+[[fields]]
+key = "assetPath"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "text"
+order = 70
+showInList = false
+searchable = false
+
+# An image source's pages in page order (docs/camera-capture-ocr-design.md "Data model"): each page's
+# files derive from its id (src/domain/sourcePages.ts). Merged page by page: a page removed on one
+# side stays removed; the OCR fields move together, the later ocrAt taking them.
+[[fields]]
+key = "pages"
+panelHidden = true
+whenEmpty = "absent"
+writer = "machine"
+aiVisible = false
+type = "sourcePages"
+order = 69
+showInList = false
+searchable = false
+storage = "excluded"
+storageReason = "pages load from the source object when opened; pageCount is the list column"
+merge = { rowKey = "id", removal = "wins", fields = { width = "scalar", height = "scalar" }, clockGroups = { ocr = { clock = "ocrAt", members = ["ocrStatus", "ocrEngine", "ocrReason", "ocrAt"] } } }
+
+[[fields]]
+key = "pageCount"
+panelHidden = true
+aiVisible = true
+writer = "machine"
+type = "number"
+optional = true
+
+# The later extraction's status, reason, extractor, time and overflow path move together.
+# readableText stays a text merge, so a web clip's text is not replaced by an empty clock.
+[merge.clockGroups.extraction]
+clock = "extractionExtractedAt"
+members = ["extractionStatus", "extractionReason", "extractionExtractor", "extractionExtractedAt", "extractedTextPath"]
+
+[capture]
+swiftConstants = true
+
+[code]
+panel = "src/components/SourceObjectPanel.tsx"
+app = "src/app/kindHooks/source.app.ts"
+ui = "src/app/kindHooks/source.ui.ts"
+readModel = "src/services/readModel/kindListSql/source.listSql.ts"
+hooks = ["createObject", "extras", "isValid", "prepareSave", "rowDockItem", "editorState"]
+# Kind-owned module (KIND-2): the chat chip's source branch is this kind's own behaviour.
+modules = ["src/domain/sourceChatChip.ts"]
+
+[[list.filters]]
+key = "mediaType"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "fromChats"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","name","fileName"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[readModel.filters]]
+key = "mediaType"
+type = "string"
+
+[[readModel.filters]]
+key = "taskId"
+type = "string"
+
+[[readModel.filters]]
+key = "personId"
+type = "string"
+
+[[readModel.filters]]
+key = "chatId"
+type = "string"
+
+[[readModel.filters]]
+key = "fromChats"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.computed]]
+key = "canonicalUri"
+type = "string"
+
+[[readModel.computed]]
+key = "originalFileName"
+type = "string"
+
+[[readModel.computed]]
+key = "pageCount"
+type = "number"
+
+[[readModel.computed]]
+key = "people"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "project"
+type = "ref"
+
+[[readModel.computed]]
+key = "task"
+type = "ref"

@@ -1,0 +1,23 @@
+{
+  alias: 'c',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'name', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { filter: true, key: 'projectId', list: true },
+    { fts: true, key: 'messageText', list: true },
+    { key: 'messageCount', list: true, sort: true },
+    { key: 'startedOnDeviceId', list: true },
+    { key: 'startedOnDeviceName', list: true },
+    { key: 'source_hash' }
+  ],
+  globalSearch: { meta: { field: 'messageText' } },
+  indexOverrides: [ { columns: [ 'projectId' ] }, { columns: [ 'updatedAt' ] } ],
+  joins: [],
+  kind: 'chat',
+  listRow: { relatedPreviewRows: [ 'projectId' ] },
+  searchColumns: [ 'name', 'messageText' ],
+  title: { fields: [ 'name' ] }
+}

@@ -1,0 +1,30 @@
+{
+  "plugin": "PoutineGit",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineGitPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why."
+  },
+  "types": {
+    "CommitHealth": { "state": "'ok' | 'retrying' | 'failed'", "attempt?": "integer", "nextAt?": "number", "reason?": "string" },
+    "VaultHistoryEntry": { "revision": "string", "shortRevision": "string", "committedAt": "string", "author": "string", "subject": "string", "changedFiles": [{ "status": "string", "path": "string" }] },
+    "CloudDeletionQuestion": { "id": "string", "root": "string", "paths": "string[]", "message": "string", "detail": "string", "keepLabel": "string", "saveLabel": "string" },
+    "FileHistoryEntry": { "revision": "string", "shortRevision": "string", "committedAt": "string", "subject": "string", "relativePath": "string" }
+  },
+  "methods": {
+    "vaultCommitHealth": { "doc": "Whether the vault's history is being saved (SD3): its write queue's commit health. nextAt is in ms since the epoch.", "request": { "root": "string" }, "response": "CommitHealth" },
+    "retryVaultCommits": { "doc": "The notice's Retry: the vault's failed commit runs again now; answers the health after it.", "request": { "root": "string" }, "response": "CommitHealth" },
+    "answerCloudDeletionQuestion": { "doc": "SD2: a cloud-deletion notice's answer. save true saves the missing files as deleted, false keeps them in history; ok false when no open question of this window has the id.", "request": { "id": "string", "save": "boolean" }, "response": { "ok": "boolean" } },
+    "dismissCloudDeletionQuestion": { "doc": "SD2: the user closed a cloud-deletion notice without answering. The question ends unanswered (nil), so the next commit, or another window, asks again; ok false when no open question of this window has the id.", "request": { "id": "string" }, "response": { "ok": "boolean" } },
+    "pendingCloudDeletionQuestions": { "doc": "SD2: the cloud-deletion questions still waiting for this window's answer, oldest first, for a web view that (re)loads.", "response": { "questions": "CloudDeletionQuestion[]" } },
+    "commitVault": { "doc": "Every call names its vault with root: the primary or a vault this web view mounted (SEC-1).", "request": { "reason?": "string", "root": "string" }, "response": { "ok": "true", "reason": "string" } },
+    "vaultHistory": { "request": { "root": "string", "maxCount?": "integer", "cursor?": "string" }, "response": { "entries": "VaultHistoryEntry[]", "nextCursor?": "string", "hasMore": "boolean" } },
+    "fileHistory": { "request": { "path": "string", "root": "string", "maxCount?": "integer", "cursor?": "string" }, "response": { "entries": "FileHistoryEntry[]", "nextCursor?": "string", "hasMore": "boolean" } },
+    "fileAtRevision": { "doc": "A binary file's version answers {binary: true, byteCount}: History shows its size, never its bytes as text.", "request": { "path": "string", "root": "string", "revision": "string" }, "response": { "oneOf": [{ "content": "string" }, { "binary": "true", "byteCount": "number" }] } },
+    "restoreFileVersion": { "doc": "Writes the version back: a text file's text, or a binary file's exact bytes (answered with its byteCount).", "request": { "path": "string", "root": "string", "revision": "string" }, "response": { "oneOf": [{ "ok": "true", "content": "string" }, { "ok": "true", "binary": "true", "byteCount": "number" }] } }
+  },
+  "events": {
+    "vaultCommitHealth": { "root": "string", "health": "CommitHealth" },
+    "cloudDeletionQuestion": "CloudDeletionQuestion"
+  }
+}

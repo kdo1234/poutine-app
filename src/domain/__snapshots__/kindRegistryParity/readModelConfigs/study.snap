@@ -1,0 +1,25 @@
+{
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'slug', list: true },
+    { filter: true, key: 'state', list: true },
+    { key: 'known', list: true },
+    { key: 'startedAt', list: true },
+    { key: 'doneAt', list: true },
+    { fts: true, key: 'notebook', list: true },
+    { dateKind: 'utc-instant', key: 'upNextAt', list: true, sort: true },
+    { key: 'upNextReadLater', list: true },
+    { dateKind: 'utc-instant', key: 'listenedAt', list: true, sort: true },
+    { key: 'listenedUnit', list: true },
+    { key: 'listenedSentence', list: true },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [],
+  joins: [],
+  kind: 'study',
+  listRow: { relatedPreviewRows: [] },
+  title: { firstLine: true }
+}

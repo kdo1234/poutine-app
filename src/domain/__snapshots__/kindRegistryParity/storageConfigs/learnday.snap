@@ -1,0 +1,7 @@
+{
+  directory: 'learnday',
+  fileExtension: 'toml',
+  idPattern: '<regexp ^learnday_[a-z0-9TZ](?:[a-z0-9TZ_]*[a-z0-9TZ])?$ u>',
+  idPrefix: 'learnday',
+  kind: 'learnday'
+}

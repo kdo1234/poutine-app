@@ -1,0 +1,24 @@
+{
+  bodyField: 'body',
+  clockGroups: [],
+  defaults: { archived: false, pinned: false, status: 'ok' },
+  fields: {
+    approvalNote: 'scalar',
+    archived: 'scalar',
+    body: 'text',
+    createdAt: 'earliest',
+    durationMs: 'scalar',
+    generatedAt: 'scalar',
+    id: 'scalar',
+    model: 'scalar',
+    occurrence: 'scalar',
+    pinned: 'scalar',
+    reads: 'set',
+    routineId: 'scalar',
+    status: 'scalar',
+    title: 'text',
+    trigger: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: {}
+}

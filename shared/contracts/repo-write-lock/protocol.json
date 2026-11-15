@@ -1,0 +1,32 @@
+{
+  "$comment": "The cross-process repo write lock every git writer of a vault holds (SYNC-3): Electron (electron/repoWriteLock.ts), the Mac sync helper (MacRepoWriteLock.swift) and the soak's stand-in writer (scripts/lib/soak/vaultWriter.mjs). Acquire: mkdir <vault>/<lockPath> (atomic; fails if it exists), then write <ownerFile> as ownerCases' lines (pid, a fresh random token per acquisition, the process start time in unix seconds). While held, the holder touches <ownerFile> every heartbeatIntervalMs (its mtime is the heartbeat). A lock is stale only per stalenessCases: an unreadable owner after ownerlessStaleMs (a writer killed between mkdir and the owner write), or a heartbeat older than staleHeartbeatMs AND an owner that is gone (no such pid, or a pid now running a different process: its start time differs from the owner file's by more than startToleranceSeconds). A live lock is never reclaimed on a timer. Reclaim: create the sibling file <lockPath><claimSuffix> exclusively (O_EXCL; outside the lock directory so it never changes the lock's age; a claim older than claimStaleMs is a dead reclaimer's and may be removed), and remove it when done, re-read the owner under the claim and give up unless it is unchanged and still stale, rename the lock directory to the sibling <lockPath><tombstoneSuffix><claimer token> (atomic), re-check that the tombstone holds the owner seen stale (if not, rename it back), then delete the tombstone. Release: delete only when <ownerFile> still names our token (rename to a tombstone, then delete). TS: electron/repoWriteLock.test.ts and scripts/lib/soak/vaultWriter.test.mjs; Swift: MacRepoWriteLockTests; all run every case below.",
+  "lockPath": ".poutine/sync/.writer.lock",
+  "ownerFile": "owner",
+  "claimSuffix": ".reclaim",
+  "tombstoneSuffix": ".tombstone-",
+  "heartbeatIntervalMs": 2000,
+  "staleHeartbeatMs": 15000,
+  "ownerlessStaleMs": 5000,
+  "claimStaleMs": 5000,
+  "startToleranceSeconds": 1,
+  "ownerCases": [
+    { "name": "pid, token and start time", "text": "pid=4242\ntoken=3f9a0c1d\nstart=1791873116\n", "owner": { "pid": 4242, "token": "3f9a0c1d", "start": 1791873116 } },
+    { "name": "order and surrounding blank lines do not matter", "text": "\nstart=1791873116\ntoken=ab\npid=7\n\n", "owner": { "pid": 7, "token": "ab", "start": 1791873116 } },
+    { "name": "a missing start time is unknown, not zero", "text": "pid=7\ntoken=ab\n", "owner": { "pid": 7, "token": "ab", "start": null } },
+    { "name": "no token is unreadable", "text": "pid=7\nstart=1791873116\n", "owner": null },
+    { "name": "a bare pid (no key) is unreadable", "text": "4242", "owner": null },
+    { "name": "a non-positive pid is unreadable", "text": "pid=0\ntoken=ab\n", "owner": null },
+    { "name": "an empty file is unreadable", "text": "", "owner": null }
+  ],
+  "stalenessCases": [
+    { "name": "a live owner with a fresh heartbeat holds", "ownerReadable": true, "lockAgeMs": 1000, "heartbeatAgeMs": 100, "ownerAlive": true, "stale": false },
+    { "name": "a live owner holds however old the lock is (a long LAN exchange)", "ownerReadable": true, "lockAgeMs": 3600000, "heartbeatAgeMs": 1000, "ownerAlive": true, "stale": false },
+    { "name": "a live owner whose heartbeat lapsed (a blocked event loop) still holds", "ownerReadable": true, "lockAgeMs": 3600000, "heartbeatAgeMs": 3600000, "ownerAlive": true, "stale": false },
+    { "name": "a dead owner with a fresh heartbeat holds until the heartbeat ages out", "ownerReadable": true, "lockAgeMs": 20000, "heartbeatAgeMs": 14999, "ownerAlive": false, "stale": false },
+    { "name": "a dead owner whose heartbeat is exactly the stale bound still holds", "ownerReadable": true, "lockAgeMs": 20000, "heartbeatAgeMs": 15000, "ownerAlive": false, "stale": false },
+    { "name": "a dead owner with an old heartbeat is stale", "ownerReadable": true, "lockAgeMs": 20000, "heartbeatAgeMs": 15001, "ownerAlive": false, "stale": true },
+    { "name": "an unreadable owner is a writer between mkdir and the owner write while young", "ownerReadable": false, "lockAgeMs": 4999, "heartbeatAgeMs": null, "ownerAlive": false, "stale": false },
+    { "name": "an unreadable owner at exactly 5 s still holds", "ownerReadable": false, "lockAgeMs": 5000, "heartbeatAgeMs": null, "ownerAlive": false, "stale": false },
+    { "name": "an unreadable owner older than 5 s is a writer killed before writing it", "ownerReadable": false, "lockAgeMs": 5001, "heartbeatAgeMs": null, "ownerAlive": false, "stale": true }
+  ]
+}

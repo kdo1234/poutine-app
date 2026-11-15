@@ -1,0 +1,9 @@
+{
+  "$comment": "Acknowledge the person a paper row's \"Add person\" asked for (event paperPersonCreated): it is saved, so the row may hold its id now. WebKit message only (action=markPersonCreated).",
+  "webKitAction": "markPersonCreated",
+  "payload": {
+    "paperId": "paper_contract_grid",
+    "rowId": "row_contract_1",
+    "personId": "person_contract_new"
+  }
+}

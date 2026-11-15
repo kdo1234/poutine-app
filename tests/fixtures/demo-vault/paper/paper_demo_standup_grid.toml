@@ -1,0 +1,28 @@
+format = "poutine.paper.v1"
+id = "paper_demo_standup_grid"
+createdAt = 2026-09-08T09:00:00.000Z
+updatedAt = 2026-09-08T09:00:00.000Z
+pinned = false
+archived = false
+date = 2026-09-08
+name = "Launch standup"
+projectId = "project_demo_launch"
+participants = ["person_demo_alex", "person_demo_morgan"]
+layout = "grid"
+
+[[rows]]
+rowId = "row_1"
+type = "task"
+height = 72
+title = "Check the signage proofs"
+assigneeId = "person_demo_morgan"
+urgent = false
+dueDate = 2026-09-29
+
+[[rows]]
+rowId = "row_2"
+type = "note"
+height = 72
+title = "Press list"
+urgent = false
+body = "Send the press kit a week early."

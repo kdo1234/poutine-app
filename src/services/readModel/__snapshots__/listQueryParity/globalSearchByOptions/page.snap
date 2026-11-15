@@ -1,0 +1,44 @@
+{
+  '': [
+    'task/task_child | Child subtask | 2026-06-07T10:00:00.000Z | 2026-06-07T10:30:00.000Z | task/task_child.toml | task/task_child.toml',
+    'card/card_source | Source card | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | card/card_source.toml | card/card_source.toml',
+    'project/project_lower | alpha lowercase | 2026-06-06T10:00:00.000Z | 2026-06-06T10:30:00.000Z | project/project_lower.toml | project/project_lower.toml'
+  ],
+  'beta project': [
+    'transcript/transcript_beta | Beta sync | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | transcript/transcript_beta.toml | 2026-06-12'
+  ],
+  'mira singh': [
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'paper/paper_nodate | Undated paper | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | paper/paper_nodate.toml | paper/paper_nodate.toml',
+    'task/task_today | Review roadmap plan | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | task/task_today.toml | task/task_today.toml'
+  ],
+  alpha: [
+    'study/study_alpha | alpha | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | study/study_alpha.toml | study/study_alpha.md',
+    'project/project_alpha | Alpha Project | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | project/project_alpha.toml | project/project_alpha.toml',
+    'chat/chat_260601_120000_0a0a | Alpha Chat | 2026-06-03T10:00:00.000Z | 2026-06-03T10:00:00.000Z | chat/chat_260601_120000_0a0a.json | discuss launch plan'
+  ],
+  core: [],
+  launch: [
+    'project/project_beta | Beta Project | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | project/project_beta.toml | project/project_beta.toml',
+    'source/source_file | notes.txt | 2026-06-04T10:00:00.000Z | 2026-06-04T10:30:00.000Z | source/source_file.toml | source/source_file.toml',
+    'report/report_error | report_error | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | report/report_error.toml | report/report_error.md'
+  ],
+  review: [
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md'
+  ],
+  riley: [
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'paper/paper_alpha | Roadmap paper | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | paper/paper_alpha.toml | 2026-06-10',
+    'project/project_alpha | Alpha Project | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | project/project_alpha.toml | project/project_alpha.toml'
+  ],
+  roadmap: [
+    'report/report_ok | Roadmap report | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | report/report_ok.toml | report/report_ok.md',
+    'note/note_review | Review followup roadmap | 2026-06-03T10:00:00.000Z | 2026-06-03T10:30:00.000Z | note/note_review.toml | note/note_review.md',
+    'transcript/transcript_alpha | Roadmap transcript | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | transcript/transcript_alpha.toml | 2026-06-10'
+  ],
+  tan: [
+    'note/note_alpha | Alpha planning note | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | note/note_alpha.toml | note/note_alpha.md',
+    'paper/paper_alpha | Roadmap paper | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | paper/paper_alpha.toml | 2026-06-10',
+    'project/project_alpha | Alpha Project | 2026-06-02T10:00:00.000Z | 2026-06-02T10:30:00.000Z | project/project_alpha.toml | project/project_alpha.toml'
+  ]
+}

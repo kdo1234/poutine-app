@@ -1,0 +1,485 @@
+{
+  "$comment": "settings/settings.yaml vaultId contract (N12). Both readers consume every case and must produce `vaultId` (null = no id): the TS reader vaultIdFromSettingsYaml (src/services/vaultSettings.ts, js-yaml through parseVaultSettings) in electron/knownVaultTrust.test.ts, and the Swift twin VaultIdentity.parseVaultId (swift/PoutineSyncCore, VaultYamlDocument) in VaultIdentityContractTests.swift. A file reads as no id wherever the TS reader refuses it: YAML js-yaml refuses anywhere in the file, a document that is not a mapping, a non-empty file without this build's `format`, or a known key of the wrong type (format, createdAt, name, systemPrompt and learnCourseChoice are text; sharedVault is true or false; vaultId is printable ASCII without spaces). Lines end with LF, CRLF or a lone CR (VaultText.lines). The Swift reader also reads as no id the YAML it does not read (anchors, aliases, tags, flow collections or quoted scalars over several lines, `?` keys, merge keys, directives), which the TS writer never writes; those shapes are not cases here.",
+  "cases": [
+    {
+      "name": "the file the TS writer emits",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\ncreatedAt: '2026-01-01T00:00:00.000Z'\nname: Work\nsystemPrompt: ''\n",
+      "vaultId": "vault_abc123def456"
+    },
+    {
+      "name": "CRLF line endings",
+      "yaml": "format: poutine.settings.v1\r\nvaultId: vault_abc123def456\r\ncreatedAt: '2026-01-01T00:00:00.000Z'\r\nname: Work\r\nsystemPrompt: ''\r\n",
+      "vaultId": "vault_abc123def456"
+    },
+    {
+      "name": "lone CR line endings",
+      "yaml": "format: poutine.settings.v1\rvaultId: vault_abc123def456\rcreatedAt: '2026-01-01T00:00:00.000Z'\rname: Work\rsystemPrompt: ''\r",
+      "vaultId": "vault_abc123def456"
+    },
+    {
+      "name": "no format key (not a settings file this build reads)",
+      "yaml": "vaultId: vault_noformat\n",
+      "vaultId": null
+    },
+    {
+      "name": "no trailing newline",
+      "yaml": "format: poutine.settings.v1\nname: Work\nvaultId: vault_last",
+      "vaultId": "vault_last"
+    },
+    {
+      "name": "trailing spaces",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_spaces   \n",
+      "vaultId": "vault_spaces"
+    },
+    {
+      "name": "plain value with a comment",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_plain # stamped by hand\n",
+      "vaultId": "vault_plain"
+    },
+    {
+      "name": "a hash inside a plain value",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a#b\n",
+      "vaultId": "vault_a#b"
+    },
+    {
+      "name": "single quotes with a comment",
+      "yaml": "format: poutine.settings.v1\nvaultId: 'vault_q' # stamped\n",
+      "vaultId": "vault_q"
+    },
+    {
+      "name": "single quotes with a doubled quote",
+      "yaml": "format: poutine.settings.v1\nvaultId: 'vault_it''s'\n",
+      "vaultId": "vault_it's"
+    },
+    {
+      "name": "double quotes with escapes",
+      "yaml": "format: poutine.settings.v1\nvaultId: \"vault_a\\\"b\\\\c\\u0041\"\n",
+      "vaultId": "vault_a\"b\\cA"
+    },
+    {
+      "name": "double quotes with a comment",
+      "yaml": "format: poutine.settings.v1\nvaultId: \"vault_dq\" # stamped\n",
+      "vaultId": "vault_dq"
+    },
+    {
+      "name": "an unknown escape",
+      "yaml": "format: poutine.settings.v1\nvaultId: \"vault_\\q\"\n",
+      "vaultId": null
+    },
+    {
+      "name": "an unclosed quote",
+      "yaml": "format: poutine.settings.v1\nvaultId: \"vault_open\n",
+      "vaultId": null
+    },
+    {
+      "name": "text after the closing quote",
+      "yaml": "format: poutine.settings.v1\nvaultId: 'vault_a' b\n",
+      "vaultId": null
+    },
+    {
+      "name": "only a nested vaultId",
+      "yaml": "format: poutine.settings.v1\nnested:\n  vaultId: vault_nested\n",
+      "vaultId": null
+    },
+    {
+      "name": "no vaultId",
+      "yaml": "format: poutine.settings.v1\nname: Work\n",
+      "vaultId": null
+    },
+    {
+      "name": "an empty file",
+      "yaml": "",
+      "vaultId": null
+    },
+    {
+      "name": "an empty quoted value",
+      "yaml": "format: poutine.settings.v1\nvaultId: ''\n",
+      "vaultId": null
+    },
+    {
+      "name": "a key with no value",
+      "yaml": "format: poutine.settings.v1\nvaultId:\nname: Work\n",
+      "vaultId": null
+    },
+    {
+      "name": "a null value",
+      "yaml": "format: poutine.settings.v1\nvaultId: null\n",
+      "vaultId": null
+    },
+    {
+      "name": "a number",
+      "yaml": "format: poutine.settings.v1\nvaultId: 12345\n",
+      "vaultId": null
+    },
+    {
+      "name": "a bool",
+      "yaml": "format: poutine.settings.v1\nvaultId: true\n",
+      "vaultId": null
+    },
+    {
+      "name": "a duplicate vaultId",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nvaultId: vault_b\n",
+      "vaultId": null
+    },
+    {
+      "name": "another settings format",
+      "yaml": "format: another.app.settings\nvaultId: vault_foreign\n",
+      "vaultId": null
+    },
+    {
+      "name": "no space after the colon",
+      "yaml": "format: poutine.settings.v1\nvaultId:vault_glued\n",
+      "vaultId": null
+    },
+    {
+      "name": "bad indentation on another line",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: Work\n  extra: 1\n",
+      "vaultId": null
+    },
+    {
+      "name": "a duplicate other key",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: A\nname: B\n",
+      "vaultId": null
+    },
+    {
+      "name": "a duplicate nested key",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nextra:\n  k: 1\n  k: 2\n",
+      "vaultId": null
+    },
+    {
+      "name": "a duplicate vaultId spelled with quotes",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\n'vaultId': vault_b\n",
+      "vaultId": null
+    },
+    {
+      "name": "a tab in an indentation",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nextra:\n\tk: 1\n",
+      "vaultId": null
+    },
+    {
+      "name": "a nested key indented between levels",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nextra:\n    a: 1\n  b: 2\n",
+      "vaultId": null
+    },
+    {
+      "name": "a non-printable character",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: a\u0001b\n",
+      "vaultId": null
+    },
+    {
+      "name": "an unknown escape on another line",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: \"\\q\"\n",
+      "vaultId": null
+    },
+    {
+      "name": "an unclosed quote on the last line",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: \"Work\n",
+      "vaultId": null
+    },
+    {
+      "name": "a plain value that opens a mapping",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: a: b\n",
+      "vaultId": null
+    },
+    {
+      "name": "a plain value continued after a comment",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: Work # c\n  more\n",
+      "vaultId": null
+    },
+    {
+      "name": "a reserved indicator",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: @work\n",
+      "vaultId": null
+    },
+    {
+      "name": "an alias to no anchor",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: *nothing\n",
+      "vaultId": null
+    },
+    {
+      "name": "an unclosed flow collection",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nextra: [\n",
+      "vaultId": null
+    },
+    {
+      "name": "a block scalar line less indented than its first line",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nsystemPrompt: |\n    one\n  two\n",
+      "vaultId": null
+    },
+    {
+      "name": "a sequence entry after a mapping at the same indent",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\n- x\n",
+      "vaultId": null
+    },
+    {
+      "name": "two documents",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\n---\nname: B\n",
+      "vaultId": null
+    },
+    {
+      "name": "a sequence document",
+      "yaml": "- format: poutine.settings.v1\n  vaultId: vault_a\n",
+      "vaultId": null
+    },
+    {
+      "name": "a scalar document",
+      "yaml": "vault_a\n",
+      "vaultId": null
+    },
+    {
+      "name": "a number systemPrompt",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nsystemPrompt: 12\n",
+      "vaultId": null
+    },
+    {
+      "name": "a bool name",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname: true\n",
+      "vaultId": null
+    },
+    {
+      "name": "a null name",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname:\n",
+      "vaultId": null
+    },
+    {
+      "name": "a mapping name",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nname:\n  first: Work\n",
+      "vaultId": null
+    },
+    {
+      "name": "an unquoted date createdAt, read as a date (FR58)",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\ncreatedAt: 2026-01-01T00:00:00.000Z\n",
+      "vaultId": "vault_a"
+    },
+    {
+      "name": "an unquoted day createdAt, read as a date (FR58)",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\ncreatedAt: 2026-01-01\n",
+      "vaultId": "vault_a"
+    },
+    {
+      "name": "a number format",
+      "yaml": "format: 1\nvaultId: vault_a\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId with a space",
+      "yaml": "format: poutine.settings.v1\nvaultId: 'vault a'\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId with a non-ASCII letter",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_é\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId that is a date",
+      "yaml": "format: poutine.settings.v1\nvaultId: 2026-01-01\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId that is a hex number",
+      "yaml": "format: poutine.settings.v1\nvaultId: 0x1F\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId that is a float",
+      "yaml": "format: poutine.settings.v1\nvaultId: .5e3\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId that is infinity",
+      "yaml": "format: poutine.settings.v1\nvaultId: -.inf\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId continued on the next line",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\n  b\n",
+      "vaultId": null
+    },
+    {
+      "name": "a vaultId block scalar that keeps its newline",
+      "yaml": "format: poutine.settings.v1\nvaultId: |\n  vault_blk\n",
+      "vaultId": null
+    },
+    {
+      "name": "nested unknown keys before the id",
+      "yaml": "format: poutine.settings.v1\nextra:\n  a: 1\n  list:\n    - x\n    - k: v\n      j: w\nvaultId: vault_after\n",
+      "vaultId": "vault_after"
+    },
+    {
+      "name": "a sequence at its key's indent",
+      "yaml": "format: poutine.settings.v1\ntags:\n- a\n- b\nvaultId: vault_seq\n",
+      "vaultId": "vault_seq"
+    },
+    {
+      "name": "a literal block systemPrompt",
+      "yaml": "format: poutine.settings.v1\nsystemPrompt: |-\n  line one\n\n    indented\n  line two\nvaultId: vault_block\n",
+      "vaultId": "vault_block"
+    },
+    {
+      "name": "a folded block systemPrompt",
+      "yaml": "format: poutine.settings.v1\nsystemPrompt: >\n  line one\n  line two\n\nvaultId: vault_folded\n",
+      "vaultId": "vault_folded"
+    },
+    {
+      "name": "an empty block systemPrompt",
+      "yaml": "format: poutine.settings.v1\nsystemPrompt: |\nvaultId: vault_emptyblock\n",
+      "vaultId": "vault_emptyblock"
+    },
+    {
+      "name": "a vaultId block scalar that strips its newline",
+      "yaml": "format: poutine.settings.v1\nvaultId: |-\n  vault_blk\n",
+      "vaultId": "vault_blk"
+    },
+    {
+      "name": "a vaultId on the line below its key",
+      "yaml": "format: poutine.settings.v1\nvaultId:\n  vault_next\n",
+      "vaultId": "vault_next"
+    },
+    {
+      "name": "a name continued on the next line",
+      "yaml": "format: poutine.settings.v1\nname: Work\n  Space\nvaultId: vault_cont\n",
+      "vaultId": "vault_cont"
+    },
+    {
+      "name": "empty flow collections",
+      "yaml": "format: poutine.settings.v1\nextra: []\nmore: {}\nvaultId: vault_flow\n",
+      "vaultId": "vault_flow"
+    },
+    {
+      "name": "document markers",
+      "yaml": "---\nformat: poutine.settings.v1\nvaultId: vault_marked\n...\n",
+      "vaultId": "vault_marked"
+    },
+    {
+      "name": "a byte order mark",
+      "yaml": "﻿format: poutine.settings.v1\nvaultId: vault_bom\n",
+      "vaultId": "vault_bom"
+    },
+    {
+      "name": "comments everywhere",
+      "yaml": "# settings\nformat: poutine.settings.v1\n  # indented comment\nvaultId: vault_comments # trailing\n\n",
+      "vaultId": "vault_comments"
+    },
+    {
+      "name": "a quoted key",
+      "yaml": "format: poutine.settings.v1\n\"vaultId\": vault_quotedkey\n",
+      "vaultId": "vault_quotedkey"
+    },
+    {
+      "name": "spaces before the colon",
+      "yaml": "format: poutine.settings.v1\nvaultId : vault_spaced\n",
+      "vaultId": "vault_spaced"
+    },
+    {
+      "name": "a tab after the colon",
+      "yaml": "format: poutine.settings.v1\nvaultId:\tvault_tab\n",
+      "vaultId": "vault_tab"
+    },
+    {
+      "name": "a quoted date createdAt",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_qdate\ncreatedAt: '2026-01-01T00:00:00.000Z'\n",
+      "vaultId": "vault_qdate"
+    },
+    {
+      "name": "a comment right after a closing quote",
+      "yaml": "format: poutine.settings.v1\nvaultId: \"vault_tight\"#c\n",
+      "vaultId": "vault_tight"
+    },
+    {
+      "name": "a Learn course choice",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_course\nlearnCourseChoice: 2026-11-01T10:00:00.000Z hardware\n",
+      "vaultId": "vault_course"
+    },
+    {
+      "name": "a number as the Learn course choice",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nlearnCourseChoice: 5\n",
+      "vaultId": null
+    },
+    {
+      "name": "a shared vault flag",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_shared\nsharedVault: true\n",
+      "vaultId": "vault_shared"
+    },
+    {
+      "name": "sharedVault must be a boolean",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nsharedVault: yes please\n",
+      "vaultId": null
+    },
+    {
+      "name": "a number as the shared vault flag",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\nsharedVault: 1\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed format",
+      "yaml": "format:\n  - a\nvaultId: vault_abc123def456\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed createdAt",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\ncreatedAt:\n  - a\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed name",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\nname:\n  - a\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed systemPrompt",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\nsystemPrompt:\n  - a\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed learnCourseChoice",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\nlearnCourseChoice:\n  - a\n",
+      "vaultId": null
+    },
+    {
+      "name": "wrong-typed sharedVault",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_abc123def456\nsharedVault: sure\n",
+      "vaultId": null
+    },
+    {
+      "name": "a whole document indented",
+      "yaml": "  format: poutine.settings.v1\n  vaultId: vault_indented\n",
+      "vaultId": "vault_indented"
+    },
+    {
+      "name": "an unknown key of any type",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_any\nflag: true\ncount: 12\nwhen: 2026-01-01\n",
+      "vaultId": "vault_any"
+    },
+    {
+      "name": "flow collections with content on one line",
+      "yaml": "format: poutine.settings.v1\ntags: [a, \"b]\", {c: d}]\nmore: {k: [1, 2]} # c\nvaultId: vault_flowfull\n",
+      "vaultId": "vault_flowfull"
+    },
+    {
+      "name": "text after a flow collection",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_a\ntags: [a] b\n",
+      "vaultId": null
+    },
+    {
+      "name": "a key twice in a flow mapping",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_fd\nmore: {a: 1, a: 2}\n",
+      "vaultId": null
+    },
+    {
+      "name": "a key alone twice in a flow mapping",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_fd\nmore: {a, a}\n",
+      "vaultId": null
+    },
+    {
+      "name": "a quoted and a plain key the same in a nested flow mapping",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_fd\ntags: [{b: {\"k\": 1, k: 2}}]\n",
+      "vaultId": null
+    },
+    {
+      "name": "the same key in different flow mappings",
+      "yaml": "format: poutine.settings.v1\nvaultId: vault_fd\ntags: [{a: 1}, {a: 2}]\nmore: {a: 1, b: {a: 2}}\nkeys: {a:1, a:2}\n",
+      "vaultId": "vault_fd"
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+# Routines: a cron-timed prompt or sandbox action that writes reports. Create options, editor
+# state with cron validation, and the enabled pill stay in kind modules.
+
+kind = "routine"
+pluralId = "routines"
+labelSingular = "Routine"
+labelPlural = "Routines"
+lucideIcon = "calendar-clock"
+sfSymbol = "clock.arrow.circlepath"
+storage = "toml"
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 72
+
+[[panel.relatedSections]]
+id = "reports"
+title = "Reports"
+objectType = "report"
+
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt", name = "name" }
+titleField = "name"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "name", label = "Name" },
+]
+
+# A labelled create command under the list's toolbar: the routine orchestrator's daily-briefing template.
+[[list.createTemplates]]
+id = "daily-briefing"
+label = "New daily briefing"
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "enabled"
+when = "record.enabled == true"
+
+[[preview]]
+id = "cron"
+when = "record.cron != ''"
+
+[readModel]
+alias = "sc"
+
+[[readModel.indexes]]
+columns = ["enabled"]
+
+[readModel.title]
+searchFallback = "empty"
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "enabled"]
+sorts = ["createdAt", "updatedAt", "name"]
+columns = ["name", "enabled"]
+contextFilters = []
+
+[[fields]]
+key = "name"
+panelLabel = "Routine name"
+showError = true
+dictation = false
+icon = "title"
+blank = "New routine"
+merge = "text"
+type = "text"
+required = true
+filterable = true
+sortable = true
+
+[[fields]]
+key = "cron"
+showError = true
+trim = true
+type = "text"
+label = "When"
+format = "cron"
+required = true
+default = "0 5 * * *"
+placeholder = "0 5 * * * or @daily"
+searchable = false
+
+[[fields]]
+key = "enabled"
+panelHidden = true
+aiVisible = true
+type = "boolean"
+required = true
+default = false
+filterable = true
+
+[[fields]]
+key = "actionType"
+showError = true
+type = "select"
+label = "Action"
+options = ["prompt", "sandbox"]
+required = true
+filterable = true
+
+[[fields]]
+key = "prompt"
+markdown = true
+showError = true
+dictation = false
+whenEmpty = "absent"
+type = "longtext"
+row = false
+
+[[fields]]
+key = "modelProvider"
+slot = "after"
+widget = "routineModel"
+widgetFields = ["modelProvider", "model", "modelBaseUrl"]
+trim = true
+whenEmpty = "absent"
+type = "select"
+options = ["openai", "openaiCompatible", "ollama", "mlx", "anthropic", "azure"]
+optional = true
+row = false
+
+[[fields]]
+key = "model"
+panelHidden = true
+aiVisible = true
+trim = true
+whenEmpty = "absent"
+type = "text"
+order = 61
+searchable = false
+row = false
+
+[[fields]]
+key = "modelBaseUrl"
+panelHidden = true
+aiVisible = true
+trim = true
+whenEmpty = "absent"
+type = "text"
+label = "Model base URL"
+order = 62
+searchable = false
+row = false
+
+[[fields]]
+key = "enabledAt"
+panelHidden = true
+aiVisible = false
+doc = "When the routine was last turned on (the On toggle, or creating it on): missed runs are never caught up from before it (src/domain/routineDue.ts). \"Last run\" is not stored: it is the newest run record (report) of the routine."
+writer = "machine"
+type = "datetime"
+label = "Turned on"
+order = 70
+row = false
+
+[[fields]]
+key = "runsOnDeviceId"
+slot = "after"
+widget = "routineRunsOn"
+showError = true
+trim = true
+whenEmpty = "absent"
+aiVisible = false
+doc = "The Mac that runs this routine (every routine names the device that runs it; only that device runs it, src/domain/deviceAssignment.ts). Empty means unassigned: it runs nowhere until one is chosen."
+type = "text"
+label = "Runs on device"
+order = 55
+searchable = false
+row = false
+
+# queue: unattended writes wait until 08:00. allow: this routine's runs are pre-granted to write. deny: its writes are refused.
+[[fields]]
+key = "writeApproval"
+slot = "after"
+optionLabels = { queue = "Ask (scheduled runs wait until 8:00 AM)", allow = "Allow", deny = "Deny" }
+whenEmpty = "keep"
+type = "select"
+label = "Writes"
+options = ["queue", "allow", "deny"]
+required = true
+default = "queue"
+order = 72
+doc = "queue holds this routine's unattended writes until 08:00. allow pre-grants those runs to write. deny refuses every write."
+showInList = false
+row = false
+
+# K2: what a Mac that was asleep at the routine's time does. run: one catch-up run of the latest missed slot. skip: none.
+[[fields]]
+key = "missedRun"
+slot = "after"
+optionLabels = { run = "Run once when it wakes", skip = "Skip the missed run" }
+whenEmpty = "keep"
+type = "select"
+label = "If the Mac was asleep"
+options = ["run", "skip"]
+required = true
+default = "run"
+order = 71
+doc = "run makes one catch-up run of the latest missed slot when the Mac wakes. skip records the missed slot and runs nothing."
+showInList = false
+row = false
+
+# What a run reads (the Reads checkboxes, src/domain/routineReads.ts): scope ids, never a fixed briefing context.
+[[fields]]
+key = "reads"
+items = "strings"
+aiVisible = false
+type = "tags"
+label = "Reads"
+optional = true
+order = 73
+panelHidden = true
+row = false
+doc = "The context scopes a run reads: dueToday, overdue, urgent, thisWeek, notesSinceLastRun, people, projects."
+
+# K4: a Run on Mac now request. The Mac that runs the routine runs it once per request (trigger phone-request).
+[[fields]]
+key = "runRequestedAt"
+trim = true
+whenEmpty = "keep"
+writer = "user"
+aiWritable = false
+aiVisible = false
+type = "datetime"
+label = "Run requested"
+optional = true
+order = 74
+panelHidden = true
+row = false
+doc = "When a device that does not run this routine asked its Mac to run it now."
+
+[code]
+app = "src/app/kindHooks/routine.app.ts"
+ui = "src/app/kindHooks/routine.ui.ts"
+readModel = "src/services/readModel/kindListSql/routine.listSql.ts"
+panel = "src/components/RoutineObjectPanel.tsx"
+hooks = ["createObject", "isValid", "prepareSave", "writeTarget", "saveErrorEntry", "rowDockItem", "editorState"]
+# Kind-owned modules (KIND-2): the chat create path that defaults and checks a routine's fields.
+modules = [
+  "src/domain/routineCreation.ts",
+]
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["updated","name"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "enabled"
+type = "enum"
+options = ["all","yes","no"]
+
+[chat]
+writable = false

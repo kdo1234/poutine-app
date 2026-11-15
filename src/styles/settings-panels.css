@@ -1,0 +1,574 @@
+.settings-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+}
+
+/* A11-8: at least the 44 pt target on iPhone and iPad; the header wraps on a narrow screen. */
+.settings-section-header > .button-base {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: max(34px, var(--touch-target-min));
+  flex: 0 0 auto;
+  padding: 0 var(--space-2-5);
+}
+
+.settings-section-header-actions {
+  justify-content: flex-end;
+}
+
+.settings-model-info-section {
+  max-width: min(100%, 1180px);
+}
+
+.model-info-content {
+  background: var(--bg);
+  color: var(--type-color-primary);
+  font-size: var(--type-body-size);
+}
+
+.settings-security-control {
+  display: grid;
+  max-width: min(100%, 520px);
+}
+
+.settings-security-auth-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--density-input-height);
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--type-color-primary);
+  cursor: pointer;
+}
+
+.settings-security-auth-row input[type="checkbox"] {
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.settings-security-auth-copy {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.settings-security-auth-copy strong {
+  color: var(--type-color-primary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-row-title-weight);
+  line-height: var(--type-line-body);
+}
+
+.settings-security-auth-copy small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-line-body);
+}
+
+.model-info-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.model-info-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.model-info-table th,
+.model-info-table td {
+  width: auto;
+  padding: var(--space-2) var(--space-1-5);
+  color: var(--type-color-primary);
+}
+
+.model-info-table th:first-child,
+.model-info-table td:first-child {
+  width: 9rem;
+  max-width: 9rem;
+  padding-inline-start: var(--space-2-5);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.model-info-table th:last-child,
+.model-info-table td:last-child {
+  padding-inline-end: var(--space-2-5);
+}
+
+.model-info-table :is(th, td):nth-child(2) {
+  width: 1%;
+}
+
+.model-info-model-cell {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.model-info-model-cell strong {
+  color: var(--type-color-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.model-info-table small {
+  color: var(--type-color-secondary);
+  font-size: var(--type-caption-size);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.model-info-field-metrics {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* One metric per line: the Metrics column is shrink-to-fit (width: 1%), so without this
+   every label wrapped word by word ("Total / time / 5m 43s"). */
+.model-info-field-metrics > span {
+  white-space: nowrap;
+}
+
+.model-info-metrics-cell {
+  min-width: 0;
+}
+
+.model-info-metrics-cell strong {
+  color: var(--type-color-primary);
+  font-weight: var(--type-body-weight);
+}
+
+.settings-card-grid,
+.settings-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+}
+
+.settings-status-card,
+.settings-checklist-grid > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--row-bg);
+}
+
+.settings-status-card strong,
+.settings-checklist-grid strong {
+  font-weight: var(--type-body-weight);
+  color: var(--type-color-primary);
+}
+
+/* A feature's line about its components and its Install… (ComponentFeatureLink). */
+.component-feature-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.load-state-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Settings → Components (ComponentsSettings): one table, grouped; cells stack their lines. */
+.components-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-2);
+}
+
+.components-table th,
+.components-table td {
+  padding: var(--space-1-5) var(--space-2) var(--space-1-5) 0;
+  text-align: start;
+  vertical-align: top;
+  font-weight: var(--type-body-weight);
+  /* A narrow Settings panel (a 1024 px window's split group is ~390 px) is narrower than six
+     columns of whole words: cells wrap anywhere instead of the table running out of the panel. */
+  overflow-wrap: anywhere;
+}
+
+.components-table thead th {
+  font-size: var(--type-meta-size);
+  color: var(--type-color-secondary);
+}
+
+.components-table td > small,
+.components-table td > span,
+.components-row-name > strong,
+.components-row-name > small {
+  display: block;
+}
+
+.components-row-name > strong {
+  color: var(--type-color-primary);
+}
+
+.components-row {
+  border-top: 1px solid var(--border);
+}
+
+.components-row.is-selected {
+  background: var(--row-bg);
+}
+
+.components-group-row th {
+  padding-top: var(--space-3);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-secondary);
+}
+
+.components-row-actions {
+  justify-content: flex-end;
+}
+
+/* Download sources: one row per ecosystem, reusing the API key row layout. */
+.component-sources {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.component-sources h3,
+.component-source-row h4 {
+  margin: 0;
+}
+
+.component-source-fill {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.settings-action-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-action-list .button-base {
+  justify-content: center;
+  cursor: pointer;
+}
+
+.settings-backup-location {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.settings-backup-location-card {
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.settings-backup-location-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.settings-backup-location-heading-row h3 {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.settings-backup-location-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings-backup-location-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The label wraps (an input's placeholder cannot), so a narrow panel never clips the field's name. */
+.settings-backup-password-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-backup-password-input {
+  min-width: 0;
+  max-width: 240px;
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.settings-backup-location-row > :is(svg, .lucide) {
+  flex: 0 0 auto;
+  color: var(--button-icon);
+}
+
+.settings-backup-location-path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.git-repo-archive-browser {
+  display: grid;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.git-repo-archive-browser .settings-section-header {
+  align-items: baseline;
+  margin-top: var(--space-0-5);
+}
+
+.git-repo-archive-list,
+.git-repo-extract-files ol {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.git-repo-archive-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.git-repo-archive-row.selected {
+  background: var(--row-hover);
+}
+
+.git-repo-archive-row > span {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.git-repo-archive-row strong,
+.git-repo-archive-row small,
+.git-repo-extract-files small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.git-repo-archive-row .button-base {
+  justify-content: center;
+}
+
+.git-repo-archive-row-button {
+  cursor: pointer;
+}
+
+.git-repo-archive-row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: stretch;
+}
+
+.git-repo-extract-files {
+  display: grid;
+  gap: var(--space-1-5);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+
+/* Settings → On-device models (OnDeviceModelsSettings); rows reuse .mlx-model-row. */
+.on-device-model-group {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.on-device-model-group-title {
+  margin: 0;
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  color: var(--type-color-secondary);
+}
+
+/* "Download models from": the device-wide choice, its summary and Reset all to default. */
+.on-device-model-source {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.on-device-model-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.on-device-model-pill.is-recommended {
+  color: var(--accent);
+}
+
+/* Settings → Sandboxed Agents → Agent runs (AgentRunLogSettings); rows reuse .mlx-model-row. */
+.on-device-model-pill.is-error {
+  color: var(--type-color-danger);
+}
+
+.agent-run-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-run-prompt,
+.agent-run-result {
+  margin: var(--space-0-5) 0 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-meta-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agent-run-details {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.agent-run-lines {
+  display: grid;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-run-lines code {
+  color: var(--type-color-secondary);
+  font-size: var(--type-code-size);
+  overflow-wrap: anywhere;
+}
+
+.mlx-model-state-text.is-warning {
+  color: var(--warning);
+}
+
+/* Settings in a narrow workspace group (two groups in a 1024 px window, ~350 px wide): the
+   grid tracks may shrink below their widest item, so descriptions and option rows wrap
+   instead of widening the whole settings column past the panel edge, where it was clipped
+   (tracker-mirror link actions, Appearance and Density options, section descriptions).
+   iPad and iPhone already get min-width: 0 on these (mobile-panel-overrides.css). */
+.settings-content,
+.settings-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Inline sections (label + control + status on one wrapping row): text shrinks and wraps
+   (paths break anywhere), buttons keep their one-line label and move to the next line. */
+/* The table section wraps each control so it can add help. The wrapper is not a box, so the section lays out as before. */
+.settings-table-control {
+  display: contents;
+}
+
+.settings-inline-section > :not(.button-base, button, input, select) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.settings-inline-section > :is(.button-base, button) {
+  flex-shrink: 0;
+}
+
+/* Settings → Tracker mirror → People (TrackerMirrorPeopleMapping): one row per tracker user —
+   name and @username, then the mapped Poutine person (+ Unmap) or the person picker. */
+.tracker-people-list {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracker-people-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: 8px;
+  background: var(--panel-2, var(--panel));
+}
+
+.tracker-people-member,
+.tracker-people-person {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.acknowledgements-text {
+  max-height: 24rem;
+  overflow-y: auto;
+  overflow-x: clip;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--type-meta-size);
+  user-select: text;
+}
+
+/* Settings search (SG1): the filter body adds no box of its own, and a section the search hides stays hidden. */
+.settings-filter-body {
+  display: contents;
+}
+.settings-section[hidden],
+.settings-group[hidden] {
+  display: none;
+}
+/* Settings groups (SG1): one heading over a run of related sections. */
+.settings-group-heading {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+  font-weight: var(--utility-heading-weight);
+  line-height: var(--utility-heading-line-height);
+}

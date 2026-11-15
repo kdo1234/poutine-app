@@ -1,0 +1,148 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineSecurity.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineSecurity",
+  "methods": {
+    "generateDeviceKeyPair": {
+      "response": [
+        {
+          "publicKey": "publicKey-sample",
+          "keyAgreementPublicKey": "keyAgreementPublicKey-sample"
+        }
+      ]
+    },
+    "getDevicePublicKey": {
+      "response": [
+        {
+          "publicKey": "publicKey-sample",
+          "keyAgreementPublicKey": "keyAgreementPublicKey-sample"
+        }
+      ]
+    },
+    "listPairedDevices": {
+      "response": [
+        {
+          "devices": [
+            {
+              "deviceId": "deviceId-sample",
+              "deviceName": "deviceName-sample",
+              "publicKey": "publicKey-sample",
+              "keyAgreementPublicKey": "keyAgreementPublicKey-sample",
+              "keyId": "keyId-sample",
+              "isRevoked": true,
+              "platform": "mac",
+              "timeZone": "timeZone-sample",
+              "lastSeenAt": "lastSeenAt-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "clearPairedDevices": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "pairDevice": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample",
+          "deviceName": "deviceName-sample",
+          "publicKey": "publicKey-sample",
+          "keyAgreementPublicKey": "keyAgreementPublicKey-sample",
+          "keyId": "keyId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "revokeDevice": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "forgetDevice": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "removed": true
+        }
+      ]
+    },
+    "rotateKey": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample",
+          "newPublicKey": "newPublicKey-sample",
+          "rotationSignature": "rotationSignature-sample",
+          "keyId": "keyId-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "validateChallenge": {
+      "request": [
+        {
+          "deviceId": "deviceId-sample",
+          "nonce": "nonce-sample",
+          "signature": "signature-sample"
+        }
+      ],
+      "response": [
+        {
+          "valid": true
+        }
+      ]
+    },
+    "checkBiometricAvailability": {
+      "response": [
+        {
+          "available": true,
+          "biometryType": "faceID",
+          "biometryDenied": true
+        }
+      ]
+    },
+    "openSettings": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "authenticateWithBiometrics": {
+      "request": [
+        {
+          "reason": "reason-sample"
+        }
+      ],
+      "response": [
+        {
+          "success": true,
+          "error": "error-sample"
+        }
+      ]
+    }
+  },
+  "events": {}
+}

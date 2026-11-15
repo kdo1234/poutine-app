@@ -1,0 +1,59 @@
+# Example object-kind descriptor. Copy to kinds/<kind>.kind.toml, edit, then:
+#   npm run kind:new -- kinds/<kind>.kind.toml
+# See docs/creating-kinds.md for the format reference and limitations.
+
+kind = "bookmark"
+pluralId = "bookmarks"
+labelSingular = "Bookmark"
+labelPlural = "Bookmarks"
+lucideIcon = "bookmark"          # lucide-react icon (kebab-case)
+sfSymbol = "bookmark"            # SF Symbol for native shells
+storage = "toml"                 # "toml" | "markdown" (markdown requires bodyField)
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 79                # keep below 80 so the entry sits before Calendar
+
+[list]
+titleField = "title"
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "url"
+when = "record.url != ''"
+
+[[preview]]
+id = "unread"
+when = "record.unread == true"
+
+[[fields]]
+key = "title"
+type = "text"
+required = true
+
+[[fields]]
+key = "url"
+type = "text"
+label = "URL"
+filterable = true
+
+[[fields]]
+key = "note"
+type = "longtext"
+
+[[fields]]
+key = "projectId"
+type = "reference"
+refKind = "project"
+label = "Project"
+
+[[fields]]
+key = "people"
+type = "people"
+
+[[fields]]
+key = "unread"
+type = "boolean"

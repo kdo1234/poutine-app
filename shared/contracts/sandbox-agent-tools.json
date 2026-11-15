@@ -1,0 +1,677 @@
+{
+  "$comment": "GENERATED from shared/contracts/sandbox-agent-tools.template.json by scripts/generate-kinds.mjs (npm run config:generate); edit the template. THE tool allowlist for sandboxed agents (docs/sandboxed-agents-design.md). TypeScript (src/services/sandboxAgentTools.ts: bridge allowlist + dispatch coverage) and Python (sandbox/poutine_sandbox_agent/agent.py: the model-visible tools, sent in the task spec) both read this file; parity tests on both sides fail if either drifts. access: read = vault reads, write = vault writes (through the app's save boundary; every run's writes become one commit), compute = runs only inside the sandbox. runsIn: bridge = served by the app over the bridge, sidecar = run inside the sandboxed Python process. bridgeMethods are internal (not model tools).",
+  "version": 3,
+  "$defs": {
+    "taskListFilters": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "all",
+          "notDone",
+          "new",
+          "open",
+          "done",
+          "skipped"
+        ],
+        "description": "Task status filter. Defaults to notDone (new or open). skipped: lapsed recurring occurrences (archived)."
+      },
+      "due": {
+        "type": "string",
+        "enum": [
+          "all",
+          "overdue",
+          "today",
+          "upcoming",
+          "none"
+        ],
+        "description": "Due-date filter. Dates in results are YYYY-MM-DD."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "all",
+          "urgent"
+        ]
+      },
+      "projectId": {
+        "type": "string",
+        "description": "Limit to this project id."
+      },
+      "assigneeId": {
+        "type": "string",
+        "description": "Person id, __none__, or __my_teams__."
+      },
+      "archive": {
+        "type": "string",
+        "enum": [
+          "active",
+          "withArchived",
+          "archived"
+        ],
+        "description": "Which archived rows to include. Defaults to active."
+      },
+      "sort": {
+        "type": "string",
+        "description": "A sort field from that kind's registry. The words updated and due are not sorts. title is a sort only for a kind whose registry lists it.",
+        "enum": [
+          "createdAt",
+          "updatedAt",
+          "firstName",
+          "lastName",
+          "name",
+          "activity",
+          "dueDate",
+          "status",
+          "sequence",
+          "body",
+          "date",
+          "title",
+          "generatedAt"
+        ]
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Page size, at most 50."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Number of matches to skip."
+      }
+    }
+  },
+  "bridgeMethods": [
+    "run_model",
+    "emit_progress",
+    "store_source"
+  ],
+  "tools": [
+    {
+      "name": "current_date",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "The user's current local date, weekday and time zone, for resolving relative dates.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "search_vault",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Full-text search across every object in the vault (people, projects, tasks, notes, transcripts, papers, sources, routines, reports, cards, studies, teams, learn days, learnpacks, chats). Returns kind, id, title, dates and a short match summary. Follow up with read_object for full content.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms.",
+            "minLength": 1
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "person",
+                "project",
+                "task",
+                "note",
+                "transcript",
+                "paper",
+                "source",
+                "routine",
+                "report",
+                "card",
+                "study",
+                "team",
+                "learnday",
+                "learnpack"
+              ],
+              "description": "Vault kind. A calendar day is a task, note, transcript, or paper date, not its own kind."
+            },
+            "description": "Kinds to search. Omit to search every kind."
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "list_objects",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Page through every object of one kind in the vault, newest first (optionally filtered by a search string). Returns summary rows plus totalCount; use offset to page.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "project",
+              "task",
+              "note",
+              "transcript",
+              "paper",
+              "source",
+              "routine",
+              "report",
+              "card",
+              "study",
+              "team",
+              "learnday",
+              "learnpack"
+            ],
+            "description": "Vault kind. A calendar day is a task, note, transcript, or paper date, not its own kind."
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional search terms."
+          },
+          "$include": "taskListFilters",
+          "participantId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "read_object",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Read one object by id. Returns id, kind, path, timestamps, a poutine://object link, provenance, and its text as body: up to maxChars characters (default 8000, at most 32000) from offset (default 0), with offset, nextOffset (null at the end) and totalChars. Pass nextOffset as offset to keep reading a long note or transcript. Works for every vault kind and for a saved chat. Also returns the object's other visible fields as fields.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Characters to skip before the body starts. Default 0."
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32000,
+            "description": "Most characters of body to return. Default 8000, at most 32000."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "query_tasks",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Search workspace tasks. Returns matching tasks with ids, status, due dates, projects and assignees.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms for task titles and content.",
+            "minLength": 1
+          },
+          "$include": "taskListFilters"
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "query_notes",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Search workspace notes. Returns matching notes with ids, titles and metadata.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms for note titles and content.",
+            "minLength": 1
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "query_people",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "People mentioned in the input (matched by name or email, as whole words) plus the current user; an empty query lists everyone. Assign tasks with items[].id only.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Name or email. An empty string lists people."
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "query_projects",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Search workspace projects. Returns matching projects with ids and names.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms for project names.",
+            "minLength": 1
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "query_transcripts",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Search meeting transcripts. Returns matching transcripts with ids, names and dates.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms for transcript names and content.",
+            "minLength": 1
+          },
+          "participantId": {
+            "type": "string",
+            "description": "Person id who attended."
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last day, YYYY-MM-DD."
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "query_chats",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "Search saved chat threads. Returns matching chats with ids and titles.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms for chat titles.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matches to skip."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "query_day",
+      "access": "read",
+      "runsIn": "bridge",
+      "description": "List tasks, notes, transcripts, and papers dated on one calendar day. Dates are YYYY-MM-DD. Archive defaults to active.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Day to inspect, YYYY-MM-DD."
+          },
+          "archive": {
+            "type": "string",
+            "enum": [
+              "active",
+              "withArchived",
+              "archived"
+            ],
+            "description": "Which archived rows to include. Defaults to active."
+          }
+        },
+        "required": [
+          "date"
+        ]
+      }
+    },
+    {
+      "name": "create_object",
+      "access": "write",
+      "runsIn": "bridge",
+      "description": "Create a vault object (people, projects, tasks, notes, transcripts, papers, sources). Fields are schema-validated; the app assigns id and timestamps and never overwrites an existing file. Returns the new id.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "project",
+              "task",
+              "note",
+              "transcript",
+              "paper",
+              "source"
+            ],
+            "description": "Vault kind. A calendar day is a task, note, transcript, or paper date, not its own kind."
+          },
+          "fields": {
+            "type": "object",
+            "description": "Fields to set. Identity, merge, system, path, hash, and Learn scheduler fields are rejected.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "kind",
+          "fields"
+        ]
+      }
+    },
+    {
+      "name": "patch_object",
+      "access": "write",
+      "runsIn": "bridge",
+      "description": "Change fields on an existing object by id: only the fields you pass change; everything else (including fields this app does not know) is kept. Schema-validated; a concurrent edit is merged or refused, never overwritten.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object",
+            "description": "Fields to change."
+          }
+        },
+        "required": [
+          "id",
+          "patch"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_object",
+      "access": "write",
+      "runsIn": "bridge",
+      "description": "Delete one object by id (people, projects, tasks, notes, transcripts, papers, sources). The whole run can be reverted from History.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "project",
+              "task",
+              "note",
+              "transcript",
+              "paper",
+              "source"
+            ],
+            "description": "Vault kind. A calendar day is a task, note, transcript, or paper date, not its own kind."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "append_note",
+      "access": "write",
+      "runsIn": "bridge",
+      "description": "Append markdown text to a note's body.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "run_python",
+      "access": "compute",
+      "runsIn": "sidecar",
+      "description": "Run Python 3.13 code inside this sandbox and get its stdout, stderr and the files it wrote. numpy, pandas, matplotlib (Agg backend) and python-dateutil are installed; nothing else can be installed. There is no network and no access to the vault's files — fetch data with the vault tools first and pass it in the code (or write it to a file with an earlier call). The working directory persists for the whole run.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Python source to execute as a script."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 900,
+            "description": "Kill the script after this long (default 120)."
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "attach_file",
+      "access": "write",
+      "runsIn": "sidecar",
+      "description": "Save a file run_python wrote (e.g. a chart PNG or a CSV) into the vault as a source (any file type), optionally linked to a project or task. Pass its path relative to the run_python working directory. Returns the source id and its vault path. At most 50 MB.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the run_python working directory, e.g. chart.png."
+          },
+          "title": {
+            "type": "string",
+            "description": "Source name (default: the file name)."
+          },
+          "projectId": {
+            "type": "string",
+            "description": "Project id to link the source to."
+          },
+          "taskId": {
+            "type": "string",
+            "description": "Task id to link the source to."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

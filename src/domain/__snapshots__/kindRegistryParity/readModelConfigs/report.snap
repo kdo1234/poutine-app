@@ -1,0 +1,25 @@
+{
+  alias: 'rp',
+  fields: [
+    { key: 'id', list: true },
+    { filter: true, fts: true, key: 'title', list: true, sort: true },
+    { fts: true, key: 'body', list: true },
+    { filter: true, key: 'routineId', list: true },
+    { dateKind: 'utc-instant', key: 'generatedAt', list: true, row: 'string', sort: true },
+    { filter: true, key: 'status', list: true },
+    { key: 'trigger', list: true, row: 'string' },
+    { dateKind: 'utc-instant', key: 'occurrence', list: true, row: 'string', sort: true },
+    { key: 'approvalNote', list: true, row: 'string' },
+    { key: 'model', list: true, row: 'string' },
+    { key: 'durationMs', list: true },
+    { key: 'reads', list: true, row: false },
+    { filter: true, key: 'pinned', list: true },
+    { filter: true, key: 'archived', list: true },
+    { dateKind: 'utc-instant', key: 'createdAt', list: true, sort: true },
+    { dateKind: 'utc-instant', key: 'updatedAt', list: true, sort: true }
+  ],
+  indexOverrides: [ { columns: [ 'routineId' ] } ],
+  joins: [],
+  kind: 'report',
+  listRow: { relatedPreviewRows: [ 'routineId' ] }
+}

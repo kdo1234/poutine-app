@@ -1,0 +1,12 @@
+format = "poutine.paper.v1"
+id = "paper_demo_sketch_freeform"
+createdAt = 2026-09-09T09:00:00.000Z
+updatedAt = 2026-09-09T09:00:00.000Z
+pinned = false
+archived = false
+date = 2026-09-09
+name = "Garden layout sketch"
+projectId = "project_demo_garden"
+participants = ["person_demo_riley"]
+layout = "freeform"
+rows = []

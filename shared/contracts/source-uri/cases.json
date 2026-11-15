@@ -1,0 +1,173 @@
+{
+  "description": "Web source identity (RULE-1): canonicalizeSourceUri and sourceIdForWebUri (src/domain/sources.ts) and the Swift SourceUriIdentity (ios/PoutineMobileCore/Sources/PoutineCapture) must answer these exactly. Run by src/domain/sourceUriContract.test.ts and SourceUriIdentityTests.",
+  "cases": [
+    {
+      "name": "plain",
+      "uri": "https://example.com/article",
+      "canonicalUri": "https://example.com/article",
+      "sourceId": "source_example_com_c6b6abde"
+    },
+    {
+      "name": "root",
+      "uri": "https://example.com",
+      "canonicalUri": "https://example.com/",
+      "sourceId": "source_example_com_e0fbd8b4"
+    },
+    {
+      "name": "root slash",
+      "uri": "https://example.com/",
+      "canonicalUri": "https://example.com/",
+      "sourceId": "source_example_com_e0fbd8b4"
+    },
+    {
+      "name": "trailing slashes",
+      "uri": "https://example.com/docs/guide///",
+      "canonicalUri": "https://example.com/docs/guide",
+      "sourceId": "source_example_com_860755bc"
+    },
+    {
+      "name": "fragment",
+      "uri": "https://example.com/a#section-2",
+      "canonicalUri": "https://example.com/a#section-2",
+      "sourceId": "source_example_com_1a4b52a8"
+    },
+    {
+      "name": "hash route 1",
+      "uri": "https://app.example.com/#/doc/1",
+      "canonicalUri": "https://app.example.com/#/doc/1",
+      "sourceId": "source_app_example_com_2ec99221"
+    },
+    {
+      "name": "hash route 2",
+      "uri": "https://app.example.com/#/doc/2",
+      "canonicalUri": "https://app.example.com/#/doc/2",
+      "sourceId": "source_app_example_com_2bc98d68"
+    },
+    {
+      "name": "fragment with a space after a query",
+      "uri": "https://example.com/a?b=2&a=1#x y",
+      "canonicalUri": "https://example.com/a?a=1&b=2#x%20y",
+      "sourceId": "source_example_com_06621489"
+    },
+    {
+      "name": "empty fragment",
+      "uri": "https://example.com/a#",
+      "canonicalUri": "https://example.com/a#",
+      "sourceId": "source_example_com_b94b9f04"
+    },
+    {
+      "name": "upper-case scheme and host",
+      "uri": "HTTPS://Example.COM/Path/Mixed",
+      "canonicalUri": "https://example.com/Path/Mixed",
+      "sourceId": "source_example_com_ce88f8cb"
+    },
+    {
+      "name": "default https port",
+      "uri": "https://example.com:443/a",
+      "canonicalUri": "https://example.com/a",
+      "sourceId": "source_example_com_0176574f"
+    },
+    {
+      "name": "default http port",
+      "uri": "http://example.com:80/a",
+      "canonicalUri": "http://example.com/a",
+      "sourceId": "source_example_com_c86be830"
+    },
+    {
+      "name": "other port kept",
+      "uri": "http://example.com:8080/a",
+      "canonicalUri": "http://example.com:8080/a",
+      "sourceId": "source_example_com_c60ef70a"
+    },
+    {
+      "name": "www host",
+      "uri": "https://www.nytimes.com/2026/10/01/world/story.html",
+      "canonicalUri": "https://www.nytimes.com/2026/10/01/world/story.html",
+      "sourceId": "source_nytimes_com_fa8408e2"
+    },
+    {
+      "name": "tracking parameters removed",
+      "uri": "https://example.com/a?utm_source=x&id=7&utm_medium=email&fbclid=abc&gclid=def",
+      "canonicalUri": "https://example.com/a?id=7",
+      "sourceId": "source_example_com_874316e5"
+    },
+    {
+      "name": "parameters sorted",
+      "uri": "https://example.com/search?q=poutine&a=1&b=2",
+      "canonicalUri": "https://example.com/search?a=1&b=2&q=poutine",
+      "sourceId": "source_example_com_1eb56f87"
+    },
+    {
+      "name": "only tracking parameters",
+      "uri": "https://example.com/a?utm_campaign=fall",
+      "canonicalUri": "https://example.com/a",
+      "sourceId": "source_example_com_0176574f"
+    },
+    {
+      "name": "empty query",
+      "uri": "https://example.com/a?",
+      "canonicalUri": "https://example.com/a",
+      "sourceId": "source_example_com_0176574f"
+    },
+    {
+      "name": "plus and space in query",
+      "uri": "https://example.com/s?q=hot+dog&tag=a%20b",
+      "canonicalUri": "https://example.com/s?q=hot+dog&tag=a+b",
+      "sourceId": "source_example_com_911441f7"
+    },
+    {
+      "name": "slash and colon in query",
+      "uri": "https://example.com/s?next=/a/b&t=10:30",
+      "canonicalUri": "https://example.com/s?next=%2Fa%2Fb&t=10%3A30",
+      "sourceId": "source_example_com_bfdf316b"
+    },
+    {
+      "name": "repeated names keep their order",
+      "uri": "https://example.com/s?b=2&a=x&b=1&a=y",
+      "canonicalUri": "https://example.com/s?a=x&a=y&b=2&b=1",
+      "sourceId": "source_example_com_9326a81a"
+    },
+    {
+      "name": "name without value",
+      "uri": "https://example.com/s?flag&x=1",
+      "canonicalUri": "https://example.com/s?flag=&x=1",
+      "sourceId": "source_example_com_48c0eb6f"
+    },
+    {
+      "name": "encoded path kept",
+      "uri": "https://example.com/caf%C3%A9/menu",
+      "canonicalUri": "https://example.com/caf%C3%A9/menu",
+      "sourceId": "source_example_com_b51f510e"
+    },
+    {
+      "name": "dot segments",
+      "uri": "https://example.com/a/./b/../c",
+      "canonicalUri": "https://example.com/a/c",
+      "sourceId": "source_example_com_10edcd79"
+    },
+    {
+      "name": "userinfo",
+      "uri": "https://user@example.com/a",
+      "canonicalUri": "https://user@example.com/a",
+      "sourceId": "source_example_com_677eba68"
+    },
+    {
+      "name": "subdomain host id",
+      "uri": "https://news.ycombinator.com/item?id=4100",
+      "canonicalUri": "https://news.ycombinator.com/item?id=4100",
+      "sourceId": "source_news_ycombinator_com_a7269811"
+    },
+    {
+      "name": "whitespace trimmed",
+      "uri": "  https://example.com/a  ",
+      "canonicalUri": "https://example.com/a",
+      "sourceId": "source_example_com_0176574f"
+    },
+    {
+      "name": "star dash dot underscore stay",
+      "uri": "https://example.com/s?k=a*b-c.d_e~f",
+      "canonicalUri": "https://example.com/s?k=a*b-c.d_e%7Ef",
+      "sourceId": "source_example_com_90276d18"
+    }
+  ]
+}

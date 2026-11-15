@@ -1,0 +1,42 @@
+{
+  "$comment": "One tree rule for a vault history that is checked out: a restored backup's HEAD tree (Mac assertRestorableTree, iOS rejectSymlinkOrGitlinkHead) and a LAN-imported head tree (validateImportedTree) both run it. An entry is a tree-listing line, its octal mode and its path. Allowed: a folder (040000) and a regular file (type bits 100000: 100644, 100755). Refused, in this order for each entry in listing order: entries (more than maxEntries entries listed, folders included), depth (a path of more than maxDepth components), symlink (type bits 120000), gitlink (type bits 160000: a submodule), mode (any other type). expect is ok, or the first refusal with its path. A case may name a smaller maxDepth or maxEntries to reach a cap without a huge list. maxDepth and maxEntries here are the limits; the TypeScript rule (src/domain/restorableTree.ts) reads them from this file and the Swift rule (RestorableTreeRule) carries the same numbers, checked against this file by RestorableTreeRuleTests. LAN import also refuses a path outside the syncable allowlist and more than a size ceiling of new blobs; those two are import-only.",
+  "maxDepth": 32,
+  "maxEntries": 500000,
+  "cases": [
+    { "name": "regular and executable files in folders", "expect": "ok", "entries": [
+      { "mode": "040000", "path": "note" },
+      { "mode": "100644", "path": "note/a.md" },
+      { "mode": "100755", "path": "note/run.sh" }
+    ] },
+    { "name": "a symbolic link", "expect": "symlink", "path": "note/link", "entries": [
+      { "mode": "100644", "path": "a.md" },
+      { "mode": "120000", "path": "note/link" }
+    ] },
+    { "name": "a submodule", "expect": "gitlink", "path": "modules", "entries": [
+      { "mode": "160000", "path": "modules" }
+    ] },
+    { "name": "a mode that is no file, folder, link or submodule", "expect": "mode", "path": "odd", "entries": [
+      { "mode": "100644", "path": "a.md" },
+      { "mode": "140000", "path": "odd" }
+    ] },
+    { "name": "a path exactly as deep as the cap", "expect": "ok", "maxDepth": 3, "entries": [
+      { "mode": "100644", "path": "a/b/c" }
+    ] },
+    { "name": "a path one component deeper than the cap", "expect": "depth", "path": "a/b/c/d", "maxDepth": 3, "entries": [
+      { "mode": "100644", "path": "a/b/c/d" }
+    ] },
+    { "name": "as many entries as the cap", "expect": "ok", "maxEntries": 2, "entries": [
+      { "mode": "040000", "path": "a" },
+      { "mode": "100644", "path": "a/b" }
+    ] },
+    { "name": "one entry more than the cap, folders counted", "expect": "entries", "path": "a/c", "maxEntries": 2, "entries": [
+      { "mode": "040000", "path": "a" },
+      { "mode": "100644", "path": "a/b" },
+      { "mode": "100644", "path": "a/c" }
+    ] },
+    { "name": "the entry cap is reported before a link in the same entry", "expect": "entries", "path": "b", "maxEntries": 1, "entries": [
+      { "mode": "100644", "path": "a" },
+      { "mode": "120000", "path": "b" }
+    ] }
+  ]
+}

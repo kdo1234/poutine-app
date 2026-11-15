@@ -1,0 +1,1444 @@
+{
+  results: {
+    'assignee:me': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 7
+      }
+    },
+    'assignee:me:merged': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 7
+      }
+    },
+    'assignee:myTeams': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"' ],
+        totalCount: 1
+      }
+    },
+    'assignee:myTeams:noUser': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'assignee:myTeams:quill': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"'
+        ],
+        totalCount: 2
+      }
+    },
+    'assignee:none': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 3
+      }
+    },
+    'assignee:person': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 2
+      }
+    },
+    'assignee:person:search': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"' ],
+        totalCount: 1
+      }
+    },
+    'assignee:team': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"' ],
+        totalCount: 1
+      }
+    },
+    'due:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'due:none': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 5
+      }
+    },
+    'due:overdue': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"' ],
+        totalCount: 1
+      }
+    },
+    'due:today': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"' ],
+        totalCount: 1
+      }
+    },
+    'due:upcoming': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"'
+        ],
+        totalCount: 3
+      }
+    },
+    'hasRecurrence:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'mode:list': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'mode:next': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 7
+      }
+    },
+    'mode:project': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'mode:today': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 2
+      }
+    },
+    'mode:today+status:done': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'mode:waiting': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 3
+      }
+    },
+    'priority:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'priority:urgent': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 2
+      }
+    },
+    'projectId:withArchived': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"'
+        ],
+        totalCount: 5
+      }
+    },
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"'
+        ],
+        totalCount: 6
+      }
+    },
+    'search:alpha:noRelated': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:beta': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"' ],
+        totalCount: 1
+      }
+    },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"' ],
+        totalCount: 1
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"'
+        ],
+        totalCount: 5
+      }
+    },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"'
+        ],
+        totalCount: 5
+      }
+    },
+    'search:singh': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:tan': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 2
+      }
+    },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:"2026-06-06T10:00:00.000Z" | ASC:"task_done"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"task_future"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"task_nodue"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:"2026-06-07T10:00:00.000Z" | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:"2026-06-08T10:00:00.000Z" | ASC:"task_grandchild"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:"2026-06-09T10:00:00.000Z" | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:"2026-06-10T10:00:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:00:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:00:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:00:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:00:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:00:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:dueDate:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:0 | ASC:"2026-06-15" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:0 | ASC:"2026-06-01" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:0 | ASC:"2026-06-10" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:0 | ASC:"2026-06-20" | ASC:"task_chat"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:0 | ASC:"2026-07-01" | ASC:"task_future"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:1 | ASC:null | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:1 | ASC:null | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:1 | ASC:null | ASC:"task_grandchild"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:1 | ASC:null | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:1 | ASC:null | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:dueDate:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-15" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-10" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-01" | ASC:"task_done"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-07-01" | ASC:"task_future"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-20" | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:null | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:null | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:null | ASC:"task_grandchild"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:null | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:null | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"new" | ASC:2 | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"open" | ASC:1 | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"done" | ASC:5 | ASC:"task_done"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"open" | ASC:1 | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"open" | ASC:3 | ASC:"task_future"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"open" | ASC:6 | ASC:"task_child"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"open" | ASC:8 | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"open" | ASC:9 | ASC:"task_archived"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"new" | ASC:4 | ASC:"task_nodue"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"new" | ASC:7 | ASC:"task_grandchild"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:"Review roadmap plan" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:"Done thing" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:"Write SQL read model" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:"Archived alpha task" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:"Child subtask" | ASC:"task_child"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:"From chat" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:"Grandchild subtask" | ASC:"task_grandchild"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:"Launch alpha" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:"Tie breaker" | ASC:"task_tie"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:"Unassigned chore" | ASC:"task_nodue"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"Review roadmap plan" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"Write SQL read model" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"Done thing" | ASC:"task_done"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"Unassigned chore" | ASC:"task_nodue"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"Tie breaker" | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"Launch alpha" | ASC:"task_future"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"Grandchild subtask" | ASC:"task_grandchild"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"From chat" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"Child subtask" | ASC:"task_child"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"Archived alpha task" | ASC:"task_archived"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:sequence:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:2 | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:1 | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:5 | ASC:"task_done"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:1 | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:3 | ASC:"task_future"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:4 | ASC:"task_nodue"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:6 | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:7 | ASC:"task_grandchild"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:8 | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:9 | ASC:"task_archived"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:sequence:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:2 | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:5 | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:1 | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:9 | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:8 | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:7 | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:6 | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:4 | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:3 | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:1 | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:status:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:"new" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:"done" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:"open" | ASC:"task_overdue"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:"new" | ASC:"task_grandchild"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:"new" | ASC:"task_nodue"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:"open" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:"open" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:"open" | ASC:"task_child"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:"open" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:"open" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:status:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"new" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"open" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"done" | ASC:"task_done"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"open" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"open" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"open" | ASC:"task_child"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"open" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"open" | ASC:"task_tie"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"new" | ASC:"task_grandchild"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"new" | ASC:"task_nodue"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 10
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'status:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    'status:blocked': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'status:done': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"' ],
+        totalCount: 1
+      }
+    },
+    'status:new': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"'
+        ],
+        totalCount: 3
+      }
+    },
+    'status:notDone': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 9
+      }
+    },
+    'status:open': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 6
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 9
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"' ],
+        totalCount: 1
+      }
+    },
+    combo: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_today#0 DESC:1 | DESC:0 | ASC:0 | ASC:"2026-06-15" | ASC:"task_today"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    },
+    dueDate: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"' ],
+        totalCount: 1
+      }
+    },
+    dueFrom: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"'
+        ],
+        totalCount: 4
+      }
+    },
+    dueRange: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"'
+        ],
+        totalCount: 3
+      }
+    },
+    dueTo: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 3
+      }
+    },
+    hasRecurrence: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"' ],
+        totalCount: 1
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"'
+        ],
+        totalCount: 10
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 10 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"' ],
+        totalCount: 10
+      }
+    },
+    parentTaskId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"' ],
+        totalCount: 1
+      }
+    },
+    projectId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"'
+        ],
+        totalCount: 5
+      }
+    },
+    recurrenceSourceId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"' ],
+        totalCount: 1
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_overdue#0 DESC:0 | DESC:1 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_done#0 DESC:0 | DESC:1 | ASC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_tie#0 DESC:0 | DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"',
+          'task_future#0 DESC:0 | DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_nodue#0 DESC:0 | DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_child#0 DESC:0 | DESC:0 | ASC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_grandchild#0 DESC:0 | DESC:0 | ASC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_chat#0 DESC:0 | DESC:0 | ASC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_archived#0 DESC:0 | DESC:0 | ASC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"'
+        ],
+        totalCount: 10
+      }
+    },
+    sourceChatId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"' ],
+        totalCount: 1
+      }
+    },
+    sourceChatMessageId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"' ],
+        totalCount: 1
+      }
+    },
+    sourceId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"' ],
+        totalCount: 1
+      }
+    },
+    sourcePaperId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"' ],
+        totalCount: 1
+      }
+    },
+    transcriptId: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"' ],
+        totalCount: 1
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'task_today#0 DESC:1 | DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"task_today"',
+          'task_done#0 DESC:0 | DESC:1 | DESC:"2026-06-06T10:30:00.000Z" | ASC:"task_done"',
+          'task_overdue#0 DESC:0 | DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_overdue"',
+          'task_archived#0 DESC:0 | DESC:0 | DESC:"2026-06-10T10:30:00.000Z" | ASC:"task_archived"',
+          'task_chat#0 DESC:0 | DESC:0 | DESC:"2026-06-09T10:30:00.000Z" | ASC:"task_chat"',
+          'task_grandchild#0 DESC:0 | DESC:0 | DESC:"2026-06-08T10:30:00.000Z" | ASC:"task_grandchild"',
+          'task_child#0 DESC:0 | DESC:0 | DESC:"2026-06-07T10:30:00.000Z" | ASC:"task_child"',
+          'task_nodue#0 DESC:0 | DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"task_nodue"',
+          'task_future#0 DESC:0 | DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"task_future"',
+          'task_tie#0 DESC:0 | DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"task_tie"'
+        ],
+        totalCount: 10
+      }
+    }
+  },
+  rows: {
+    task_archived: [
+      {
+        archived: true,
+        assignees: [ { exists: true, id: 'person_mira', name: 'Mira Singh' } ],
+        createdAt: '2026-06-10T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 1,
+          createdAt: '2026-06-10T10:00:00.000Z',
+          dueDate: null,
+          id: 'task_archived',
+          name: 'Archived alpha task',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_archived.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 9,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'open',
+          transcriptId: null,
+          updatedAt: '2026-06-10T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_archived',
+        kind: 'task',
+        name: 'Archived alpha task',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_archived.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 9,
+        status: 'open',
+        tags: [],
+        title: 'Archived alpha task',
+        transcriptId: undefined,
+        updatedAt: '2026-06-10T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_chat: [
+      {
+        archived: false,
+        assignees: [],
+        createdAt: '2026-06-09T10:00:00.000Z',
+        dueDate: '2026-06-20',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-09T10:00:00.000Z',
+          dueDate: '2026-06-20',
+          id: 'task_chat',
+          name: 'From chat',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_chat.toml',
+          pinned: 0,
+          projectId: null,
+          recurrence: '',
+          recurrenceSourceId: 'task_nodue',
+          recurrenceSuccessorDate: null,
+          sequence: 8,
+          sourceChatId: 'chat_260601_120000_0a0a',
+          sourceChatMessageId: 'msg_1',
+          status: 'open',
+          transcriptId: null,
+          updatedAt: '2026-06-09T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_chat',
+        kind: 'task',
+        name: 'From chat',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_chat.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 8,
+        status: 'open',
+        tags: [],
+        title: 'From chat',
+        transcriptId: undefined,
+        updatedAt: '2026-06-09T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_child: [
+      {
+        archived: false,
+        assignees: [ { exists: false, id: 'person_rileyold', name: 'person_rileyold' } ],
+        createdAt: '2026-06-07T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-07T10:00:00.000Z',
+          dueDate: null,
+          id: 'task_child',
+          name: 'Child subtask',
+          openSubtaskCount: 1,
+          parentTaskId: 'task_overdue',
+          path: 'task/task_child.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 6,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'open',
+          transcriptId: null,
+          updatedAt: '2026-06-07T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_child',
+        kind: 'task',
+        name: 'Child subtask',
+        openSubtaskCount: 1,
+        parentTaskId: 'task_overdue',
+        path: 'task/task_child.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 6,
+        status: 'open',
+        tags: [],
+        title: 'Child subtask',
+        transcriptId: undefined,
+        updatedAt: '2026-06-07T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_done: [
+      {
+        archived: false,
+        assignees: [ { exists: true, id: 'person_riley', name: 'Riley Tan' } ],
+        createdAt: '2026-06-06T10:00:00.000Z',
+        dueDate: '2026-06-01',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-06T10:00:00.000Z',
+          dueDate: '2026-06-01',
+          id: 'task_done',
+          name: 'Done thing',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_done.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 5,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'done',
+          transcriptId: null,
+          updatedAt: '2026-06-06T10:30:00.000Z',
+          urgent: 1
+        },
+        id: 'task_done',
+        kind: 'task',
+        name: 'Done thing',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_done.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 5,
+        status: 'done',
+        tags: [],
+        title: 'Done thing',
+        transcriptId: undefined,
+        updatedAt: '2026-06-06T10:30:00.000Z',
+        urgent: true
+      }
+    ],
+    task_future: [
+      {
+        archived: false,
+        assignees: [],
+        createdAt: '2026-06-04T10:00:00.000Z',
+        dueDate: '2026-07-01',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          dueDate: '2026-07-01',
+          id: 'task_future',
+          name: 'Launch alpha',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_future.toml',
+          pinned: 0,
+          projectId: 'project_beta',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 3,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'open',
+          transcriptId: 'transcript_alpha',
+          updatedAt: '2026-06-04T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_future',
+        kind: 'task',
+        name: 'Launch alpha',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_future.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_beta', name: 'Beta Project' },
+        projectId: 'project_beta',
+        sequence: 3,
+        status: 'open',
+        tags: [],
+        title: 'Launch alpha',
+        transcriptId: 'transcript_alpha',
+        updatedAt: '2026-06-04T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_grandchild: [
+      {
+        archived: false,
+        assignees: [],
+        createdAt: '2026-06-08T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-08T10:00:00.000Z',
+          dueDate: null,
+          id: 'task_grandchild',
+          name: 'Grandchild subtask',
+          openSubtaskCount: 0,
+          parentTaskId: 'task_child',
+          path: 'task/task_grandchild.toml',
+          pinned: 0,
+          projectId: null,
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 7,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'new',
+          transcriptId: null,
+          updatedAt: '2026-06-08T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_grandchild',
+        kind: 'task',
+        name: 'Grandchild subtask',
+        openSubtaskCount: 0,
+        parentTaskId: 'task_child',
+        path: 'task/task_grandchild.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 7,
+        status: 'new',
+        tags: [],
+        title: 'Grandchild subtask',
+        transcriptId: undefined,
+        updatedAt: '2026-06-08T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_nodue: [
+      {
+        archived: false,
+        assignees: [],
+        createdAt: '2026-06-05T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-05T10:00:00.000Z',
+          dueDate: null,
+          id: 'task_nodue',
+          name: 'Unassigned chore',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_nodue.toml',
+          pinned: 0,
+          projectId: null,
+          recurrence: 'weekly:mon',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 4,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'new',
+          transcriptId: null,
+          updatedAt: '2026-06-05T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_nodue',
+        kind: 'task',
+        name: 'Unassigned chore',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_nodue.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 4,
+        status: 'new',
+        tags: [],
+        title: 'Unassigned chore',
+        transcriptId: undefined,
+        updatedAt: '2026-06-05T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_overdue: [
+      {
+        archived: false,
+        assignees: [ { exists: true, id: 'person_riley', name: 'Riley Tan' } ],
+        createdAt: '2026-06-02T10:00:00.000Z',
+        dueDate: '2026-06-10',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          dueDate: '2026-06-10',
+          id: 'task_overdue',
+          name: 'Write SQL read model',
+          openSubtaskCount: 1,
+          parentTaskId: null,
+          path: 'task/task_overdue.toml',
+          pinned: 0,
+          projectId: 'project_alpha',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 1,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'open',
+          transcriptId: null,
+          updatedAt: '2026-06-02T10:30:00.000Z',
+          urgent: 1
+        },
+        id: 'task_overdue',
+        kind: 'task',
+        name: 'Write SQL read model',
+        openSubtaskCount: 1,
+        parentTaskId: undefined,
+        path: 'task/task_overdue.toml',
+        pinned: false,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 1,
+        status: 'open',
+        tags: [],
+        title: 'Write SQL read model',
+        transcriptId: undefined,
+        updatedAt: '2026-06-02T10:30:00.000Z',
+        urgent: true
+      }
+    ],
+    task_tie: [
+      {
+        archived: false,
+        assignees: [],
+        createdAt: '2026-06-02T10:00:00.000Z',
+        dueDate: '',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          dueDate: null,
+          id: 'task_tie',
+          name: 'Tie breaker',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_tie.toml',
+          pinned: 0,
+          projectId: null,
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 1,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'open',
+          transcriptId: null,
+          updatedAt: '2026-06-02T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_tie',
+        kind: 'task',
+        name: 'Tie breaker',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_tie.toml',
+        pinned: false,
+        project: undefined,
+        projectId: undefined,
+        sequence: 1,
+        status: 'open',
+        tags: [],
+        title: 'Tie breaker',
+        transcriptId: undefined,
+        updatedAt: '2026-06-02T10:30:00.000Z',
+        urgent: false
+      }
+    ],
+    task_today: [
+      {
+        archived: false,
+        assignees: [ { exists: true, id: 'person_mira', name: 'Mira Singh' } ],
+        createdAt: '2026-06-03T10:00:00.000Z',
+        dueDate: '2026-06-15',
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          dueDate: '2026-06-15',
+          id: 'task_today',
+          name: 'Review roadmap plan',
+          openSubtaskCount: 0,
+          parentTaskId: null,
+          path: 'task/task_today.toml',
+          pinned: 1,
+          projectId: 'project_alpha',
+          recurrence: '',
+          recurrenceSourceId: null,
+          recurrenceSuccessorDate: null,
+          sequence: 2,
+          sourceChatId: null,
+          sourceChatMessageId: null,
+          status: 'new',
+          transcriptId: null,
+          updatedAt: '2026-06-03T10:30:00.000Z',
+          urgent: 0
+        },
+        id: 'task_today',
+        kind: 'task',
+        name: 'Review roadmap plan',
+        openSubtaskCount: 0,
+        parentTaskId: undefined,
+        path: 'task/task_today.toml',
+        pinned: true,
+        project: { exists: true, id: 'project_alpha', name: 'Alpha Project' },
+        projectId: 'project_alpha',
+        sequence: 2,
+        status: 'new',
+        tags: [],
+        title: 'Review roadmap plan',
+        transcriptId: undefined,
+        updatedAt: '2026-06-03T10:30:00.000Z',
+        urgent: false
+      }
+    ]
+  }
+}

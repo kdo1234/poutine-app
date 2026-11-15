@@ -1,0 +1,30 @@
+{
+  "format": "poutine.contract.people.email-normalization.v1",
+  "description": "Shared cases for normalizeEmail/mailboxKey. The TS rules (src/domain/personEmail.ts) and the Swift mirror (PoutineSyncCore PersonIdentity.swift) both assert every case, so an address normalizes to the same person key on every device. email = null means the input is rejected (never auto-merged on).",
+  "cases": [
+    { "name": "trims and lowercases the whole address", "input": "  Alex.Kim@Example.COM ", "email": "alex.kim@example.com", "mailboxKey": "alex.kim@example.com" },
+    { "name": "strips a mailto: prefix", "input": "mailto:Alex@Example.com", "email": "alex@example.com", "mailboxKey": "alex@example.com" },
+    { "name": "strips a mailto query", "input": "MAILTO:alex@example.com?subject=Hi", "email": "alex@example.com", "mailboxKey": "alex@example.com" },
+    { "name": "unwraps a quoted display name", "input": "\"Alex Kim\" <Alex.Kim@Example.com>", "email": "alex.kim@example.com", "mailboxKey": "alex.kim@example.com" },
+    { "name": "unwraps a bare display name", "input": "Alex Kim <alex@kim.dev>", "email": "alex@kim.dev", "mailboxKey": "alex@kim.dev" },
+    { "name": "unwraps angle brackets only", "input": "<alex@kim.dev>", "email": "alex@kim.dev", "mailboxKey": "alex@kim.dev" },
+    { "name": "strips a trailing dot from the domain", "input": "alex@example.com.", "email": "alex@example.com", "mailboxKey": "alex@example.com" },
+    { "name": "keeps plus tags for identity", "input": "alex+work@example.com", "email": "alex+work@example.com", "mailboxKey": "alex+work@example.com" },
+    { "name": "keeps gmail dots and tags for identity; mailboxKey folds them", "input": "A.B+Newsletter@Gmail.com", "email": "a.b+newsletter@gmail.com", "mailboxKey": "ab@gmail.com" },
+    { "name": "googlemail mailboxKey folds to gmail", "input": "a.b@googlemail.com", "email": "a.b@googlemail.com", "mailboxKey": "ab@gmail.com" },
+    { "name": "workspace custom domains do not fold dots", "input": "a.b+x@company.com", "email": "a.b+x@company.com", "mailboxKey": "a.b+x@company.com" },
+    { "name": "IDNA domain to punycode", "input": "user@Bücher.de", "email": "user@xn--bcher-kva.de", "mailboxKey": "user@xn--bcher-kva.de" },
+    { "name": "IDNA domain with sharp s", "input": "user@straße.de", "email": "user@xn--strae-oqa.de", "mailboxKey": "user@xn--strae-oqa.de" },
+    { "name": "IDNA CJK domain", "input": "user@例え.jp", "email": "user@xn--r8jz45g.jp", "mailboxKey": "user@xn--r8jz45g.jp" },
+    { "name": "already punycoded domain is stable", "input": "user@XN--BCHER-KVA.de", "email": "user@xn--bcher-kva.de", "mailboxKey": "user@xn--bcher-kva.de" },
+    { "name": "NFC composes the local part", "input": "josé@example.com", "email": "josé@example.com", "mailboxKey": "josé@example.com" },
+    { "name": "shared team address is a normal address", "input": "Team@Example.com", "email": "team@example.com", "mailboxKey": "team@example.com" },
+    { "name": "rejects empty input", "input": "   ", "email": null, "mailboxKey": null },
+    { "name": "rejects a missing at sign", "input": "alex.example.com", "email": null, "mailboxKey": null },
+    { "name": "rejects two at signs", "input": "alex@kim@example.com", "email": null, "mailboxKey": null },
+    { "name": "rejects a dotless domain", "input": "alex@localhost", "email": null, "mailboxKey": null },
+    { "name": "rejects an empty domain label", "input": "alex@example..com", "email": null, "mailboxKey": null },
+    { "name": "rejects inner whitespace", "input": "alex kim@example.com", "email": null, "mailboxKey": null },
+    { "name": "rejects an empty local part", "input": "@example.com", "email": null, "mailboxKey": null }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://unpkg.com/knip/schema.json",
+  "entry": [
+    "index.html",
+    "electron/main.ts",
+    "electron/preload.ts",
+    "electron/indexService/indexServiceMain.ts",
+    "electron/indexService/readerWorker.ts",
+    "electron/indexService/writerWorker.ts",
+    "electron/openFileScanWorker.ts",
+    "electron.vite.config.ts",
+    "src/domain/mergeEngineBundleEntry.ts",
+    "scripts/**/*.mjs",
+    "browser-extension/poutine-clipper/background.js",
+    "browser-extension/poutine-clipper/options.js",
+    "browser-extension/poutine-clipper/popup.js",
+    "tests/playwright/**/*.ts",
+    "tests/electron/**/*.{e2e,audit}.ts",
+    "tests/electron/{globalSetup,globalTeardown,electronTest}.ts",
+    "electron/chaos/*Child.ts",
+    "src/domain/quickAddBundleEntry.ts",
+    "src/domain/personIdentityBundleEntry.ts",
+    "src/domain/gitBackupPathsBundleEntry.ts",
+    "src/services/vaultIdentityBundleEntry.ts",
+    "src/services/deviceIndex/indexBundleEntry.ts",
+    "src/services/deviceIndex/jscPlatform.ts",
+    "browser-extension/poutine-clipper/shared.js",
+    "vitest.live.config.ts",
+    "vitest.mutation.config.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "electron/**/*.ts",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts",
+    "browser-extension/**/*.js",
+    "*.{ts,js}"
+  ],
+  "ignoreDependencies": [
+    "@capacitor/ios",
+    "koffi",
+    "@stryker-mutator/core",
+    "@stryker-mutator/vitest-runner",
+    "npm-package-json-lint"
+  ],
+  "ignoreFiles": [
+    "src/types/js-yaml.d.ts"
+  ],
+  "rules": {
+    "unlisted": "off",
+    "binaries": "off"
+  },
+  "stryker": false,
+  "ignore": [
+    "src/**/*.generated.ts",
+    "src/menu/*.gen.ts"
+  ],
+  "ignoreIssues": {
+    "src/domain/workspaceObjects.ts": [
+      "exports",
+      "types"
+    ],
+    "src/services/readModel/config.ts": [
+      "exports",
+      "types"
+    ],
+    "src/app/appShellChromeProps.ts": [
+      "exports",
+      "types"
+    ]
+  }
+}

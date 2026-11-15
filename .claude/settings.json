@@ -1,0 +1,22 @@
+{
+  "enableAllProjectMcpServers": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "N=$(\"$CLAUDE_PROJECT_DIR/scripts/dev/node-pin.sh\" --path 2>/dev/null); [ -x \"$N\" ] || N=/opt/homebrew/bin/node; [ -x \"$N\" ] || N=$(ls -d /opt/homebrew/Cellar/node/*/bin/node 2>/dev/null | tail -1); [ -x \"$N\" ] || N=$(command -v node); \"$N\" \"$CLAUDE_PROJECT_DIR/scripts/dev/wait-loop-guard.mjs\" || exit 2"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c"
+    ]
+  }
+}

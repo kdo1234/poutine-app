@@ -1,0 +1,11 @@
+{
+  "$comment": "Acknowledge that JS created the object for a paper row. WebKit form adds action=markRowCreated.",
+  "methods": ["markRowCreated"],
+  "webKitAction": "markRowCreated",
+  "payload": {
+    "paperId": "paper_contract_free",
+    "rowId": "rgroup_contract_1",
+    "objectId": "task_contract_1",
+    "fields": { "title": "Ship it" }
+  }
+}

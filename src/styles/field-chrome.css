@@ -1,0 +1,370 @@
+.field-control {
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--type-color-field);
+  /* The field chrome owns the control text size (inputs inherit it): without it a field
+     took its panel's font size — 16px in the chat panel, the browser address bar and
+     Quick Entry, 13px in object forms. */
+  font-size: var(--type-control-size);
+  transition: border-color var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-fast) var(--motion-ease-out);
+}
+
+/* A field primitive inside a surface that draws its own chrome (a chat context pill, a
+   settings chooser, a suggestion row): the primitive's wrapper adds no box, so the control
+   keeps its place in the host's layout while the primitive owns its behaviour and labels. */
+.field-bare {
+  display: contents;
+}
+
+/* RangeInput: the native slider in the app accent; features size and place it. */
+.range-input {
+  accent-color: var(--accent);
+}
+
+.text-input-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--density-input-height);
+  padding: var(--field-padding-block) var(--field-padding-inline);
+}
+
+.text-input-control {
+  gap: var(--space-1-5);
+}
+
+/* The input is a flex item: without min-width 0 its intrinsic width (about 20 characters at the
+   field's text size) holds the field wider than its row at a large text size, as the Tasks list's
+   Add task row was at +50 % on an iPhone. */
+.text-input-control > input {
+  min-width: 0;
+}
+
+.textarea-control {
+  display: block;
+  min-height: var(--textarea-min-height);
+  padding: calc(var(--field-padding-inline) - var(--space-0-5)) var(--field-padding-inline);
+}
+
+/* The textarea fills the frame (a flex column it grows in), so every line inside the box is editable
+   and visible, and a click in the empty lower part reaches it. */
+.textarea-control.field-control {
+  display: flex;
+  flex-direction: column;
+}
+
+.textarea-control.field-control > textarea {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.field-control :is(input, textarea, select) {
+  min-height: calc(var(--density-input-height) - (var(--field-padding-block) * 2) - 2px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--type-color-field);
+  box-shadow: none;
+  outline: 0;
+}
+
+.field-control :is(input, textarea, select)::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.field-control:focus-within {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.field-control.is-invalid,
+.field-error .field-control {
+  border-color: color-mix(in srgb, var(--danger) 56%, var(--field-border));
+}
+
+.field-control.is-invalid:focus-within,
+.field-error .field-control:focus-within {
+  border-color: var(--type-color-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.field-control.is-disabled,
+.field-control:has(:is(input, textarea, select):disabled) {
+  background: color-mix(in srgb, var(--disabled-bg) 72%, transparent);
+  color: var(--type-color-secondary);
+  opacity: .78;
+}
+
+.field-control :is(input, textarea, select):disabled {
+  color: var(--type-color-secondary);
+  cursor: default;
+  opacity: 1;
+}
+
+.list-filter-select-control {
+  flex: 0 0 auto;
+  gap: var(--space-1);
+  width: max-content;
+  padding-inline: var(--field-padding-inline) var(--space-1-5);
+}
+
+.list-filter-select-control:focus-within {
+  border-color: var(--field-border);
+  background: var(--field-bg);
+  box-shadow: none;
+}
+
+.list-filter-select-control select {
+  width: calc(var(--list-filter-select-label-width, 11ch) + 16px);
+  min-width: 0;
+  max-width: min(28ch, calc(100vw - 96px));
+  padding: 0 var(--space-4) 0 0;
+  background-position:
+    calc(100% - 9px) 50%,
+    calc(100% - 4px) 50%;
+}
+
+.settings-field textarea,
+.eval-prompt-grid textarea,
+.sql-query-form textarea,
+.eval-config-toml-editor,
+.settings-section .settings-text-input,
+.settings-section .settings-select {
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--type-color-field);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  transition: border-color var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-fast) var(--motion-ease-out);
+}
+
+.settings-field textarea:focus,
+.eval-prompt-grid textarea:focus,
+.sql-query-form textarea:focus,
+.eval-config-toml-editor:focus-within,
+.settings-section .settings-text-input:focus,
+.settings-section .settings-select:focus {
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.object-form :is(input, textarea, select):focus,
+.settings-section .schema-icon-control :is(input, textarea, select):focus,
+.settings-field textarea:focus {
+  border-color: transparent;
+  background: transparent;
+  outline: 0;
+}
+
+.object-form .schema-icon-control:focus-within,
+.object-form .multiline-textarea-control:focus-within,
+.settings-section .schema-icon-control:focus-within,
+.settings-section .multiline-textarea-control:focus-within,
+.settings-field textarea:focus {
+  border-radius: var(--field-radius);
+  box-shadow: var(--field-focus-ring);
+  outline: 0;
+}
+
+.object-form select:focus {
+  background-color: transparent;
+}
+
+.object-form .field-error {
+  color: var(--type-color-danger);
+}
+
+.field-error-message {
+  color: var(--type-color-danger);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-body);
+  /* L10N-15 (D9): a URL or path in the message wraps instead of overflowing. */
+  overflow-wrap: anywhere;
+}
+
+.object-form .field-error :is(input, textarea, select) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.object-form .field-error :is(input, textarea, select):focus {
+  border-color: transparent;
+  background: transparent;
+}
+
+.object-form .field-error .schema-icon-control:focus-within,
+.object-form .field-error .multiline-textarea-control:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.dictatable-control,
+.multiline-textarea-control {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* A one-line dictatable field lays its input and its end actions (the mic, a reference's open
+   arrow: .hover-action-inline) out in one row, so the actions stay inside the field. */
+.dictatable-text-control {
+  display: flex;
+  align-items: center;
+}
+
+.dictatable-text-control > :is(input, select) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .dictatable-control,
+.object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .schema-icon-control {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+}
+
+.object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .schema-icon-control input:not([type="date"]) {
+  width: auto;
+  min-width: 8ch;
+  max-width: 100%;
+}
+
+.object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .schema-icon-control select {
+  width: auto;
+  min-width: 3ch;
+  max-width: 100%;
+}
+
+.form-field-grid > .schema-field.schema-field-full,
+.object-form .schema-field.schema-field-full,
+.object-form .schema-field.schema-field-full:has(textarea) {
+  flex: 1 0 100%;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.form-field-grid > .schema-field.schema-field-full :is(.dictatable-control, .schema-icon-control),
+.object-form .schema-field.schema-field-full :is(.dictatable-control, .schema-icon-control) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.form-field-grid > .schema-field.schema-field-full .multiline-textarea-control,
+.object-form .schema-field.schema-field-full .multiline-textarea-control {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.form-field-grid > .schema-field.schema-field-full .schema-icon-control :is(input:not([type="date"]), select),
+.form-field-grid > .schema-field.schema-field-full textarea,
+.object-form .schema-field.schema-field-full .schema-icon-control :is(input:not([type="date"]), select),
+.object-form .schema-field.schema-field-full textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.dictatable-control input {
+  padding-inline-end: 0;
+}
+
+.dictatable-control textarea {
+  padding-inline-end: 36px;
+}
+
+.recurrence-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.recurrence-picker-days,
+.recurrence-picker-monthly,
+.recurrence-picker-every,
+.recurrence-picker-time {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A day (or Last day) is its box over its name: the box takes only its own height, not a text
+   input's minimum, so the name sits right under it. */
+.recurrence-picker .icon-checkbox-control {
+  row-gap: var(--space-0-5);
+  padding-block: var(--space-1);
+}
+
+.recurrence-picker .icon-checkbox-control .box-input {
+  min-height: 0;
+  margin-block: 0;
+}
+
+/* "Every [ 3 ] days", "Day [ 15 ]": a number field sized for its three digits and the stepper,
+   not the row. Arrow keys and the stepper change it within its min and max. */
+.recurrence-picker .recurrence-picker-number {
+  flex: 0 0 auto;
+  width: calc(3ch + 2 * var(--field-padding-inline) + 18px);
+  min-width: 0;
+}
+
+/* A routine's Advanced (cron) text: wide enough for a step expression such as every 15 minutes in office hours, monospaced. */
+.recurrence-picker .recurrence-picker-cron {
+  flex: 1 1 16ch;
+  min-width: 12ch;
+  font-family: var(--font-mono);
+}
+
+/* "31 = last day of the month" beside the monthly Day. */
+.recurrence-picker-hint {
+  color: var(--type-color-subtle);
+  font-size: var(--type-meta-size);
+}
+
+.recurrence-picker .recurrence-picker-number input {
+  width: 100%;
+  min-width: 0;
+  text-align: end;
+}
+
+/* A routine's Reads checkboxes wrap as a row of labelled boxes; the Preview shows the exact
+   model input, scrollable, never wider than the panel. */
+.routine-reads-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.routine-input-preview {
+  max-height: 24em;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-meta-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

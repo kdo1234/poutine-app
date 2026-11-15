@@ -1,0 +1,20 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: { archived: false, layout: 'grid', pinned: false },
+  fields: {
+    archived: 'scalar',
+    createdAt: 'earliest',
+    date: 'scalar',
+    id: 'scalar',
+    layout: 'scalar',
+    name: 'text',
+    participants: 'set',
+    pinned: 'scalar',
+    projectId: 'scalar',
+    rows: 'rows',
+    taskId: 'scalar',
+    updatedAt: 'latest'
+  },
+  rows: { rows: { fields: { body: 'text', title: 'text' }, key: 'rowId' } }
+}

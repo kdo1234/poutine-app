@@ -1,0 +1,100 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutinePowerDim.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutinePowerDim",
+  "methods": {
+    "getState": {
+      "response": [
+        {
+          "state": "active",
+          "lowPowerMode": true,
+          "dimAfterMs": 1.5,
+          "suppressionReasons": [
+            "suppressionReasons-sample"
+          ],
+          "brightnessManaged": true,
+          "availability": {
+            "available": true,
+            "reason": "not-ipad"
+          }
+        }
+      ]
+    },
+    "userDidInteract": {
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "acquireSuppression": {
+      "request": [
+        {
+          "reason": "reason-sample",
+          "owner": "owner-sample"
+        }
+      ],
+      "response": [
+        {
+          "token": "token-sample"
+        }
+      ]
+    },
+    "releaseSuppression": {
+      "request": [
+        {
+          "token": "token-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "getSettings": {
+      "response": [
+        {
+          "enabled": true,
+          "pauseWhileDrawingOrRecording": true
+        }
+      ]
+    },
+    "settingsWritten": {
+      "response": [
+        {
+          "enabled": true,
+          "pauseWhileDrawingOrRecording": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "stateChanged": [
+      {
+        "state": "active",
+        "lowPowerMode": true,
+        "dimAfterMs": 1.5,
+        "suppressionReasons": [
+          "suppressionReasons-sample"
+        ],
+        "brightnessManaged": true,
+        "availability": {
+          "available": true,
+          "reason": "not-ipad"
+        }
+      }
+    ],
+    "settingsChanged": [
+      {
+        "enabled": true,
+        "pauseWhileDrawingOrRecording": true
+      }
+    ],
+    "settingsChangeRequested": [
+      {
+        "enabled": true,
+        "pauseWhileDrawingOrRecording": true
+      }
+    ]
+  }
+}

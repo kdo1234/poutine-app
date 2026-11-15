@@ -1,0 +1,137 @@
+/* ── iPhone action bar overflow ("...") menu ─────────────────────────── */
+
+.phone-action-overflow {
+  position: relative;
+  display: inline-flex;
+}
+
+.phone-action-overflow-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--button-nav-size);
+  min-height: var(--button-nav-size);
+}
+
+.phone-action-overflow-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: var(--z-panel-action-menu);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  min-width: 180px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.panel-action-overflow-menu {
+  min-width: 190px;
+}
+
+.phone-overflow-metadata {
+  padding: var(--space-2-5) var(--space-2-5) var(--space-2);
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-1);
+  color: var(--type-color-primary);
+}
+
+.phone-overflow-metadata-title {
+  font-size: var(--type-panel-title-size);
+  font-weight: var(--type-panel-title-weight);
+  line-height: var(--type-line-heading);
+  margin-bottom: var(--space-1-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-overflow-metadata-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-0-5);
+  align-items: start;
+  min-height: 20px;
+  font-size: var(--type-meta-size);
+  line-height: var(--type-line-body);
+  padding: var(--space-0-5) 0;
+}
+
+.phone-overflow-metadata-label {
+  color: var(--type-color-secondary);
+}
+
+.phone-overflow-metadata-value {
+  min-width: 0;
+  color: var(--type-color-primary);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-overflow-item {
+  display: flex;
+  align-items: center;
+  gap: var(--button-gap);
+  width: 100%;
+  min-height: var(--phone-overflow-row-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--button-radius);
+  cursor: pointer;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
+}
+
+.phone-overflow-item:disabled {
+  cursor: default;
+}
+
+.phone-overflow-item-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.phone-overflow-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Native iPhone: panel overflow anchor ────────────────────────────── */
+
+/* On native iPhone the panel title row is hidden (native nav bar shows the
+   title). The actions (PhoneActionOverflow) are rendered in this fixed anchor
+   so the component can mount, register the native right bar button, and show
+   the dropdown when the button is tapped. The anchor is zero-height and
+   invisible; the dropdown menu appears below it via position:absolute. */
+body.native-ios-chrome .native-panel-overflow-anchor {
+  position: fixed;
+  top: 0;
+  inset-inline-end: var(--space-2);
+  height: 0;
+  overflow: visible;
+  z-index: var(--z-panel-action-menu-anchor);
+  pointer-events: none;
+}
+
+body.native-ios-chrome .native-panel-overflow-anchor .phone-action-overflow {
+  pointer-events: auto;
+}
+
+body.native-ios-chrome .native-panel-overflow-anchor .phone-action-overflow-menu {
+  /* Drop down from the top of the screen; safe-area + nav bar height is
+     already handled by the web view insets from the native chrome. */
+  top: 4px;
+  inset-inline-end: 0;
+}
+

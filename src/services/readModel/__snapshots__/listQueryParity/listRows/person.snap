@@ -1,0 +1,551 @@
+{
+  results: {
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:name': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    'search:riley:noRelated': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:singh': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"' ],
+        totalCount: 1
+      }
+    },
+    'search:tan': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:activity:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:5 | ASC:"person_mira"',
+          'person_archived#0 DESC:0 | ASC:0 | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | ASC:0 | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | ASC:2 | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:4 | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:activity:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:5 | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | DESC:4 | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | DESC:2 | ASC:"person_quill"',
+          'person_archived#0 DESC:0 | DESC:0 | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:0 | ASC:"person_blank"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | ASC:"2026-06-01T10:00:00.000Z" | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"person_quill"',
+          'person_blank#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"person_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"person_mira"',
+          'person_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | DESC:"2026-06-01T10:00:00.000Z" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:firstName:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"Mira" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"Archived" | ASC:"person_archived"',
+          'person_quill#0 DESC:0 | ASC:"Quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"Riley" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:firstName:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"Mira" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | DESC:"Riley" | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | DESC:"Quill" | ASC:"person_quill"',
+          'person_archived#0 DESC:0 | DESC:"Archived" | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"" | ASC:"person_blank"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:lastName:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"Singh" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | ASC:"" | ASC:"person_quill"',
+          'person_archived#0 DESC:0 | ASC:"Person" | ASC:"person_archived"',
+          'person_riley#0 DESC:0 | ASC:"Tan" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:lastName:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"Singh" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | DESC:"Tan" | ASC:"person_riley"',
+          'person_archived#0 DESC:0 | DESC:"Person" | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"" | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | DESC:"" | ASC:"person_quill"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"mira singh" | ASC:5 | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | DESC:"riley tan" | ASC:4 | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | DESC:"quill" | ASC:2 | ASC:"person_quill"',
+          'person_archived#0 DESC:0 | DESC:"archived person" | ASC:0 | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"" | ASC:0 | ASC:"person_blank"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"mira singh" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | DESC:"riley tan" | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | DESC:"quill" | ASC:"person_quill"',
+          'person_archived#0 DESC:0 | DESC:"archived person" | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"" | ASC:"person_blank"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | ASC:"2026-06-01T10:30:00.000Z" | ASC:"person_riley"',
+          'person_quill#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"person_quill"',
+          'person_blank#0 DESC:0 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"person_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"person_mira"',
+          'person_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"person_archived"',
+          'person_blank#0 DESC:0 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | DESC:"2026-06-01T10:30:00.000Z" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 4
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    hasNotes: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 3
+      }
+    },
+    hasOpenTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 2
+      }
+    },
+    hasOverdueTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    hasTranscripts: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 2
+      }
+    },
+    hasUrgentOpenTasks: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"' ],
+        totalCount: 1
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"'
+        ],
+        totalCount: 5
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 5 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"' ],
+        totalCount: 5
+      }
+    },
+    projectRole: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 3
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"Mira" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"Archived" | ASC:"person_archived"',
+          'person_quill#0 DESC:0 | ASC:"Quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"Riley" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'person_mira#0 DESC:1 | ASC:"mira singh" | ASC:"person_mira"',
+          'person_blank#0 DESC:0 | ASC:"" | ASC:"person_blank"',
+          'person_archived#0 DESC:0 | ASC:"archived person" | ASC:"person_archived"',
+          'person_quill#0 DESC:0 | ASC:"quill" | ASC:"person_quill"',
+          'person_riley#0 DESC:0 | ASC:"riley tan" | ASC:"person_riley"'
+        ],
+        totalCount: 5
+      }
+    }
+  },
+  rows: {
+    person_archived: [
+      {
+        activityCount: 0,
+        archived: true,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        favorite: false,
+        fields: {
+          archived: 1,
+          createdAt: '2026-06-05T10:00:00.000Z',
+          favorite: 0,
+          firstName: 'Archived',
+          id: 'person_archived',
+          lastName: 'Person',
+          path: 'person/person_archived.toml',
+          pinned: 0,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        firstName: 'Archived',
+        id: 'person_archived',
+        kind: 'person',
+        lastName: 'Person',
+        name: 'Archived Person',
+        path: 'person/person_archived.toml',
+        pinned: false,
+        projectCount: 0,
+        taskCount: 0,
+        title: 'Archived Person',
+        transcriptCount: 0,
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    person_blank: [
+      {
+        activityCount: 0,
+        archived: false,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          favorite: 0,
+          firstName: '',
+          id: 'person_blank',
+          lastName: '',
+          path: 'person/person_blank.toml',
+          pinned: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        firstName: '',
+        id: 'person_blank',
+        kind: 'person',
+        lastName: '',
+        name: 'person_blank',
+        path: 'person/person_blank.toml',
+        pinned: false,
+        projectCount: 0,
+        taskCount: 0,
+        title: 'person_blank',
+        transcriptCount: 0,
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ],
+    person_mira: [
+      {
+        activityCount: 5,
+        archived: false,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          favorite: 0,
+          firstName: 'Mira',
+          id: 'person_mira',
+          lastName: 'Singh',
+          path: 'person/person_mira.toml',
+          pinned: 1,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        firstName: 'Mira',
+        id: 'person_mira',
+        kind: 'person',
+        lastName: 'Singh',
+        name: 'Mira Singh',
+        path: 'person/person_mira.toml',
+        pinned: true,
+        projectCount: 2,
+        taskCount: 1,
+        title: 'Mira Singh',
+        transcriptCount: 1,
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    person_quill: [
+      {
+        activityCount: 2,
+        archived: false,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        favorite: false,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          favorite: 0,
+          firstName: 'Quill',
+          id: 'person_quill',
+          lastName: '',
+          path: 'person/person_quill.toml',
+          pinned: 0,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        firstName: 'Quill',
+        id: 'person_quill',
+        kind: 'person',
+        lastName: '',
+        name: 'Quill',
+        path: 'person/person_quill.toml',
+        pinned: false,
+        projectCount: 1,
+        taskCount: 0,
+        title: 'Quill',
+        transcriptCount: 0,
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    person_riley: [
+      {
+        activityCount: 4,
+        archived: false,
+        createdAt: '2026-06-01T10:00:00.000Z',
+        favorite: true,
+        fields: {
+          archived: 0,
+          createdAt: '2026-06-01T10:00:00.000Z',
+          favorite: 1,
+          firstName: 'Riley',
+          id: 'person_riley',
+          lastName: 'Tan',
+          path: 'person/person_riley.toml',
+          pinned: 0,
+          updatedAt: '2026-06-01T10:30:00.000Z'
+        },
+        firstName: 'Riley',
+        id: 'person_riley',
+        kind: 'person',
+        lastName: 'Tan',
+        name: 'Riley Tan',
+        path: 'person/person_riley.toml',
+        pinned: false,
+        projectCount: 1,
+        taskCount: 1,
+        title: 'Riley Tan',
+        transcriptCount: 1,
+        updatedAt: '2026-06-01T10:30:00.000Z'
+      }
+    ]
+  }
+}

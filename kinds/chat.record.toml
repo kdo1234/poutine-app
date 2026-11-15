@@ -1,0 +1,165 @@
+# A chat is stored in the vault but is not an object kind: no ObjectKind member, no object schema. The writer
+# (chatVault), the panels and the row builder stay hand-written; this file is where its facts are stated once.
+record = "chat"
+labelSingular = "Chat"
+labelPlural = "Chats"
+lucideIcon = "message-square"
+sfSymbol = "message"
+directory = "chat"
+idPrefix = "chat"
+extensions = ["json", "jsonl"]
+panelIdKey = "chatId"
+
+[navigation]
+showInSidebar = true
+sidebarOrder = 10
+commandOrder = 10
+
+[actions]
+contextMenu = ["open", "pin", "archive", "chat", "delete"]
+
+[readModel]
+alias = "c"
+relatedPreviewRows = ["projectId"]
+searchColumns = ["name", "messageText"]
+
+[readModel.title]
+fields = ["name"]
+
+[readModel.globalSearch]
+metaField = "messageText"
+
+[[readModel.indexes]]
+columns = ["projectId"]
+
+[[readModel.indexes]]
+columns = ["updatedAt"]
+
+[[readModel.columns]]
+key = "id"
+list = true
+
+[[readModel.columns]]
+key = "name"
+list = true
+filter = true
+sort = true
+fts = true
+
+[[readModel.columns]]
+key = "updatedAt"
+list = true
+sort = true
+dateKind = "utc-instant"
+
+[[readModel.columns]]
+key = "pinned"
+list = true
+filter = true
+
+[[readModel.columns]]
+key = "archived"
+list = true
+filter = true
+
+[[readModel.columns]]
+key = "projectId"
+list = true
+filter = true
+
+[[readModel.columns]]
+key = "messageText"
+list = true
+fts = true
+
+[[readModel.columns]]
+key = "messageCount"
+list = true
+sort = true
+
+[[readModel.columns]]
+key = "startedOnDeviceId"
+list = true
+
+[[readModel.columns]]
+key = "startedOnDeviceName"
+list = true
+
+[[readModel.columns]]
+key = "source_hash"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active", "withArchived", "archived"]
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[row.fields]]
+key = "id"
+type = "string"
+
+[[row.fields]]
+key = "title"
+type = "string"
+
+[[row.fields]]
+key = "name"
+type = "string"
+
+[[row.fields]]
+key = "createdAt"
+type = "string"
+
+[[row.fields]]
+key = "updatedAt"
+type = "string"
+
+[[row.fields]]
+key = "path"
+type = "string"
+
+[[row.fields]]
+key = "pinned"
+type = "boolean"
+
+[[row.fields]]
+key = "archived"
+type = "boolean"
+
+[[row.fields]]
+key = "projectId"
+type = "string"
+optional = true
+
+[[row.fields]]
+key = "messageText"
+type = "string"
+
+[[row.fields]]
+key = "messageCount"
+type = "number"
+
+[[row.fields]]
+key = "startedOnDeviceId"
+type = "string"
+optional = true
+
+[[row.fields]]
+key = "startedOnDeviceName"
+type = "string"
+optional = true
+
+# chat/<id>.json's top-level fields
+[conflictLabels]
+title = "Name"
+pinned = "Pinned"
+archived = "Archived"
+createdAt = "Created"
+updatedAt = "Updated"

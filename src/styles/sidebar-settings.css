@@ -1,0 +1,359 @@
+.model-settings-stack {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.model-chooser-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 560px;
+}
+
+.model-chooser-row h2 {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.settings-model-chooser,
+.settings-vault-button {
+  max-width: 420px;
+}
+
+.settings-model-chooser {
+  position: relative;
+  min-width: 0;
+  width: min(420px, 100%);
+}
+
+/* In the nav's normal flow, after Settings and the utility rows. It used to be sticky
+   (bottom: 0), which parked the whole footer (mode row, extension buttons, badges, vault
+   row) on top of Settings, Learn, Review, Models, Sync, Guides and History whenever the
+   sidebar overflowed — those buttons were covered until you scrolled to the end. */
+.sidebar-footer-controls {
+  display: grid;
+  gap: var(--space-1-5);
+  flex: none;
+  margin-top: 0;
+  padding-top: 0;
+  background: var(--sidebar-bg);
+}
+
+.model-chooser select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 42px;
+  padding: var(--space-2-5) 38px var(--space-2-5) var(--space-3);
+  font: inherit;
+  line-height: var(--type-line-tight);
+  background-image: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+  font: inherit;
+}
+
+.model-inventory-status {
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-body);
+}
+
+.model-inventory-status.is-missing,
+.model-inventory-status.is-unavailable {
+  color: var(--type-color-danger);
+}
+
+.usage {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2-5);
+  border-radius: 8px;
+  background: var(--panel-3);
+  color: var(--sidebar-label);
+}
+
+.sidebar .usage,
+.sidebar .usage-summary,
+.sidebar .usage-summary span {
+  color: var(--sidebar-label);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+.usage-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--space-2-5);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A11-11: one line, cut with an ellipsis; the title holds the whole model name. */
+.usage-summary .usage-model-name {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--type-line-heading);
+}
+
+.sidebar-vault-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-1-5);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.sidebar-vault-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+  color: var(--sidebar-label);
+}
+
+/* Desktop vault switcher (VaultSwitcher): the vault name is a subtle menu button. */
+.sidebar-vault-switcher {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 var(--space-1);
+  margin: 0 var(--space-neg-1);
+  gap: var(--space-1);
+  color: var(--sidebar-label);
+}
+.sidebar nav .sidebar-vault-switcher .sidebar-vault-switcher-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-switcher-spacer {
+  display: inline-block;
+  width: 14px;
+}
+.sidebar-vault-switcher .sidebar-vault-switcher-mounted {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--type-color-secondary);
+}
+
+/* Multi-vault M2: the per-vault badge (list rows, mount manager) — colour dot + initial. */
+.vault-badge-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  font-size: var(--type-badge-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-tight);
+  color: var(--type-color-on-accent);
+  background: var(--chart-1);
+}
+.vault-badge-dot[data-vault-color="2"] { background: var(--chart-2); }
+.vault-badge-dot[data-vault-color="3"] { background: var(--chart-3); }
+.vault-badge-dot[data-vault-color="4"] { background: var(--chart-4); }
+.vault-badge-dot[data-vault-color="5"] { background: var(--chart-5); }
+.vault-badge-dot[data-vault-color="6"] { background: var(--chart-6); }
+.preview-vault-badge {
+  gap: var(--space-1);
+}
+
+/* Mount manager (MountedVaultsSection): phone-sized rows, wrapping actions. */
+.mounted-vaults-list {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mounted-vaults-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+}
+.mounted-vaults-name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mounted-vaults-role {
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+.mounted-vaults-role.is-error {
+  color: var(--type-color-danger);
+}
+.mounted-vaults-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.mounted-vaults-error {
+  flex-basis: 100%;
+}
+.mounted-vaults-notice {
+  display: grid;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1-5);
+}
+.mounted-vaults-notice p {
+  margin: 0;
+  font-size: var(--type-meta-size);
+}
+
+.sidebar-vault-row-mobile {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: var(--space-1) var(--space-1-5);
+  margin: var(--space-neg-1) var(--space-neg-1-5);
+  transition: background var(--motion-fast) var(--motion-ease-out);
+}
+/* iPad: the vault line opens Settings; it takes taps across the 44 pt touch target. */
+.app-shell[data-device-class="ipad"] .sidebar-vault-row-mobile {
+  min-height: var(--density-touch-target);
+  align-content: center;
+}
+
+.sidebar-vault-row-mobile:focus-visible {
+  background: var(--sidebar-item-hover, rgba(128, 128, 128, 0.15));
+  outline: none;
+}
+
+@media (hover: hover) {
+  .sidebar-vault-row-mobile:hover {
+    background: var(--sidebar-item-hover, rgba(128, 128, 128, 0.15));
+    outline: none;
+  }
+}
+
+.usage-summary span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-chat-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.workspace-home-panel {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.workspace-home-chat {
+  place-items: stretch;
+}
+
+.workspace-home-panel .button-base {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-gap);
+  min-height: var(--button-text-min-height);
+  padding: 0 var(--button-text-padding-inline);
+}
+
+/* No-vault first-run call to action (NoVaultEmptyState). */
+.no-vault-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 440px;
+  padding: 24px var(--space-4);
+  text-align: center;
+}
+
+.no-vault-empty-state-title {
+  margin: 0;
+  color: var(--type-color-primary);
+  font-size: var(--type-page-title-size);
+  font-weight: var(--type-strong-weight);
+  line-height: var(--type-line-heading);
+}
+
+.no-vault-empty-state-body,
+.no-vault-empty-state-meta {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-body);
+}
+
+.no-vault-empty-state-meta {
+  font-size: var(--type-meta-size);
+}
+
+.no-vault-empty-state-path {
+  color: var(--type-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.no-vault-empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.workspace-tabs {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.git-repo-backup-body,
+.git-repo-backup-meta,
+.git-repo-backup-error {
+  min-width: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-line-body);
+}
+
+.git-repo-backup-meta {
+  color: var(--type-color-secondary);
+}
+
+.git-repo-backup-error {
+  color: var(--type-color-danger);
+}
+
+.git-repo-backup-actions {
+  gap: var(--space-2);
+}

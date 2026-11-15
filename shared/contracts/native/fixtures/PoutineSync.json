@@ -1,0 +1,224 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineSync.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineSync",
+  "methods": {
+    "getSyncHealth": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "key": {
+            "sample": "value"
+          }
+        }
+      ]
+    },
+    "listConflicts": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "conflicts": [
+            {
+              "id": "id-sample",
+              "objectPath": "objectPath-sample",
+              "objectType": "objectType-sample",
+              "device": "device-sample",
+              "autoMergedFields": [
+                "autoMergedFields-sample"
+              ],
+              "pendingFields": [
+                "pendingFields-sample"
+              ],
+              "fieldChanges": [
+                {
+                  "field": "field-sample",
+                  "localValue": "localValue-sample",
+                  "remoteValue": "remoteValue-sample",
+                  "deleted": "local",
+                  "localUpdatedAt": "localUpdatedAt-sample",
+                  "remoteUpdatedAt": "remoteUpdatedAt-sample",
+                  "suggestedValue": "suggestedValue-sample",
+                  "suggestedSource": "local",
+                  "localSide": {
+                    "blobOid": "blobOid-sample",
+                    "size": 1.5,
+                    "binary": true,
+                    "deleted": true
+                  },
+                  "remoteSide": {
+                    "blobOid": "blobOid-sample",
+                    "size": 1.5,
+                    "binary": true,
+                    "deleted": true
+                  },
+                  "reason": "text-too-large"
+                }
+              ],
+              "conflictCopyPath": "conflictCopyPath-sample",
+              "manualMergePath": "manualMergePath-sample",
+              "lifecycle": "temporary",
+              "detectedAt": "detectedAt-sample",
+              "beforeRestore": true,
+              "entryKind": "object-copy",
+              "needsResync": true
+            }
+          ],
+          "heldDeletions": [
+            {
+              "id": "id-sample",
+              "device": "device-sample",
+              "files": {
+                "key": "files-sample"
+              },
+              "vaultFileCount": 1.5,
+              "heldAt": "heldAt-sample"
+            }
+          ],
+          "unrelatedHistories": [
+            {
+              "id": "id-sample",
+              "device": "device-sample",
+              "deviceName": "deviceName-sample",
+              "localHead": "localHead-sample",
+              "incomingHead": "incomingHead-sample",
+              "incomingRoots": [
+                "incomingRoots-sample"
+              ],
+              "cause": "restoredHere",
+              "askedAt": "askedAt-sample",
+              "declined": true,
+              "localSide": {
+                "commits": 1.5,
+                "fileCount": 1.5,
+                "files": [
+                  "files-sample"
+                ]
+              },
+              "incomingSide": {
+                "commits": 1.5,
+                "fileCount": 1.5,
+                "files": [
+                  "files-sample"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "resolveConflict": {
+      "request": [
+        {
+          "root": "root-sample",
+          "id": "id-sample",
+          "decision": "keepLocal"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "resolveConflictGroup": {
+      "request": [
+        {
+          "root": "root-sample",
+          "resolutions": [
+            {
+              "id": "id-sample",
+              "decision": "keepLocal",
+              "value": "value-sample"
+            }
+          ]
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "promoteCopy": {
+      "request": [
+        {
+          "root": "root-sample",
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "discardCopy": {
+      "request": [
+        {
+          "root": "root-sample",
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "resolveHeldDeletion": {
+      "request": [
+        {
+          "root": "root-sample",
+          "id": "id-sample",
+          "decision": "apply"
+        }
+      ],
+      "response": [
+        {
+          "removed": [
+            "removed-sample"
+          ]
+        }
+      ]
+    },
+    "resolveUnrelatedHistory": {
+      "request": [
+        {
+          "root": "root-sample",
+          "id": "id-sample",
+          "decision": "keepLocal"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  },
+  "events": {
+    "syncConflictResolved": [
+      {
+        "id": "id-sample",
+        "decision": "decision-sample",
+        "objectPath": "objectPath-sample",
+        "root": "root-sample"
+      }
+    ],
+    "syncConflictUpdated": [
+      {
+        "id": "id-sample",
+        "decision": "decision-sample",
+        "objectPath": "objectPath-sample",
+        "root": "root-sample"
+      }
+    ]
+  }
+}

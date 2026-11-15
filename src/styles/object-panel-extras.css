@@ -1,0 +1,373 @@
+.object-form-spacious {
+  gap: 14px;
+}
+
+.panel-help-text {
+  margin: 0;
+}
+
+.page-detail .panel-help-text {
+  color: var(--type-color-secondary);
+  font-size: var(--type-prose-size);
+  font-style: italic;
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-body);
+}
+
+.native-paper-editor-row {
+  isolation: isolate;
+  position: relative;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+  transform: translateZ(0);
+}
+
+.native-paper-editor-row .panel-help-text {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.native-paper-editor-button {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+}
+
+.page-ink-viewer {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.page-ink-viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--type-body-size);
+}
+
+.page-ink-viewer-toolbar strong {
+  color: var(--type-color-primary);
+  font-size: var(--type-prose-size);
+}
+
+.page-ink-viewer-toolbar span {
+  color: var(--type-color-subtle);
+}
+
+.page-ink-viewer-actions {
+  display: flex;
+  gap: var(--space-1-5);
+  margin-inline-start: auto;
+}
+
+.page-ink-viewer-close {
+  flex: 0 0 auto;
+}
+
+.page-ink-viewer-actions .button-base {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.page-ink-viewer-canvas-shell {
+  min-height: 320px;
+  height: min(52vh, 520px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.page-ink-viewer-read-only {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-shell[data-device-class="windows"] .page-ink-viewer-read-only .page-ink-viewer-canvas-shell,
+.app-shell[data-device-class="mac"] .page-ink-viewer-read-only .page-ink-viewer-canvas-shell {
+  height: min(58vh, 620px);
+  max-height: calc(100vh - 220px);
+}
+
+.page-ink-viewer-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.page-ink-viewer-canvas:active {
+  cursor: grabbing;
+}
+
+.app-shell[data-device-class="iphone"] .page-ink-viewer-canvas-shell {
+  min-height: 280px;
+  height: min(48vh, 420px);
+}
+
+.page-extracted-rows-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.page-extracted-rows-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--type-color-primary);
+  font-size: var(--type-prose-size);
+}
+
+.page-extracted-rows-header strong {
+  min-width: 0;
+}
+
+.page-extracted-rows-close {
+  margin-inline-start: auto;
+}
+
+.object-row-preview-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.object-row-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2-5);
+  padding: var(--space-2) var(--space-2-5);
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--type-color-primary);
+}
+
+.object-row-preview:last-child {
+  border-bottom: 0;
+}
+
+.object-row-preview strong {
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-body-weight);
+}
+
+.object-row-preview span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.object-row-preview small {
+  color: var(--type-color-subtle);
+}
+
+.object-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+/* Tabs that must stay one row. A narrow column and the phone scroll them; they do not wrap. */
+.object-tabs-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.object-tabs-scroll .button-base {
+  flex: 0 0 auto;
+}
+
+.object-tabs .button-base {
+  min-height: var(--density-input-height);
+  padding: 0 var(--space-2-5);
+}
+
+.object-tab-panel {
+  display: grid;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.document-readable-text {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--type-color-primary);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resource-link-list > div,
+.metadata-grid > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.metadata-grid > div {
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+}
+
+/* Size metadata rows to the panel's own width (same pattern as sync.css):
+ * in narrow panels the fixed label column would squeeze values into
+ * mid-word wraps, so label and value stack instead. */
+.metadata-grid {
+  container: metadata-grid / inline-size;
+}
+
+@container metadata-grid (max-width: 340px) {
+  .metadata-grid > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-0-5);
+  }
+}
+
+.resource-link-list a,
+.resource-link-list span,
+.metadata-grid span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Metadata key/value rows: the KEY is a field label, not a heading. It was a
+ * bare <strong> (browser-default 700 bold at body size in primary color), so
+ * it read louder than the value it describes. Bind it to the shared
+ * field-label role (forms-fields.css `.object-form label`): muted, meta size,
+ * section-title weight. The token linter only sees CSS rules, not <strong>
+ * element defaults — which is why this slipped past the audit.
+ */
+.metadata-grid > div > strong {
+  color: var(--type-color-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-line-heading);
+}
+
+.source-file-label,
+.source-readable-note,
+.source-search-note {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+/* Fields take the row, so a narrow column shows the value instead of a chip with no room. */
+.panel-body-stacked-fields .object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .dictatable-control,
+.panel-body-stacked-fields .object-form .schema-field:not(.schema-field-full):not(:has(textarea)):not(:has(.array-reference-chip-input)) .schema-icon-control {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+
+.panel-body-stacked-fields .object-form .schema-field:not(.schema-field-full) .schema-icon-control :is(input:not([type="date"]), select) {
+  width: 100%;
+  min-width: 0;
+}
+
+.related-section-list {
+  gap: var(--space-2);
+}
+
+.related-section-list h3 {
+  margin: var(--space-2-5) 0 0;
+  color: var(--text-muted);
+  font-size: var(--type-prose-size);
+}
+
+/* Attachment panel preview */
+.attachment-detail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.file-preview-image {
+  max-width: 100%;
+  max-height: 480px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.file-preview-pdf {
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.file-preview-note {
+  margin: 0;
+  color: var(--type-color-secondary);
+  font-size: var(--type-meta-size);
+}
+
+.file-preview-note p {
+  margin: 0 0 var(--space-2);
+}
+
+
+/* Flashcard extraction section (note/source/transcript panels) */
+.flashcard-extraction-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--density-field-gap);
+  flex-wrap: wrap;
+}
+
+.flashcard-extraction-note {
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+}
+
+.flashcard-suggestion-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--density-field-gap);
+}
+
+.flashcard-suggestion-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.flashcard-suggestion-front {
+  font-size: var(--type-row-title-size);
+}
+
+.flashcard-suggestion-back {
+  color: var(--text-muted);
+  font-size: var(--type-meta-size);
+  white-space: pre-wrap;
+}
+
+.flashcard-suggestion-actions {
+  display: flex;
+  gap: var(--density-field-gap);
+  margin-top: var(--density-field-gap);
+}

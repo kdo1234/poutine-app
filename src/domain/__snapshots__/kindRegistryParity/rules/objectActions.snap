@@ -1,0 +1,259 @@
+{
+  actions: {
+    archive: { enableWhen: "record.id != ''", icon: 'archive', label: 'Archive', showWhen: "record.id != ''" },
+    chat: { enableWhen: 'true', icon: 'message-square', label: 'Chat', showWhen: "record.id != ''" },
+    clone: { enableWhen: "record.id != ''", icon: 'copy-plus', label: 'Clone', showWhen: "record.id != ''" },
+    compare: {
+      enableWhen: "record.id != '' && capabilities.compare == true",
+      icon: 'git-compare',
+      label: 'Compare',
+      showWhen: 'true'
+    },
+    copyLink: { enableWhen: "record.id != ''", icon: 'link', label: 'Copy link to object', showWhen: "record.id != ''" },
+    copyToNote: {
+      enableWhen: "record.id != '' && capabilities.copyToNote == true",
+      icon: 'file-plus',
+      label: 'Copy to note',
+      showWhen: 'true'
+    },
+    delete: {
+      enableWhen: 'canDelete == true',
+      icon: 'trash',
+      label: 'Delete',
+      role: 'destructive',
+      showWhen: "record.id != ''"
+    },
+    deleteSeries: {
+      enableWhen: 'canDelete == true',
+      icon: 'trash',
+      label: 'Delete whole series',
+      role: 'destructive',
+      showWhen: "record.id != ''"
+    },
+    done: { enableWhen: 'true', icon: 'check-circle', label: 'Done', showWhen: "record.id != ''" },
+    editInline: { enableWhen: 'true', icon: 'pencil', label: 'Edit inline', showWhen: 'true' },
+    history: {
+      enableWhen: "record.filePath != ''",
+      icon: 'git-commit-vertical',
+      label: 'History',
+      showWhen: "record.id != ''"
+    },
+    id: { enableWhen: "record.id != ''", icon: 'number', label: 'Copy ID', showWhen: "record.id != ''" },
+    merge: { enableWhen: 'true', icon: 'merge', label: 'Merge', showWhen: 'true' },
+    newNote: { enableWhen: "record.id != ''", icon: 'notebook-pen', label: 'New Note', showWhen: "record.id != ''" },
+    newTask: { enableWhen: "record.id != ''", icon: 'list-todo', label: 'New Task', showWhen: "record.id != ''" },
+    open: { enableWhen: 'true', icon: 'external-link', label: 'Open' },
+    openRoutine: {
+      enableWhen: "record.id != '' && capabilities.openRoutine == true",
+      icon: 'calendar-clock',
+      label: 'Open routine',
+      showWhen: 'true'
+    },
+    pin: { enableWhen: 'true', icon: 'pin', label: 'Pin', showWhen: 'true' },
+    raw: { enableWhen: 'true', icon: 'file-code', label: 'Raw file', showWhen: 'true' },
+    snoozeTomorrow: { enableWhen: "record.id != ''", icon: 'calendar-clock', label: 'Snooze', showWhen: "record.id != ''" },
+    toggleDone: { enableWhen: "record.id != ''", icon: 'check-circle', label: 'Done', showWhen: "record.id != ''" },
+    toggleUrgent: { enableWhen: "record.id != ''", icon: 'flag', label: 'Urgent', showWhen: "record.id != ''" },
+    undoField: {
+      enableWhen: 'capabilities.undoField == true',
+      icon: 'undo',
+      label: 'Undo field change',
+      showWhen: 'true'
+    },
+    urgent: { enableWhen: 'true', icon: 'flag', label: 'Urgent', showWhen: "record.id != ''" }
+  },
+  objects: {
+    card: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    learnday: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    learnpack: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    note: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'clone',
+        'raw',       'delete'
+      ],
+      contextMenu: [
+        'open',   'copyLink',
+        'pin',    'archive',
+        'chat',   'merge',
+        'delete'
+      ],
+      linkedMenu: [ 'editInline', 'open', 'delete' ],
+      swipe: [ 'pin' ]
+    },
+    paper: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    person: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [
+        'open',   'copyLink',
+        'pin',    'archive',
+        'chat',   'merge',
+        'delete'
+      ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'newTask', 'newNote', 'pin' ]
+    },
+    project: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    report: {
+      actionBar: [
+        'pin',         'archive',
+        'id',          'copyLink',
+        'undoField',   'copyToNote',
+        'openRoutine', 'compare',
+        'history',     'chat',
+        'raw',         'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    routine: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    source: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    study: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    task: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'snoozeTomorrow',
+        'history',   'chat',
+        'clone',     'raw',
+        'delete'
+      ],
+      contextMenu: [
+        'open',
+        'copyLink',
+        'done',
+        'urgent',
+        'pin',
+        'archive',
+        'snoozeTomorrow',
+        'chat',
+        'merge',
+        'delete',
+        'deleteSeries'
+      ],
+      linkedMenu: [ 'editInline', 'open', 'done', 'urgent', 'delete' ],
+      swipe: [ 'toggleDone', 'toggleUrgent', 'pin' ]
+    },
+    team: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    },
+    transcript: {
+      actionBar: [
+        'pin',       'archive',
+        'id',        'copyLink',
+        'undoField', 'history',
+        'chat',      'raw',
+        'delete'
+      ],
+      contextMenu: [ 'open', 'copyLink', 'pin', 'archive', 'chat', 'delete' ],
+      linkedMenu: [ 'open' ],
+      swipe: [ 'pin' ]
+    }
+  }
+}

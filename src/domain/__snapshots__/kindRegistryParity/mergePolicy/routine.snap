@@ -1,0 +1,38 @@
+{
+  bodyField: null,
+  clockGroups: [],
+  defaults: {
+    actionType: 'prompt',
+    archived: false,
+    cron: '0 5 * * *',
+    enabled: false,
+    missedRun: 'run',
+    model: '',
+    modelBaseUrl: '',
+    pinned: false,
+    runsOnDeviceId: '',
+    writeApproval: 'queue'
+  },
+  fields: {
+    actionType: 'scalar',
+    archived: 'scalar',
+    createdAt: 'earliest',
+    cron: 'scalar',
+    enabled: 'scalar',
+    enabledAt: 'scalar',
+    id: 'scalar',
+    missedRun: 'scalar',
+    model: 'scalar',
+    modelBaseUrl: 'scalar',
+    modelProvider: 'scalar',
+    name: 'text',
+    pinned: 'scalar',
+    prompt: 'text',
+    reads: 'set',
+    runRequestedAt: 'scalar',
+    runsOnDeviceId: 'scalar',
+    updatedAt: 'latest',
+    writeApproval: 'scalar'
+  },
+  rows: {}
+}

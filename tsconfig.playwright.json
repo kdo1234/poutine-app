@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.playwright.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    // The specs import renderer modules (src/), so they get the renderer's ambient types and JSX.
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "playwright.config.ts",
+    "playwright.electron.config.ts",
+    "playwright.mobile.config.ts",
+    "playwright.ux-audit.config.ts",
+    "tests/playwright/**/*.ts",
+    "tests/electron/**/*.ts",
+    "tests/support/**/*.ts",
+    "tests/perf/**/*.ts",
+    "src/vite-env.d.ts",
+    "src/types/**/*.d.ts"
+  ]
+}

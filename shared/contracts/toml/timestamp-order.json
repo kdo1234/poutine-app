@@ -1,0 +1,41 @@
+{
+  "$comment": "Order of two synced TOML timestamps by the instant they name (updatedAt max / createdAt min in the Swift structured merge, PoutineGitCore compareTomlTimestamps). A value may be quoted or bare; TS writes milliseconds (2026-10-01T09:00:00.000Z), Swift often writes whole seconds. `order` is the sign of left - right by instant; 0 = the same instant (Swift then breaks the tie on the raw text so every peer picks the same side). TS: src/domain/tomlSharedContract.test.ts; Swift: TomlMultilineMergeTests.",
+  "cases": [
+    {
+      "name": "quoted later beats bare earlier",
+      "left": "\"2026-10-05T00:00:00.000Z\"",
+      "right": "2026-10-01T00:00:00Z",
+      "order": 1
+    },
+    {
+      "name": "whole second beats earlier milliseconds",
+      "left": "2026-10-01T09:00:01Z",
+      "right": "2026-10-01T09:00:00.999Z",
+      "order": 1
+    },
+    {
+      "name": "milliseconds after a whole second",
+      "left": "2026-10-01T09:00:00.500Z",
+      "right": "2026-10-01T09:00:00Z",
+      "order": 1
+    },
+    {
+      "name": "same instant with and without milliseconds",
+      "left": "2026-10-01T09:00:00Z",
+      "right": "2026-10-01T09:00:00.000Z",
+      "order": 0
+    },
+    {
+      "name": "same instant quoted and bare",
+      "left": "\"2026-10-01T09:00:00.000Z\"",
+      "right": "2026-10-01T09:00:00.000Z",
+      "order": 0
+    },
+    {
+      "name": "offsets compare as instants",
+      "left": "2026-10-01T10:00:00+02:00",
+      "right": "2026-10-01T09:00:00Z",
+      "order": -1
+    }
+  ]
+}

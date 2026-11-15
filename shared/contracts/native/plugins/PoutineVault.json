@@ -1,0 +1,106 @@
+{
+  "$comment": "Vault files, the device index boot calls, backups and git-repo archives on iOS (PoutineVaultPlugin.swift). One backup or archive extract runs per process (VaultArchiveOperations, APP-5): a start in any window replaces it, cancelBackupOperation from any window stops it, and archiveOperation (state, kind, latest message, whether this window started it) with backupProgress / extractProgress go to every window. Android's read-mostly host registers a subset of the same plugin.",
+  "plugin": "PoutineVault",
+  "swiftSource": "ios/PoutinePlugins/Sources/PoutinePlugins/PoutineVaultPlugin.swift",
+  "errors": {
+    "invalid-request": "A required option is missing or malformed.",
+    "failed": "The native operation failed; the message is its own description of why.",
+    "busy": "A chooser or picker is already open.",
+    "restore-in-progress": "A vault restore is running, so writes are blocked until it ends.",
+    "ENOENT": "The vault file does not exist (VaultMissingFile).",
+    "io": "Mounting the folder failed for another reason (vaultMountFailureReasons).",
+    "missing": "The folder to mount is gone (vaultMountFailureReasons).",
+    "permission": "Poutine may not read the folder to mount (vaultMountFailureReasons).",
+    "bookmark-stale": "The access Poutine was given to the folder no longer resolves (vaultMountFailureReasons).",
+    "older-format": "The vault is in a format this version refuses to open (vaultMountFailureReasons)."
+  },
+  "types": {
+    "FileEntry": { "path": "string", "updatedAt": "string" },
+    "DirectoryEntry": { "name": "string", "directory": "boolean" },
+    "VaultBatchOp": { "type": "string", "path?": "string", "from?": "string", "to?": "string", "content?": "string", "createOnly?": "boolean" },
+    "IndexChangedObject": { "kind": "string", "id?": "string" },
+    "IndexFieldTransition": { "kind": "string", "id": "string", "field": "string", "before": "string", "after": "string" },
+    "DeviceIndexIndexed": { "vaultId": "string", "indexVersion": "integer", "changed": "integer" },
+    "DeviceIndexReadError": { "path": "string", "message": "string" },
+    "VaultFileChange": { "relativePath": "string", "event": "'change' | 'unlink'", "contentHash?": "string" },
+    "DeviceKind": "'ipad' | 'iphone'",
+    "MountedFolderGrant": { "path": "string", "state": "'granted' | 'stale'" },
+    "ArchiveFile": { "path": "string", "updatedAt": "string", "size": "number" },
+    "Archive": { "path": "string", "name": "string", "updatedAt": "string", "size": "number", "encrypted?": "boolean" },
+    "Extract": { "path": "string", "name": "string", "updatedAt": "string", "size": "number", "encrypted?": "boolean", "files": "ArchiveFile[]" },
+    "Result": { "ok": "boolean", "reason?": "string", "path?": "string" },
+    "RestoreResult": { "oneOf": [
+      { "ok": "true", "backupPath?": "string", "restoredCommit?": { "hash": "string", "shortHash": "string", "committedAt": "string", "subject": "string" }, "leftovers?": { "folder": "string", "count": "number" } },
+      { "ok": "false", "reason?": "string" }
+    ] }
+  },
+  "methods": {
+    "bootstrap": { "doc": "restoreLeftovers: what settling a restore a kill interrupted left in its leftovers folder, for the vault-open notice.", "response": { "status": "'ready' | 'created' | 'createdWithoutGit'", "repoPath": "string", "gitBackendAvailable": "boolean", "restoreLeftovers?": { "folder": "string", "count": "number" } } },
+    "chooseVault": { "doc": "Pick another vault as the process's primary. Every window follows it (primaryVaultChanged); previousRoot stays mounted for each window until it unmounts it, so its unsaved edits still land there.", "request": { "initialPath?": "string" }, "requestOptional": true, "response": { "path": "string | null", "previousRoot?": "string" } },
+    "getVaultRoot": { "response": { "path": "string" } },
+    "mountVault": { "doc": "Multi-vault runtime: mount a vault beside the primary one so file/index/git calls can address it with `root`. The folder must be inside the app container or have been picked by the user. Mounting the primary mounts nothing. Every mount (the primary too) runs the vault-open format gate (IN10): an older format rejects, an unknown or newer one answers readOnly (the banner) and the vault's writes are refused.", "request": { "root": "string" }, "response": { "ok": "true", "root": "string", "readOnly?": "string" } },
+    "pickVaultFolder": { "doc": "Multi-vault mount UI: pick a folder to mount beside the primary vault without switching to it. The pick is granted for mountVault; the primary vault is unchanged. Null when cancelled.", "tsOptional": true, "response": { "path": "string | null" } },
+    "listMountedFolderGrants": { "doc": "Folders picked to mount (pickVaultFolder), restored from app-local bookmarks at launch and granted for mountVault. A `stale` grant no longer resolves or opens: the folder must be picked again.", "tsOptional": true, "response": { "grants": "MountedFolderGrant[]" } },
+    "forgetMountedFolderGrant": { "doc": "Forget a remembered picked folder (re-picked elsewhere or dropped).", "tsOptional": true, "request": { "path": "string" }, "response": { "ok": "true" } },
+    "unmountVault": { "doc": "Unmount a vault mounted with mountVault (its calls are refused afterwards).", "request": { "root": "string" }, "response": { "ok": "true" } },
+    "getWindowIdentity": { "tsOptional": true, "response": { "windowId?": "string", "sceneId?": "string", "platform?": "string" } },
+    "getDeviceKind": { "response": { "kind": "DeviceKind" } },
+    "getLocalePreferences": { "doc": "D4 (L10N-4): the device locale for the app locale (src/domain/appLocale.ts builds the tag): Locale.current's identifier, the hour cycle of DateFormatter's \"j\" skeleton, and Calendar.current.firstWeekday (1 Sunday ... 7).", "response": { "tag": "string", "hourCycle?": "'h12' | 'h23'", "firstWeekday": "number" } },
+    "getDeviceInfo": { "response": { "kind": "DeviceKind", "deviceId?": "string", "name": "string", "modelName": "string", "systemName": "string", "systemVersion": "string", "displayName": "string" } },
+    "readFile": { "request": { "path": "string", "root": "string" }, "response": { "content": "string" } },
+    "readFileTail": { "doc": "A bounded read (shared/contracts/runtime-debug-log/policy.json): a file within maxBytes reads whole; a larger one reads only its newest maxBytes, from the first whole line, with truncated true. A missing file rejects with code ENOENT.", "request": { "path": "string", "root": "string", "maxBytes": "number" }, "response": { "content": "string", "truncated": "boolean" } },
+    "readBinaryFile": { "request": { "path": "string", "root": "string" }, "response": { "data": "string" } },
+    "fileExists": { "doc": "Whether the path is a regular file, without reading its bytes (E5-4). A missing path resolves exists false. A directory or any other failure rejects without code ENOENT, so the caller treats the answer as unknown and keeps the files (READ-2).", "request": { "path": "string", "root": "string" }, "response": { "exists": "boolean" } },
+    "writeFile": { "doc": "A file job of the vault's write queue (STORE-9). With expectedRevision (the contentRevision of the text the caller expects on disk) or createOnly, the file is compared inside the job and a mismatch answers ok: false without writing.", "request": { "path": "string", "content": "string", "root": "string", "expectedRevision?": "string", "createOnly?": "boolean" }, "response": { "oneOf": [
+      { "ok": "true" },
+      { "ok": "false", "reason": "'changed' | 'exists'", "currentRevision": "string | null" }
+    ] } },
+    "writeBinaryFile": { "request": { "path": "string", "data": "string", "root": "string" }, "response": { "ok": "true" } },
+    "appendFile": { "request": { "path": "string", "content": "string", "root": "string" }, "response": { "ok": "true" } },
+    "deleteFile": { "request": { "path": "string", "root": "string" }, "response": { "ok": "true" } },
+    "moveFile": { "request": { "fromPath": "string", "toPath": "string", "root": "string" }, "response": { "ok": "true" } },
+    "fileBatch": { "doc": "One file job of the vault's write queue (R11: whole or nothing). A write, move or delete per op. An op that throws undoes the ones before it and rejects; a create-only write that finds the file resolves ok false.", "request": { "root": "string", "ops": "VaultBatchOp[]" }, "response": { "oneOf": [
+      { "ok": "true" },
+      { "ok": "false", "reason": "'changed' | 'exists'", "failedOp": "number" }
+    ] } },
+    "pathExists": { "doc": "Whether a file, folder or link is at the path. Rejects when it can't say (READ-2).", "request": { "path": "string", "root": "string" }, "response": { "exists": "boolean" } },
+    "keepChatsLocal": { "doc": "A shared vault keeps chat/ out of its git on this device: the line /chat/ in the repository's own .git/info/exclude (docs/shared-vaults-design.md Chats). Rejects when it can't write it.", "request": { "root": "string" }, "response": { "oneOf": [{ "ok": "true" }, { "ok": "false", "reason": "'no-repository'" }] } },
+    "listFiles": { "request": { "root": "string" }, "response": { "files": "FileEntry[]" } },
+    "listDirectory": { "doc": "The entries of one vault directory, no recursion (path is vault-relative, '' is the vault root): the names of its files and folders, sorted by code point, without .git and without links. Refuses a path that leaves the vault, names .git or is or passes through a symbolic link; a missing directory lists nothing.", "request": { "root": "string", "path": "string" }, "response": { "entries": "DirectoryEntry[]" } },
+    "listMarkdown": { "request": { "root": "string" }, "response": { "files": "FileEntry[]" } },
+    "listChatFiles": { "request": { "root": "string" }, "response": { "files": "FileEntry[]" } },
+    "indexVaultReady": { "doc": "The device index (READ-6): the web view boot waits until the process index owner holds the vault built and caught up to HEAD, or learns the folder is a copy of a vault it holds from another folder (vault-root-conflict). readErrors: the vault files it could not read (vault-relative).", "request": { "root": "string" }, "response": { "oneOf": [{ "ok": "true", "vaultId": "string", "readErrors": "DeviceIndexReadError[]" }, { "ok": "false", "code": "'vault-root-conflict'", "vaultId": "string", "existingRoot": "string" }, { "ok": "false", "code": "'not-a-vault' | 'failed'", "message": "string" }] } },
+    "indexVaultIndexed": { "doc": "Read-your-writes: every write the vault write queue reported so far is indexed; the vault index version after it (null before the first batch).", "request": { "root": "string" }, "response": { "indexed": "DeviceIndexIndexed | null" } },
+    "rebuildVaultIndex": { "doc": "The explicit Rebuild index: the owner reads every file of the vault again and records HEAD.", "request": { "root": "string" }, "response": { "indexed": "DeviceIndexIndexed | null" } },
+    "indexedCopyOriginal": { "doc": "The copied-vault flow: the folder the index holds vaultId from when root (carrying that id) is a copy of it, else null.", "request": { "vaultId": "string", "root": "string" }, "response": { "root": "string | null" } },
+    "backupVaultGitRepo": { "request": { "password?": "string" }, "response": "Result" },
+    "gitRepoBackupStatus": { "request": { "sinceHours?": "number" }, "response": { "oneOf": [
+      { "ok": "true", "needsBackup": "boolean", "latestCommitAt?": "string", "latestCommit?": "string", "latestArchiveAt?": "string", "archiveCount": "integer" },
+      { "ok": "false", "reason": "string" }
+    ] } },
+    "listVaultGitRepoArchives": { "response": { "oneOf": [
+      { "ok": "true", "archives": "Archive[]", "extracts": "Extract[]" },
+      { "ok": "false", "reason": "string" }
+    ] } },
+    "extractVaultGitRepoArchive": { "request": { "path": "string", "password?": "string" }, "response": "Result" },
+    "restoreVaultGitRepoArchiveExtract": { "tsOptional": true, "request": { "path": "string", "password?": "string" }, "response": "RestoreResult" },
+    "restoreVaultGitRepoArchiveExtractFresh": { "tsOptional": true, "request": { "path": "string", "password?": "string" }, "response": "RestoreResult" },
+    "deleteVaultGitRepoItem": { "request": { "path": "string" }, "response": { "ok": "boolean", "reason?": "string" } },
+    "pickSourceFile": { "response": { "cancelled": "boolean", "path?": "string", "fileName?": "string", "byteSize?": "number" } },
+    "pickBackupFolder": { "response": { "ok": "boolean", "cancelled?": "boolean", "path?": "string", "type?": "string", "reason?": "string" } },
+    "getBackupFolderInfo": { "response": { "path": "string", "type": "string" } },
+    "clearCustomBackupFolder": { "response": { "ok": "boolean", "path": "string", "type": "string" } },
+    "cancelBackupOperation": { "response": { "ok": "boolean" } }
+  },
+  "events": {
+    "vaultRestored": { "root": "string", "backupPath": "string" },
+    "primaryVaultChanged": { "root": "string", "previousRoot": "string", "thisWindow": "boolean" },
+    "backupProgress": { "message": "string" },
+    "extractProgress": { "message": "string" },
+    "archiveOperation": { "state": "'running' | 'idle'", "kind?": "'backup' | 'extract'", "message?": "string", "thisWindow": "boolean" },
+    "restoreProgress": { "message": "string" },
+    "vaultFilesChanged": { "root": "string", "source": "string", "jobId": "integer", "changes": "VaultFileChange[]" },
+    "indexChanged": { "vaultId": "string", "indexVersion": "integer", "changed": "IndexChangedObject[]", "source?": "string", "transitions?": "IndexFieldTransition[]" },
+    "vaultReadErrors": { "root": "string", "readPaths?": "string[]", "errors": "DeviceIndexReadError[]" }
+  }
+}

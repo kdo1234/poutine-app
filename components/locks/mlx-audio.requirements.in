@@ -1,0 +1,6 @@
+# NVIDIA Canary and IBM Granite Speech transcription (mlx-audio). Top-level pin of the mlx-audio component (Apple silicon only).
+# Edit, then regenerate its lock:
+#   node scripts/sandbox-runtime-lock.mjs --component mlx-audio
+# which rewrites components/locks/mlx-audio.lock.json (every wheel + the pinned
+# standalone CPython, each with its sha256). The app installs exactly the lock.
+mlx-audio[stt]==0.6.1

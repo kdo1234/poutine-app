@@ -1,0 +1,9 @@
+doc = "Coding agents."
+
+[[setting]]
+key = "codingAgentMcpServers"
+store = "app"
+type = "custom"
+parser = "codingAgentMcpServers"
+writer = "main"
+platforms = ["desktop"]

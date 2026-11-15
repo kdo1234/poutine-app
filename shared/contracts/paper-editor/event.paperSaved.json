@@ -1,0 +1,11 @@
+{
+  "$comment": "inkDocument is the sidecar encoding (see sidecar.freeform-v2.json), so it keeps pageId / row id.",
+  "event": "paperSaved",
+  "payload": {
+    "paperId": "paper_contract_free",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "relatedTaskIds": ["task_contract_1"],
+    "relatedNoteIds": [],
+    "sizeWarning": { "severity": "warning", "message": "This page is getting large. Poutine will compact strokes and keep a thumbnail." }
+  }
+}

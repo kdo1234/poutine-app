@@ -1,0 +1,110 @@
+{
+  "$comment": "Attachment file names: TS sanitizeSourceFileName(name) || 'file' (src/domain/attachmentCreation.ts) and Swift SourceFileName.sanitized (PoutineShareStagingApple, also used by the outbox, share staging and picker staging) must both map `name` to `expected`. A result over 200 UTF-8 bytes is cut on a code-point boundary, keeping an extension of at most 16 bytes (WN1). Names are composed to NFC before filtering. TS: src/domain/attachmentCreation.test.ts; Swift: CaptureObjectFilesContractTests.",
+  "cases": [
+    {
+      "name": "keeps a plain name",
+      "input": "report.pdf",
+      "expected": "report.pdf"
+    },
+    {
+      "name": "drops directories",
+      "input": "/tmp/some dir/report v2 (final).pdf",
+      "expected": "report v2 (final).pdf"
+    },
+    {
+      "name": "drops windows directories",
+      "input": "C:\\Users\\someone\\notes.txt",
+      "expected": "notes.txt"
+    },
+    {
+      "name": "keeps accented letters",
+      "input": "Résumé.pdf",
+      "expected": "Résumé.pdf"
+    },
+    {
+      "name": "keeps CJK",
+      "input": "倉庫のメモ.pdf",
+      "expected": "倉庫のメモ.pdf"
+    },
+    {
+      "name": "replaces a combining mark with no precomposed form like JS \\p{L}",
+      "input": "q\u0301ab.pdf",
+      "expected": "q_ab.pdf"
+    },
+    {
+      "name": "composes a decomposed accent first",
+      "input": "Cafe\u0301.pdf",
+      "expected": "Caf\u00e9.pdf"
+    },
+    {
+      "name": "keeps an already composed accent",
+      "input": "Caf\u00e9.pdf",
+      "expected": "Caf\u00e9.pdf"
+    },
+    {
+      "name": "keeps other numbers",
+      "input": "x²-Ⅳ.txt",
+      "expected": "x²-Ⅳ.txt"
+    },
+    {
+      "name": "collapses runs",
+      "input": "a?*:<>b.txt",
+      "expected": "a_b.txt"
+    },
+    {
+      "name": "emoji become underscore",
+      "input": "🎉 party.png",
+      "expected": "_ party.png"
+    },
+    {
+      "name": "control characters",
+      "input": "a\u0000\u0007b.txt",
+      "expected": "a_b.txt"
+    },
+    {
+      "name": "trims spaces",
+      "input": "  spaced  .txt  ",
+      "expected": "spaced  .txt"
+    },
+    {
+      "name": "trailing slash",
+      "input": "folder/name/",
+      "expected": "name"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "expected": "file"
+    },
+    {
+      "name": "only separators",
+      "input": "///",
+      "expected": "file"
+    },
+    {
+      "name": "dot dot",
+      "input": "../..",
+      "expected": "file"
+    },
+    {
+      "name": "dot",
+      "input": ".",
+      "expected": "file"
+    },
+    {
+      "name": "caps a long name at 200 UTF-8 bytes and keeps the extension",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf"
+    },
+    {
+      "name": "cuts a long CJK name on a code-point boundary",
+      "input": "倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉.pdf",
+      "expected": "倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉倉.pdf"
+    },
+    {
+      "name": "a long tail after the last dot is not an extension",
+      "input": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "expected": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

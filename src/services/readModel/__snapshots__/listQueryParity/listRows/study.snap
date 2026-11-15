@@ -1,0 +1,508 @@
+{
+  results: {
+    'listenedLatest:active': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    'listenedLatest:withArchived': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"' ],
+        totalCount: 1
+      }
+    },
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:alpha:noRelated': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:beta': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"' ],
+        totalCount: 1
+      }
+    },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:listenedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | ASC:null | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-12T10:00:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | ASC:"2026-06-12T10:00:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | ASC:"2026-06-20T10:00:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:listenedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:null | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-20T10:00:00.000Z" | ASC:"study_archived"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-12T10:00:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-12T10:00:00.000Z" | ASC:"study_beta"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:null | ASC:null | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"2026-06-12T10:00:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"2026-06-12T10:00:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | DESC:null | ASC:"2026-06-20T10:00:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:upNextAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | ASC:null | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | ASC:null | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:upNextAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:null | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | DESC:null | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    'upNextQueued:false': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 2
+      }
+    },
+    'upNextQueued:true': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_beta#0 DESC:0 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 2
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    listenedLatest: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"' ],
+        totalCount: 1
+      }
+    },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"' ],
+        totalCount: 4
+      }
+    },
+    slug: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"' ],
+        totalCount: 1
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_alpha#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"',
+          'study_beta#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    state: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"'
+        ],
+        totalCount: 2
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'study_gamma#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"study_gamma"',
+          'study_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"study_archived"',
+          'study_beta#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"study_beta"',
+          'study_alpha#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"study_alpha"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    study_alpha: [
+      {
+        archived: false,
+        bodyLength: 13,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        doneAt: undefined,
+        excerpt: 'Roadmap notes',
+        fields: {
+          archived: 0,
+          body_length: '13',
+          createdAt: '2026-06-02T10:00:00.000Z',
+          doneAt: null,
+          excerpt: 'Roadmap notes',
+          id: 'study_alpha',
+          known: 0,
+          listenedAt: '2026-06-12T10:00:00.000Z',
+          listenedSentence: 3,
+          listenedUnit: 'unit_1',
+          path: 'study/study_alpha.toml',
+          pinned: 0,
+          slug: 'alpha',
+          startedAt: null,
+          state: 'in-progress',
+          upNextAt: '2026-06-05T10:00:00.000Z',
+          upNextReadLater: 0,
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'study_alpha',
+        kind: 'study',
+        known: false,
+        listenedAt: '2026-06-12T10:00:00.000Z',
+        listenedSentence: 3,
+        listenedUnit: 'unit_1',
+        path: 'study/study_alpha.toml',
+        pinned: false,
+        slug: 'alpha',
+        startedAt: undefined,
+        state: 'in-progress',
+        title: 'alpha',
+        upNextAt: '2026-06-05T10:00:00.000Z',
+        upNextReadLater: false,
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    study_archived: [
+      {
+        archived: true,
+        bodyLength: 0,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        doneAt: undefined,
+        excerpt: '',
+        fields: {
+          archived: 1,
+          body_length: '0',
+          createdAt: '2026-06-05T10:00:00.000Z',
+          doneAt: null,
+          excerpt: '',
+          id: 'study_archived',
+          known: 0,
+          listenedAt: '2026-06-20T10:00:00.000Z',
+          listenedSentence: null,
+          listenedUnit: null,
+          path: 'study/study_archived.toml',
+          pinned: 0,
+          slug: 'archived',
+          startedAt: null,
+          state: 'done',
+          upNextAt: null,
+          upNextReadLater: 0,
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'study_archived',
+        kind: 'study',
+        known: false,
+        listenedAt: '2026-06-20T10:00:00.000Z',
+        listenedSentence: undefined,
+        listenedUnit: undefined,
+        path: 'study/study_archived.toml',
+        pinned: false,
+        slug: 'archived',
+        startedAt: undefined,
+        state: 'done',
+        title: 'archived',
+        upNextAt: undefined,
+        upNextReadLater: false,
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    study_beta: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        doneAt: '2026-06-06T10:00:00.000Z',
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-03T10:00:00.000Z',
+          doneAt: '2026-06-06T10:00:00.000Z',
+          excerpt: '',
+          id: 'study_beta',
+          known: 1,
+          listenedAt: '2026-06-12T10:00:00.000Z',
+          listenedSentence: null,
+          listenedUnit: null,
+          path: 'study/study_beta.toml',
+          pinned: 0,
+          slug: 'beta\nsecond',
+          startedAt: null,
+          state: 'done',
+          upNextAt: '2026-06-04T10:00:00.000Z',
+          upNextReadLater: 1,
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'study_beta',
+        kind: 'study',
+        known: true,
+        listenedAt: '2026-06-12T10:00:00.000Z',
+        listenedSentence: undefined,
+        listenedUnit: undefined,
+        path: 'study/study_beta.toml',
+        pinned: false,
+        slug: 'beta\nsecond',
+        startedAt: undefined,
+        state: 'done',
+        title: 'beta',
+        upNextAt: '2026-06-04T10:00:00.000Z',
+        upNextReadLater: true,
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ],
+    study_gamma: [
+      {
+        archived: false,
+        bodyLength: 0,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        doneAt: undefined,
+        excerpt: '',
+        fields: {
+          archived: 0,
+          body_length: '0',
+          createdAt: '2026-06-04T10:00:00.000Z',
+          doneAt: null,
+          excerpt: '',
+          id: 'study_gamma',
+          known: 0,
+          listenedAt: null,
+          listenedSentence: null,
+          listenedUnit: null,
+          path: 'study/study_gamma.toml',
+          pinned: 1,
+          slug: 'gamma',
+          startedAt: null,
+          state: 'in-progress',
+          upNextAt: null,
+          upNextReadLater: 0,
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'study_gamma',
+        kind: 'study',
+        known: false,
+        listenedAt: undefined,
+        listenedSentence: undefined,
+        listenedUnit: undefined,
+        path: 'study/study_gamma.toml',
+        pinned: true,
+        slug: 'gamma',
+        startedAt: undefined,
+        state: 'in-progress',
+        title: 'gamma',
+        upNextAt: undefined,
+        upNextReadLater: false,
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+# Transcripts: a recorded or imported conversation (TOML; the text is the body field) with
+# participants and extracted task suggestions. Reference labels lead with the date
+# (referenceLabelDateField).
+
+kind = "transcript"
+pluralId = "transcripts"
+idStrategy = "dated"
+labelSingular = "Transcript"
+labelPlural = "Transcripts"
+lucideIcon = "audio-lines"
+objectIcon = "mic"           # the object kind icon (ObjectKindIcon); navigation uses lucideIcon
+sfSymbol = "mic"
+storage = "toml"
+bodyField = "transcript"
+referenceLabelDateField = "date"
+
+[navigation]
+listSfSymbol = "waveform"
+showInSidebar = true
+sidebarOrder = 60
+
+[panel]
+chatContextDefaults = { projectId = "projectId", taskId = "taskId" }
+
+[[panel.relatedSections]]
+id = "tasks"
+title = "Tasks"
+objectType = "task"
+
+[[panel.relatedSections]]
+id = "notes"
+title = "Notes"
+objectType = "note"
+
+[list]
+readModelFilterFields = ["archive", "projectId", "participantId", "dateFrom", "dateTo", "hasOpenTasks", "hasUrgentOpenTasks"]
+sortColumns = { updated = "updatedAt", recorded = "date", title = "name" }
+directDraftSave = true
+filterControl = "recorded"
+titleField = "name"
+filterOption = true
+searchDateStyle = "compactWeekdayDate"
+sortChoices = [
+  { value = "updated", label = "Updated" },
+  { value = "recorded", label = "Recorded date" },
+  { value = "title", label = "Title/name" },
+]
+
+[[preview]]
+id = "pinned"
+when = "record.pinned == true"
+
+[[preview]]
+id = "date"
+when = "has(record.date)"
+
+[[preview]]
+id = "participants"
+when = "size(record.participants) > 0"
+
+[[preview]]
+id = "project"
+when = "record.projectId != ''"
+
+[[preview]]
+id = "task"
+when = "record.taskId != ''"
+
+[readModel]
+alias = "tr"
+relatedPreviewRows = ["participants", "projectId", "taskId"]
+
+[[readModel.indexes]]
+columns = ["projectId"]
+
+[[readModel.indexes]]
+columns = ["taskId"]
+
+[[readModel.indexes]]
+columns = ["date"]
+
+[[readModel.indexes]]
+join = "participants"
+columns = ["personId", "transcriptId"]
+
+[readModel.title]
+untitledLabel = "Untitled"
+
+[readModel.globalSearch]
+metaField = "date"
+metaOrPath = true
+
+# poutine-view blocks can query this kind (src/domain/poutineViewBlock.ts): the filter keys and
+# sort fields a block may name, its default columns, the injected context filters, and the value
+# shape of the filters narrower than free text.
+[poutineView]
+filters = ["id", "archive", "projectId", "taskId", "participantId", "dateFrom", "dateTo", "hasOpenTasks", "hasUrgentOpenTasks"]
+sorts = ["createdAt", "updatedAt", "date", "name"]
+columns = ["name", "date"]
+contextFilters = ["today"]
+
+# On the calendar (src/app/calendarIndexRows.ts), dated by this field.
+[calendar]
+dateField = "date"
+
+# The sandbox agent may create and patch these (src/services/sandboxBridge.ts; a security opt-in).
+[sandbox]
+writable = true
+
+# The object chat menu can make a card from selected text of it.
+[cards]
+fromSelection = true
+
+[[fields]]
+key = "name"
+panelLabel = "Transcript Name"
+showError = true
+icon = "title"
+blank = ""
+merge = "text"
+type = "text"
+order = 9
+filterable = true
+sortable = true
+
+[[fields]]
+key = "date"
+showError = true
+blank = "today"
+type = "date"
+order = 10
+filterable = true
+sortable = true
+row = "string"
+
+[[fields]]
+key = "projectId"
+slot = "location"
+widget = "projectLocation"
+showError = true
+type = "reference"
+label = "Project"
+refKind = "project"
+order = 15
+filterable = true
+whenEmpty = "absent"
+
+[[fields]]
+key = "taskId"
+showError = true
+type = "reference"
+label = "Task"
+refKind = "task"
+order = 16
+filterable = true
+whenEmpty = "absent"
+
+[[fields]]
+key = "participants"
+slot = "after"
+type = "people"
+order = 20
+join = true
+items = "ids"
+
+[[fields]]
+key = "transcript"
+markdown = true
+panelHidden = true
+aiVisible = true
+blank = ""
+type = "longtext"
+keepDraftAfterSave = true
+
+# Merged row by row. A suggestion has no id; its title names it (two suggestions never share one).
+[[fields]]
+key = "taskSuggestions"
+panelHidden = true
+aiVisible = false
+merge = { rowKey = "title", fields = { assignees = "set" } }
+draftCodec = "suggestionText"
+keepDraftAfterSave = true
+type = "taskSuggestions"
+storage = "excluded"
+storageReason = "large generated suggestion list loaded from the transcript object when needed"
+
+[[fields]]
+key = "speechSegments"
+writer = "machine"
+clearMatchingDraft = true
+aiVisible = false
+type = "table"
+label = "Recorded segments"
+panelHidden = true
+storage = "excluded"
+storageReason = "speech-journal bookkeeping read from the transcript object by the recovery, never listed"
+doc = "iOS speech journal segments already in the transcript text: recording id to the highest segment index saved (E2 background-recording recovery, idempotent across launches)."
+
+[code]
+app = "src/app/kindHooks/transcript.app.ts"
+ui = "src/app/kindHooks/transcript.ui.ts"
+readModel = "src/services/readModel/kindListSql/transcript.listSql.ts"
+panel = "src/components/TranscriptObjectPanel.tsx"
+hooks = ["createObject", "save", "saveById", "saveWith", "isValid", "prepareSave", "refuseWrite", "rowDockItem", "editorState", "panelArg", "unsavedAutosaveReady", "relatedDockItem"]
+# Kind-owned modules (KIND-2): the branch guard (src/tests/kindBranchGuard.test.ts) skips them.
+modules = [
+  "src/app/transcriptDraftFields.ts",
+  "src/app/kindHooks/transcript.save.ts",
+]
+
+[[list.filters]]
+key = "projectId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "participantId"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "dateFrom"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "dateTo"
+type = "string"
+default = ""
+
+[[list.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+default = "all"
+
+[[list.filters]]
+key = "sort"
+type = "enum"
+options = ["title","updated","recorded"]
+default = "updated"
+
+[[list.filters]]
+key = "direction"
+type = "enum"
+options = ["asc","desc"]
+default = "desc"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "projectId"
+type = "string"
+
+[[readModel.filters]]
+key = "projectIds"
+type = "string[]"
+doc = "This project and, when Include subprojects is on, its descendants (A4)."
+
+[[readModel.filters]]
+key = "taskId"
+type = "string"
+
+[[readModel.filters]]
+key = "participantId"
+type = "string"
+
+[[readModel.filters]]
+key = "dateFrom"
+type = "string"
+
+[[readModel.filters]]
+key = "dateTo"
+type = "string"
+
+[[readModel.filters]]
+key = "hasOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "hasUrgentOpenTasks"
+type = "enum"
+options = ["all","yes"]
+
+[[readModel.filters]]
+key = "today"
+type = "string"
+context = true
+
+[[readModel.computed]]
+key = "participants"
+type = "ref[]"
+required = true
+
+[[readModel.computed]]
+key = "project"
+type = "ref"
+
+[[readModel.computed]]
+key = "task"
+type = "ref"
+
+[[readModel.computed]]
+key = "excerpt"
+type = "string"
+required = true
+doc = "The transcript text's first 300 chars (the stored excerpt, PF2): a list row never carries the text; the panel loads it by id."
+
+[[readModel.computed]]
+key = "bodyLength"
+type = "number"
+required = true
+doc = "The transcript text's length (the stored body length, 0 when blank): the duration label reads it."

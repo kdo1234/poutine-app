@@ -1,0 +1,394 @@
+{
+  results: {
+    'enabled:all': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    },
+    'enabled:no': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"'
+        ],
+        totalCount: 3
+      }
+    },
+    'enabled:yes': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"' ],
+        totalCount: 1
+      }
+    },
+    'search:"quoted" 50%_x': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:1': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:alpha:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:beta': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:core': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:launch': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"' ],
+        totalCount: 1
+      }
+    },
+    'search:mac': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:mira roadmap': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:notes txt': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:riley:noRelated': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap alpha': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:roadmap': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"' ],
+        totalCount: 1
+      }
+    },
+    'search:singh': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:tan': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'search:zzzz': { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    'sort:createdAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | ASC:"2026-06-04T10:00:00.000Z" | ASC:"routine_blank"',
+          'routine_daily#0 DESC:0 | ASC:"2026-06-02T10:00:00.000Z" | ASC:"routine_daily"',
+          'routine_off#0 DESC:0 | ASC:"2026-06-03T10:00:00.000Z" | ASC:"routine_off"',
+          'routine_archived#0 DESC:0 | ASC:"2026-06-05T10:00:00.000Z" | ASC:"routine_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:createdAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:00:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:00:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:00:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:00:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:multi': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"Archived schedule" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"Weekly review" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"Daily digest" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | ASC:"" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | ASC:"Archived schedule" | ASC:"routine_archived"',
+          'routine_daily#0 DESC:0 | ASC:"Daily digest" | ASC:"routine_daily"',
+          'routine_off#0 DESC:0 | ASC:"Weekly review" | ASC:"routine_off"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:name:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"" | ASC:"routine_blank"',
+          'routine_off#0 DESC:0 | DESC:"Weekly review" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"Daily digest" | ASC:"routine_daily"',
+          'routine_archived#0 DESC:0 | DESC:"Archived schedule" | ASC:"routine_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:asc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_daily#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"',
+          'routine_off#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    'sort:updatedAt:desc': {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    },
+    active: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 3
+      }
+    },
+    archived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"' ],
+        totalCount: 1
+      }
+    },
+    default: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    },
+    id: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [ 'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"' ],
+        totalCount: 1
+      }
+    },
+    idActive: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    idMissing: { both: { error: null, page: { limit: 50, offset: 0 }, rows: [], totalCount: 0 } },
+    page: {
+      both: {
+        error: null,
+        page: { limit: 2, offset: 1 },
+        rows: [
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"'
+        ],
+        totalCount: 4
+      }
+    },
+    pageBeyond: { both: { error: null, page: { limit: 5, offset: 50 }, rows: [], totalCount: 4 } },
+    pageClamp: {
+      both: {
+        error: null,
+        page: { limit: 1, offset: 0 },
+        rows: [ 'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"' ],
+        totalCount: 4
+      }
+    },
+    sortBogus: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | ASC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_daily#0 DESC:0 | ASC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"',
+          'routine_off#0 DESC:0 | ASC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_archived#0 DESC:0 | ASC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"'
+        ],
+        totalCount: 4
+      }
+    },
+    withArchived: {
+      both: {
+        error: null,
+        page: { limit: 50, offset: 0 },
+        rows: [
+          'routine_blank#0 DESC:1 | DESC:"2026-06-04T10:30:00.000Z" | ASC:"routine_blank"',
+          'routine_archived#0 DESC:0 | DESC:"2026-06-05T10:30:00.000Z" | ASC:"routine_archived"',
+          'routine_off#0 DESC:0 | DESC:"2026-06-03T10:30:00.000Z" | ASC:"routine_off"',
+          'routine_daily#0 DESC:0 | DESC:"2026-06-02T10:30:00.000Z" | ASC:"routine_daily"'
+        ],
+        totalCount: 4
+      }
+    }
+  },
+  rows: {
+    routine_archived: [
+      {
+        actionType: 'prompt',
+        archived: true,
+        createdAt: '2026-06-05T10:00:00.000Z',
+        cron: '0 5 * * *',
+        enabled: false,
+        fields: {
+          actionType: 'prompt',
+          archived: 1,
+          createdAt: '2026-06-05T10:00:00.000Z',
+          cron: '0 5 * * *',
+          enabled: 0,
+          enabledAt: null,
+          id: 'routine_archived',
+          model: '',
+          modelBaseUrl: '',
+          modelProvider: null,
+          name: 'Archived schedule',
+          path: 'routine/routine_archived.toml',
+          pinned: 0,
+          prompt: '',
+          reads: '[]',
+          runRequestedAt: null,
+          runsOnDeviceId: '',
+          updatedAt: '2026-06-05T10:30:00.000Z'
+        },
+        id: 'routine_archived',
+        kind: 'routine',
+        name: 'Archived schedule',
+        path: 'routine/routine_archived.toml',
+        pinned: false,
+        title: 'Archived schedule',
+        updatedAt: '2026-06-05T10:30:00.000Z'
+      }
+    ],
+    routine_blank: [
+      {
+        actionType: 'prompt',
+        archived: false,
+        createdAt: '2026-06-04T10:00:00.000Z',
+        cron: '0 5 * * *',
+        enabled: false,
+        fields: {
+          actionType: 'prompt',
+          archived: 0,
+          createdAt: '2026-06-04T10:00:00.000Z',
+          cron: '0 5 * * *',
+          enabled: 0,
+          enabledAt: null,
+          id: 'routine_blank',
+          model: '',
+          modelBaseUrl: '',
+          modelProvider: null,
+          name: '',
+          path: 'routine/routine_blank.toml',
+          pinned: 1,
+          prompt: '',
+          reads: '[]',
+          runRequestedAt: null,
+          runsOnDeviceId: '',
+          updatedAt: '2026-06-04T10:30:00.000Z'
+        },
+        id: 'routine_blank',
+        kind: 'routine',
+        name: '',
+        path: 'routine/routine_blank.toml',
+        pinned: true,
+        title: 'routine_blank',
+        updatedAt: '2026-06-04T10:30:00.000Z'
+      }
+    ],
+    routine_daily: [
+      {
+        actionType: 'prompt',
+        archived: false,
+        createdAt: '2026-06-02T10:00:00.000Z',
+        cron: '0 5 * * *',
+        enabled: true,
+        fields: {
+          actionType: 'prompt',
+          archived: 0,
+          createdAt: '2026-06-02T10:00:00.000Z',
+          cron: '0 5 * * *',
+          enabled: 1,
+          enabledAt: '2026-06-10T10:00:00.000Z',
+          id: 'routine_daily',
+          model: '',
+          modelBaseUrl: '',
+          modelProvider: null,
+          name: 'Daily digest',
+          path: 'routine/routine_daily.toml',
+          pinned: 0,
+          prompt: 'Summarize the roadmap',
+          reads: '[]',
+          runRequestedAt: null,
+          runsOnDeviceId: '',
+          updatedAt: '2026-06-02T10:30:00.000Z'
+        },
+        id: 'routine_daily',
+        kind: 'routine',
+        name: 'Daily digest',
+        path: 'routine/routine_daily.toml',
+        pinned: false,
+        title: 'Daily digest',
+        updatedAt: '2026-06-02T10:30:00.000Z'
+      }
+    ],
+    routine_off: [
+      {
+        actionType: 'sandbox',
+        archived: false,
+        createdAt: '2026-06-03T10:00:00.000Z',
+        cron: '0 5 * * *',
+        enabled: false,
+        fields: {
+          actionType: 'sandbox',
+          archived: 0,
+          createdAt: '2026-06-03T10:00:00.000Z',
+          cron: '0 5 * * *',
+          enabled: 0,
+          enabledAt: null,
+          id: 'routine_off',
+          model: '',
+          modelBaseUrl: '',
+          modelProvider: null,
+          name: 'Weekly review',
+          path: 'routine/routine_off.toml',
+          pinned: 0,
+          prompt: 'Review launch',
+          reads: '[]',
+          runRequestedAt: null,
+          runsOnDeviceId: '',
+          updatedAt: '2026-06-03T10:30:00.000Z'
+        },
+        id: 'routine_off',
+        kind: 'routine',
+        name: 'Weekly review',
+        path: 'routine/routine_off.toml',
+        pinned: false,
+        title: 'Weekly review',
+        updatedAt: '2026-06-03T10:30:00.000Z'
+      }
+    ]
+  }
+}

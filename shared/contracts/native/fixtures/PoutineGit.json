@@ -1,0 +1,213 @@
+{
+  "$comment": "Generated from shared/contracts/native/plugins/PoutineGit.json by scripts/generate-native-contracts.mjs. Each list holds one sample per union variant; both the TS and Swift contract tests read these.",
+  "plugin": "PoutineGit",
+  "methods": {
+    "vaultCommitHealth": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "state": "ok",
+          "attempt": 2,
+          "nextAt": 1.5,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "retryVaultCommits": {
+      "request": [
+        {
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "state": "ok",
+          "attempt": 2,
+          "nextAt": 1.5,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "answerCloudDeletionQuestion": {
+      "request": [
+        {
+          "id": "id-sample",
+          "save": true
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "dismissCloudDeletionQuestion": {
+      "request": [
+        {
+          "id": "id-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true
+        }
+      ]
+    },
+    "pendingCloudDeletionQuestions": {
+      "response": [
+        {
+          "questions": [
+            {
+              "id": "id-sample",
+              "root": "root-sample",
+              "paths": [
+                "paths-sample"
+              ],
+              "message": "message-sample",
+              "detail": "detail-sample",
+              "keepLabel": "keepLabel-sample",
+              "saveLabel": "saveLabel-sample"
+            }
+          ]
+        }
+      ]
+    },
+    "commitVault": {
+      "request": [
+        {
+          "reason": "reason-sample",
+          "root": "root-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "reason": "reason-sample"
+        }
+      ]
+    },
+    "vaultHistory": {
+      "request": [
+        {
+          "root": "root-sample",
+          "maxCount": 2,
+          "cursor": "cursor-sample"
+        }
+      ],
+      "response": [
+        {
+          "entries": [
+            {
+              "revision": "revision-sample",
+              "shortRevision": "shortRevision-sample",
+              "committedAt": "committedAt-sample",
+              "author": "author-sample",
+              "subject": "subject-sample",
+              "changedFiles": [
+                {
+                  "status": "status-sample",
+                  "path": "path-sample"
+                }
+              ]
+            }
+          ],
+          "nextCursor": "nextCursor-sample",
+          "hasMore": true
+        }
+      ]
+    },
+    "fileHistory": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "maxCount": 2,
+          "cursor": "cursor-sample"
+        }
+      ],
+      "response": [
+        {
+          "entries": [
+            {
+              "revision": "revision-sample",
+              "shortRevision": "shortRevision-sample",
+              "committedAt": "committedAt-sample",
+              "subject": "subject-sample",
+              "relativePath": "relativePath-sample"
+            }
+          ],
+          "nextCursor": "nextCursor-sample",
+          "hasMore": true
+        }
+      ]
+    },
+    "fileAtRevision": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "revision": "revision-sample"
+        }
+      ],
+      "response": [
+        {
+          "content": "content-sample"
+        },
+        {
+          "binary": true,
+          "byteCount": 1.5
+        }
+      ]
+    },
+    "restoreFileVersion": {
+      "request": [
+        {
+          "path": "path-sample",
+          "root": "root-sample",
+          "revision": "revision-sample"
+        }
+      ],
+      "response": [
+        {
+          "ok": true,
+          "content": "content-sample"
+        },
+        {
+          "ok": true,
+          "binary": true,
+          "byteCount": 1.5
+        }
+      ]
+    }
+  },
+  "events": {
+    "vaultCommitHealth": [
+      {
+        "root": "root-sample",
+        "health": {
+          "state": "ok",
+          "attempt": 2,
+          "nextAt": 1.5,
+          "reason": "reason-sample"
+        }
+      }
+    ],
+    "cloudDeletionQuestion": [
+      {
+        "id": "id-sample",
+        "root": "root-sample",
+        "paths": [
+          "paths-sample"
+        ],
+        "message": "message-sample",
+        "detail": "detail-sample",
+        "keepLabel": "keepLabel-sample",
+        "saveLabel": "saveLabel-sample"
+      }
+    ]
+  }
+}

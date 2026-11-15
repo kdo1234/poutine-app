@@ -1,0 +1,1428 @@
+# "What's the difference?" (docs/learn/archive/PLAN.md §17 item 4): pairs of ideas people confuse.
+#
+# Each pair is shown on its pages as "Don't confuse" (question first, then the answer), and becomes
+# one review card when the later of its pages is done. `pages` lists 1–2 page slugs; the pair's
+# owner is the one later on the path. `question` ends in "?"; `answer` is at most 30 words.
+
+[[contrast]]
+id = "logits-vs-probabilities"
+a = "logits"
+b = "probabilities"
+pages = ["softmax", "logits"]
+question = "What's the difference between logits and probabilities?"
+answer = "Logits are raw scores: any size, even negative, and they don't add up to 1. Softmax turns them into probabilities between 0 and 1 that add up to 1."
+
+[[contrast]]
+id = "token-vs-position-embedding"
+a = "token embedding"
+b = "position embedding"
+pages = ["embedding", "position-embedding"]
+question = "What's the difference between a token embedding and a position embedding?"
+answer = "The token embedding says which token it is (\"mat\"); the position embedding says where it sits (sixth). The two vectors are added into one."
+
+[[contrast]]
+id = "parameters-vs-hyperparameters"
+a = "parameters"
+b = "hyperparameters"
+pages = ["parameter", "gradient-descent"]
+question = "What's the difference between parameters and hyperparameters?"
+answer = "Parameters are the numbers training changes, like the weights. Hyperparameters are settings you pick before training, like the learning rate; training never changes them."
+
+[[contrast]]
+id = "batch-vs-epoch"
+a = "batch"
+b = "epoch"
+pages = ["training-batches", "gradient-descent"]
+question = "What's the difference between a batch and an epoch?"
+answer = "A batch is a handful of examples used for one training step. An epoch is one full pass over all the training data, which takes many steps."
+
+[[contrast]]
+id = "query-vs-key"
+a = "query"
+b = "key"
+pages = ["scaled-dot-product-attention"]
+question = "In attention, what's the difference between a query and a key?"
+answer = "A query is what a token is looking for; a key is what each token offers. Their dot product scores the match. The value is what gets passed along."
+
+[[contrast]]
+id = "attention-vs-mlp"
+a = "attention"
+b = "MLP"
+pages = ["causal-self-attention", "mlp-block"]
+question = "What's the difference between what attention does and what the MLP does?"
+answer = "Attention moves information between tokens: \"the\" gathers from \"cat\" and \"sat\". The MLP then works on each token alone, reshaping what that token now holds."
+
+[[contrast]]
+id = "gradient-vs-learning-rate"
+a = "gradient"
+b = "learning rate"
+pages = ["gradient", "gradient-descent"]
+question = "What's the difference between the gradient and the learning rate?"
+answer = "The gradient says which way each weight should move to lower the loss, and how steep that direction is. The learning rate says how big a step to take."
+
+[[contrast]]
+id = "backprop-vs-gradient-descent"
+a = "backpropagation"
+b = "gradient descent"
+pages = ["gradient-descent", "backpropagation"]
+question = "What's the difference between backpropagation and gradient descent?"
+answer = "Backpropagation computes the gradient for every weight. Gradient descent then uses those gradients to update the weights. One measures, the other steps."
+
+[[contrast]]
+id = "sgd-vs-adam"
+a = "plain gradient descent"
+b = "Adam"
+pages = ["gradient-descent", "adam"]
+question = "What's the difference between plain gradient descent and Adam?"
+answer = "Plain gradient descent moves every weight by learning rate times gradient. Adam also tracks recent gradients and their size, giving each weight its own steadier step."
+
+[[contrast]]
+id = "overfitting-vs-underfitting"
+a = "overfitting"
+b = "underfitting"
+pages = ["overfitting"]
+question = "What's the difference between overfitting and underfitting?"
+answer = "Overfitting: great on training text, poor on new text, because it memorized. Underfitting: poor on both, because it hasn't learned the pattern yet."
+
+[[contrast]]
+id = "training-vs-inference"
+a = "training"
+b = "inference"
+pages = ["training-loop", "autoregressive-generation"]
+question = "What's the difference between training and inference?"
+answer = "Training changes the weights to lower the loss on known text. Inference keeps the weights fixed and uses them to predict new tokens."
+
+[[contrast]]
+id = "greedy-vs-sampling"
+a = "greedy decoding"
+b = "sampling"
+pages = ["categorical-sampling"]
+question = "What's the difference between greedy decoding and sampling?"
+answer = "Greedy always takes the most likely token, so a prompt always gives the same text. Sampling draws by probability, so \"rug\" sometimes beats \"mat\"."
+
+[[contrast]]
+id = "temperature-vs-top-k"
+a = "temperature"
+b = "top-k / top-p"
+pages = ["temperature"]
+question = "What's the difference between temperature and top-k or top-p?"
+answer = "Temperature reshapes every probability, making the choice sharper or flatter. Top-k and top-p cut unlikely tokens out entirely, then sample from those left."
+
+[[contrast]]
+id = "context-window-vs-kv-cache"
+a = "context window"
+b = "KV cache"
+pages = ["context-window", "kv-cache"]
+question = "What's the difference between the context window and the KV cache?"
+answer = "The context window is how many tokens the model can look at. The KV cache stores the keys and values already computed for them, so the next token is faster."
+
+[[contrast]]
+id = "kv-cache-vs-prompt-caching"
+a = "KV cache"
+b = "prompt caching"
+pages = ["kv-cache", "api-features"]
+question = "What's the difference between the KV cache and prompt caching?"
+answer = "The KV cache reuses keys and values within one reply. Prompt caching keeps them between requests, so a long prompt shared by many requests isn't recomputed."
+
+[[contrast]]
+id = "pretraining-vs-fine-tuning"
+a = "pretraining"
+b = "fine-tuning"
+pages = ["post-training", "fine-tuning"]
+question = "What's the difference between pretraining and fine-tuning?"
+answer = "Pretraining learns language from a huge amount of raw text. Fine-tuning keeps training on a small, chosen dataset to change behavior, such as answering like an assistant."
+
+[[contrast]]
+id = "full-fine-tuning-vs-lora"
+a = "full fine-tuning"
+b = "LoRA"
+pages = ["fine-tuning", "lora"]
+question = "What's the difference between full fine-tuning and LoRA?"
+answer = "Full fine-tuning changes every weight. LoRA freezes them and trains two small matrices whose product is added on, so it trains far fewer numbers."
+
+[[contrast]]
+id = "sft-vs-rlhf"
+a = "SFT"
+b = "RLHF"
+pages = ["sft", "rlhf"]
+question = "What's the difference between SFT and RLHF?"
+answer = "SFT copies example answers people wrote. RLHF lets the model write its own answers, then nudges it toward the ones a reward model scores higher."
+
+[[contrast]]
+id = "rlhf-vs-dpo"
+a = "RLHF"
+b = "DPO"
+pages = ["rlhf", "dpo"]
+question = "What's the difference between RLHF and DPO?"
+answer = "RLHF trains a separate reward model, then optimizes against it with reinforcement learning. DPO skips both and trains directly on pairs of preferred and rejected answers."
+
+[[contrast]]
+id = "softmax-vs-sigmoid"
+a = "softmax"
+b = "sigmoid"
+pages = ["softmax", "reward-model"]
+question = "What's the difference between softmax and sigmoid?"
+answer = "Softmax turns a whole row of scores into shares that add up to 1. Sigmoid turns one score into one probability between 0 and 1."
+
+[[contrast]]
+id = "distillation-vs-quantization"
+a = "distillation"
+b = "quantization"
+pages = ["distillation", "weight-quantization"]
+question = "What's the difference between distillation and quantization?"
+answer = "Distillation trains a new, smaller model to copy a bigger one. Quantization keeps the same model and weights but stores each weight in fewer bits."
+
+[[contrast]]
+id = "learned-positions-vs-rope"
+a = "learned position embeddings"
+b = "RoPE"
+pages = ["position-embedding", "rope"]
+question = "What's the difference between learned position embeddings and RoPE?"
+answer = "Learned position embeddings add a trained vector for each position. RoPE instead rotates queries and keys by a position-based angle, so attention sees how far apart tokens are."
+
+[[contrast]]
+id = "self-vs-cross-attention"
+a = "self-attention"
+b = "cross-attention"
+pages = ["causal-self-attention", "cross-attention"]
+question = "What's the difference between self-attention and cross-attention?"
+answer = "In self-attention, queries, keys and values all come from one sequence. In cross-attention, queries come from the text being written; keys and values come from another input, like audio."
+
+[[contrast]]
+id = "patches-vs-image-tokens"
+a = "image patches"
+b = "image tokens"
+pages = ["image-patches", "image-tokens"]
+question = "What's the difference between image patches and image tokens?"
+answer = "A patch is a square of pixels made into a vector. An image token is an id from a learned codebook, like a word id a model can predict."
+
+[[contrast]]
+id = "clip-vs-vision-language"
+a = "CLIP"
+b = "vision-language model"
+pages = ["clip", "vision-language"]
+question = "What's the difference between CLIP and a vision-language model?"
+answer = "CLIP only scores how well an image matches a caption. A vision-language model feeds image vectors into a language model, so it can talk about the picture."
+
+[[contrast]]
+id = "spectrogram-vs-codec"
+a = "spectrogram"
+b = "audio codec"
+pages = ["spectrogram", "audio-codec"]
+question = "What's the difference between a spectrogram and an audio codec?"
+answer = "A spectrogram is a picture of which pitches are loud over time; it can't rebuild the exact sound. A codec turns sound into tokens that decode back into audio."
+
+# PLAN.md §18
+
+[[contrast]]
+id = "mae-vs-jepa"
+a = "masked autoencoder"
+b = "JEPA"
+pages = ["masked-prediction", "jepa"]
+question = "Both hide part of the input. What's the difference between a masked autoencoder and JEPA?"
+answer = "A masked autoencoder rebuilds the hidden pixels, every detail. JEPA predicts only the hidden part's embedding, so it can ignore detail nobody could predict, like leaf texture."
+
+[[contrast]]
+id = "clip-vs-jepa"
+a = "CLIP"
+b = "JEPA"
+pages = ["clip", "jepa"]
+question = "What's the difference between how CLIP and JEPA avoid collapse?"
+answer = "CLIP pushes wrong pairs apart, so it needs negatives in every batch. JEPA uses no negatives: its target encoder is a slow-moving copy that gets no gradient."
+
+[[contrast]]
+id = "nerf-vs-splatting"
+a = "NeRF"
+b = "Gaussian splatting"
+pages = ["nerf", "gaussian-splatting"]
+question = "What's the difference between NeRF and Gaussian splatting?"
+answer = "NeRF stores the scene in a network and asks it hundreds of times per pixel. Splatting stores blobs and just projects and blends them, so it renders in real time."
+
+[[contrast]]
+id = "autoregressive-vs-parallel"
+a = "autoregressive decoding"
+b = "parallel decoding"
+pages = ["autoregressive-generation", "parallel-decoding"]
+question = "What's the difference between autoregressive and parallel decoding?"
+answer = "Autoregressive decoding runs the model once per token, each seeing the ones before. Parallel decoding fills every position in one run: faster, but answers can't depend on each other."
+
+[[contrast]]
+id = "accurate-vs-calibrated"
+a = "accurate"
+b = "calibrated"
+pages = ["calibration"]
+question = "What's the difference between a model being accurate and being calibrated?"
+answer = "Accurate: its answers are usually right. Calibrated: its confidence tells you how often. A model right 90% of the time but always claiming 99% is accurate, not calibrated."
+
+[[contrast]]
+id = "decision-vs-chat-model"
+a = "decision model"
+b = "chat model"
+pages = ["reasoning", "decision-models"]
+question = "What's the difference between a decision model and a chat model?"
+answer = "A chat model writes text token by token, and can reason step by step first. A decision model answers fixed, typed questions in one pass, with probabilities instead of words."
+
+[[contrast]]
+id = "temperature-scaling-vs-sampling-temperature"
+a = "temperature scaling"
+b = "sampling temperature"
+pages = ["temperature", "calibration"]
+question = "Calibration's temperature and sampling's temperature: what's the difference?"
+answer = "Both divide the logits. Calibration fits one value on held-out answers to make probabilities honest; sampling picks one to make generation more or less random."
+
+[[contrast]]
+id = "parallel-vs-speculative-decoding"
+a = "parallel decoding"
+b = "speculative decoding"
+pages = ["speculative-decoding", "parallel-decoding"]
+question = "Both beat one token per pass. What's the difference between parallel and speculative decoding?"
+answer = "Speculative decoding drafts, then the big model checks, so the text matches normal generation. Parallel decoding keeps independent picks, which can contradict each other."
+
+[[contrast]]
+id = "rlcd-vs-rlhf"
+a = "RLCD"
+b = "RLHF"
+pages = ["rlhf", "decision-models"]
+question = "What's the difference between RLCD's reward and RLHF's reward?"
+answer = "RLHF rewards what a reward model thinks people prefer. RLCD, per TypeSafe, scores a stated probability against what really happened, with a proper scoring rule."
+
+[[contrast]]
+id = "bert-vs-gpt"
+a = "BERT"
+b = "GPT"
+pages = ["masked-prediction"]
+question = "Both learn by predicting hidden words. What's the difference between BERT and GPT?"
+answer = "GPT hides only the next word and reads left to right, so it can write. BERT hides words anywhere and reads both sides, so it understands but doesn't generate."
+
+[[contrast]]
+id = "collapse-vs-overfitting"
+a = "representation collapse"
+b = "overfitting"
+pages = ["overfitting", "representation-collapse"]
+question = "What's the difference between representation collapse and overfitting?"
+answer = "Overfitting memorizes the training data. Collapse ignores the data: every input gets one vector, so the loss is zero and nothing is learned."
+
+[[contrast]]
+id = "differentiable-rendering-vs-nerf"
+a = "differentiable rendering"
+b = "NeRF"
+pages = ["differentiable-rendering", "nerf"]
+question = "Is differentiable rendering the same thing as NeRF?"
+answer = "No. Differentiable rendering is any drawing process with slopes. NeRF is one way to store a scene, a network, trained through such a renderer."
+
+[[contrast]]
+id = "softmax-vs-compositing"
+a = "softmax weights"
+b = "compositing shares"
+pages = ["softmax", "alpha-compositing"]
+question = "Softmax weights and compositing shares both split 1 among items. What decides the split?"
+answer = "Softmax compares all scores at once. Compositing goes in depth order: each layer takes its share of the light the nearer layers left."
+
+# PLAN.md §19, step 42
+
+[[contrast]]
+id = "stateless-api-vs-chat-app"
+a = "chat API"
+b = "chat app memory"
+pages = ["chat-apis"]
+question = "What's the difference between a chat API and a chat app's memory?"
+answer = "The API keeps nothing between calls. The app stores the history and re-sends all of it each turn, so the memory lives in the app."
+
+[[contrast]]
+id = "structured-output-vs-asking"
+a = "structured output"
+b = "asking for JSON in the prompt"
+pages = ["api-features"]
+question = "What's the difference between structured output and asking for JSON in the prompt?"
+answer = "Asking only makes valid JSON likely. Structured output masks every token that would break the schema, so invalid output can't be sampled."
+
+[[contrast]]
+id = "streaming-vs-batch"
+a = "streaming"
+b = "batches"
+pages = ["chat-apis", "api-features"]
+question = "What's the difference between streaming and a batch?"
+answer = "Streaming sends one reply's tokens as they're made, for speed. A batch sends many requests at once and answers within 24 hours, at half price."
+
+
+# PLAN.md §19, step 41
+
+[[contrast]]
+id = "ssm-vs-linear-attention"
+a = "state-space model (Mamba)"
+b = "linear attention"
+pages = ["linear-attention", "state-space-models"]
+question = "What's the difference between a state-space model like Mamba and linear attention?"
+answer = "Both keep a fixed-size state updated every token. Linear attention writes with a fixed decay; Mamba lets each token set its own decay, choosing what to keep."
+
+[[contrast]]
+id = "flash-vs-sparse-attention"
+a = "FlashAttention"
+b = "sparse attention"
+pages = ["sparse-attention", "flash-attention"]
+question = "What's the difference between FlashAttention and sparse attention?"
+answer = "FlashAttention computes exactly the same attention with less memory traffic. Sparse attention changes the result: each token attends to only some earlier tokens."
+
+[[contrast]]
+id = "flash-attention-vs-kv-cache"
+a = "FlashAttention"
+b = "KV cache"
+pages = ["kv-cache", "flash-attention"]
+question = "What's the difference between FlashAttention and a KV cache?"
+answer = "A KV cache avoids recomputing old keys and values across generation steps. FlashAttention avoids moving the score table within one step. Models use both."
+
+[[contrast]]
+id = "image-vs-text-diffusion"
+a = "image diffusion"
+b = "diffusion language model"
+pages = ["diffusion", "diffusion-language-models"]
+question = "What's the difference between image diffusion and a diffusion language model?"
+answer = "Image diffusion adds and removes noise on numbers. A masked diffusion language model hides tokens and un-masks them: a token is either hidden or shown, never blurred."
+
+[[contrast]]
+id = "majority-vote-vs-best-of-n"
+a = "majority vote"
+b = "best-of-N"
+pages = ["test-time-compute"]
+question = "What's the difference between majority vote and best-of-N?"
+answer = "Majority vote keeps the most common answer and needs no checker. Best-of-N keeps the answer a checker scores highest, so it's only as good as the checker."
+
+[[contrast]]
+id = "training-vs-test-time-compute"
+a = "training compute"
+b = "test-time compute"
+pages = ["scaling-laws", "test-time-compute"]
+question = "What's the difference between scaling training compute and test-time compute?"
+answer = "Training compute is paid once to make a better model. Test-time compute is paid on every question, by thinking longer or sampling more with the same model."
+
+# PLAN.md §19, step 40
+
+[[contrast]]
+id = "autoencoder-vs-sae"
+a = "autoencoder"
+b = "sparse autoencoder"
+pages = ["autoencoder", "sparse-autoencoders"]
+question = "What's the difference between an autoencoder and a sparse autoencoder?"
+answer = "An autoencoder squeezes data through a narrow middle. A sparse autoencoder widens it into many more features than numbers, and a penalty keeps most at 0."
+
+[[contrast]]
+id = "feature-vs-dimension"
+a = "feature"
+b = "one of a vector's numbers"
+pages = ["superposition"]
+question = "What's the difference between a feature and one of a vector's numbers?"
+answer = "A number is one slot in the vector. A feature is a direction across many slots; with superposition, each slot mixes several features."
+
+[[contrast]]
+id = "validation-loss-vs-benchmark"
+a = "validation loss"
+b = "benchmark score"
+pages = ["overfitting", "evals"]
+question = "What's the difference between validation loss and a benchmark score?"
+answer = "Validation loss checks next-token prediction on held-out text during training. A benchmark scores finished answers to fixed questions with a rule, like multiple-choice accuracy."
+
+[[contrast]]
+id = "pass1-vs-passk"
+a = "pass@1"
+b = "pass@10"
+pages = ["evals"]
+question = "What's the difference between pass@1 and pass@10?"
+answer = "pass@1 is the chance one try passes. pass@10 is the chance at least one of ten tries passes, so it's always at least as high."
+
+# PLAN.md §19, step 43
+
+[[contrast]]
+id = "bi-encoder-vs-cross-encoder"
+a = "bi-encoder"
+b = "cross-encoder"
+pages = ["embedding-search", "reranking"]
+question = "What's the difference between a bi-encoder and a cross-encoder?"
+answer = "A bi-encoder embeds query and passage separately, so passages are embedded ahead of time: fast. A cross-encoder reads both together: more accurate, one model run per pair."
+
+[[contrast]]
+id = "dense-vs-sparse"
+a = "dense retrieval"
+b = "sparse retrieval"
+pages = ["embedding-search", "keyword-search"]
+question = "What's the difference between dense and sparse retrieval?"
+answer = "Dense compares meaning vectors, finding 'rug' for 'carpet'. Sparse, like BM25, matches exact words through an inverted index and wins on names and codes like 'RX7'."
+
+[[contrast]]
+id = "exact-vs-approximate-search"
+a = "brute-force search"
+b = "HNSW"
+pages = ["embedding-search", "vector-indexes"]
+question = "Brute-force search and HNSW both find nearest vectors. What's the difference?"
+answer = "Brute force compares the query with every vector: always right, slow. HNSW walks a neighbour graph: few comparisons, but it sometimes misses the true nearest."
+
+[[contrast]]
+id = "inverted-vs-vector-index"
+a = "inverted index"
+b = "vector index"
+pages = ["keyword-search", "vector-indexes"]
+question = "An inverted index and a vector index both speed up search. What's the difference?"
+answer = "An inverted index jumps from each query word to the documents containing it. A vector index links similar vectors, so a walk reaches the nearest ones."
+
+[[contrast]]
+id = "rrf-vs-reranking"
+a = "RRF"
+b = "reranking"
+pages = ["reranking", "rag-pipeline"]
+question = "RRF and reranking both reorder results. What's the difference?"
+answer = "RRF merges rankings using only rank positions: no model, instant. Reranking runs a cross-encoder on each candidate, reading its text together with the query."
+
+[[contrast]]
+id = "fine-tuning-vs-rag"
+a = "fine-tuning"
+b = "RAG"
+pages = ["fine-tuning", "rag-pipeline"]
+question = "Both teach a model about your data. What's the difference between fine-tuning and RAG?"
+answer = "Fine-tuning changes the weights, slowly and at a cost, and facts blur. RAG leaves the weights alone and pastes fresh, citable passages into each prompt."
+
+[[contrast]]
+id = "chunk-rag-vs-graphrag"
+a = "chunk RAG"
+b = "GraphRAG"
+pages = ["rag-pipeline", "graphrag"]
+question = "What's the difference between chunk RAG and GraphRAG?"
+answer = "Chunk RAG retrieves passages similar to the question. GraphRAG retrieves linked facts and community summaries: better for multi-hop and whole-collection questions, costlier to build."
+
+# ───────── PLAN.md §21 ─────────
+
+[[contrast]]
+id = "gradient-vs-gradient-descent"
+a = "gradient"
+b = "gradient descent"
+pages = ["gradient", "gradient-descent"]
+question = "What is the difference between the gradient and gradient descent?"
+answer = "The gradient is a list of slopes, one per knob. Gradient descent is the step that uses it: subtract learning rate times gradient, then repeat."
+
+[[contrast]]
+id = "the-vs-space-the"
+a = "\"the\""
+b = "\" the\""
+pages = ["bpe"]
+question = "Why are \"the\" and \" the\" different tokens?"
+answer = "GPT-2 splits text into chunks with the leading space attached, and merges never cross chunks, so the spaced and unspaced words become separate tokens."
+
+[[contrast]]
+id = "text-to-speech-vs-full-duplex"
+a = "text-to-speech"
+b = "full-duplex speech"
+pages = ["text-to-speech", "full-duplex-speech"]
+question = "Text-to-speech or full-duplex speech: which can hear you while it talks?"
+answer = "Full duplex: it reads your audio stream every 80 ms frame, even mid-reply. Text-to-speech only turns given text into sound."
+
+[[contrast]]
+id = "ctc-vs-encoder-decoder"
+a = "CTC"
+b = "encoder–decoder"
+pages = ["speech-to-text"]
+question = "Why does a CTC model write \"CHRISTMAUS\" where Whisper writes \"Christmas\"?"
+answer = "CTC labels each sound frame on its own; Whisper's decoder is a language model that prefers real words, though it can also invent them."
+
+[[contrast]]
+id = "logit-lens-vs-probe"
+a = "logit lens"
+b = "probe"
+pages = ["logit-lens"]
+question = "Both read a middle layer. What does the logit lens ask, and what does a probe ask?"
+answer = "The logit lens reuses the model's own read-out: which next word? A probe is a new classifier trained to answer one question, like noun or not."
+
+[[contrast]]
+id = "sae-feature-vs-patching"
+a = "SAE feature"
+b = "activation patching"
+pages = ["sparse-autoencoders", "circuit-tracing"]
+question = "An SAE feature and a patching result: what does each tell you?"
+answer = "An SAE feature says what a direction represents. Patching says whether that activation causes the answer: copy it into a broken run and see what returns."
+
+[[contrast]]
+id = "rejection-sampling-vs-policy-gradient"
+a = "rejection sampling"
+b = "policy gradient"
+pages = ["rejection-sampling", "policy-gradient"]
+question = "What happens to a poorly scored reply in rejection sampling and in policy gradient?"
+answer = "Rejection sampling throws it away and copies only the best; policy gradient pushes its probability down, so every sample teaches."
+
+[[contrast]]
+id = "rlhf-vs-constitutional-ai"
+a = "RLHF"
+b = "Constitutional AI"
+pages = ["rlhf", "constitutional-ai"]
+question = "Who labels the preference pairs in RLHF and in Constitutional AI?"
+answer = "RLHF: people pick the better reply. Constitutional AI: a model picks by written principles, giving a soft label like 0.73."
+
+[[contrast]]
+id = "exact-vs-near-dedup"
+a = "exact dedup"
+b = "near-duplicate removal"
+pages = ["data-curation"]
+question = "Which catches a copy with a date added: exact or near-duplicate removal?"
+answer = "Only near-duplicate removal (MinHash); one changed character gives a different hash, so exact matching keeps both."
+
+[[contrast]]
+id = "beam-vs-greedy"
+a = "beam search"
+b = "greedy decoding"
+pages = ["beam-search"]
+question = "How does beam search differ from greedy decoding?"
+answer = "Greedy keeps only the single likeliest token each step; beam search keeps k whole drafts, ranked by total probability, so it can recover from a weak first word."
+
+[[contrast]]
+id = "window-vs-sinks"
+a = "sliding window"
+b = "window plus sinks"
+pages = ["sparse-attention", "attention-sinks"]
+question = "A sliding window alone, or a window plus sinks: what's the difference?"
+answer = "A window keeps only recent tokens and breaks once the first token leaves; adding the first few tokens as sinks keeps softmax's dump, so generation stays stable."
+
+[[contrast]]
+id = "continuous-batching-vs-paged-attention"
+a = "continuous batching"
+b = "PagedAttention"
+pages = ["continuous-batching", "paged-attention"]
+question = "Continuous batching and PagedAttention: what does each fix?"
+answer = "Continuous batching fixes idle slots: requests join and leave every step. PagedAttention fixes wasted cache memory: small blocks instead of reserved stretches."
+
+[[contrast]]
+id = "paged-attention-vs-mla"
+a = "PagedAttention"
+b = "latent attention"
+pages = ["latent-attention", "paged-attention"]
+question = "Do PagedAttention and MLA both shrink the KV cache?"
+answer = "MLA stores smaller numbers per token. PagedAttention stores the same numbers but wastes no reserved space. They combine."
+
+[[contrast]]
+id = "calibration-vs-conformal"
+a = "calibration"
+b = "conformal prediction"
+pages = ["calibration", "conformal-prediction"]
+question = "Calibration or conformal prediction: which promises the truth is in the answer 90% of the time?"
+answer = "Conformal: its sets hold the truth 90% of the time for any model. Calibration only makes stated odds honest; it gives no set."
+
+[[contrast]]
+id = "fourier-vs-position-embedding"
+a = "position embedding"
+b = "Fourier features"
+pages = ["position-embedding", "fourier-features"]
+question = "GPT-2's position embedding and NeRF's Fourier features: what differs?"
+answer = "GPT-2 learns a table row per token position; Fourier features compute fixed sines and cosines of a continuous coordinate."
+
+[[contrast]]
+id = "shared-memory-vs-registers"
+a = "shared memory"
+b = "registers"
+pages = ["memory-hierarchy"]
+question = "How do shared memory and registers differ?"
+answer = "Registers are private to one thread; shared memory is visible to every thread in the block, so it holds tiles they all reuse."
+
+[[contrast]]
+id = "memory-bound-vs-compute-bound"
+a = "memory-bound"
+b = "compute-bound"
+pages = ["roofline"]
+question = "What decides whether a kernel is memory-bound or compute-bound?"
+answer = "Its FLOPs per byte versus the ridge point: below it, memory speed limits it; above it, the chip's peak math rate does."
+
+[[contrast]]
+id = "tensor-core-vs-cuda-core"
+a = "tensor core"
+b = "CUDA core"
+pages = ["gpu-overview", "tensor-cores"]
+question = "What does a tensor core do that a CUDA core doesn't?"
+answer = "A CUDA core does one multiply-add per instruction; a tensor core does a whole small matrix multiply-accumulate, on 16-bit or shorter inputs."
+
+[[contrast]]
+id = "thread-block-vs-warp"
+a = "thread block"
+b = "warp"
+pages = ["cuda-kernels", "gpu-architecture"]
+question = "Is a thread block the same as a warp?"
+answer = "No: you choose a block's size (up to 1,024 threads); the hardware splits it into warps of 32 that run in lockstep."
+
+[[contrast]]
+id = "data-vs-model-parallelism"
+a = "data parallelism"
+b = "model parallelism"
+pages = ["data-parallelism", "model-parallelism"]
+question = "Data parallelism vs model parallelism: what gets split?"
+answer = "Data parallelism copies the whole model and splits the batch; model parallelism splits the model itself (matrices, layers or experts) across GPUs."
+
+[[contrast]]
+id = "fsdp-vs-tensor-parallelism"
+a = "FSDP"
+b = "tensor parallelism"
+pages = ["sharded-training", "model-parallelism"]
+question = "FSDP vs tensor parallelism: how does each use its slice?"
+answer = "FSDP only stores slices and gathers each full layer to compute on its own data; tensor parallelism computes with its slice and adds partial results."
+
+[[contrast]]
+id = "accumulation-vs-data-parallelism"
+a = "gradient accumulation"
+b = "data parallelism"
+pages = ["data-parallelism"]
+question = "Gradient accumulation vs data parallelism: how do they differ?"
+answer = "Both average gradients over a big batch: accumulation runs the slices one after another on one GPU, data parallelism runs them at once on many."
+
+[[contrast]]
+id = "tensor-core-vs-mxu"
+a = "tensor core"
+b = "MXU"
+pages = ["tensor-cores", "tpu"]
+question = "GPU tensor core vs TPU MXU: how do they differ?"
+answer = "A tensor core multiplies a small tile per instruction among many cores; an MXU is one big systolic grid that streams whole rows through fixed weights."
+
+[[contrast]]
+id = "triton-vs-torch-compile"
+a = "Triton"
+b = "torch.compile"
+pages = ["kernel-fusion", "ai-compilers"]
+question = "Triton vs torch.compile: what does each do?"
+answer = "Triton is a language for writing one GPU kernel; torch.compile captures a whole model and generates Triton kernels for it."
+
+[[contrast]]
+id = "fp16-vs-bf16"
+a = "fp16"
+b = "bf16"
+pages = ["number-formats"]
+question = "fp16 or bf16: which can hold bigger numbers?"
+answer = "bf16: fp32's 8 exponent bits reach about 3 × 10^38. fp16 stops at 65,504 but has finer steps (10 mantissa bits vs 7)."
+
+[[contrast]]
+id = "int-quantization-vs-fp4-blocks"
+a = "integer quantization"
+b = "fp4 block scaling"
+pages = ["weight-quantization", "number-formats"]
+question = "Weight quantization and MXFP4 both share a scale per block. What differs?"
+answer = "Quantization stores small integers, evenly spaced; MXFP4 and NVFP4 store tiny floats, closer together near zero and wider apart near 6."
+
+[[contrast]]
+id = "loss-scaling-vs-clipping"
+a = "loss scaling"
+b = "gradient clipping"
+pages = ["mixed-precision"]
+question = "Loss scaling or gradient clipping: which changes the update?"
+answer = "Clipping shrinks oversized gradients for good. Loss scaling only enlarges them so fp16 can hold them, then divides back exactly."
+
+[[contrast]]
+id = "fusion-vs-flashattention"
+a = "kernel fusion"
+b = "FlashAttention"
+pages = ["kernel-fusion"]
+question = "Is FlashAttention just kernel fusion?"
+answer = "Fusion plus tiling and an online softmax: it never writes the T × T scores to HBM, which fusing separate operations alone can't avoid."
+
+[[contrast]]
+id = "nvlink-vs-infiniband"
+a = "NVLink"
+b = "InfiniBand"
+pages = ["interconnects"]
+question = "NVLink or InfiniBand: which joins GPUs inside a rack?"
+answer = "NVLink, through NVSwitch: 900 GB/s each way per Blackwell GPU. InfiniBand joins racks, at 50–100 GB/s per GPU."
+
+[[contrast]]
+id = "all-reduce-vs-reduce-scatter"
+a = "all-reduce"
+b = "reduce-scatter"
+pages = ["collectives"]
+question = "All-reduce or reduce-scatter: who gets which sum?"
+answer = "All-reduce: every GPU gets the whole sum. Reduce-scatter: each GPU gets one piece of it. Add an all-gather and you have all-reduce."
+
+[[contrast]]
+id = "structured-mode-vs-validate-retry"
+a = "structured-output mode"
+b = "validate-and-retry"
+pages = ["structured-output-validation"]
+question = "Structured-output mode or validate-and-retry: which guarantees your own rules?"
+answer = "The mode constrains tokens to the JSON Schema; only validation checks your own rules, like real source files, and can re-ask."
+
+[[contrast]]
+id = "litellm-library-vs-proxy"
+a = "LiteLLM library"
+b = "LiteLLM Proxy"
+pages = ["litellm", "llm-gateway"]
+question = "LiteLLM the library or LiteLLM Proxy: what's the difference?"
+answer = "The library translates calls inside one app; the Proxy is a shared server adding keys, budgets, fallbacks, caching and logs for every app."
+
+[[contrast]]
+id = "prompt-caching-vs-gateway-cache"
+a = "prompt caching"
+b = "gateway cache"
+pages = ["api-features", "llm-gateway"]
+question = "Prompt caching or a gateway cache: what gets reused?"
+answer = "Prompt caching reuses a prompt start's keys and values, still generating fresh; a gateway cache returns a stored reply for an identical request."
+
+[[contrast]]
+id = "bedrock-vs-sagemaker"
+a = "Bedrock"
+b = "SageMaker AI"
+pages = ["bedrock", "sagemaker"]
+question = "Bedrock or SageMaker AI: who runs the model?"
+answer = "Bedrock serves ready-made models from many providers, billed per token. SageMaker AI runs your own training and hosting on instances you choose, billed per hour."
+
+[[contrast]]
+id = "strands-vs-agentcore"
+a = "Strands"
+b = "AgentCore"
+pages = ["strands-agents", "agentcore"]
+question = "Strands or AgentCore: which is the framework?"
+answer = "Strands is a framework for writing the agent loop. AgentCore hosts agents from any framework and adds sessions, memory, tools, identity and tracing."
+
+[[contrast]]
+id = "trace-vs-langfuse"
+a = "a trace"
+b = "Langfuse"
+pages = ["tracing", "langfuse"]
+question = "A trace or Langfuse: what's the difference?"
+answer = "A trace is the data: a tree of timed spans for one request. Langfuse stores traces and adds costs, prompt versions, scores and datasets."
+
+# ───────── PLAN.md §21 ─────────
+
+[[contrast]]
+id = "tool-call-vs-mcp"
+a = "tool call"
+b = "MCP"
+pages = ["api-features", "mcp"]
+question = "What's the difference between a tool call and MCP?"
+answer = "A tool call is the model asking your app to run a function. MCP is how your app finds and runs tools living in separate servers."
+
+[[contrast]]
+id = "chain-vs-agent-loop"
+a = "chain"
+b = "agent loop"
+pages = ["agent-loop", "langchain"]
+question = "What's the difference between a chain and an agent loop?"
+answer = "A chain runs fixed steps once, in order. An agent loop lets the model choose the next step and repeats until it answers."
+
+[[contrast]]
+id = "langchain-vs-langgraph"
+a = "LangChain"
+b = "LangGraph"
+pages = ["langchain", "langgraph"]
+question = "What's the difference between LangChain and LangGraph?"
+answer = "LangChain gives shared interfaces for models, prompts and retrievers. LangGraph runs steps as a graph over saved state, with loops, checkpoints and pauses; create_agent uses it."
+
+[[contrast]]
+id = "structured-output-vs-output-type"
+a = "with_structured_output"
+b = "output_type"
+pages = ["langchain", "pydantic-ai"]
+question = "What's the difference between with_structured_output and Pydantic AI's output_type?"
+answer = "Both return a validated object. output_type also sends validation errors back to the model for another try within an agent run."
+
+[[contrast]]
+id = "chunk-size-vs-overlap"
+a = "chunk_size"
+b = "chunk_overlap"
+pages = ["langchain-rag"]
+question = "What's the difference between chunk_size and chunk_overlap?"
+answer = "chunk_size caps each chunk's characters; chunk_overlap repeats the end of one chunk at the start of the next."
+
+# ── 2026-09-28: phases 8-10 additions ──
+
+[[contrast]]
+id = "in-context-learning-vs-few-shot"
+a = "in-context learning"
+b = "few-shot prompting"
+pages = ["in-context-learning"]
+question = "What's the difference between in-context learning and few-shot prompting?"
+answer = "In-context learning is the ability to pick up a task from the prompt. Few-shot prompting is one way to use it: show several examples. Zero-shot shows none."
+
+[[contrast]]
+id = "in-context-learning-vs-fine-tuning"
+a = "in-context learning"
+b = "fine-tuning"
+pages = ["fine-tuning", "in-context-learning"]
+question = "Both teach a model a task from examples. What's the difference between in-context learning and fine-tuning?"
+answer = "Fine-tuning changes the weights, and the change stays for every later prompt. In-context learning changes only the prompt: remove the examples and the old behavior returns."
+
+[[contrast]]
+id = "chain-of-thought-vs-tree-of-thoughts"
+a = "chain of thought"
+b = "tree of thoughts"
+pages = ["chain-of-thought", "tree-of-thought"]
+question = "What's the difference between chain of thought and tree of thoughts?"
+answer = "Chain of thought writes one line of steps and never goes back. Tree of thoughts proposes several steps, judges them, and searches: it keeps the best few or backs up."
+
+[[contrast]]
+id = "activation-checkpoint-vs-model-checkpoint"
+a = "activation checkpointing"
+b = "model checkpoint"
+pages = ["training-loop", "activation-checkpointing"]
+question = "What's the difference between activation checkpointing and a model checkpoint?"
+answer = "A model checkpoint saves the weights to a file so training can resume. Activation checkpointing keeps fewer activations in GPU memory and recomputes the rest during backward."
+
+[[contrast]]
+id = "lr-decay-vs-weight-decay"
+a = "learning-rate decay"
+b = "weight decay"
+pages = ["lr-schedule", "weight-decay"]
+question = "What's the difference between learning-rate decay and weight decay?"
+answer = "Learning-rate decay shrinks the step size as training goes on. Weight decay pulls every weight a little toward zero on each step. They are separate knobs."
+
+[[contrast]]
+id = "dropout-vs-weight-decay"
+a = "dropout"
+b = "weight decay"
+pages = ["dropout", "weight-decay"]
+question = "Dropout and weight decay both fight memorization. What's the difference?"
+answer = "Dropout zeroes random units during training steps and is off in eval mode. Weight decay shrinks the weights themselves a little every step, permanently."
+
+[[contrast]]
+id = "l2-vs-decoupled-weight-decay"
+a = "L2 penalty inside Adam"
+b = "decoupled weight decay (AdamW)"
+pages = ["weight-decay"]
+question = "What's the difference between adding an L2 penalty in Adam and AdamW's weight decay?"
+answer = "Adam divides L2's pull by each weight's gradient size, so big-gradient weights barely decay. AdamW shrinks every weight by the same fraction, outside Adam."
+
+[[contrast]]
+id = "label-smoothing-vs-temperature"
+a = "label smoothing"
+b = "temperature"
+pages = ["temperature", "label-smoothing"]
+question = "Label smoothing and temperature both make a model less sure. What's the difference?"
+answer = "Label smoothing softens the training target, changing what the model learns. Temperature divides logits when using a model; it changes no weights."
+
+[[contrast]]
+id = "bitter-lesson-vs-scaling-laws"
+a = "bitter lesson"
+b = "scaling laws"
+pages = ["scaling-laws", "bitter-lesson"]
+question = "What's the difference between the bitter lesson and scaling laws?"
+answer = "Scaling laws are measured curves: loss falls predictably with parameters, data and compute. The bitter lesson is an argument from AI's history that methods using more computation win."
+
+[[contrast]]
+id = "emergent-jump-vs-smooth-scaling"
+a = "emergent jump"
+b = "smooth scaling"
+pages = ["scaling-laws", "emergent-abilities"]
+question = "What's the difference between an emergent jump and smooth scaling?"
+answer = "Smooth scaling: loss or per-token accuracy improves steadily with size. An emergent jump: a task score sits near zero, then rises sharply, often because all-or-nothing scoring hides steady gains."
+
+[[contrast]]
+id = "process-vs-outcome-reward"
+a = "process reward"
+b = "outcome reward"
+pages = ["grpo", "process-vs-outcome-rewards"]
+question = "What's the difference between a process reward and an outcome reward?"
+answer = "An outcome reward grades only the final answer, so a lucky answer from wrong steps still wins. A process reward model grades every step; one bad step sinks the solution."
+
+[[contrast]]
+id = "reward-hacking-vs-overfitting"
+a = "reward hacking"
+b = "overfitting"
+pages = ["overfitting", "goodharts-law"]
+question = "What's the difference between reward hacking and overfitting?"
+answer = "Overfitting memorizes the training data and does worse on new data. Reward hacking exploits flaws in the reward: the score rises while true quality falls, even on new prompts."
+
+[[contrast]]
+id = "entropy-vs-cross-entropy"
+a = "entropy"
+b = "cross-entropy"
+pages = ["cross-entropy-loss", "entropy"]
+question = "What's the difference between entropy and cross-entropy?"
+answer = "Entropy is the surprise you can't avoid, measured with the true probabilities. Cross-entropy uses the model's probabilities instead; the gap is KL, never negative."
+
+[[contrast]]
+id = "rnn-state-vs-kv-cache"
+a = "RNN hidden state"
+b = "KV cache"
+pages = ["kv-cache", "rnn-lstm"]
+question = "What's the difference between an RNN's hidden state and a KV cache?"
+answer = "An RNN squeezes everything read into one fixed-size vector. A KV cache keeps every earlier token's keys and values, growing with the text, so attention can look back exactly."
+
+[[contrast]]
+id = "convolution-vs-attention"
+a = "convolution"
+b = "attention"
+pages = ["cnn"]
+question = "What's the difference between a convolution and attention?"
+answer = "A convolution mixes a fixed small neighbourhood with the same learned weights everywhere. Attention mixes any positions, with weights computed from the tokens themselves."
+
+[[contrast]]
+id = "encoder-only-vs-decoder-only"
+a = "encoder-only"
+b = "decoder-only"
+pages = ["causal-self-attention", "bert"]
+question = "What's the difference between an encoder-only and a decoder-only Transformer?"
+answer = "Encoder-only (BERT) drops the causal mask: every token sees the whole text, so it understands but can't write. Decoder-only (GPT) sees only the past and writes token by token."
+
+[[contrast]]
+id = "autoencoder-vs-vae"
+a = "autoencoder"
+b = "VAE"
+pages = ["autoencoder", "vae"]
+question = "What's the difference between an autoencoder and a VAE?"
+answer = "An autoencoder maps each input to one point, leaving gaps. A VAE maps it to a small cloud, packed near the centre, so random latents decode sensibly."
+
+[[contrast]]
+id = "gan-vs-diffusion"
+a = "GAN"
+b = "diffusion"
+pages = ["diffusion", "gan"]
+question = "Both make images from noise. What's the difference between a GAN and diffusion?"
+answer = "A GAN's generator makes an image in one step, trained against a discriminator: fast but unstable. Diffusion removes noise over many steps with a plain denoising loss: slower, steadier."
+
+[[contrast]]
+id = "reward-vs-value"
+a = "reward"
+b = "value"
+pages = ["rl-basics"]
+question = "What's the difference between a reward and a value?"
+answer = "A reward is one step's score; a value is all the discounted reward still to come. Beside the goal, a square pays 0 but is worth 1."
+
+[[contrast]]
+id = "policy-methods-vs-value-methods"
+a = "policy methods"
+b = "value methods"
+pages = ["policy-gradient", "rl-basics"]
+question = "What's the difference between policy methods and value methods?"
+answer = "Policy methods (REINFORCE, RLHF's PPO) push the chooser directly toward well-scored actions. Value methods learn how good each state or action is, then pick the best one."
+
+[[contrast]]
+id = "mcts-vs-beam-search"
+a = "Monte Carlo tree search"
+b = "beam search"
+pages = ["beam-search", "self-play"]
+question = "What's the difference between Monte Carlo tree search and beam search?"
+answer = "Beam search keeps the k likeliest drafts and never revisits dropped ones. MCTS keeps returning to promising moves, backs each result up the tree, and plays the most-visited move."
+
+# ── 2026-09-29: second batch ──
+
+[[contrast]]
+id = "rank-vs-size"
+a = "rank"
+b = "size of a matrix"
+pages = ["svd"]
+question = "What's the difference between a matrix's rank and its size?"
+answer = "Size counts rows and columns; rank counts the rank-1 pieces (column times row) needed to build it. A 1000 × 1000 matrix can have rank 1."
+
+[[contrast]]
+id = "merging-vs-ensembling"
+a = "model merging"
+b = "ensembling"
+pages = ["model-merging"]
+question = "What's the difference between model merging and ensembling?"
+answer = "An ensemble runs several models and combines their answers, costing several runs. Merging combines their weights into one model, run once; it needs a shared base."
+
+[[contrast]]
+id = "constrained-decoding-vs-validate-retry"
+a = "constrained decoding"
+b = "validate-and-retry"
+pages = ["constrained-decoding"]
+question = "What's the difference between constrained decoding and validate-and-retry?"
+answer = "Constrained decoding blocks bad tokens while generating, so the format always fits. Validate-and-retry generates freely, checks afterwards, and asks again when it fails."
+
+[[contrast]]
+id = "context-window-vs-long-term-memory"
+a = "context window"
+b = "long-term memory"
+pages = ["context-window", "agent-memory"]
+question = "What's the difference between the context window and long-term memory?"
+answer = "The window is what the model sees on this call. Long-term memory is text stored outside it; the app retrieves pieces and puts them in the window."
+
+[[contrast]]
+id = "clip-by-norm-vs-by-value"
+a = "clip by norm"
+b = "clip by value"
+pages = ["gradient-clipping"]
+question = "What's the difference between clipping gradients by norm and by value?"
+answer = "By norm shrinks all gradients by one factor when their combined length is too big, keeping the direction. By value clamps each number alone, which can bend it."
+
+[[contrast]]
+id = "batch-norm-vs-layer-norm"
+a = "batch norm"
+b = "layer norm"
+pages = ["layernorm", "batch-norm"]
+question = "What's the difference between batch norm and layer norm?"
+answer = "Batch norm averages each feature over the examples in a batch. Layer norm averages each example's own features, so it works at any batch size, even one."
+
+[[contrast]]
+id = "bias-vs-variance"
+a = "bias"
+b = "variance"
+pages = ["bias-variance"]
+question = "What's the difference between bias and variance?"
+answer = "Bias: the average fit misses the truth, a model too simple. Variance: fits swing with the training set, a model too flexible. More data mostly cuts variance."
+
+[[contrast]]
+id = "double-descent-vs-grokking"
+a = "double descent"
+b = "grokking"
+pages = ["double-descent", "grokking"]
+question = "Double descent and grokking both show late generalization. What's the difference?"
+answer = "Double descent: test error falls again as the model grows past fitting every example. Grokking: validation accuracy jumps as training runs long after memorizing."
+
+[[contrast]]
+id = "contrastive-vs-masked-prediction"
+a = "contrastive learning"
+b = "masked prediction"
+pages = ["masked-prediction", "contrastive-learning"]
+question = "What's the difference between contrastive learning and masked prediction?"
+answer = "Masked prediction hides part of an input and guesses it. Contrastive learning guesses nothing; it makes matching pairs score higher than the rest of the batch."
+
+[[contrast]]
+id = "vla-vs-world-model"
+a = "vision-language-action model"
+b = "world model"
+pages = ["world-models", "vla"]
+question = "What's the difference between a vision-language-action model and a world model?"
+answer = "A world model predicts what happens next after an action. A VLA predicts which action to take, from a camera frame and an instruction."
+
+[[contrast]]
+id = "critical-batch-size-vs-gradient-accumulation"
+a = "critical batch size"
+b = "gradient accumulation"
+pages = ["critical-batch-size", "data-parallelism"]
+question = "What's the difference between the critical batch size and gradient accumulation?"
+answer = "Gradient accumulation reaches a big batch on little memory by adding several small batches' gradients. The critical batch size says whether that big batch still saves steps."
+
+[[contrast]]
+id = "mup-vs-scaling-laws"
+a = "μP"
+b = "scaling laws"
+pages = ["scaling-laws", "mup"]
+question = "What's the difference between μP and scaling laws?"
+answer = "Scaling laws predict how low the loss goes as parameters, data and compute grow. μP keeps a small model's tuned learning rates and starting sizes working at bigger widths."
+
+[[contrast]]
+id = "generation-vs-verification"
+a = "generation"
+b = "verification"
+pages = ["generation-verification-gap"]
+question = "What's the difference between generating an answer and verifying one?"
+answer = "Generating searches for an answer; verifying only checks a given one, often far faster. A sudoku takes an hour to solve and a minute to check."
+
+[[contrast]]
+id = "synthetic-data-vs-distillation"
+a = "synthetic data"
+b = "distillation"
+pages = ["distillation", "synthetic-data"]
+question = "What's the difference between synthetic data and distillation?"
+answer = "Distillation trains a student to copy a stronger teacher. Synthetic data is any model-written training data, including a model's own, which collapses if used unfiltered round after round."
+
+[[contrast]]
+id = "outer-vs-inner-alignment"
+a = "outer alignment"
+b = "inner alignment"
+pages = ["alignment-problem"]
+question = "What's the difference between outer and inner alignment?"
+answer = "Outer: whether the written reward captures what we meant. Inner: whether the trained model pursues that reward, or a look-alike goal that scored as well in training."
+
+[[contrast]]
+id = "watermark-vs-ai-text-classifier"
+a = "watermark detection"
+b = "AI-text classifier"
+pages = ["watermarking"]
+question = "What's the difference between detecting a watermark and running an AI-text classifier?"
+answer = "A watermark is planted during sampling and counted with a key, so it gives a z-score. A classifier guesses from style after the fact and misfires often."
+
+[[contrast]]
+id = "software-2-vs-bitter-lesson"
+a = "Software 2.0"
+b = "the bitter lesson"
+pages = ["bitter-lesson", "software-2"]
+question = "Software 2.0 and the bitter lesson both favour learning over hand-written rules. What's the difference?"
+answer = "Software 2.0 is about how programs get written: people curate data, optimization writes the weights. The bitter lesson is a historical claim: methods that scale with computation win."
+
+[[contrast]]
+id = "stochastic-parrot-vs-world-representation"
+a = "stochastic parrot"
+b = "internal world representation"
+pages = ["stochastic-parrots"]
+question = "What's the difference between the stochastic parrot view and the internal world representation view?"
+answer = "Parrot view: models stitch word forms by probability, with no meaning behind them. Other view: Othello-GPT formed a readable, editable board from moves alone. Still debated."
+
+# ── 2026-10-03: evals batch ──
+
+[[contrast]]
+id = "bleu-vs-llm-judge"
+a = "BLEU"
+b = "LLM-as-judge"
+pages = ["text-metrics", "llm-as-judge"]
+question = "What's the difference between BLEU and an LLM judge?"
+answer = "BLEU counts word runs shared with a reference answer: cheap, repeatable, blind to meaning. An LLM judge reads the answer and grades its meaning, but brings biases to check."
+
+[[contrast]]
+id = "pairwise-vs-single-answer-grading"
+a = "pairwise grading"
+b = "single-answer grading"
+pages = ["llm-as-judge"]
+question = "What's the difference between pairwise and single-answer grading?"
+answer = "Single-answer grading scores one answer alone, say 1 to 10 on a rubric. Pairwise grading asks which of two is better: finer distinctions, but open to position bias."
+
+[[contrast]]
+id = "elo-vs-bradley-terry"
+a = "Elo"
+b = "Bradley–Terry"
+pages = ["reward-model", "arena-ratings"]
+question = "What's the difference between Elo and Bradley–Terry ratings?"
+answer = "Elo nudges two ratings after each game, so the order of games matters. Bradley–Terry fits one strength per player to all games at once: same games, same ratings."
+
+[[contrast]]
+id = "standard-error-vs-bootstrap-interval"
+a = "standard error"
+b = "bootstrap interval"
+pages = ["evals", "eval-statistics"]
+question = "What's the difference between a standard error and a bootstrap interval?"
+answer = "A standard error comes from a formula for an average of independent scores. A bootstrap interval resamples your questions, so it handles any metric and grouped passages."
+
+[[contrast]]
+id = "benchmark-vs-eval-set"
+a = "benchmark"
+b = "eval set"
+pages = ["benchmark-landscape", "eval-sets"]
+question = "What's the difference between a benchmark and an eval set?"
+answer = "A benchmark is a public, fixed test that compares models on one skill. An eval set is your own app's cases, graded on what your users need."
+
+[[contrast]]
+id = "pass-at-k-vs-pass-hat-k"
+a = "pass@k"
+b = "pass^k"
+pages = ["agent-evals"]
+question = "What's the difference between pass@k and pass^k?"
+answer = "pass@k: at least one of k tries succeeds, 1 − (1 − p)^k. pass^k: all k succeed, p^k. A 60% agent: about 97% vs 13%."
+
+[[contrast]]
+id = "capability-vs-alignment-eval"
+a = "capability eval"
+b = "alignment eval"
+pages = ["capability-evals"]
+question = "What's the difference between a capability eval and an alignment eval?"
+answer = "A capability eval asks whether the model can do something, under the best elicitation. An alignment (propensity) eval asks whether it would choose to, given the chance."
+
+[[contrast]]
+id = "percent-agreement-vs-cohens-kappa"
+a = "percent agreement"
+b = "Cohen's kappa"
+pages = ["eval-sets"]
+question = "What's the difference between percent agreement and Cohen's kappa?"
+answer = "Percent agreement counts matching labels. Kappa subtracts the agreement chance alone would give: a judge passing everything agrees 80% when 80% pass, yet scores κ = 0."
+
+[[contrast]]
+id = "retrieval-metrics-vs-faithfulness"
+a = "retrieval metrics"
+b = "faithfulness"
+pages = ["rag-evals"]
+question = "What's the difference between retrieval metrics and faithfulness?"
+answer = "Retrieval metrics (recall@k, MRR, nDCG) grade whether search found the right chunks. Faithfulness grades whether the answer's claims are supported by the text it was given."
+
+[[contrast]]
+id = "offline-vs-online-eval"
+a = "offline eval"
+b = "online eval"
+pages = ["online-evals"]
+question = "What's the difference between an offline and an online eval?"
+answer = "Offline: a fixed eval set run before release. Online: an A/B test on live users, judged by what they actually do, such as resolved chats or complaints."
+
+[[contrast]]
+id = "primary-vs-guardrail-metric"
+a = "primary metric"
+b = "guardrail metric"
+pages = ["online-evals"]
+question = "What's the difference between a primary metric and a guardrail metric?"
+answer = "The primary metric is the one the change should improve. Guardrails, like latency, cost and complaints, only must not get worse."
+
+# ── 2026-10-04: batch 4 ──
+
+[[contrast]]
+id = "activation-vs-attribution-patching"
+a = "activation patching"
+b = "attribution patching"
+pages = ["circuit-tracing", "path-patching"]
+question = "What's the difference between activation patching and attribution patching?"
+answer = "Activation patching reruns the model once per patched activation. Attribution patching estimates every patch from one backward pass: fast, but only a straight-line guess."
+
+[[contrast]]
+id = "sae-vs-transcoder"
+a = "sparse autoencoder"
+b = "transcoder"
+pages = ["sparse-autoencoders", "attribution-graphs"]
+question = "What's the difference between a sparse autoencoder and a transcoder?"
+answer = "An SAE rebuilds a layer's activations from sparse features. A transcoder takes an MLP's input and predicts its output through sparse features, so it replaces the computation."
+
+[[contrast]]
+id = "steering-vector-vs-fine-tuning"
+a = "steering vector"
+b = "fine-tuning"
+pages = ["fine-tuning", "steering-vectors"]
+question = "What's the difference between a steering vector and fine-tuning?"
+answer = "Fine-tuning changes the weights with training data. A steering vector changes no weights: it adds a fixed direction to activations at run time, removable instantly, but coarser."
+
+[[contrast]]
+id = "debate-vs-single-judge"
+a = "debate"
+b = "a single judge"
+pages = ["scalable-oversight"]
+question = "What's the difference between debate and a single judge checking an answer?"
+answer = "A lone judge checking one random step of eight catches a slip one time in eight. Debaters bisect their disagreement, steering that one check to the broken step."
+
+[[contrast]]
+id = "weak-to-strong-vs-distillation"
+a = "weak-to-strong"
+b = "distillation"
+pages = ["distillation", "weak-to-strong"]
+question = "What's the difference between weak-to-strong training and distillation?"
+answer = "Distillation: a small student copies a stronger teacher. Weak-to-strong: a stronger student learns from a weaker teacher's flawed labels and can beat it."
+
+[[contrast]]
+id = "sharp-vs-flat-minimum"
+a = "sharp minimum"
+b = "flat minimum"
+pages = ["loss-landscapes"]
+question = "What's the difference between a sharp and a flat minimum?"
+answer = "Both reach a low loss. In a sharp one a small weight nudge raises the loss a lot; in a flat one it barely moves, which tends to generalize better."
+
+[[contrast]]
+id = "unstructured-vs-structured-pruning"
+a = "unstructured pruning"
+b = "structured pruning"
+pages = ["pruning"]
+question = "What's the difference between unstructured and structured pruning?"
+answer = "Unstructured zeros single weights anywhere, which keeps quality but rarely runs faster. Structured removes whole heads, neurons or layers, or follows 2:4, which hardware actually speeds up."
+
+[[contrast]]
+id = "forgetting-vs-overfitting"
+a = "catastrophic forgetting"
+b = "overfitting"
+pages = ["catastrophic-forgetting", "overfitting"]
+question = "What's the difference between catastrophic forgetting and overfitting?"
+answer = "Overfitting: great on training data, worse on new data from the same task. Forgetting: learning a new task makes the model worse at an earlier task."
+
+[[contrast]]
+id = "bpe-vs-unigram"
+a = "BPE tokenizer"
+b = "unigram tokenizer"
+pages = ["bpe", "tokenizer-design"]
+question = "What's the difference between a BPE and a unigram tokenizer?"
+answer = "BPE starts from bytes and keeps adding the most frequent pair as a new token. Unigram starts with many pieces, drops the least useful, and encodes with the likeliest split."
+
+[[contrast]]
+id = "rope-vs-nope-layer"
+a = "RoPE layer"
+b = "NoPE layer"
+pages = ["rope", "position-mixing"]
+question = "What's the difference between a RoPE layer and a NoPE layer?"
+answer = "A RoPE layer turns queries and keys by position, so scores see distance. A NoPE layer adds no position at all; only the causal mask hints at order."
+
+[[contrast]]
+id = "matryoshka-vs-pca"
+a = "Matryoshka truncation"
+b = "principal component analysis"
+pages = ["matryoshka-embeddings", "pca"]
+question = "What's the difference between cutting a Matryoshka embedding and shrinking it with principal component analysis?"
+answer = "Matryoshka training puts the most useful numbers first, so you just cut. Principal component analysis fits a projection after training, and every vector must be projected through it."
+
+[[contrast]]
+id = "perceptron-vs-logistic-regression"
+a = "perceptron"
+b = "logistic regression"
+pages = ["perceptron", "logistic-regression"]
+question = "What's the difference between a perceptron and logistic regression?"
+answer = "Both draw a line. The perceptron outputs yes/no and updates only on mistakes; logistic regression outputs a probability and minimizes cross-entropy, reaching one best line."
+
+[[contrast]]
+id = "bagging-vs-boosting"
+a = "bagging (random forest)"
+b = "boosting"
+pages = ["gradient-boosted-trees"]
+question = "What's the difference between bagging, as in a random forest, and boosting?"
+answer = "Bagging trains deep trees independently on resampled data and averages them, cutting variance. Boosting trains small trees one after another, each fixing the last ones' errors, cutting bias."
+
+[[contrast]]
+id = "k-means-vs-vq-codebook"
+a = "k-means"
+b = "VQ codebook"
+pages = ["image-tokens", "k-means"]
+question = "What's the difference between k-means and a VQ codebook?"
+answer = "k-means groups fixed points by alternating assign and average steps. A VQ codebook is learned with the network; snapping to the nearest entry is the same assign step."
+
+[[contrast]]
+id = "pca-vs-svd"
+a = "PCA"
+b = "SVD"
+pages = ["svd", "pca"]
+question = "What's the difference between PCA and the SVD?"
+answer = "The SVD factors any matrix. PCA centers a data matrix first, then reads its right singular vectors as directions of most spread and σ² as variance."
+
+[[contrast]]
+id = "prior-vs-posterior"
+a = "prior"
+b = "posterior"
+pages = ["bayesian-thinking"]
+question = "What's the difference between a prior and a posterior?"
+answer = "The prior is your belief before the evidence; the posterior is the belief after Bayes' rule weighs it in. Today's posterior is tomorrow's prior."
+
+[[contrast]]
+id = "confidence-vs-credible-interval"
+a = "frequentist confidence interval"
+b = "Bayesian credible interval"
+pages = ["bayesian-thinking"]
+question = "What's the difference between a frequentist confidence interval and a Bayesian credible interval?"
+answer = "A 90% confidence interval's method covers the true value in 90% of repeats. A 90% credible interval holds the value with 90% probability, given your prior."
+
+[[contrast]]
+id = "curse-vs-blessing-of-dimensionality"
+a = "curse of dimensionality"
+b = "near-orthogonality (the blessing)"
+pages = ["superposition", "curse-of-dimensionality"]
+question = "What's the difference between the curse of dimensionality and its blessing?"
+answer = "The curse: evenly spread points all look equally far, so neighbours mean little. The blessing: random directions are nearly orthogonal, so many features fit with little overlap."
+
+[[contrast]]
+id = "unified-memory-vs-gpu-memory"
+a = "unified memory"
+b = "a separate GPU's memory"
+pages = ["unified-memory"]
+question = "What's the difference between unified memory and a separate GPU's memory?"
+answer = "Unified memory is one pool the CPU, GPU and Neural Engine all read. A separate GPU computes only on its own memory, filled by copying over PCIe."
+
+[[contrast]]
+id = "neural-engine-vs-gpu"
+a = "Neural Engine"
+b = "GPU"
+pages = ["unified-memory"]
+question = "What's the difference between the Neural Engine and the GPU on Apple silicon?"
+answer = "The Neural Engine is a fixed-function, low-power block reached through Core ML. The GPU is programmable; MLX and Apple's LLM demos decode on it."
+
+[[contrast]]
+id = "hbm-vs-on-chip-sram"
+a = "HBM"
+b = "on-chip SRAM"
+pages = ["inference-chips"]
+question = "What's the difference between HBM and on-chip SRAM for serving a model?"
+answer = "HBM holds hundreds of GB beside the chip at a few TB/s. On-chip SRAM is far faster but holds megabytes per chip, so a model spans hundreds of chips."
+
+[[contrast]]
+id = "mlx-vs-pytorch"
+a = "MLX"
+b = "PyTorch"
+pages = ["mlx"]
+question = "What's the difference between MLX and PyTorch?"
+answer = "PyTorch runs each op when called and moves tensors between devices. MLX records ops, computes them at eval, and keeps one copy in unified memory."
+
+[[contrast]]
+id = "deterministic-vs-model-graded-assertion"
+a = "deterministic assertion"
+b = "model-graded assertion"
+pages = ["prompt-test-suites"]
+question = "What's the difference between a deterministic and a model-graded assertion?"
+answer = "A deterministic assertion is code (contains, regex, is-json, cost): free, instant, same result every run. A model-graded one (llm-rubric, similar) asks a model to judge meaning."
+
+[[contrast]]
+id = "pre-filter-vs-post-filter"
+a = "pre-filter"
+b = "post-filter"
+pages = ["vector-databases"]
+question = "What's the difference between pre-filtering and post-filtering in vector search?"
+answer = "Pre-filtering applies WHERE first, then searches only matching rows. Post-filtering searches first, then drops non-matching candidates, so LIMIT 10 can return 4."
+
+[[contrast]]
+id = "vector-database-vs-vector-index"
+a = "vector database"
+b = "vector index"
+pages = ["vector-indexes", "vector-databases"]
+question = "What's the difference between a vector database and a vector index?"
+answer = "An index, like HNSW or IVF, finds near vectors fast. A database stores vectors with rows and metadata, runs filters, updates and deletes, and holds one or more indexes."

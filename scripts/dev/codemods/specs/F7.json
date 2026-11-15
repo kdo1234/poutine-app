@@ -1,0 +1,17 @@
+{
+  "task": {
+    "name": { "slot": "title", "inline": true, "fullWidth": true, "focusWhen": "new", "showError": true },
+    "status": { "showError": true },
+    "assignees": { "slot": "after" },
+    "assigneeTeams": { "slot": "after", "panelLabel": "Teams", "widget": "taskTeams" },
+    "dueDate": { "showError": true },
+    "projectId": { "slot": "location", "widget": "projectLocation", "showError": true },
+    "parentTaskId": { "slot": "after", "widget": "taskParent" },
+    "transcriptId": { "slot": "after", "inline": true, "showWhen": "has(record.transcriptId)", "showError": true },
+    "sourceQuoteText": { "panelHidden": true },
+    "sourceChatId": { "panelHidden": null, "slot": "after", "order": 39, "widget": "sourceChatRef", "showWhen": "has(record.sourceChatId)", "widgetFields": ["sourceChatId", "sourceChatMessageId"] },
+    "completedAt": { "showWhen": "record.status == 'done'", "showError": true },
+    "recurrenceSuccessorDate": { "readOnly": true, "showWhen": "has(record.recurrence) && has(record.recurrenceSuccessorDate)" },
+    "tags": { "slot": "after" }
+  }
+}

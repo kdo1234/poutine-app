@@ -1,0 +1,85 @@
+# Learn's daily activity log (heatmap, daily streak, daily goal): one object per local day per
+# device, so two devices never edit the same file. The heatmap sums every device's objects for a
+# day. Written only by the Learn activity recorder (src/learn/activity/).
+
+kind = "learnday"
+pluralId = "learndays"
+idStrategy = "derived"
+labelSingular = "Learn day"
+labelPlural = "Learn days"
+lucideIcon = "calendar-check"
+sfSymbol = "calendar.badge.checkmark"
+userCreatable = false
+storage = "toml"
+
+# No link blocks deleting a card-like object (plan 59).
+[links]
+deleteBlockingFields = []
+
+[navigation]
+sidebarOrder = 77
+showInSidebar = false
+
+[list]
+readModelFilterFields = ["archive"]
+sortColumns = { updated = "updatedAt" }
+titleField = "date"
+
+[[preview]]
+id = "answers"
+when = "record.answers != 0"
+
+[[preview]]
+id = "pages"
+when = "record.pages != 0"
+
+[[fields]]
+key = "date"
+dictation = false
+blank = ""
+type = "text"
+label = "Date"
+required = true
+filterable = true
+
+[[fields]]
+key = "device"
+dictation = false
+type = "text"
+label = "Device"
+
+[[fields]]
+key = "answers"
+type = "number"
+label = "Answers"
+
+[[fields]]
+key = "correct"
+type = "number"
+label = "Correct"
+
+[[fields]]
+key = "pages"
+type = "number"
+label = "Pages finished"
+
+[[fields]]
+key = "solved"
+type = "number"
+label = "Exercises solved"
+
+[[readModel.filters]]
+key = "id"
+type = "string"
+
+[[readModel.filters]]
+key = "archive"
+type = "enum"
+options = ["active","withArchived","archived"]
+
+[[readModel.filters]]
+key = "date"
+type = "string"
+
+[chat]
+writable = false
