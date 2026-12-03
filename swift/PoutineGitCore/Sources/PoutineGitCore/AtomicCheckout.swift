@@ -1,6 +1,9 @@
 import Clibgit2
 import Foundation
 import PoutineSyncCore
+#if os(Windows)
+import WinSDK
+#endif
 
 /// A sync's checkout that replaces each file it writes whole (VAULT-ID-WINDOW).
 ///
@@ -80,11 +83,21 @@ enum AtomicCheckout {
     dryRun.notify_cb = { why, path, baseline, target, workdir, payload in
       guard let payload else { return 0 }
       let plan = Unmanaged<Plan>.fromOpaque(payload).takeUnretainedValue()
-      if why.rawValue & GIT_CHECKOUT_NOTIFY_UPDATED.rawValue != 0, let path, let file = target?.pointee,
-        [GIT_FILEMODE_BLOB.rawValue, GIT_FILEMODE_BLOB_EXECUTABLE.rawValue].contains(UInt32(file.mode)) {
+      // Windows imports these C enums as Int32; Apple imports them as UInt32.
+      let mode = target?.pointee.mode
+      #if os(Windows)
+      let blob = mode.map { [GIT_FILEMODE_BLOB.rawValue, GIT_FILEMODE_BLOB_EXECUTABLE.rawValue].contains(Int32(truncatingIfNeeded: $0)) } ?? false
+      #else
+      let blob = mode.map { [GIT_FILEMODE_BLOB.rawValue, GIT_FILEMODE_BLOB_EXECUTABLE.rawValue].contains(UInt32($0)) } ?? false
+      #endif
+      if why.rawValue & GIT_CHECKOUT_NOTIFY_UPDATED.rawValue != 0, let path, let file = target?.pointee, blob {
         plan.updates.append(Update(path: String(cString: path), id: file.id, mode: UInt32(file.mode)))
       }
+      #if os(Windows)
+      guard UInt32(bitPattern: why.rawValue) & plan.flags != 0, let forward = plan.forward else { return 0 }
+      #else
       guard why.rawValue & plan.flags != 0, let forward = plan.forward else { return 0 }
+      #endif
       return forward(why, path, baseline, target, workdir, plan.payload)
     }
     try withExtendedLifetime(plan) {
@@ -174,6 +187,24 @@ enum AtomicCheckout {
     entry.uid = info.st_uid
     entry.gid = info.st_gid
     entry.file_size = UInt32(truncatingIfNeeded: info.st_size)
+    #elseif os(Windows)
+    var attributes = WIN32_FILE_ATTRIBUTE_DATA()
+    let found = path.withCString(encodedAs: UTF16.self) { GetFileAttributesExW($0, GetFileExInfoStandard, &attributes) }
+    guard found else { return }
+    let written = windowsFileTime(attributes.ftLastWriteTime)
+    let created = windowsFileTime(attributes.ftCreationTime)
+    entry.ctime = git_index_time(seconds: created.seconds, nanoseconds: created.nanoseconds)
+    entry.mtime = git_index_time(seconds: written.seconds, nanoseconds: written.nanoseconds)
+    entry.file_size = attributes.nFileSizeHigh == 0 ? attributes.nFileSizeLow : UInt32.max
     #endif
   }
 }
+
+#if os(Windows)
+private func windowsFileTime(_ time: FILETIME) -> (seconds: Int32, nanoseconds: UInt32) {
+  let ticks = (UInt64(time.dwHighDateTime) << 32) | UInt64(time.dwLowDateTime)
+  let epoch = UInt64(11_644_473_600) * 10_000_000
+  let since = ticks > epoch ? ticks - epoch : 0
+  return (Int32(truncatingIfNeeded: since / 10_000_000), UInt32((since % 10_000_000) * 100))
+}
+#endif

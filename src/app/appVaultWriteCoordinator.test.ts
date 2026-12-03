@@ -5,6 +5,7 @@ import type { PoutineIndex } from '../services/sqliteIndex'
 import { createAppVaultWriteCoordinator } from './appVaultWriteCoordinator'
 import type { LocalObjectMergeHints } from '../services/localObjectMergeHints'
 import { forgetNoteAssetCleanup, hasPendingNoteAssetCleanup, requestNoteAssetCleanup } from './noteAssetCleanup'
+import { noVaultSelectedLabel } from '../domain/vaultSelection'
 
 const mocks = vi.hoisted(() => ({
   applyScopedVaultReindex: vi.fn(),
@@ -84,6 +85,12 @@ describe('createAppVaultWriteCoordinator', () => {
 
     expect(mocks.flushVaultGitCommits).toHaveBeenCalledTimes(1)
     expect(mocks.flushVaultGitCommits).toHaveBeenCalledWith('/vault')
+  })
+
+  it('does not flush the placeholder path before a vault is open', async () => {
+    const coordinator = createAppVaultWriteCoordinator({ ...deps(), vaultPath: noVaultSelectedLabel })
+    await coordinator.flush()
+    expect(mocks.flushVaultGitCommits.mock.calls).toEqual([])
   })
 
   it('a flush whose commit failed in main still resolves: the write stays pending there for the next commit', async () => {

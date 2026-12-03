@@ -7,14 +7,14 @@
 // --date-key-default only drops the argument of `localDateKey(new Date())`: its default is the owner's now.
 // Usage: node scripts/dev/codemods/43a-learn-clock.mjs [--dry-run] [--learn | --date-key-default] <file>...
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
+import { dirname, relative, sep } from 'node:path'
 
 const ownerModules = { clock: 'src/domain/dateKeys', learn: 'src/domain/cardScheduling' }
 
 const importLines = /^import [^\n]*(?:\n(?!import )[^\n]*)*? from '[^']+'\n/gmu
 
 function modulePath(fromRel, toRel) {
-  const path = relative(dirname(fromRel), toRel)
+  const path = relative(dirname(fromRel), toRel).split(sep).join('/')
   return path.startsWith('.') ? path : `./${path}`
 }
 

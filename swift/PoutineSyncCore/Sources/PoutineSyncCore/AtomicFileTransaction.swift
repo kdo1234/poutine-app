@@ -49,7 +49,7 @@ public enum AtomicFileTransaction {
           try FileManager.default.createDirectory(at: snapshot.url.deletingLastPathComponent(), withIntermediateDirectories: true)
           try VaultFileAccess.replace(data, at: snapshot.url)
         } else if FileManager.default.fileExists(atPath: snapshot.url.path) {
-          try FileManager.default.removeItem(at: snapshot.url)
+          try VaultFileAccess.remove(snapshot.url)
         }
       } catch {
         allSucceeded = false

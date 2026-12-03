@@ -483,6 +483,22 @@ describe('vaultActivationPatch: the active vault id names a record (J1-1)', () =
     expect(newWindowVaultId({}, 'window_1')).toBe('')
   })
 
+  it('collapses the two spellings of one Windows folder and keeps the record being registered', () => {
+    const back = 'C:\\Users\\example\\Documents\\Poutine'
+    const forward = 'C:/Users/example/Documents/Poutine'
+    const pathId = vaultIdForPath(back)
+    expect(vaultIdForPath(forward)).toBe(pathId)
+    const stamped = { id: 'vault_fbus0wwufib6', name: 'Poutine', path: forward }
+    const slashTwin = { id: 'vault_1n7m962', name: 'Poutine', path: back }
+    expect(registryWithVaultRecord({ [pathId]: { id: pathId, name: 'Poutine', path: back, lastOpenedAt: '2026-10-31T00:00:00.000Z' }, vault_other: { id: 'vault_other', name: 'Other', path: 'D:\\elsewhere' } }, stamped)).toEqual({
+      vault_other: { id: 'vault_other', name: 'Other', path: 'D:\\elsewhere' },
+      [stamped.id]: { ...stamped, lastOpenedAt: '2026-10-31T00:00:00.000Z' },
+    })
+    const both = { [stamped.id]: stamped, [slashTwin.id]: slashTwin }
+    expect(registryWithVaultRecord(both, stamped)).toEqual({ [stamped.id]: stamped })
+    expect(registryWithVaultRecord({ [stamped.id]: { ...stamped, path: 'D:\\elsewhere' } }, { ...stamped, path: forward })).toEqual({ [stamped.id]: { ...stamped, path: 'D:\\elsewhere' } })
+  })
+
   it('leaves the records of other folders', () => {
     const other = { id: 'vault_other', name: 'Other', path: '/vaults/Other' }
     expect(registryWithVaultRecord({ ...firstRun, vault_other: other }, stamped)).toEqual({

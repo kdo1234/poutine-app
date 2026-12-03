@@ -1,3 +1,4 @@
+#if canImport(AVFoundation) // Apple audio buffers and files
 import AVFoundation
 import Foundation
 import os
@@ -65,3 +66,4 @@ public final class StreamingClip: Sendable {
     return RecordedAudioRetention.finish(url, outcome: failed ? .failed : .transcribed, tag: failed ? tag : nil, temporaryDirectory: temporaryDirectory)
   }
 }
+#endif

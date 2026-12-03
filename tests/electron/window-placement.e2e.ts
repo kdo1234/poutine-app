@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { execFileSync } from 'node:child_process'
 import { expect, test } from './electronTest'
 import { launchPoutine } from './electronHarness'
@@ -24,7 +25,7 @@ test('test windows open on a secondary display when one exists', async () => {
 // A test window must never take keyboard focus from the app the owner is typing in: a key
 // typed elsewhere once landed in a test's editor (a stray "e" in a checklist item).
 test('test windows do not activate the app or take keyboard focus', async () => {
-  test.skip(process.platform !== 'darwin', 'uses lsappinfo')
+  onlyOnOs(test, ['darwin'], 'uses lsappinfo')
   test.skip(screenIsLocked(), 'the screen is locked: loginwindow stays in front whatever the app does')
   const app = await launchPoutine({ vault: 'seeded' })
   try {

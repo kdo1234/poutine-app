@@ -11,7 +11,7 @@ import { AnkiCsvExchange } from './AnkiCsvExchange'
 import { openObjectAction } from '../../app/actions/objectActions'
 
 /** Cards inside Learn: create one here, open it, and exchange Anki CSV. The card kind stays searchable; it is not a sidebar row. */
-export function LearnCardsTab(): ReactNode {
+export function LearnCardsTab({ workspaceReady }: { workspaceReady: boolean }): ReactNode {
   const readModel = useReadModelView()
   const { navActions } = useNavigation()
   const { crud, cardCreateFromCapture } = useRecordActions()
@@ -19,7 +19,7 @@ export function LearnCardsTab(): ReactNode {
   const cards = queryReadModelListRows(readModel, { kind: 'card', filters: { archive: showArchived ? 'withArchived' : 'active' }, limit: 200 }).rows
   return (
     <div className="learn-cards-tab">
-      <TextButton onClick={() => { void crud.create('card') }}>New card</TextButton>
+      <TextButton disabled={!workspaceReady} onClick={() => { void crud.create('card') }}>New card</TextButton>
       <CheckboxInput label="Show archived" checked={showArchived} onChange={setShowArchived}>Show archived</CheckboxInput>
       {cards.length === 0 ? <EmptyState>No cards yet.</EmptyState> : (
         <ul>

@@ -24,7 +24,7 @@ Rules (docs/learn-module-design.md §10.5):
 - Size: Try it <= 10 code lines; an exercise solution <= 10 lines.
 - Break it (v9, §11.2, optional): between Try it and Exercises; 1–2 bullets, each <= 25 words.
 """
-import json, re, subprocess, sys, tempfile, tomllib
+import json, os, re, subprocess, sys, tempfile, tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -79,7 +79,7 @@ MINITORCH = "--minitorch" in sys.argv
 # ───────────────────────── curriculum ─────────────────────────
 
 def load_curriculum():
-    return tomllib.loads((PACK / "curriculum.toml").read_text())
+    return tomllib.loads((PACK / "curriculum.toml").read_text(encoding="utf-8"))
 
 def path_order(cur):
     """Port of src/learn/domain/path.ts computePath: id -> 1-based learning order."""
@@ -107,16 +107,16 @@ def transitive_needs(cur, cid):
     return seen
 
 def markers():
-    return {m for ref in REFS if ref.exists() for m in re.findall(r"#\s*<concept:([a-z0-9-]+)>", ref.read_text())}
+    return {m for ref in REFS if ref.exists() for m in re.findall(r"#\s*<concept:([a-z0-9-]+)>", ref.read_text(encoding="utf-8"))}
 
 def load_notation():
     path = PACK / "notation.toml"
-    return tomllib.loads(path.read_text())["symbol"] if path.exists() else []
+    return tomllib.loads(path.read_text(encoding="utf-8"))["symbol"] if path.exists() else []
 
 # ───────────────────────── page text ─────────────────────────
 
 def parse(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     m = re.match(r"\+\+\+\n(.*?)\n\+\+\+\n(.*)", text, re.S)
     if not m:
         raise ValueError("missing +++ TOML frontmatter")
@@ -218,10 +218,11 @@ ELAPSED = "__LEARN_ELAPSED__="
 def run_py(code):
     """(ok, output tail, seconds spent in `code` itself — the prelude's imports excluded)."""
     epilogue = f"\nprint({ELAPSED!r} + repr(_learn_time.perf_counter() - _learn_t0), file=sys.stderr)\n"
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
         f.write(prelude() + code + epilogue)
     try:
-        r = subprocess.run([PY, f.name], capture_output=True, text=True, timeout=300)
+        r = subprocess.run([PY, f.name], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env={**os.environ, "PYTHONUTF8": "1"}, timeout=300)
     except subprocess.TimeoutExpired:
         return False, "timed out after 300 s", 300.0
     m = re.search(re.escape(ELAPSED) + r"([0-9.e-]+)", r.stderr)
@@ -234,7 +235,7 @@ def viz_errors(spec):
           "const s = JSON.parse(process.argv[1]);"
           "console.log(JSON.stringify(validateVizSpec(s)));")
     r = subprocess.run(["node", "--input-type=module", "-e", js, json.dumps(spec)],
-                       cwd=ROOT, capture_output=True, text=True)
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         return [f"viz validator failed to run: {r.stderr[-300:]}"]
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -536,7 +537,7 @@ def visible_text(body):
 
 def check_abbreviations():
     """Every abbreviation must be spelled out by the first concept (in path order) that uses it."""
-    entries = tomllib.loads((PACK / "abbreviations.toml").read_text())["abbr"]
+    entries = tomllib.loads((PACK / "abbreviations.toml").read_text(encoding="utf-8"))["abbr"]
     rank = path_order(load_curriculum())
     order = []
     for cid in sorted(rank, key=rank.get):

@@ -17,6 +17,8 @@ describe('fnv1a32', () => {
     expect(markdownContentHash('foobar')).toBe('bf9cf968')
     expect(stableHash('foobar')).toBe('1h5yxyg')
     expect(vaultIdForPath('/vaults/Alpha')).toBe('vault_nvnbbc')
+    expect(vaultIdForPath('C:\\Vaults\\Work')).toBe(vaultIdForPath('C:/Vaults/Work'))
+    expect(vaultIdForPath('c:/Vaults/Work')).toBe(vaultIdForPath('C:/Vaults/Work'))
     expect(evalPanelId('runs' as Parameters<typeof evalPanelId>[0], '/evals/x.json')).toBe('eval:runs:x.json-1juo7n6')
   })
 })

@@ -12,7 +12,7 @@ import { errorMessageOr } from '../domain/errors.ts'
  */
 export async function revertAgentRunWithConfirmation(vaultRoot: string, revision: string): Promise<{ ok: boolean; message: string } | null> {
   const api = platformApi()
-  if (!api?.agentRevertRun || !vaultRoot) return { ok: false, message: 'Reverting agent runs is only available in the Mac app.' }
+  if (!api?.agentRevertRun || !vaultRoot) return { ok: false, message: 'Reverting agent runs is not available on this device.' }
   try {
     const probe = await api.agentRevertRun(vaultRoot, revision, { dryRun: true })
     if (!probe.ok) return agentRunRevertMessage(probe)

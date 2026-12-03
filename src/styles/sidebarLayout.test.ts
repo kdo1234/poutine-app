@@ -5,8 +5,15 @@ import { describe, expect, it } from 'vitest'
 
 const sidebarCss = readFileSync(resolve(__dirname, './sidebar.css'), 'utf8')
 const sidebarSettingsCss = readFileSync(resolve(__dirname, './sidebar-settings.css'), 'utf8')
+const themeCss = readFileSync(resolve(__dirname, './theme.css'), 'utf8')
 
 describe('sidebar layout styles', () => {
+  it('drops the Mac traffic-light inset above the brand on Windows and Linux', () => {
+    expect(themeCss).toMatch(/\.sidebar\s*{[^}]*padding:\s*var\(--sidebar-top-inset,\s*58px\)\s+0\s+0;/s)
+    expect(sidebarCss).toMatch(/\.app-shell\[data-device-class="linux"\],\s*\.app-shell\[data-device-class="windows"\]\s*{[^}]*--sidebar-top-inset:\s*var\(--space-3\);/s)
+    expect(sidebarCss).toMatch(/\.sidebar-collapse-button\s*{[^}]*top:\s*calc\(var\(--sidebar-top-inset,\s*58px\)\s*\+\s*4px\);/s)
+  })
+
   it('keeps the footer controls aligned to the normal sidebar row gap', () => {
     expect(sidebarSettingsCss).toMatch(/\.sidebar-footer-controls\s*{[^}]*margin-top:\s*0;[^}]*padding-top:\s*0;/s)
   })

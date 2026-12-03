@@ -8,7 +8,11 @@ const parentURL = new URL('src/domain/taskListRules.ts', repoRoot).href
 const rawFiles = [
   'shared/poutine-rules/rules/task-list.yaml',
   'shared/poutine-rules/rules/object-actions.yaml',
-  'shared/poutine-rules/rules/platform-capabilities.yaml',
+  'shared/poutine-rules/rules/capabilities/mac.yaml',
+  'shared/poutine-rules/rules/capabilities/windows.yaml',
+  'shared/poutine-rules/rules/capabilities/linux.yaml',
+  'shared/poutine-rules/rules/capabilities/ipad.yaml',
+  'shared/poutine-rules/rules/capabilities/iphone.yaml',
   'shared/poutine-rules/rules/navigation-registry.yaml',
 ]
 

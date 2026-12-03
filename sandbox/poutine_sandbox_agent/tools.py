@@ -24,6 +24,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from .linux_supervisor import stopped_descendants
 from .protocol import BridgeError
 
 MAX_STREAM_CHARS = 20_000
@@ -153,16 +154,20 @@ def _all_pids() -> list[int]:
     return [buffer[index] for index in range(count) if buffer[index] > 0]
 
 
+# Windows lacks the POSIX hard-kill signal. There the fallback makes os ask TerminateProcess to end that one process.
+_END_SIGNAL = getattr(signal, "SIGKILL", signal.SIGTERM)
+
+
 def _signal_group(pid: int) -> None:
     if pid <= 0:
         return
     if os.name == "posix":
         try:
-            os.killpg(pid, signal.SIGKILL)
+            os.killpg(pid, _END_SIGNAL)
         except (ProcessLookupError, PermissionError, OSError):  # best-effort: the process group is already gone
             pass
     try:
-        os.kill(pid, signal.SIGKILL)
+        os.kill(pid, _END_SIGNAL)
     except (ProcessLookupError, PermissionError, OSError):  # best-effort: the process is already gone
         pass
 
@@ -241,6 +246,8 @@ class _ForkWatch:
 
     def descendants_for_kill(self) -> list[int]:
         """Stop recorded processes, rescan until no new descendant appears, and return live pids."""
+        if sys.platform.startswith("linux"):
+            return []  # `stopped_descendants` reads the supervisor's subtree
         with self._lock:
             for _ in range(6):
                 before = len(self._unique)
@@ -322,6 +329,11 @@ class _ForkWatch:
 
 
 def _watch_children(proc: subprocess.Popen[str], watch: _ForkWatch, stop: threading.Event, armed: threading.Event) -> None:
+    if sys.platform.startswith("linux"):
+        # The run's supervisor (linux_supervisor.py) tracks Linux's processes: there is nothing to watch, and
+        # the sandbox has no `ps` to watch with.
+        armed.set()
+        return
     try:
         watch.arm()
     finally:
@@ -384,6 +396,9 @@ def run_python_in(workdir: Path, code: str, timeout_seconds: int | None = None) 
         popen_kwargs["start_new_session"] = True
         popen_kwargs["pass_fds"] = (read_fd,)
         command = [sys.executable, "-c", _RUN_GATE, str(read_fd), script.name]
+        if sys.platform.startswith("linux"):
+            # Linux has no fork watch: its gate is a supervisor that tracks and ends the script's processes.
+            command = [sys.executable, str(Path(__file__).with_name("linux_supervisor.py")), str(read_fd), script.name]
     try:
         proc = subprocess.Popen(command, **popen_kwargs)
     except Exception:
@@ -425,7 +440,8 @@ def run_python_in(workdir: Path, code: str, timeout_seconds: int | None = None) 
         if write_fd is not None:
             os.close(write_fd)
         watcher.join(timeout=1)
-        _kill_process_group(proc, watch.descendants_for_kill())
+        # A script that ran out of time leaves its supervisor alive: the subtree is read before anything dies.
+        _kill_process_group(proc, [*watch.descendants_for_kill(), *(stopped_descendants(proc.pid) if proc.poll() is None else [])])
         watch.close()
         stdout_thread.join(timeout=5)
         stderr_thread.join(timeout=5)

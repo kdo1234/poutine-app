@@ -6,6 +6,7 @@ import { cx } from '../../app/uiText'
 import { formatBytes } from '../../domain/appLocale'
 import { countLabelWithZero } from '../../domain/listCounts'
 import { errorMessage } from '../../domain/errors'
+import { displayHostPath } from '../../domain/pathDisplay'
 import { errorMessageOr } from '../../domain/errors.ts'
 import { confirmDestructiveAction } from '../../platform/confirmDestructive'
 import type { BackupFolderInfo, BackupFolderPickResult, GitRepoArchiveEntry, GitRepoExtractEntry, GitRepoRestoreResult, VaultArchiveOperationEvent } from '../../platform/gitPlatformTypes'
@@ -41,7 +42,7 @@ function backupListPlaceholder(phase: 'idle' | 'loading' | 'loaded' | 'error', e
 
 export type BackupsSettingsProps = Pick<SettingsPanelProps, 'workspaceReady' | 'vaultPath' | 'onCreateGitArchive' | 'onListGitArchives' | 'onExtractGitArchive' | 'onRestoreGitArchiveExtract' | 'onRestoreGitArchiveExtractFresh' | 'onDeleteGitArchiveItem' | 'onOpenGitArchiveItem' | 'onShowRestoreLeftovers' | 'onPickBackupFolder' | 'onGetBackupFolderInfo' | 'onClearCustomBackupFolder' | 'onBackupProgress' | 'onExtractProgress' | 'onRestoreProgress' | 'onArchiveOperation' | 'onCancelBackupOperation'> & {
   /** Share on mobile, Reveal on desktop. The panel's platform. */
-  platform: Pick<PlatformUiPolicy, 'isMobile'>
+  platform: Pick<PlatformUiPolicy, 'isMobile' | 'isWindows'>
 }
 
 /** Settings › Vault › Backups. */
@@ -66,6 +67,7 @@ export function BackupsSettings({
   onCancelBackupOperation,
   platform,
 }: BackupsSettingsProps) {
+  const pathPlatform = platform.isWindows ? 'win32' as const : 'posix' as const
   const openGitArchiveLabel = platform.isMobile ? 'Share' : 'Reveal'
   const openGitArchiveIcon = platform.isMobile ? <ShareActionIcon size={14} /> : <FolderOpen size={14} />
   const [backupFolderInfo, setBackupFolderInfo] = useState<{ path: string; type: string } | null>(null)
@@ -188,7 +190,7 @@ export function BackupsSettings({
       return
     }
     setBackupPassword('')
-    const message = `Backup saved in ${backupFolderLabel(result.path)}.`
+    const message = `Backup saved in ${backupFolderLabel(result.path, pathPlatform)}.`
     setGitArchiveState({ phase: 'done', message })
     void window.poutine?.notify?.({ kind: 'backup-saved', title: 'Backup saved', body: message })
     await refreshGitArchives({ force: true })
@@ -321,7 +323,7 @@ export function BackupsSettings({
           {backupFolderInfo?.path ? (
             <div className="settings-backup-location-row">
               <Folder size={13} />
-              <small className="settings-muted settings-backup-location-path">{backupFolderInfo.path}</small>
+              <small className="settings-muted settings-backup-location-path">{displayHostPath(backupFolderInfo.path, pathPlatform)}</small>
             </div>
           ) : null}
           {backupFolderMessage ? (

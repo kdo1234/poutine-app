@@ -5,17 +5,23 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mlxModelCatalog } from '../../src/config/appConfig'
 import { guardedFetch, startComponentFixtureServer } from '../testFixtures/componentFixtures'
-import { featureRequirements, ownedTranscriptLookup, transcriptBackendComponentIds, ownedWeightFile, weightRequirement } from './componentFeatures'
+import { featureRequirements, managedRequirements, ownedTranscriptLookup, pythonRuntimeRequirement, transcriptBackendComponentIds, ownedWeightFile, weightRequirement } from './componentFeatures'
 import { componentsActionMessage } from '../../src/platform/componentPlatformTypes'
 import { createComponentsHost, type ComponentsHost, type ComponentsHostDeps } from './componentsHost'
 import { componentEntry, componentRegistry } from './componentRegistry'
 import { componentFeature } from './componentsIpc'
 import { externalToolPath, externalToolStatus } from './externalTools'
 import { probeToolVersion } from './componentInstaller'
-import { huggingFaceWeightSets, installedWeightSet, installWeightSet, offlineHubEnv, validWeightSets, type HuggingFaceWeightSet } from './huggingFaceWeights'
+import { huggingFaceWeightSets, installedWeightSet, installWeightSet, offlineHubEnv, validWeightSets, weightSet, type HuggingFaceWeightSet } from './huggingFaceWeights'
 import { installedPythonComponent, pythonComponentUnsupportedReason, pythonComponents } from './pythonComponents'
+import { installedPythonRuntime, pythonRuntimeLockId, type PythonRuntimeLock } from './pythonRuntime'
 import { useTempDirs } from '../../src/test/tempDirs'
 import { at } from '../../src/test/at';
+import { itOnOs } from '../../src/test/skipPolicy'
+import { hostPlatform } from '../platform/host'
+import { desktopToolPaths, speechFeature } from '../platform/desktopFeatures'
+import { assertWindowsCpythonLock, windowsPythonArm64RuntimeLock, windowsPythonRuntimeLock, windowsToolPaths } from '../platform/win32/components'
+import { whisperCppCommands } from '../transcriptSpeechModels'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -103,7 +109,8 @@ describe('Settings -> Components: the host', () => {
       installOptions: async () => ({ sources: { huggingface: mirror() }, auth: async () => null, fetchImpl: guardedFetch }),
       changed: () => changes.push(host.status({ kind: 'transcript', backend: 'whisper-cpp' })?.state ?? 'none'),
       stopProcesses: (id) => { stopped.push(id) },
-      exists: (path) => path === '/opt/homebrew/bin/ffmpeg',
+      platform: hostPlatform() === 'win32' ? 'win32' : 'darwin',
+      exists: (path) => path === '/opt/homebrew/bin/ffmpeg' || (hostPlatform() === 'win32' && path === windowsToolPaths().ffmpeg[0]),
       probe: async () => 'ffmpeg version 8.0',
       freeBytes: () => 10 ** 12,
       managed: sets.map((set) => weightRequirement(set)),
@@ -224,12 +231,26 @@ describe('Settings -> Components: the host', () => {
   it('shows external, macOS and built-in rows read-only, and where the Ollama models come from', async () => {
     const { host } = makeHost()
     const status = await host.paneStatus()
-    expect(status.rows.find((candidate) => candidate.id === 'ffmpeg')).toMatchObject({ kind: 'external', state: { state: 'external', version: 'ffmpeg version 8.0', path: '/opt/homebrew/bin/ffmpeg' }, source: 'Installed by you', actions: { checkAgain: true, showInFinder: true, install: false, remove: false } })
-    expect(status.rows.find((candidate) => candidate.id === 'whisper-cpp')).toMatchObject({ state: { state: 'not-installed' }, howToInstall: 'Run `brew install whisper-cpp`. Without admin rights, put the binary in ~/.local/bin.' })
-    expect(status.rows.find((candidate) => candidate.id === 'apple-speech')).toMatchObject({ state: { state: 'system' }, source: 'macOS' })
+    if (hostPlatform() === 'win32') {
+      const ffmpeg = windowsToolPaths().ffmpeg[0]
+      if (!ffmpeg) throw new Error('ffmpeg has no Windows path')
+      expect(status.rows.find((candidate) => candidate.id === 'ffmpeg')).toMatchObject({ kind: 'external', state: { state: 'external', version: 'ffmpeg version 8.0', path: ffmpeg }, source: 'Installed by you', actions: { checkAgain: true, showInFinder: true, install: false, remove: false } })
+      expect(ffmpeg.endsWith('ffmpeg.exe')).toBe(true)
+      expect(ffmpeg).not.toContain('homebrew')
+      expect(host.revealPath('ffmpeg')).toBe(ffmpeg)
+      const whisper = status.rows.find((candidate) => candidate.id === 'whisper-cpp')
+      expect(whisper).toMatchObject({ state: { state: 'not-installed' } })
+      expect(whisper?.howToInstall).toMatch(/whisper-cli\.exe/)
+      expect(whisper?.howToInstall).not.toMatch(/brew install/)
+      expect(status.rows.find((candidate) => candidate.id === 'codex-cli')).toMatchObject({ state: { state: 'builtin' }, source: 'Built in' })
+    } else {
+      expect(status.rows.find((candidate) => candidate.id === 'ffmpeg')).toMatchObject({ kind: 'external', state: { state: 'external', version: 'ffmpeg version 8.0', path: '/opt/homebrew/bin/ffmpeg' }, source: 'Installed by you', actions: { checkAgain: true, showInFinder: true, install: false, remove: false } })
+      expect(status.rows.find((candidate) => candidate.id === 'whisper-cpp')).toMatchObject({ state: { state: 'not-installed' }, howToInstall: 'Run `brew install whisper-cpp`. Without admin rights, put the binary in ~/.local/bin.' })
+      expect(status.rows.find((candidate) => candidate.id === 'apple-speech')).toMatchObject({ state: { state: 'system' }, source: 'macOS' })
+      expect(status.rows.find((candidate) => candidate.id === 'mlx-lm')?.state).toMatchObject({ state: 'not-installed' })
+    }
     expect(status.rows.find((candidate) => candidate.id === 'codex-cli')).toMatchObject({ state: { state: 'builtin' }, source: 'Built in' })
     expect(status.rows.find((candidate) => candidate.id === 'ollama-models')).toMatchObject({ source: "Ollama's registry", actions: { install: false } })
-    expect(status.rows.find((candidate) => candidate.id === 'mlx-lm')?.state).toMatchObject({ state: 'not-installed' })
     expect(host.install(['ffmpeg', 'apple-speech'])).toEqual({ ok: true })
     expect(status.freeBytes).toBe(10 ** 12)
   })
@@ -301,7 +322,8 @@ describe('component owner: the registry', () => {
 })
 
 describe('component owner: external tools are read-only rows', () => {
-  it('finds a tool only on its fixed paths and reads its version through the one probe', async () => {
+  // The registry's fixed paths are the Mac and Homebrew folders; Windows lists its tools from electron/platform/win32/components.ts.
+  itOnOs(['darwin', 'linux'], 'the external tool paths are Mac folders')('finds a tool only on its fixed paths and reads its version through the one probe', async () => {
     expect(externalToolPath('ffmpeg', (path) => path === '/opt/homebrew/bin/ffmpeg')).toBe('/opt/homebrew/bin/ffmpeg')
     expect(externalToolPath('ffmpeg', () => false)).toBeNull()
     expect(await externalToolStatus('git', { exists: (path) => path === '/usr/bin/git', probe: async () => 'git version 2.50.1' }))
@@ -309,7 +331,281 @@ describe('component owner: external tools are read-only rows', () => {
   })
 
   it('returns the first output line of a tool that runs, and null for one that does not', async () => {
-    expect(await probeToolVersion('/bin/echo', ['tool 1.2.3'])).toBe('tool 1.2.3')
+    expect(await probeToolVersion(process.execPath, ['-e', 'console.log("tool 1.2.3")'])).toBe('tool 1.2.3')
     expect(await probeToolVersion('/nonexistent/tool')).toBeNull()
   })
 })
+
+describe('Windows Settings -> Components install and whisper.cpp', () => {
+  itOnOs(['win32'], 'Windows only')('follows the Settings host and transcription calls main makes on Windows', async () => {
+    const urls: string[] = []
+    const root = temp.make('poutine-win-shipped-')
+    const host = createComponentsHost({
+      root: () => root,
+      arch: 'x64',
+      installOptions: async () => ({
+        sources: {},
+        auth: async () => null,
+        fetchImpl: async (url) => {
+          urls.push(url)
+          return new Response('', { status: 500 })
+        },
+      }),
+      changed: () => undefined,
+      stopProcesses: () => undefined,
+      freeBytes: () => 10 ** 12,
+    })
+    const artifact = windowsPythonRuntimeLock.python.artifacts.x64
+    if (!artifact) throw new Error('Windows x64 CPython artifact is missing')
+    const before = await host.paneStatus()
+    const pythonRow = before.rows.find((row) => row.id === 'python-runtime')
+    expect(pythonRow?.downloadBytes).toBe(wholeDownload(windowsPythonRuntimeLock, 'x64'))
+    expect(pythonRow?.pinnedVersion).toBe(pythonRuntimeLockId(windowsPythonRuntimeLock, 'x64'))
+    expect(host.install(['python-runtime'])).toEqual({ ok: true })
+    await host.idle()
+    const url = urls[0] ?? ''
+    expect(url).toContain(artifact.filename.replaceAll('+', '%2B'))
+    expect(url).toContain('x86_64-pc-windows')
+    expect(url).not.toContain('apple-darwin')
+    expect(url).not.toContain('runtime-lock.json')
+    const speechOwner = speechFeature(hostPlatform())
+    const speechExecutable = speechOwner?.available && speechOwner.executable ? speechOwner.executable : null
+    expect(speechExecutable).toBeNull()
+    const set = weightSet('ggml-base-en')
+    const file = set?.files[0]
+    if (!set || !file) throw new Error('ggml-base-en has no file')
+    const snapshot = join(root, set.id, set.revision, 'hub', `models--${set.repo.replace('/', '--')}`, 'snapshots', set.revision)
+    mkdirSync(snapshot, { recursive: true })
+    writeFileSync(join(snapshot, file.name), 'ggml')
+    writeFileSync(join(root, 'installed.json'), JSON.stringify({ [set.id]: { version: set.revision, installedAt: '2026-01-01T00:00:00.000Z' } }))
+    const windowsWhisper = windowsToolPaths()['whisper-cpp']
+    const audioPath = 'C:\\in.wav'
+    const lookup = ownedTranscriptLookup(root, (path) => windowsWhisper.includes(path))
+    const commands = whisperCppCommands({ audioPath, language: 'en', lookup })
+    expect(commands.length).toBeGreaterThan(0)
+    for (const command of commands) {
+      expect(command.command).toMatch(/whisper-cli\.exe$/)
+      expect(windowsWhisper).toContain(command.command)
+      expect(command.command).not.toMatch(/homebrew|PoutineSpeechHelper/)
+      expect(command.args).toEqual(expect.arrayContaining(['-m', lookup.ggmlModel('ggml-base-en'), '-f', audioPath]))
+    }
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  itOnOs(['win32'], 'Windows only')('resolves python/python.exe for the Windows runtime and ignores the Mac layout', () => {
+    const lockId = pythonRuntimeLockId(windowsPythonRuntimeLock, 'x64')
+    const root = temp.make('poutine-win-py-')
+    const dir = join(root, 'python-runtime', lockId)
+    mkdirSync(join(dir, 'python', 'bin'), { recursive: true })
+    writeFileSync(join(dir, 'python', 'bin', 'python3'), '')
+    writeFileSync(join(root, 'installed.json'), JSON.stringify({ 'python-runtime': { version: lockId, installedAt: '2026-01-01T00:00:00.000Z' } }))
+    expect(installedPythonRuntime(root, windowsPythonRuntimeLock, 'x64')).toBeNull()
+    writeFileSync(join(dir, 'python', 'python.exe'), '')
+    expect(installedPythonRuntime(root, windowsPythonRuntimeLock, 'x64')?.python).toBe(join(dir, 'python', 'python.exe'))
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  it('installs the Windows x64 CPython archive from the Settings host, not the Mac lock', async () => {
+    const urls: string[] = []
+    const root = temp.make('poutine-win-lock-')
+    const host = createComponentsHost({
+      root: () => root,
+      arch: 'x64',
+      platform: 'win32',
+      installOptions: async () => ({
+        sources: {},
+        auth: async () => null,
+        fetchImpl: async (url) => {
+          urls.push(url)
+          return new Response('', { status: 500 })
+        },
+      }),
+      changed: () => undefined,
+      stopProcesses: () => undefined,
+      freeBytes: () => 10 ** 12,
+    })
+    const artifact = windowsPythonRuntimeLock.python.artifacts.x64
+    if (!artifact) throw new Error('Windows x64 CPython artifact is missing')
+    const python = managedRequirements('x64', 'win32').find((requirement) => requirement.id === 'python-runtime')
+    expect(python?.downloadBytes).toBe(wholeDownload(windowsPythonRuntimeLock, 'x64'))
+    expect(python?.pinnedVersion).toBe(pythonRuntimeLockId(windowsPythonRuntimeLock, 'x64'))
+    const before = await host.paneStatus()
+    expect(before.rows.find((row) => row.id === 'python-runtime')?.downloadBytes).toBe(wholeDownload(windowsPythonRuntimeLock, 'x64'))
+    expect(host.install(['python-runtime'])).toEqual({ ok: true })
+    await host.idle()
+    const url = urls[0] ?? ''
+    expect(url).toContain(artifact.filename.replaceAll('+', '%2B'))
+    expect(url).toContain('x86_64-pc-windows')
+    expect(url).not.toContain('apple-darwin')
+    expect(url).not.toContain('runtime-lock.json')
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  it('installs the Windows arm64 CPython archive from the Settings host, not the x64 or Mac lock', async () => {
+    const urls: string[] = []
+    const root = temp.make('poutine-win-arm64-lock-')
+    const host = createComponentsHost({
+      root: () => root,
+      arch: 'arm64',
+      platform: 'win32',
+      installOptions: async () => ({
+        sources: {},
+        auth: async () => null,
+        fetchImpl: async (url) => {
+          urls.push(url)
+          return new Response('', { status: 500 })
+        },
+      }),
+      changed: () => undefined,
+      stopProcesses: () => undefined,
+      freeBytes: () => 10 ** 12,
+    })
+    const artifact = windowsPythonArm64RuntimeLock.python.artifacts.arm64
+    if (!artifact) throw new Error('Windows arm64 CPython artifact is missing')
+    const python = managedRequirements('arm64', 'win32').find((requirement) => requirement.id === 'python-runtime')
+    expect(python?.downloadBytes).toBe(wholeDownload(windowsPythonArm64RuntimeLock, 'arm64'))
+    expect(python?.pinnedVersion).toBe(pythonRuntimeLockId(windowsPythonArm64RuntimeLock, 'arm64'))
+    const before = await host.paneStatus()
+    expect(before.rows.find((row) => row.id === 'python-runtime')?.downloadBytes).toBe(wholeDownload(windowsPythonArm64RuntimeLock, 'arm64'))
+    expect(host.install(['python-runtime'])).toEqual({ ok: true })
+    await host.idle()
+    const url = urls[0] ?? ''
+    expect(url).toContain(artifact.filename.replaceAll('+', '%2B'))
+    expect(url).toContain('aarch64-pc-windows')
+    expect(url).not.toContain('x86_64-pc-windows')
+    expect(url).not.toContain('apple-darwin')
+    expect(url).not.toContain('runtime-lock.json')
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  it('refuses a Windows CPython lock for the other arch or a Mac archive', () => {
+    expect(() => assertWindowsCpythonLock(windowsPythonArm64RuntimeLock, 'arm64')).not.toThrow()
+    expect(() => assertWindowsCpythonLock(windowsPythonRuntimeLock, 'x64')).not.toThrow()
+    const named = (arch: 'arm64' | 'x64', filename: string): PythonRuntimeLock => ({
+      python: { version: '0', release: '0', artifacts: { [arch]: { filename, url: 'https://example.invalid/python.tar.gz', sha256: 'ab', size: 1 } } },
+      packages: [],
+    })
+    expect(() => assertWindowsCpythonLock(named('arm64', 'cpython-aarch64-pc-windows-x86_64-pc-windows.tar.gz'), 'arm64')).toThrow(/arm64 CPython lock/)
+    expect(() => assertWindowsCpythonLock(named('x64', 'cpython-x86_64-pc-windows-aarch64-pc-windows.tar.gz'), 'x64')).toThrow(/x64 CPython lock/)
+    expect(() => assertWindowsCpythonLock(named('arm64', 'cpython-aarch64-pc-windows-apple-darwin.tar.gz'), 'arm64')).toThrow(/arm64 CPython lock/)
+    expect(() => assertWindowsCpythonLock(named('x64', 'cpython-x86_64-pc-windows-apple-darwin.tar.gz'), 'x64')).toThrow(/x64 CPython lock/)
+  })
+
+  it('shows Windows tool paths on the Settings pane', async () => {
+    const root = temp.make('poutine-win-pane-')
+    const tools = windowsToolPaths()
+    const ffmpeg = tools.ffmpeg[0]
+    const whisper = tools['whisper-cpp'][0]
+    if (!ffmpeg || !whisper) throw new Error('ffmpeg and whisper.cpp have no Windows path')
+    const host = createComponentsHost({
+      root: () => root,
+      arch: 'x64',
+      platform: 'win32',
+      installOptions: async () => ({ sources: {}, auth: async () => null }),
+      changed: () => undefined,
+      stopProcesses: () => undefined,
+      exists: (path) => path === ffmpeg,
+      probe: async () => 'ffmpeg version 8.0',
+      freeBytes: () => 10 ** 12,
+    })
+    const status = await host.paneStatus()
+    expect(status.rows.map((row) => row.id)).toEqual(['python-runtime', 'ollama-models', 'ffmpeg', 'whisper-cpp', 'git', 'ggml-base-en', 'ggml-distil-large-v3', 'codex-cli', 'copilot-cli'])
+    expect(status.rows.find((row) => row.id === 'ffmpeg')).toMatchObject({ path: ffmpeg, howToInstall: expect.stringMatching(/ffmpeg\.exe/) })
+    expect(status.rows.find((row) => row.id === 'ffmpeg')?.howToInstall).not.toMatch(/brew install|homebrew/)
+    expect(status.rows.find((row) => row.id === 'whisper-cpp')?.howToInstall).toMatch(/whisper-cli\.exe/)
+    expect(status.rows.find((row) => row.id === 'whisper-cpp')?.howToInstall).not.toMatch(/brew install/)
+    const missing = host.status({ kind: 'transcript', backend: 'whisper-cpp' })?.externalMissing ?? []
+    const whisperHint = missing.find((tool) => tool.label === 'whisper.cpp')
+    expect(whisperHint?.howToInstall).toMatch(/whisper-cli\.exe/)
+    expect(whisperHint?.howToInstall).not.toMatch(/brew install|homebrew/)
+    expect(host.revealPath('ffmpeg')).toBe(ffmpeg)
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  itOnOs(['win32'], 'Windows only')('uses pythonRuntimeRequirement() and the transcription lookup main calls on Windows', async () => {
+    const artifact = windowsPythonRuntimeLock.python.artifacts.x64
+    if (!artifact) throw new Error('Windows x64 CPython artifact is missing')
+    const requirement = pythonRuntimeRequirement('x64')
+    expect(requirement.downloadBytes).toBe(wholeDownload(windowsPythonRuntimeLock, 'x64'))
+    expect(requirement.pinnedVersion).toBe(pythonRuntimeLockId(windowsPythonRuntimeLock, 'x64'))
+    const urls: string[] = []
+    const root = temp.make('poutine-win-default-lock-')
+    await requirement.install({
+      root,
+      sources: {},
+      auth: async () => null,
+      fetchImpl: async (url) => {
+        urls.push(url)
+        return new Response('', { status: 500 })
+      },
+      signal: new AbortController().signal,
+      onProgress: () => undefined,
+    }).catch(() => undefined)
+    const url = urls[0] ?? ''
+    expect(url).toContain(artifact.filename.replaceAll('+', '%2B'))
+    expect(url).toContain('x86_64-pc-windows')
+    expect(url).not.toContain('apple-darwin')
+    expect(url).not.toContain('runtime-lock.json')
+    const speechOwner = speechFeature()
+    const speechExecutable = speechOwner?.available && speechOwner.executable ? speechOwner.executable : null
+    expect(speechExecutable).toBeNull()
+    const set = weightSet('ggml-base-en')
+    const file = set?.files[0]
+    if (!set || !file) throw new Error('ggml-base-en has no file')
+    const snapshot = join(root, set.id, set.revision, 'hub', `models--${set.repo.replace('/', '--')}`, 'snapshots', set.revision)
+    mkdirSync(snapshot, { recursive: true })
+    writeFileSync(join(snapshot, file.name), 'ggml')
+    writeFileSync(join(root, 'installed.json'), JSON.stringify({ [set.id]: { version: set.revision, installedAt: '2026-01-01T00:00:00.000Z' } }))
+    const windowsWhisper = windowsToolPaths()['whisper-cpp']
+    const audioPath = 'C:\\in.wav'
+    const exists = (path: string) => windowsWhisper.includes(path)
+    const lookup = ownedTranscriptLookup(root, exists)
+    const model = lookup.ggmlModel('ggml-base-en')
+    expect(desktopToolPaths('whisper-cpp', exists)).toEqual([...windowsWhisper])
+    expect(lookup.whisperCppCommands).toEqual([...windowsWhisper])
+    const commands = whisperCppCommands({ audioPath, language: 'en', lookup })
+    expect(commands).toEqual(windowsWhisper.map((command) => ({
+      command,
+      args: ['-ng', '-m', model, '-f', audioPath, '-nt', '-np', '-l', 'en'],
+    })))
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  it('transcribes with whisper-cli.exe -m and -f, and does not hand that binary to the speech helper', () => {
+    const speechOwner = speechFeature('win32')
+    const speechExecutable = speechOwner?.available && speechOwner.executable ? speechOwner.executable : null
+    expect(speechExecutable).toBeNull()
+    const set = weightSet('ggml-base-en')
+    expect(set?.files[0]?.name).toBe('ggml-base.en.bin')
+    const root = temp.make('poutine-whisper-')
+    const file = set!.files[0]!
+    const snapshot = join(root, set!.id, set!.revision, 'hub', `models--${set!.repo.replace('/', '--')}`, 'snapshots', set!.revision)
+    mkdirSync(snapshot, { recursive: true })
+    writeFileSync(join(snapshot, file.name), 'ggml')
+    writeFileSync(join(root, 'installed.json'), JSON.stringify({ [set!.id]: { version: set!.revision, installedAt: '2026-01-01T00:00:00.000Z' } }))
+    const windowsWhisper = windowsToolPaths()['whisper-cpp']
+    const audioPath = 'C:\\in.wav'
+    const exists = (path: string) => windowsWhisper.includes(path)
+    const found = desktopToolPaths('whisper-cpp', exists, 'win32')
+    expect(found).toEqual([...windowsWhisper])
+    expect(found.every((path) => path.endsWith('whisper-cli.exe'))).toBe(true)
+    const lookup = ownedTranscriptLookup(root, exists, 'win32')
+    const model = lookup.ggmlModel('ggml-base-en')
+    expect(lookup.whisperCppCommands).toEqual(found)
+    const commands = whisperCppCommands({ audioPath, language: 'en', lookup })
+    expect(model).toMatch(/ggml-base\.en\.bin$/)
+    expect(commands.length).toBeGreaterThan(0)
+    for (const command of commands) {
+      expect(windowsWhisper).toContain(command.command)
+      expect(command.command).toMatch(/whisper-cli\.exe$/)
+      expect(command.command).not.toMatch(/homebrew|PoutineSpeechHelper/)
+      expect(command.args).toEqual(expect.arrayContaining(['-m', model, '-f', audioPath]))
+    }
+    rmSync(root, { recursive: true, force: true })
+  })
+})
+
+/** The CPython archive and every wheel of the lock: what installing the runtime downloads. */
+function wholeDownload(lock: PythonRuntimeLock, arch: 'x64' | 'arm64'): number {
+  return [lock.python.artifacts[arch], ...lock.packages.map((entry) => entry.artifacts[arch])].reduce((sum, artifact) => sum + (artifact?.size ?? 0), 0)
+}

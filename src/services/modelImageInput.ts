@@ -44,6 +44,6 @@ export async function modelImageInput(model: Pick<ModelConfig, 'provider' | 'mod
 export function imageInputNote(modelLabel: string, input: ModelImageInput): string {
   if (input.image !== 'text') return ''
   return input.known
-    ? `${modelLabel} can't see images. It gets the text Apple Vision reads from them.`
-    : `${modelLabel} doesn't say it can see images, so it gets the text Apple Vision reads from them.`
+    ? `${modelLabel} can't see images. It gets the text recognized in them.`
+    : `${modelLabel} doesn't say it can see images, so it gets the text recognized in them.`
 }

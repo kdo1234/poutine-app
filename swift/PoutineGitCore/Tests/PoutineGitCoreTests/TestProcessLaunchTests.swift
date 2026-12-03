@@ -17,8 +17,9 @@ struct TestProcessLaunchTests {
 
   /// More stderr than one pipe buffer holds (64 KB) while stdout is still open never deadlocks.
   @Test func aToolThatFillsStderrStillFinishes() {
+    // Run by git's own shell: Windows has no `sh` on its PATH, and every system here has git.
     let script = "head -c 200000 /dev/zero | tr '\\0' e >&2; printf done"
-    let result = runTestProcess(["sh", "-c", script])
+    let result = runTestProcess(["git", "-c", "alias.flood=!\(script)", "flood"])
     #expect(result.status == 0)
     #expect(result.out == "done")
     #expect(result.err.count == 200_000)

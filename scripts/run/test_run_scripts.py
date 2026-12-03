@@ -2,11 +2,11 @@
 codemap, plan-deps and the merge helpers wordmerge and insmerge."""
 import contextlib
 import datetime
-import fcntl
 import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -26,18 +26,47 @@ class RunScriptsTest(unittest.TestCase):
 
     def tearDown(self): self._td.cleanup()
 
-    def py(self, name, *args): return run(['python3', script(name), *args], env=self.env)
+    def py(self, name, *args): return run([sys.executable, script(name), *args], env=self.env)
 
     def test_npm_runs_on_the_checkouts_pinned_node_and_names_the_install_when_it_is_missing(self):
-        co = os.path.join(self._td.name, 'checkout'); pin = os.path.join(self._td.name, 'pin', 'bin')
-        write(os.path.join(co, 'scripts/dev/node-pin.sh'), f'#!/bin/sh\n[ -e "{pin}/node" ] || {{ echo "install it with scripts/dev/node-pin.sh" >&2; exit 69; }}\necho "{pin}/node"\n')
-        os.chmod(os.path.join(co, 'scripts/dev/node-pin.sh'), 0o755)
-        missing = runlib.npm(co, 'ci')
-        self.assertEqual((missing.returncode, missing.stderr.strip()), (69, 'install it with scripts/dev/node-pin.sh'))
-        write(os.path.join(pin, 'node'), '')
-        write(os.path.join(pin, 'npm'), '#!/bin/sh\necho "$* $(pwd -P) ${PATH%%:*}"\n'); os.chmod(os.path.join(pin, 'npm'), 0o755)
-        ran = runlib.npm(co, 'ci', '--no-audit')
-        self.assertEqual(ran.stdout.strip(), f'ci --no-audit {os.path.realpath(co)} {pin}')
+        version = '24.22.0'
+        home = os.path.join(self._td.name, 'node-home')
+        co = os.path.join(self._td.name, 'checkout')
+        write(os.path.join(co, '.node-version'), version + '\n')
+        dest = os.path.join(home, version)
+        bindir = dest if os.name == 'nt' else os.path.join(dest, 'bin')
+        node = os.path.join(bindir, 'node.exe' if os.name == 'nt' else 'node')
+        env = {'POUTINE_NODE_HOME': home}
+        install = 'install it with scripts/dev/node_pin.py' if os.name == 'nt' else 'install it with scripts/dev/node-pin.sh'
+        with mock.patch.dict(os.environ, env):
+            missing = runlib.npm(co, 'ci')
+        self.assertEqual((missing.returncode, missing.stderr.strip()),
+                         (69, f'node-pin: node {version} is not installed at {dest}; {install}'))
+        write(node, '')
+        if os.name != 'nt': os.chmod(node, 0o755)
+        with mock.patch.dict(os.environ, env):
+            bad = runlib.npm(co, 'ci')
+        self.assertEqual(bad.returncode, 69, bad.stderr)
+        self.assertIn(install, bad.stderr)
+        self._install_fake_npm(bindir)
+        version_of = (lambda path: f'v{version}' if os.path.isfile(path) else None) if os.name == 'nt' else runlib._pinned_node_version
+        if os.name != 'nt':
+            write(node, f'#!/bin/sh\necho "v{version}"\n'); os.chmod(node, 0o755)
+        with mock.patch.dict(os.environ, env), mock.patch.object(runlib, '_pinned_node_version', version_of):
+            ran = runlib.npm(co, 'ci', '--no-audit')
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertEqual(ran.stdout.strip(), f'ci --no-audit {os.path.realpath(co)} {bindir}')
+
+    def _install_fake_npm(self, bindir):
+        """An npm beside the pinned node that prints its arguments, the checkout, and the first PATH entry."""
+        if os.name == 'nt':
+            helper = os.path.join(bindir, 'echo_npm.py')
+            write(helper, 'import os, sys\nprint(" ".join(sys.argv[1:]), os.path.realpath(os.getcwd()), os.environ["PATH"].split(os.pathsep)[0])\n')
+            exe = sys.executable
+            write(os.path.join(bindir, 'npm.cmd'), f'@echo off\r\n"{exe}" "{helper}" %*\r\n')
+            return
+        write(os.path.join(bindir, 'npm'), '#!/bin/sh\necho "$* $(pwd -P) ${PATH%%:*}"\n')
+        os.chmod(os.path.join(bindir, 'npm'), 0o755)
 
     def test_followups_collect_adds_only_new_bullets(self):
         write(self.R.task('19', 'handoff.md'), '# 19\n## Follow-ups\n- a gap in the chat delete path\n- the ledger already has this one\n## Done\n- not a follow-up\n')
@@ -45,7 +74,7 @@ class RunScriptsTest(unittest.TestCase):
         res = self.py('followups-collect.py', '19')
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual(res.stdout.strip(), '19: 2 follow-up bullets in handoff, 1 new to the ledger')
-        led = open(self.R.ledger).read()
+        led = open(self.R.ledger, encoding='utf-8').read()
         self.assertIn('## 19 (collected from handoff, untriaged)\n- [ ] a gap in the chat delete path — status: UNTRIAGED\n', led)
         self.assertNotIn('not a follow-up', led)
 
@@ -163,13 +192,14 @@ class RunScriptsTest(unittest.TestCase):
         res = self.py('plan-slice.py', self.R.plan_compact, '19')
         self.assertEqual(res.returncode, 0, res.stderr)
         slice_path = res.stdout.split()[0]
-        self.assertTrue(slice_path.startswith(self.R.slices + '/seg-'))
-        text = open(slice_path).read()
+        self.assertEqual(os.path.dirname(slice_path), self.R.slices)
+        self.assertTrue(os.path.basename(slice_path).startswith('seg-'))
+        text = open(slice_path, encoding='utf-8').read()
         self.assertIn(f'The full plan is {self.R.plan_compact}', text)
         out = os.path.join(self._td.name, 'map.md')
         res = self.py('codemap.py', '19', slice_path, self.repo, out, '4096')
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertIn('src/app/chatDelete.ts', open(out).read())
+        self.assertIn('src/app/chatDelete.ts', open(out, encoding='utf-8').read())
 
     def test_a_brief_for_a_part_names_its_own_scope_and_a_side_batch_carries_its_item_md(self):
         write(self.R.plan_compact, testfixture.PLAN); write(self.R.plan_reference, 'reference\n'); write(self.R.task_rules, 'RULES\n')
@@ -179,22 +209,22 @@ class RunScriptsTest(unittest.TestCase):
             ('20a', '20a', '20', '', 'tabs part a', 'order on reload'), ('20b', '20', '20', '20a', 'tabs part b', 'order across windows'),
             ('S9', 'S9', 'S9', '', 'refused save', 'a save the vault refused'), ('S9b', 'S9', 'S9', '', 'refused save b', 'the retry', 'wide')]))
         write(self.R.task('S9b', 'item.md'), '# S9b\nretry the refused save in src/app/chatDelete.ts\n')
-        brief = lambda uid: (self.assertEqual(run(['sh', script('claude-brief.sh'), uid], env=self.env).returncode, 0), open(self.R.task(uid, 'brief.md')).read())[1]
+        brief = lambda uid: (self.assertEqual(run([sys.executable, script('claude-brief.py'), uid], env=self.env).returncode, 0), open(self.R.task(uid, 'brief.md'), encoding='utf-8').read())[1]
         b = brief('20a')
         self.assertIn('Your part is 20a: tabs part a. order on reload\n', b)
         self.assertIn('The other parts of 20 are: 20b: tabs part b. order across windows. Do not do their scope.', b)
-        self.assertNotIn('Your part is 20b', b); self.assertIn('PLAN SLICE for item 20: ', b)
+        self.assertNotIn('Your part is 20b', b); self.assertIn('PLAN SLICE for item 20: ', ' '.join(b.split()))  # fold wraps a long Windows path after the colon
         self.assertNotIn('WIDE unit', b)
         b = brief('S9b')
         self.assertIn('YOUR UNIT: side batch S9b: refused save b. the retry\n', b)
         self.assertIn('retry the refused save in src/app/chatDelete.ts', b); self.assertNotIn('PLAN SLICE', b)
         self.assertIn('This is a WIDE unit: mechanical repetition goes in a script (rules/task-rules.md), land in short steps, and list your file set first.', ' '.join(b.split()))  # the brief folds long lines (WF-BRIEF)
-        self.assertIn('src/app/chatDelete.ts', open(self.R.task('S9b', 'codemap.md')).read())
+        self.assertIn('src/app/chatDelete.ts', open(self.R.task('S9b', 'codemap.md'), encoding='utf-8').read())
         res = self.py('plan-slice.py', self.R.plan_compact, '20b')
-        self.assertEqual(res.returncode, 0, res.stderr); self.assertIn('>>20. [model: fast]', open(res.stdout.split()[0]).read())
+        self.assertEqual(res.returncode, 0, res.stderr); self.assertIn('>>20. [model: fast]', open(res.stdout.split()[0], encoding='utf-8').read())
         res = self.py('plan-slice.py', self.R.plan_compact, 'S9b')
         self.assertEqual(res.returncode, 1); self.assertIn('S9b is a side batch: its spec is', res.stderr)
-        res = run(['sh', script('claude-brief.sh'), 'S77'], env=self.env)
+        res = run([sys.executable, script('claude-brief.py'), 'S77'], env=self.env)
         self.assertEqual(res.returncode, 2); self.assertIn('S77 is not declared', res.stderr)
 
     def test_unit_add_appends_a_checked_row_and_refuses_a_bad_one(self):
@@ -202,7 +232,7 @@ class RunScriptsTest(unittest.TestCase):
         write(self.R.units, head)
         add = lambda *a: self.py('unit.py', 'add', *a)
         res = add('35w', '--item', '35', '--depends', '35', '--title', 'wide part', '--description', 'rename', '--shape', 'wide')
-        self.assertEqual(res.returncode, 0, res.stderr); self.assertTrue(open(self.R.units).read().rstrip('\n').endswith('rename\twide'))
+        self.assertEqual(res.returncode, 0, res.stderr); self.assertTrue(open(self.R.units, encoding='utf-8').read().rstrip('\n').endswith('rename\twide'))
         self.assertEqual(runlib.parse_units(self.R.units)[0]['35w'].shape, 'wide'); self.assertEqual(runlib.parse_units(self.R.units)[0]['35'].shape, 'narrow')
         res = add('35x', '--item', '35', '--depends', '35', '--title', 't', '--description', 'd', '--shape', 'huge')
         self.assertNotEqual(res.returncode, 0)
@@ -211,7 +241,7 @@ class RunScriptsTest(unittest.TestCase):
         res = add('S18e', '--item', 'S18e', '--depends', '35b, 35', '--title', 'finish S18', '--description', 'Mac backups', '--done-trailer', 'S18')
         self.assertEqual(res.returncode, 0, res.stderr)
         good = head + '35w\t35w\t35\t35\twide part\trename\twide\n35b\t35b\t35\t35\tsearch part b\tSQ1 and SQ2\tnarrow\nS18e\tS18\tS18e\t35b,35\tfinish S18\tMac backups\tnarrow\n'
-        self.assertEqual(open(self.R.units).read(), good)
+        self.assertEqual(open(self.R.units, encoding='utf-8').read(), good)
         for args, why in [(('35c', '--item', '36'), '35c is a part of 36, which is not declared'),
                           (('35b', '--item', '35'), '35b is declared twice'),
                           (('35c', '--item', '35', '--depends', '35z'), '35c depends on 35z, which is not a declared unit'),
@@ -220,7 +250,7 @@ class RunScriptsTest(unittest.TestCase):
             full = list(args) + [x for k, v in (('--depends', ''), ('--title', 't'), ('--description', 'd')) if k not in args for x in (k, v)]
             res = add(*full)
             self.assertEqual(res.returncode, 2, (args, res.stdout)); self.assertIn(why, res.stderr)
-            self.assertEqual(open(self.R.units).read(), good)
+            self.assertEqual(open(self.R.units, encoding='utf-8').read(), good)
 
     def slot(self, name, files=None, msg=None):
         """a worktree on side/<name> off BASE with one commit of `files`, as an agent's slot"""
@@ -230,13 +260,13 @@ class RunScriptsTest(unittest.TestCase):
         git(wt, 'add', '-A'); git(wt, 'commit', '-q', '-m', msg or f'fix: {name}')
         return wt
 
-    def land_in(self, land, wt, check=None, **kw):
+    def land_in(self, land, wt, check=None, verify=(0, ''), **kw):
         """land.main in `wt`; returns (rc, stdout, stderr, files the re-check saw or None)"""
         env = dict(GIT_ENV, POUTINE_RUN_DIR=self.run, POUTINE_REPO=self.repo)
         out, err, seen = io.StringIO(), io.StringIO(), []
         def fake(w, files): seen.append(list(files)); return check(w, files) if callable(check) else check or (0, '')
         with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = land.main(kw.pop('args', []), now=datetime.datetime(2026, 11, 2, 9, 0), install=lambda d: self.installs.append(d) or 0, check=fake, cwd=wt)
+            rc = land.main(kw.pop('args', []), now=datetime.datetime(2026, 11, 2, 9, 0), install=lambda d: self.installs.append(d) or 0, check=fake, cwd=wt, verify=lambda w, tip, base: verify)
         return rc, out.getvalue(), err.getvalue(), seen
 
     def init_run_repo(self):
@@ -251,9 +281,9 @@ class RunScriptsTest(unittest.TestCase):
         tip = git(wt, 'rev-parse', 'HEAD').strip()
         self.assertEqual(git(self.repo, 'rev-parse', 'fix/review-findings').strip(), tip)
         self.assertEqual(git(R.tools, 'rev-parse', 'HEAD').strip(), tip)
-        self.assertEqual(open(R.p('state', 'merge-history.txt')).read(), f'old line\n{tip[:9]} side/a landed 2026-11-02 09:00\n')
+        self.assertEqual(open(R.p('state', 'merge-history.txt'), encoding='utf-8').read(), f'old line\n{tip[:9]} side/a landed 2026-11-02 09:00\n')
         self.assertEqual(git(self.run, 'log', '-1', '--format=%s').strip(), f'land side/a at {tip[:9]}')
-        self.assertNotRegex(open(script('land.py')).read(), r"'push'")
+        self.assertNotRegex(open(script('land.py'), encoding='utf-8').read(), r"'push'")
         wt2 = self.slot('b', {'src/app/b.ts': 'export const b = 1\n', 'package-lock.json': '{}\n'})
         write(os.path.join(self.repo, 'src/app/other.ts'), 'x\n'); git(self.repo, 'add', '-A'); git(self.repo, 'commit', '-q', '-m', 'fix: moved on')
         git(wt2, 'checkout', '-q', 'side/b')                             # b was cut before the base moved: it rebases, then re-checks only its own files
@@ -264,6 +294,27 @@ class RunScriptsTest(unittest.TestCase):
         self.assertEqual(runlib.split_lines(git(self.repo, 'log', '--format=%s', '-3').strip()), ['fix: b', 'fix: moved on', 'fix: a'])
         self.assertEqual(self.installs, [R.tools])                       # package-lock.json changed
         self.assertNotIn('push', out)
+
+    def test_land_asks_only_the_systems_state_land_platforms_names(self):
+        land = load_script('land.py'); self.init_run_repo()
+        self.assertIsNone(land.land_platforms(self.R))                    # no ruling: every system
+        write(self.R.p('state', 'land-platforms'), 'darwin\n')
+        self.assertEqual(land.land_platforms(self.R), ['darwin'])
+        calls = []
+        with mock.patch.object(land.subprocess, 'run', lambda argv, **kw: calls.append(argv) or mock.Mock(returncode=0, stdout='', stderr='')), \
+             mock.patch.dict(os.environ, dict(POUTINE_RUN_DIR=self.run)):
+            land.platforms_verified(self.repo, 'tip', 'base')
+        self.assertEqual(calls[-1][-2:], ['--platforms', 'darwin'])
+
+    def test_land_waits_until_every_system_has_passed_the_tree(self):
+        land = load_script('land.py'); self.init_run_repo()
+        wt = self.slot('v'); base = git(self.repo, 'rev-parse', 'fix/review-findings').strip()
+        rc, _, err, _ = self.land_in(land, wt, verify=(1, 'Windows still owes 1: electron'))
+        self.assertEqual(rc, 12, err); self.assertIn('Windows still owes 1: electron', err)
+        self.assertEqual((git(self.repo, 'rev-parse', 'fix/review-findings').strip(), self.installs), (base, []))
+        rc, _, err, _ = self.land_in(land, wt)                           # the same tree, now recorded everywhere
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(git(self.repo, 'rev-parse', 'fix/review-findings').strip(), git(wt, 'rev-parse', 'HEAD').strip())
 
     def test_land_stops_on_a_rebase_conflict_a_failed_re_check_and_a_branch_the_gate_did_not_last_see(self):
         land = load_script('land.py'); self.init_run_repo()
@@ -292,9 +343,12 @@ class RunScriptsTest(unittest.TestCase):
         empty = os.path.join(self._td.name, 'slot-empty'); git(self.repo, 'worktree', 'add', '-q', '-b', 'side/empty', empty, 'fix/review-findings')
         rc, _, err, _ = self.land_in(land, empty); self.assertEqual(rc, 5)
         os.makedirs(R.p('state'), exist_ok=True)
-        with open(R.p('state', 'land.lock'), 'a') as held:
-            fcntl.flock(held, fcntl.LOCK_EX)
+        held = runlib.try_lock(R.p('state', 'land.lock'))
+        self.assertIsNotNone(held)
+        try:
             rc, _, err, _ = self.land_in(land, wt, args=['--lock-wait', '0']); self.assertEqual(rc, 10)
+        finally:
+            held.close()
         base = git(self.repo, 'rev-parse', 'HEAD').strip()
         w2 = self.slot('f', {'src/app/chatDelete.ts': 'export const chatDelete = 2\n'})
         write(os.path.join(R.tools, 'src/app/chatDelete.ts'), 'export const chatDelete = 7\n')     # a tracked edit unlike the landing's
@@ -311,13 +365,13 @@ class RunScriptsTest(unittest.TestCase):
         land = load_script('land.py'); R = self.R; self.init_run_repo()
         wt = self.slot('g'); self.installs = []
         os.makedirs(R.p('state'), exist_ok=True)
-        held = open(R.p('state', 'land.lock'), 'a'); fcntl.flock(held, fcntl.LOCK_EX)
+        held = runlib.try_lock(R.p('state', 'land.lock')); self.assertIsNotNone(held)
         seen = []
         def sleep(_):                                        # another landing finishes: the tip moves, the lock frees
             write(os.path.join(self.repo, 'src/app/other.ts'), 'x\n'); git(self.repo, 'add', '-A'); git(self.repo, 'commit', '-q', '-m', 'fix: landed first')
             held.close()
         with mock.patch.dict(os.environ, dict(GIT_ENV, POUTINE_RUN_DIR=self.run)):
-            branch, tip, _ = land.land(R, self.repo, wt, check=lambda w, f: seen.append(f) or (0, ''), install=lambda d: 0, lock_wait=5, sleep=sleep)
+            branch, tip, _ = land.land(R, self.repo, wt, check=lambda w, f: seen.append(f) or (0, ''), install=lambda d: 0, lock_wait=5, sleep=sleep, verify=lambda w, t, b: (0, ''))
         self.assertEqual(runlib.split_lines(git(self.repo, 'log', '--format=%s', '-2').strip()), ['fix: g', 'fix: landed first'])
         self.assertEqual(seen, [['src/app/g.ts']])           # the rebase after the wait is re-checked
 
@@ -336,6 +390,15 @@ class RunScriptsTest(unittest.TestCase):
         ids = {n: land.enqueue(self.R, wts[n], f'side/{n}', '') for n in names[:-1]}
         return wts[names[-1]], ids
 
+    def test_land_keeps_two_requests_queued_in_one_clock_step_and_drops_only_a_dead_callers(self):
+        land = load_script('land.py'); self.init_run_repo()
+        with mock.patch.object(land.time, 'time_ns', lambda: 5):
+            ids = [land.enqueue(self.R, '/wt', f'side/{n}', '') for n in 'ab']
+        self.assertEqual([r['id'] for r in land.pending(self.R)], ids)
+        with mock.patch.object(land.heavy_run, 'alive', lambda pid: False), mock.patch.object(land.os, 'kill', side_effect=AssertionError('signalled a process')):
+            self.assertEqual(land.pending(self.R), [])
+        self.assertEqual(os.listdir(land.queue_dir(self.R)), [])
+
     def test_land_lands_three_queued_branches_with_one_re_check_and_a_history_line_each(self):
         land = load_script('land.py'); R = self.R; self.init_run_repo()
         c, ids = self.queued(land, ['a', 'b', 'c'])
@@ -343,7 +406,7 @@ class RunScriptsTest(unittest.TestCase):
         self.assertEqual(rc, 0, err); self.assertEqual(seen, [['src/app/b.ts', 'src/app/c.ts']])   # a is the commit gate's tree; b and c are rebased: one re-check
         self.assertEqual(runlib.split_lines(git(self.repo, 'log', '--format=%s', '-4').strip()), ['fix: c', 'fix: b', 'fix: a', 'init: fixture'])
         self.assertEqual([land.read_result(R, i)['code'] for i in ids.values()], [0, 0])
-        self.assertEqual([l.split()[1] for l in open(R.p('state', 'merge-history.txt')).read().splitlines()[1:]], ['side/a', 'side/b', 'side/c'])
+        self.assertEqual([l.split()[1] for l in open(R.p('state', 'merge-history.txt'), encoding='utf-8').read().splitlines()[1:]], ['side/a', 'side/b', 'side/c'])
         self.assertEqual(git(R.tools, 'rev-parse', 'HEAD').strip(), git(self.repo, 'rev-parse', 'fix/review-findings').strip())
         self.assertEqual(os.listdir(land.queue_dir(R)), [])
 
@@ -370,7 +433,7 @@ class RunScriptsTest(unittest.TestCase):
         with mock.patch.object(land.subprocess, 'run', spy): rc, _, err, seen = self.land_in(land, c)
         self.assertEqual(rc, 0, err); self.assertEqual(len(calls), 1)
         slot = lambda n: os.path.join(self._td.name, 'slot-' + n)
-        want = ['node', os.path.join(slot('c'), 'scripts/dev/merge-gate-passes.mjs'), '--into', os.path.join(slot('c'), land.PASSES), os.path.join(slot('a'), land.PASSES), os.path.join(slot('b'), land.PASSES)]
+        want = ['node', os.path.join(slot('c'), 'scripts', 'dev', 'merge-gate-passes.mjs'), '--into', os.path.join(slot('c'), land.PASSES), os.path.join(slot('a'), land.PASSES), os.path.join(slot('b'), land.PASSES)]
         self.assertEqual(calls[0], want)
 
     def test_land_drops_a_conflicting_branch_with_exit_6_and_lands_the_rest(self):
@@ -421,7 +484,7 @@ class RunScriptsTest(unittest.TestCase):
             wt = self.slot('m1')
             git(self.run, 'init', '-q'); write(R.p('state', 'merge-history.txt'), ''); write(R.p('.gitignore'), 'tools/\n')
             git(self.run, 'add', '-A'); git(self.run, 'commit', '-q', '-m', 'run: init')
-            call(land.land, R, self.repo, wt, install=lambda d: 0, check=lambda w, f: (0, ''))
+            call(land.land, R, self.repo, wt, install=lambda d: 0, check=lambda w, f: (0, ''), verify=lambda w, t, b: (0, ''))
         self.assertEqual(spy.call_count, 4, spy.call_args_list)           # unit add, launch after, launch done, land
         self.assertTrue(all(c.args[0].root == R.root for c in spy.call_args_list))
         # the real rebuild: a failing one prints one line to stderr and returns False; the caller's own result stands
@@ -429,30 +492,30 @@ class RunScriptsTest(unittest.TestCase):
         line, err = call(unit.add, R, 'S9', 'S9', '', 'refused save', 'a save the vault refused')
         self.assertEqual(line.split('\t')[0], 'S9')
         self.assertRegex(err, r'^status page not rebuilt: [^\n]+\n$')
-        self.assertIn('S9\tS9', open(R.units).read())
+        self.assertIn('S9\tS9', open(R.units, encoding='utf-8').read())
 
     def test_the_rebuild_writes_the_page_through_a_temp_file_and_a_rename(self):
         path = os.path.join(self._td.name, 'logs', 'status.html')
         runlib.write_atomic(path, 'old\n')
         real_replace = os.replace
         def broken(src, dst):
-            self.assertNotEqual(src, path); self.assertEqual(open(path).read(), 'old\n')    # readers see the old page until the rename
+            self.assertNotEqual(src, path); self.assertEqual(open(path, encoding='utf-8').read(), 'old\n')    # readers see the old page until the rename
             raise OSError('disk gone')
         with mock.patch.object(os, 'replace', broken):
             with self.assertRaises(OSError): runlib.write_atomic(path, 'half a new pa')
-        self.assertEqual(open(path).read(), 'old\n'); self.assertEqual(os.listdir(os.path.dirname(path)), ['status.html'])
+        self.assertEqual(open(path, encoding='utf-8').read(), 'old\n'); self.assertEqual(os.listdir(os.path.dirname(path)), ['status.html'])
         seen = []
         def spying(src, dst): seen.append(src); real_replace(src, dst)
         with mock.patch.object(os, 'replace', spying): runlib.write_atomic(path, 'new\n')
-        self.assertEqual(open(path).read(), 'new\n'); self.assertIn(str(os.getpid()), seen[0])   # one temp name per process
+        self.assertEqual(open(path, encoding='utf-8').read(), 'new\n'); self.assertIn(str(os.getpid()), seen[0])   # one temp name per process
         self.assertEqual(os.listdir(os.path.dirname(path)), ['status.html'])
 
     COMMANDS = ['plan-status.py', 'efficiency-loop.py', 'overlap-check.py', 'agent-efficiency.py', 'followups-collect.py', 'codemap.py',
                 'plan-deps.py', 'plan-slice.py', 'insmerge.py', 'wordmerge.py', 'session-monitor.py', 'land.py', 'launch.py', 'tip-gate.py',
-                'run-check.py', 'unit.py', 'claude-brief.sh']
+                'run-check.py', 'unit.py', 'claude-brief.py']
 
     def command(self, name, *args):
-        return run(['sh' if name.endswith('.sh') else 'python3', script(name), *args], env=self.env)
+        return run([sys.executable, script(name), *args], env=self.env)
 
     def test_every_command_refuses_an_unknown_option_by_name_before_writing_anything_and_prints_help_on_request(self):
         before = sorted(os.listdir(self.run)); cwd = os.getcwd()
@@ -478,21 +541,21 @@ class RunScriptsTest(unittest.TestCase):
     def test_plan_deps(self):
         plan = os.path.join(self._td.name, 'plan.txt'); tsv = os.path.join(self._td.name, 'items.tsv')
         write(plan, testfixture.PLAN.replace('REORDER v5', '  21. [model: fast] docs only\nREORDER v5')); write(tsv, '19\tfull\n20\tfast\n21\tfast\n')
-        res = run(['python3', script('plan-deps.py'), plan, tsv, '20', '19'], env=self.env)
+        res = run([sys.executable, script('plan-deps.py'), plan, tsv, '20', '19'], env=self.env)
         self.assertEqual(res.returncode, 1); self.assertIn('dependent: item 20 text names item 19', res.stdout)
-        res = run(['python3', script('plan-deps.py'), plan, tsv, '21', '19'], env=self.env)
+        res = run([sys.executable, script('plan-deps.py'), plan, tsv, '21', '19'], env=self.env)
         self.assertEqual(res.returncode, 0, res.stdout)
 
     def test_merge_helpers_resolve_diff3_hunks(self):
         f = os.path.join(self._td.name, 'doc.md')
         write(f, 'start\n<<<<<<< ours\nThe quick brown fox jumps\n||||||| base\nthe quick brown fox jumps\n=======\nthe quick brown fox leaps\n>>>>>>> theirs\nend\n')
-        res = run(['python3', script('wordmerge.py'), f], env=self.env)
+        res = run([sys.executable, script('wordmerge.py'), f], env=self.env)
         self.assertIn('unresolved 0', res.stdout)
-        self.assertEqual(open(f).read(), 'start\nThe quick brown fox leaps\nend\n')
+        self.assertEqual(open(f, encoding='utf-8').read(), 'start\nThe quick brown fox leaps\nend\n')
         write(f, '<<<<<<< ours\na\nb\nX\nc\n||||||| base\na\nb\nc\n=======\nY\na\nb\nc\n>>>>>>> theirs\n')
-        res = run(['python3', script('insmerge.py'), f], env=self.env)
+        res = run([sys.executable, script('insmerge.py'), f], env=self.env)
         self.assertEqual(res.stdout.strip(), 'ok')
-        self.assertEqual(open(f).read(), 'Y\na\nb\nX\nc\n')
+        self.assertEqual(open(f, encoding='utf-8').read(), 'Y\na\nb\nX\nc\n')
 
     def test_dropped_units_show_as_dropped_and_no_tool_proposes_them(self):
         from test_plan_status import Fixture, U

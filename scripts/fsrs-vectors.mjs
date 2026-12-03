@@ -23,12 +23,14 @@ export function generatorArgs({ offline }) {
 
 export function generateVectors({ offline, root = repoRoot, spawn = spawnSync } = {}) {
   const result = spawn('uv', generatorArgs({ offline }), { cwd: root, encoding: 'utf8' })
-  if (result.error?.code === 'ENOENT') throw new Error('uv is not installed: install it (https://docs.astral.sh/uv/) to generate the FSRS vectors.')
+  // Any spawn error means uv never ran: ENOENT when it is missing, EACCES when a PATH entry is not runnable.
+  if (result.error) throw new Error(`uv is not installed or cannot be run (${result.error.code ?? result.error.message}): install it (https://docs.astral.sh/uv/) to generate the FSRS vectors.`)
   if (result.status !== 0) {
     const hint = offline ? ' Run `npm run fsrs:vectors` once to fetch fsrs into uv\'s cache.' : ''
     throw new Error(`The FSRS vector generator failed (exit ${result.status}).${hint}\n${(result.stderr ?? '').trim()}`)
   }
-  return result.stdout
+  // Python on Windows writes CRLF. The committed vectors are LF, on every platform.
+  return result.stdout.replace(/\r\n/gu, '\n')
 }
 
 if (import.meta.main) {

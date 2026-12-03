@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto'
-import { chmod, copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { isGcmBackupPrefix } from './backupGcm'
-import { runCommand } from './commandRunner'
 import { gitRepoTar } from './gitRepoTar'
 import { runVaultBackup } from './vaultBackupCopy'
-import { openExclusiveOwnerWriteStream } from './atomicWrite'
+import { directoryKeepsFileModes, openExclusiveOwnerWriteStream } from './atomicWrite'
 import { markCurrentFormat, setupGit, gitRepoBackupFixtures } from '../src/test/gitRepoBackupFixture'
 import { gitRepoRestoreFixtures } from '../src/test/gitRepoRestoreFixture'
 
@@ -54,7 +53,8 @@ async function drillVault() {
   setupGit(made.root, ['commit', '-q', '-m', 'drill content'])
   const original = await fingerprint(made.root)
   expect(Object.keys(original)).toEqual(expect.arrayContaining([...Object.keys(files), 'b.md']))
-  expect(original['scripts/run.sh']?.exec).toBe(true)
+  // WN5: a volume that does not keep the exec bit (NTFS) cannot show the bit the archive records.
+  expect(original['scripts/run.sh']?.exec).toBe(directoryKeepsFileModes(made.root))
   return { ...made, original }
 }
 
@@ -112,7 +112,7 @@ describe('restore drill: attachments lose the execute bit', () => {
     await (mode === 'fresh' ? store.restoreVaultGitRepoArchiveExtractFresh(root, extractPath, {}) : store.restoreVaultGitRepoArchiveExtract(root, extractPath, {}))
     expect(await readFile(join(root, attachment), 'utf8')).toBe('#!/bin/sh\necho hi\n')
     expect((await stat(join(root, attachment))).mode & 0o111).toBe(0)
-    expect(((await stat(join(root, 'scripts/run.sh'))).mode & 0o111) !== 0).toBe(true)
+    expect(((await stat(join(root, 'scripts/run.sh'))).mode & 0o111) !== 0).toBe(directoryKeepsFileModes(root))
   })
 })
 
@@ -130,9 +130,11 @@ describe('restore drill: tampered archives are refused before verified', () => {
     const store = realStore(root)
     const archivePath = await store.createVaultGitRepoArchive(root, pass ? { password: pass } : {})
     await tamper(archivePath)
-    const unpacksBefore = (await runCommand('ls', [join(root, '..')])).stdout
+    const parent = join(root, '..')
+    const listing = async () => (await readdir(parent)).sort().join('\n')
+    const unpacksBefore = await listing()
     await expect(store.extractVaultGitRepoArchive(root, archivePath, pass ? { password: pass } : {})).rejects.toThrow()
-    expect((await runCommand('ls', [join(root, '..')])).stdout).toBe(unpacksBefore)
+    expect(await listing()).toBe(unpacksBefore)
   })
 
   it('a well-formed archive holding a corrupt git object is refused as damaged history, not verified', async () => {
@@ -202,6 +204,12 @@ describe('restore drill: Mac-written archive shared with iOS', () => {
     const store = realStore(root)
     const extractPath = await store.extractVaultGitRepoArchive(root, archivePath)
     await (mode === 'fresh' ? store.restoreVaultGitRepoArchiveExtractFresh(root, extractPath) : store.restoreVaultGitRepoArchiveExtract(root, extractPath))
-    expect(await fingerprint(root)).toEqual(manifest.files)
+    const restored = await fingerprint(root)
+    if (directoryKeepsFileModes(root)) expect(restored).toEqual(manifest.files)
+    else {
+      const sha = (found: Fingerprint) => Object.fromEntries(Object.entries(found).map(([name, file]) => [name, file.sha256]))
+      expect(sha(restored)).toEqual(sha(manifest.files))
+      expect(Object.values(restored).every((file) => file.exec === false)).toBe(true)
+    }
   })
 })

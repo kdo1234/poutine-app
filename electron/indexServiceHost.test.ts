@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { taskRecordFixture } from '../src/test/recordFixtures'
 import type { IndexServiceCommand } from '../src/services/deviceIndex/protocol'
 import { indexReadMessage } from '../src/services/readModel/client/indexWireProtocol'
-import { createIndexServiceHost, type UtilityProcessLike } from './indexServiceHost'
-import { inProcessUtilityProcess, makeVault, removeFolder, tempFolder, windowPort, writeVaultObject } from './testFixtures/indexServiceFixtures'
+import { stopIndexProcess, createIndexServiceHost, type UtilityProcessLike } from './indexServiceHost'
+import { inProcessUtilityProcess, makeVault, removeFolder, stopInProcessIndexServices, tempFolder, windowPort, writeVaultObject } from './testFixtures/indexServiceFixtures'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 import { vaultKeyForRoot } from './vaultIdentityOnDisk'
 import type { VaultChangesSince, VaultCommitChanges } from './vaultGitCatchUp'
 
@@ -16,7 +17,8 @@ function folder(prefix: string) {
   return path
 }
 
-afterEach(() => {
+afterEach(async () => {
+  await stopInProcessIndexServices()
   for (const path of folders.splice(0)) removeFolder(path)
 })
 
@@ -500,6 +502,41 @@ describe('index service host (Electron main side)', () => {
     expect((await host.stats()).rebuilds).toBe(1)
   })
 
+  it('keeps one vault when the same folder is named with another spelling, and a stamp on that spelling answers the durable id', async () => {
+    const root = folder('poutine-host-win-spell-')
+    // A second spelling of this folder: Windows `\` versus `/`, or a trailing separator elsewhere.
+    const other = root.includes('\\') ? root.replace(/\\/gu, '/') : `${root}/`
+    mkdirSync(join(root, 'settings'), { recursive: true })
+    writeFileSync(join(root, 'settings', 'settings.yaml'), 'format: poutine.settings.v1\nname: Test\nsystemPrompt: ""\n')
+    writeVaultObject(root, taskRecordFixture({ id: 'task_spell_1', name: 'Kept across the stamp' }))
+    const { host, utility } = hostFor({ roots: [root, other], changesSince: (_root, since) => ({ head: head1, changes: since === head1 ? [] : null, pending: [] }) })
+    const pathId = await vaultKeyForRoot(root)
+    expect(other).not.toBe(root)
+    expect(canonicalVaultRoot(other)).toBe(canonicalVaultRoot(root))
+    await expect(host.vaultReady(root)).resolves.toMatchObject({ ok: true, vaultId: pathId })
+    makeVault(root, 'vault_stamped')
+    host.queueChanged(other, 'settings/settings.yaml', 'change')
+    await host.indexed(root)
+    await expect(host.vaultReady(root)).resolves.toMatchObject({ ok: true, vaultId: 'vault_stamped' })
+    expect(await taskIds(utility, 'vault_stamped')).toEqual(['task_spell_1'])
+    await expect(taskIds(utility, pathId)).rejects.toThrow()
+    expect((await host.stats()).vaults.map((vault) => vault.vaultId)).toEqual(['vault_stamped'])
+  })
+
+  it('answers the durable id when the stamp is already on disk and no settings event was queued', async () => {
+    const root = folder('poutine-host-stamp-reread-')
+    mkdirSync(join(root, 'settings'), { recursive: true })
+    writeFileSync(join(root, 'settings', 'settings.yaml'), 'format: poutine.settings.v1\nname: Test\nsystemPrompt: ""\n')
+    writeVaultObject(root, taskRecordFixture({ id: 'task_reread_1', name: 'Kept across the stamp' }))
+    const { host, utility } = hostFor({ roots: [root], changesSince: (_root, since) => ({ head: head1, changes: since === head1 ? [] : null, pending: [] }) })
+    const pathId = await vaultKeyForRoot(root)
+    await expect(host.vaultReady(root)).resolves.toMatchObject({ ok: true, vaultId: pathId })
+    makeVault(root, 'vault_stamped')
+    await expect(host.vaultReady(root)).resolves.toMatchObject({ ok: true, vaultId: 'vault_stamped' })
+    expect(await taskIds(utility, 'vault_stamped')).toEqual(['task_reread_1'])
+    await expect(taskIds(utility, pathId)).rejects.toThrow()
+  })
+
   it('ends the service when shutdown is not acknowledged before its time limit', async () => {
     const stopped: number[] = []
     const listeners: Array<(message: unknown) => void> = []
@@ -538,5 +575,15 @@ describe('index service host (Electron main side)', () => {
     host.queueChanged(root, broken, 'change')
     await host.indexed(root)
     await expect(host.vaultReady(root)).resolves.toEqual({ ok: true, vaultId: 'vault_alpha', readErrors: [] })
+  })
+})
+
+describe('stopIndexProcess', () => {
+  it('ends the service at once on Windows, where nothing else asks it to end', async () => {
+    const waited: number[] = []
+    const ended: number[] = []
+    await stopIndexProcess(4321, { platform: 'win32', alive: () => !ended.includes(4321), wait: async (ms) => { waited.push(ms) }, taskkill: (pid) => { ended.push(pid) } })
+    expect(ended).toEqual([4321])
+    expect(waited).toEqual([])
   })
 })

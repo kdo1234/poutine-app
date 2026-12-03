@@ -28,7 +28,7 @@ shared/poutine-rules/
     navigation-registry.yaml   → sidebar, command palette, keyboard shortcuts
     task-list.yaml             → task filter predicates and sort fields
     object-actions.yaml        → shared action definitions (per-object action lists, related panel sections, list preview pills and navigation entries are in each kind's TOML: `[actions]`, `[panel]`, `[[preview]]`, `[navigation]`)
-    platform-capabilities.yaml → per-platform feature flags
+    capabilities/<os>.yaml     → one feature-flag file per OS (mac, windows, ipad, iphone)
     quick-capture.yaml         → default object kind, modes and triggers for a quick capture (Q1); each kind's `[capture]` is in its kind file
   fixtures/
     task-list.json             → task filter test cases (shared with Swift)
@@ -70,7 +70,7 @@ The runtime module exports:
 | `applyGeneratedSaveTransforms` | `[[saveTransforms]]` in `kinds/task.kind.toml` | `ruleAdapters.ts` |
 | `generatedObjectActionState` | object-actions.yaml | `ruleAdapters.ts` |
 | `generatedPreviewItems` | the kinds' `[[preview]]` | `ruleAdapters.ts` |
-| `generatedPlatformCapabilities` | platform-capabilities.yaml | `ruleAdapters.ts` (→ `sidebarRegistry.tsx`) |
+| `generatedPlatformCapabilities` | capabilities/<os>.yaml | `ruleAdapters.ts` (→ `sidebarRegistry.tsx`) |
 
 App code calls the runtime functions through `src/domain/ruleAdapters.ts`, which maps app-typed records to the runtime functions' less strict `Record<string, unknown>` signatures.
 
@@ -196,19 +196,14 @@ preview:
 
 Dock lists evaluate each rendered kind's `when` (`previewItemAllowed` in `src/app/listMetaBuilders.tsx`). Routine, report, card, study, team, learnday and learnpack still have no pill renderer, so their entries are not shown. `buildTaskPreviewModel` (`src/domain/objectPreviewModel.ts`) still calls `getGeneratedPreviewItems('task', …)`.
 
-### Platform capabilities (`platform-capabilities.yaml`)
+### Platform capabilities (`capabilities/<os>.yaml`)
+
+Each OS is its own file. The composer does not wrap them in `platforms:`. There is no Linux file.
 
 ```yaml
-platforms:
-  mac:
-    supportsMultiplePanelGroups: true
-    canEditPaperInk: false
-  iphone:
-    supportsMultiplePanelGroups: false
-    canEditPaperInk: false
-  ipad:
-    supportsMultiplePanelGroups: true
-    canEditPaperInk: true
+# capabilities/iphone.yaml
+supportsMultiplePanelGroups: false
+canEditPaperInk: false
 ```
 
 Wired into `sidebarRegistry.tsx` (sidebar placement menu `enableWhen` evaluation) via `getGeneratedPlatformCapabilities`. Host feature capabilities used by UI gates are a separate, code-owned list (`platformCapabilities()` in `src/app/platformPolicy.ts`).

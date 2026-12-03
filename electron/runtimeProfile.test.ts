@@ -42,7 +42,7 @@ describe('runtime profile', () => {
     const vaults = next.vaults as Record<string, { path: string }>
     const activeId = next.lastActiveVaultId as string
     expect(activeId).toBeTruthy()
-    expect(vaults[activeId]?.path).toBe('/tmp/p0-vault')
+    expect(vaults[activeId]?.path).toBe(resolve('/tmp/p0-vault'))
     expect(next.theme).toBe('system')
   })
 
@@ -50,8 +50,8 @@ describe('runtime profile', () => {
     const first = settingsWithStartupVault({}, '/tmp/vault-a', '2026-09-25T00:00:00.000Z')
     const second = settingsWithStartupVault(first, '/tmp/vault-b', '2026-09-25T00:00:01.000Z')
     const paths = Object.values(second.vaults as Record<string, { path: string }>).map((vault) => vault.path).sort()
-    expect(paths).toEqual(['/tmp/vault-a', '/tmp/vault-b'])
-    expect((second.vaults as Record<string, { path: string }>)[second.lastActiveVaultId as string]?.path).toBe('/tmp/vault-b')
+    expect(paths).toEqual([resolve('/tmp/vault-a'), resolve('/tmp/vault-b')].sort())
+    expect((second.vaults as Record<string, { path: string }>)[second.lastActiveVaultId as string]?.path).toBe(resolve('/tmp/vault-b'))
   })
 
   it('reuses the durable vault id already registered for the same path on relaunch', () => {

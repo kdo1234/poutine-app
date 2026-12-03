@@ -31,6 +31,7 @@ import { decodeJsonOrThrow, isArrayOf, isNumber, isShape } from '../../domain/js
 import { cloneFilesWithCp } from '../../../electron/platform/cloneFiles.ts'
 import { hostPlatform } from '../../../electron/platform/host.ts'
 import { errnoCode } from '../../domain/errors.ts'
+import { joinUnderPath } from '../../domain/vaultPathIdentity.ts'
 
 export interface LearnAudioTiming {
   durationMs: number
@@ -46,11 +47,11 @@ const tempMaxAgeMs = 86_400_000
 export const learnAudioCacheGcDefaults = { maxBytes: 2_000_000_000, maxAgeMs: 90 * 86_400_000 }
 
 export function learnAudioCacheRoot(env: Record<string, string | undefined> = process.env, home: string = os.homedir()): string {
-  return env.POUTINE_LEARN_AUDIO_CACHE || path.join(home, 'Library/Caches/Poutine/learn-audio')
+  return env.POUTINE_LEARN_AUDIO_CACHE || joinUnderPath(home, 'Library/Caches/Poutine/learn-audio')
 }
 
 export function learnAudioCacheLayout(root: string): { root: string; audio: string; masters: string } {
-  return { root, audio: path.join(root, 'audio'), masters: path.join(root, 'masters') }
+  return { root, audio: joinUnderPath(root, 'audio'), masters: joinUnderPath(root, 'masters') }
 }
 
 /** The audioHash of a `<audioHash>.m4a` name, or null. */
@@ -169,6 +170,12 @@ export const defaultLearnAudioFileCopier: LearnAudioFileCopier = {
   clone(sources, destDir) {
     const [first] = sources
     if (!first) return
+    if (hostPlatform() === 'win32') {
+      // Windows has no clonefile. A plain copy is the clone step, so a failed force-clone does not
+      // fall through to a hard link (the cache and public/ would then share one file).
+      for (const source of sources) copyPathSync(source, path.join(destDir, path.basename(source)))
+      return
+    }
     if (hostPlatform() !== 'darwin') {
       for (const source of sources) copyPathSync(source, path.join(destDir, path.basename(source)), fs.constants.COPYFILE_FICLONE_FORCE)
       return

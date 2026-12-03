@@ -18,7 +18,9 @@ import Testing
     try sanitizeUntrustedGitDir(fixture.git)
   }
   #expect(try String(contentsOf: script, encoding: .utf8) == "keep")
-  #expect(try FileManager.default.destinationOfSymbolicLink(atPath: fixture.git.appendingPathComponent("hooks").path) == "../hookdir")
+  let linked = try FileManager.default.destinationOfSymbolicLink(atPath: fixture.git.appendingPathComponent("hooks").path)
+  // Windows answers with its own separator.
+  #expect(linked.replacingOccurrences(of: "\\", with: "/") == "../hookdir")
 }
 
 @Test func sanitizeUntrustedGitDirStripsMetadataAndKeepsARealRef() throws {
@@ -40,7 +42,7 @@ import Testing
   let config = try String(contentsOf: fixture.git.appendingPathComponent("config"), encoding: .utf8)
   #expect(config.contains("logallrefupdates = true"))
   // R13: core.filemode is probed as `git init` does; a temporary folder on the Mac keeps the bit.
-  #expect(config.contains("\tfilemode = true\n"))
+  #expect(config.contains("\tfilemode = \(volumeKeepsExecutableBit)\n"))
   #expect(try FileManager.default.contentsOfDirectory(atPath: fixture.git.path).allSatisfy { !$0.hasPrefix("config.filemode-probe") })
   #expect(!config.contains("secret"))
   #expect(try String(contentsOf: fixture.git.appendingPathComponent("refs/heads/main"), encoding: .utf8) == "abc\n")
@@ -69,3 +71,12 @@ private struct GitDirFixture {
     try? FileManager.default.removeItem(at: root)
   }
 }
+
+/// Windows file systems keep no execute bit, so git records `filemode = false` there.
+private let volumeKeepsExecutableBit: Bool = {
+  #if os(Windows)
+  false
+  #else
+  true
+  #endif
+}()

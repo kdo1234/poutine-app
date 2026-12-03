@@ -97,6 +97,7 @@ describe.each(goldenKinds)('an edit in only one field is saved: %s', (kind) => {
       localObjectMergeHintsRef: { current: createLocalObjectMergeHints() },
       isWorkspaceObjectPersisted: () => true,
       lookups,
+      markObjectSaveAttempted: vi.fn(),
       transcription: { recordingStartedTranscriptIds: new Set(), stopAllTranscriptionActivity: vi.fn(async () => undefined) },
       vaultWriteCoordinator: options.coordinator ?? { flush: vi.fn(async () => undefined) },
     }

@@ -38,10 +38,18 @@ function swiftFiles(dir, out = new Map()) {
   }
   return out
 }
+function lspBin() {
+  return process.env.POUTINE_SOURCEKIT_LSP || sourcekitLspBin
+}
+
 async function startLsp(pkgDir) {
-  const proc = spawn(sourcekitLspBin, [], { cwd: pkgDir, stdio: ['pipe', 'pipe', 'ignore'] })
+  const proc = spawn(lspBin(), [], { cwd: pkgDir, stdio: ['pipe', 'pipe', 'ignore'] })
   let buf = Buffer.alloc(0), id = 0, lastProgress = Date.now()
   const waiting = new Map(), progress = new Set()
+  proc.on('error', () => {
+    for (const resolve of waiting.values()) resolve({ error: { message: 'sourcekit-lsp failed to start' } })
+    waiting.clear()
+  })
   proc.stdout.on('data', (d) => {
     buf = Buffer.concat([buf, d])
     for (;;) {
@@ -84,15 +92,19 @@ async function startLsp(pkgDir) {
     }
     return null
   })()
-  if (probe) {
+  // Waits up to `capMs` for the probe type to show up; false means the index is still not answering.
+  const waitReady = async (capMs) => {
+    if (!probe) return true
     const t0 = Date.now()
-    while (Date.now() - t0 < 150000) {
+    while (Date.now() - t0 < capMs) {
       const found = ((await req('workspace/symbol', { query: probe })).result || []).some((x) => x.name === probe)
-      if (found) break
+      if (found) return true
       await new Promise((r) => setTimeout(r, 1000))
       await idle(10000)
     }
+    return false
   }
+  let ready = await waitReady(150000)
   // Tell the server which files changed, appeared or went away since the last call.
   async function refresh() {
     const now = swiftFiles(pkgDir), changes = []
@@ -102,7 +114,9 @@ async function startLsp(pkgDir) {
     if (changes.length) { note('workspace/didChangeWatchedFiles', { changes }); lastProgress = Date.now(); await idle(60000) }
     return changes.length
   }
-  return { proc, req, note, refresh }
+  // A package that was still empty when asked is given the same wait again before a lookup may say "no symbol".
+  const ensureReady = async () => { if (!ready) ready = await waitReady(150000); return ready }
+  return { proc, req, note, refresh, ensureReady }
 }
 
 const USAGE = 'usage: swiftrefs <Symbol>... [--find <regex>] [--package <dir>] [--no-tests]'
@@ -131,6 +145,9 @@ async function query(state, root, argv) {
   const { values, bools, names } = parse(argv)
   const onlyPkg = values['--package']; const find = values['--find']; const noTests = Boolean(bools['--no-tests'])
   const pkgs = (onlyPkg ? [onlyPkg] : PKGS).filter((p) => existsSync(join(root, p, 'Package.swift')))
+  if (pkgs.length > 0 && !existsSync(lspBin())) {
+    return { code: 1, text: `swiftrefs: sourcekit-lsp is not installed at ${lspBin()}` }
+  }
   const rel = (p) => relative(root, p)
   const inRepo = (file) => file.startsWith(root + '/') && !file.includes('/.build/')
   const isTest = (file) => /\/Tests\//.test(file)
@@ -145,6 +162,7 @@ async function query(state, root, argv) {
     if (!state.has(pkg)) state.set(pkg, startLsp(join(root, pkg)))
     const c = await state.get(pkg)
     changed += await c.refresh()
+    if (!(await c.ensureReady())) return { code: 1, text: `swiftrefs: sourcekit-lsp has not finished indexing ${pkg} (it answers no symbol yet); ask again in a minute, under load a cold index takes longer` }
     clients.push([pkg, c])
   }
 

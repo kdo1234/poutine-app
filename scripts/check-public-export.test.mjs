@@ -107,7 +107,7 @@ describe('publicExportProblems', () => {
 
 describe('the commit hook is exported, and the export check holds it to the same rules', () => {
   const real = JSON.parse(readFileSync(join(import.meta.dirname, '../config/public-export.json'), 'utf8'))
-  const hook = 'scripts/git-hooks/commit-msg'
+  const hook = 'scripts/git-hooks/commit_msg.py'
   const body = `# ${initial} decided it\nDEFAULT=${home}/Documents/${appsFolder}\n`
 
   it('ships the hook in the real config, which has no pending file', () => {

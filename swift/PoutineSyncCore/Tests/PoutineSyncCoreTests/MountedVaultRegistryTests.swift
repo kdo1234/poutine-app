@@ -34,9 +34,11 @@ import Testing
     #expect(try registry.resolveRoot(nil, primary: primary) == primary)
     #expect(try registry.resolveRoot("", primary: primary) == primary)
     #expect(try registry.resolveRoot(second.path, primary: primary).path == second.resolvingSymlinksInPath().path)
+    #if canImport(Darwin)
     // The /private/var spelling of the same folder resolves to the same vault.
     let privateSpelling = "/private" + second.resolvingSymlinksInPath().path.replacingOccurrences(of: "/private", with: "")
     #expect(registry.context(for: privateSpelling) == "ctx:Second")
+    #endif
     // Mounting again is a no-op; mounting the primary never creates a context.
     _ = try registry.mount(path: second.path, primary: primary, claimant: "window-a") { _ in Issue.record("must not rebuild"); return "" }
     #expect(try registry.mount(path: primary.path, primary: primary, claimant: "window-a") { _ in "primary" }.context == nil)

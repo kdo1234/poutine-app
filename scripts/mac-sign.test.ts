@@ -17,6 +17,7 @@ import {
   macNotarizeConfigProblems,
   notarizeProfileMessage,
   perFileSignOptions,
+  shareAppexPath,
   shareAppexSignArgs,
   machOKind,
   shareAppexProblems,
@@ -162,7 +163,7 @@ describe('Mac signing: entitlements per binary (RL2/RL3, D3)', () => {
   it('signs the appex with the share plist, runtime and a secure timestamp', () => {
     expect(shareAppexSignArgs({ appPath, repoRoot: '/repo', identity })).toEqual([
       '--force', '--sign', identity, '--entitlements', join('/repo', SHARE_ENTITLEMENTS), '--options', 'runtime', '--timestamp',
-      `${appPath}/Contents/PlugIns/PoutineShareExtension.appex`,
+      shareAppexPath(appPath),
     ])
   })
 
@@ -237,7 +238,7 @@ describe('Mac signing: entitlements per binary (RL2/RL3, D3)', () => {
         return Promise.resolve()
       },
     })
-    expect(steps).toEqual([`codesign ${appPath}/Contents/PlugIns/PoutineShareExtension.appex`, `walk ${appPath} HASH /k.keychain`])
+    expect(steps).toEqual([`codesign ${shareAppexPath(appPath)}`, `walk ${appPath} HASH /k.keychain`])
     expect(walked?.(`${unpacked}/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude`)).toMatchObject({ entitlements: join('/repo', CLI_ENTITLEMENTS), hardenedRuntime: true })
     expect(walked?.(appPath)).toMatchObject({ entitlements: join('/repo', HOST_ENTITLEMENTS) })
     await expect(signMacApp({ app: appPath, identity: 'HASH' }, { appexExists: () => false, sign: async () => {} })).rejects.toThrow('share extension is missing')

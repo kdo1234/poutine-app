@@ -18,22 +18,27 @@
  * frame is token-checked and method-allowlisted here, then served by the
  * caller's handler (Electron main routes them to the renderer, where the
  * SQLite read model and the provider clients live).
+ *
+ * A caller that sets `bridge: 'tcp'` (Windows, no Seatbelt helper) gets the
+ * same frames over one loopback connection. Mac never sets that option.
  */
 import type { ChildProcess } from 'node:child_process'
 import { appendEncodedText } from './commandRunner'
-import { killRunProcessGroups, markRunProcesses, readProcessTable, reapMarkedProcesses, reapRunMarkedProcesses, spawnSupervised } from './processSupervisor'
+import { killNow, killRunProcessGroups, markRunProcesses, readProcessTable, reapMarkedProcesses, reapRunMarkedProcesses, spawnSupervised } from './processSupervisor'
 import { runMarkerEnvKey } from './openFileHolders'
 import { withTelemetryOff } from './telemetryOffEnv'
 import { randomBytes } from 'node:crypto'
 import { secretsMatch } from './secretCompare'
 import { missingHelperMessage } from './missingHelper'
 import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
-import { removeTree } from './atomicWrite'
+import { ensurePrivateDirectory, removeTree } from './atomicWrite'
+import { loopbackIpv4 } from '../src/domain/loopbackUrl'
 import { assertCredentialsNotInArgv, secretEnvFileArgs } from './secretEnv'
-import type { Socket } from 'node:net'
+import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { agentScratchPrefix, sandboxAgentScratchPrefix } from './agentScratchSweep'
 import { join } from 'node:path'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 import {
   encodeSandboxBridgeResponse,
   isSandboxBridgeMethod,
@@ -88,6 +93,25 @@ export const sandboxRuntimeDidNotStartCode = 124
 export const sandboxRuntimeDidNotStartMessage = 'The sandboxed Python runtime did not start (macOS blocked it during startup).'
 const cappedMonitors = new WeakSet<object>()
 
+/** Windows cannot catch SIGTERM from another process. taskkill /T /F ends the tree a Seatbelt monitor would. */
+function endWindowsRunTree(child: ChildProcess): void {
+  const pid = child.pid
+  if (typeof pid !== 'number' || pid <= 0) return
+  try { killNow(pid) } catch {
+    // best-effort: killing a process that has already gone
+  }
+}
+
+function signalRunChild(child: ChildProcess): void {
+  if (hostPlatform() === 'win32') {
+    endWindowsRunTree(child)
+    return
+  }
+  try { child.kill('SIGTERM') } catch {
+    // best-effort: killing a process that has already gone
+  }
+}
+
 /**
  * The process Electron spawned is the Seatbelt monitor. It owns the confined
  * process group. SIGKILL cannot be caught, so the monitor never signals that
@@ -98,9 +122,8 @@ export function stopOutputCappedMonitor(child: ChildProcess): void {
   if (cappedMonitors.has(child)) return
   cappedMonitors.add(child)
   const pid = child.pid
-  try { child.kill('SIGTERM') } catch {
-    // best-effort: killing a process that has already gone
-  }
+  signalRunChild(child)
+  if (hostPlatform() === 'win32') return
   if (typeof pid !== 'number' || pid <= 0) return
   // Two empty snapshots: the monitor's own reap can exit it before we SIGKILL.
   // A monitor that stays up after the group is gone (the output-cap stub) is SIGKILLed.
@@ -169,11 +192,11 @@ export function resolveSandboxLauncher(options: {
  * run values only — the app's environment is not an input, so provider keys,
  * tokens, SSH agent sockets and proxies can never leak in.
  */
-export function sandboxChildEnv(options: { scratchDir: string; agentDir: string; token: string; timeZone?: string; cfUserTextEncoding?: string }): Record<string, string> {
+export function sandboxChildEnv(options: { scratchDir: string; agentDir: string; token: string; timeZone?: string; cfUserTextEncoding?: string; bridgePort?: number }): Record<string, string> {
   return {
     ...(options.cfUserTextEncoding ? { __CF_USER_TEXT_ENCODING: options.cfUserTextEncoding } : {}),
     HOME: options.scratchDir,
-    TMPDIR: join(options.scratchDir, 'tmp'),
+    TMPDIR: joinUnderPath(options.scratchDir, 'tmp'),
     LANG: 'en_US.UTF-8',
     TZ: options.timeZone || 'UTC',
     PYTHONPATH: options.agentDir,
@@ -182,13 +205,16 @@ export function sandboxChildEnv(options: { scratchDir: string; agentDir: string;
     PYTHONUNBUFFERED: '1',
     PYTHONUTF8: '1',
     MPLBACKEND: 'Agg',
-    MPLCONFIGDIR: join(options.scratchDir, '.matplotlib'),
-    POUTINE_BRIDGE_FD: '3',
+    MPLCONFIGDIR: joinUnderPath(options.scratchDir, '.matplotlib'),
+    ...(options.bridgePort === undefined ? { POUTINE_BRIDGE_FD: '3' } : { POUTINE_BRIDGE_PORT: String(options.bridgePort), POUTINE_BRIDGE_HOST: loopbackIpv4 }),
     POUTINE_BRIDGE_TOKEN: options.token,
   }
 }
 
-export type SandboxLaunchSpec = { file: string; args: string[]; env: Record<string, string> }
+/** Watches a spawned run for the limits its launcher cannot enforce by itself; answers how to stop watching. */
+export type SandboxRunWatch = (pid: number, exceeded: (limit: { code: number; message: string }) => void) => () => void
+
+export type SandboxLaunchSpec = { file: string; args: string[]; env: Record<string, string>; watch?: SandboxRunWatch }
 
 /**
  * CoreFoundation's `__CF_USER_TEXT_ENCODING` (`0x<uid>:0x<encoding>:0x<region>`) for this user.
@@ -227,7 +253,7 @@ export function sandboxedLaunchSpec(
     else published.push([key, value])
   }
   mkdirSync(options.scratchDir, { recursive: true })
-  mkdirSync(join(options.scratchDir, 'tmp'), { recursive: true })
+  mkdirSync(joinUnderPath(options.scratchDir, 'tmp'), { recursive: true })
   const secretArgs = secretEnvFileArgs(options.scratchDir, secret)
   const spec: SandboxLaunchSpec = {
     file: launcher.helper,
@@ -280,7 +306,12 @@ export type SandboxRunEvent =
 export type SandboxRunOptions = {
   taskSpec: SandboxTaskSpec
   /** Builds the process to spawn for this run (production: sandboxedLaunchSpec). */
-  launch: (context: { scratchDir: string; token: string; runId: string }) => SandboxLaunchSpec
+  /**
+   * `tcp` is the Windows loopback bridge (one connection). Mac stays
+   * on the inherited fd and never sets this.
+   */
+  bridge?: 'stdio' | 'tcp'
+  launch: (context: { scratchDir: string; token: string; runId: string; bridgePort?: number }) => SandboxLaunchSpec
   onEvent: (event: SandboxRunEvent) => void
   /**
    * Serves an allowlisted, token-authenticated bridge request. `signal`
@@ -370,22 +401,206 @@ function serveBridge(
   }
 }
 
-export function startSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
+export const pythonAgentDidNotStartMessage = 'The Python agent did not start.'
+const pythonAgentBridgeDidNotOpenMessage = 'The Python agent bridge did not open.'
+
+/**
+ * Windows bridge: one loopback listener, one accepted socket, then the pinned
+ * CPython. The token stays in the child environment. A second connection is
+ * destroyed. Abort before the child exists closes the listener and the scratch dir.
+ */
+function startLoopbackSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
   const timeoutMs = options.timeoutMs ?? sandboxDefaultTimeoutMs
   const startupTimeoutMs = options.startupTimeoutMs ?? sandboxStartupTimeoutMs
   const maxOutputBytes = options.maxOutputBytes ?? sandboxMaxOutputBytes
   const killGraceMs = options.killGraceMs ?? defaultKillGraceMs
   const settleGraceMs = options.settleGraceMs ?? defaultSettleGraceMs
   const scratchDir = mkdtempSync(join(tmpdir(), agentScratchPrefix(sandboxAgentScratchPrefix)))
-  mkdirSync(join(scratchDir, 'tmp'))
+  ensurePrivateDirectory(joinUnderPath(scratchDir, 'tmp'))
+  const token = randomBytes(24).toString('hex')
+  const runId = randomBytes(12).toString('hex')
+  const runAbort = new AbortController()
+
+  let child: ChildProcess | undefined
+  let bridgeSocket: Socket | undefined
+  let settled = false
+  let timedOut = false
+  let started = false
+  let startupFailed = false
+  let aborted = false
+  let outputBytes = 0
+  let outputCapped = false
+  let stdoutBuffer = ''
+  let stderrTail = ''
+  let killed = false
+  let killTimer: ReturnType<typeof setTimeout> | undefined
+  let settleTimer: ReturnType<typeof setTimeout> | undefined
+  const runTimers: { timeout?: ReturnType<typeof setTimeout>; startup?: ReturnType<typeof setTimeout> } = {}
+  let marked: ReturnType<typeof markRunProcesses> = []
+  let resolveDone: () => void = () => {}
+  const done = new Promise<void>((resolve) => { resolveDone = resolve })
+
+  const server: Server = createServer()
+  const closeServer = () => {
+    server.close(() => undefined)
+  }
+  const finish = (code: number | null, error?: string) => {
+    if (settled) return
+    settled = true
+    clearTimeout(runTimers.timeout)
+    clearTimeout(runTimers.startup)
+    if (killTimer) clearTimeout(killTimer)
+    if (settleTimer) clearTimeout(settleTimer)
+    runAbort.abort()
+    bridgeSocket?.destroy()
+    closeServer()
+    void (async () => {
+      // best-effort: removing a scratch directory that is already gone
+      await removeTree(scratchDir).catch(() => undefined)
+      options.onEvent({ kind: 'exit', code, ...(error ? { error } : {}), ...(aborted && killed ? { didNotStop: true as const } : {}) })
+      resolveDone()
+    })()
+  }
+  const closed = (code: number | null) => {
+    if (startupFailed) {
+      finish(sandboxRuntimeDidNotStartCode, pythonAgentDidNotStartMessage)
+      return
+    }
+    const error = timedOut
+      ? `The sandbox agent timed out after ${Math.round(timeoutMs / 1000)}s.`
+      : aborted
+        ? (killed ? 'The sandbox agent run was aborted and did not stop, so it was killed.' : 'The sandbox agent run was aborted.')
+        : child ? sandboxExitMessage(code, stderrTail) : pythonAgentBridgeDidNotOpenMessage
+    finish(code, error)
+  }
+  const terminate = () => {
+    if (!child) {
+      closeServer()
+      if (startupFailed) finish(sandboxRuntimeDidNotStartCode, pythonAgentDidNotStartMessage)
+      else if (aborted) finish(null, 'The sandbox agent run was aborted.')
+      else if (timedOut) finish(null, `The sandbox agent timed out after ${Math.round(timeoutMs / 1000)}s.`)
+      else finish(null, pythonAgentBridgeDidNotOpenMessage)
+      return
+    }
+    if (!killTimer) marked = markRunProcesses(child.pid ?? 0)
+    signalRunChild(child)
+    killTimer ??= setTimeout(() => {
+      killed = true
+      killRunProcessGroups(child?.pid ?? 0, { rootRunning: child?.exitCode === null && child?.signalCode === null })
+      reapMarkedProcesses(marked)
+      reapRunMarkedProcesses(runId)
+      settleTimer = setTimeout(() => closed(null), settleGraceMs)
+    }, killGraceMs)
+  }
+  runTimers.timeout = setTimeout(() => {
+    timedOut = true
+    terminate()
+  }, timeoutMs)
+  runTimers.startup = setTimeout(() => {
+    if (started) return
+    startupFailed = true
+    terminate()
+  }, startupTimeoutMs)
+  const markStarted = () => {
+    if (started) return
+    started = true
+    clearTimeout(runTimers.startup)
+  }
+
+  server.on('error', () => {
+    if (!settled) finish(null, pythonAgentBridgeDidNotOpenMessage)
+  })
+  server.on('connection', (socket) => {
+    if (settled || bridgeSocket) {
+      socket.destroy()
+      return
+    }
+    bridgeSocket = socket
+    closeServer()
+    serveBridge(socket, token, options.handleBridgeRequest, runAbort.signal)
+    socket.once('data', markStarted)
+  })
+  server.listen(0, loopbackIpv4, () => {
+    if (settled || aborted) return
+    const address = server.address()
+    const port = address && typeof address === 'object' ? address.port : 0
+    if (!port) {
+      finish(null, pythonAgentBridgeDidNotOpenMessage)
+      return
+    }
+    let launch: SandboxLaunchSpec
+    try {
+      launch = options.launch({ scratchDir, token, runId, bridgePort: port })
+      child = spawnSupervised('sandbox-run', launch.file, launch.args, {
+        cwd: scratchDir,
+        env: withTelemetryOff(launch.env),
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+    } catch (error) {
+      finish(null, errorMessageOr(error, pythonAgentDidNotStartMessage))
+      return
+    }
+    child.stdout?.setEncoding('utf8')
+    child.stdout?.on('data', (chunk: string) => {
+      markStarted()
+      if (outputCapped) return
+      outputBytes += Buffer.byteLength(chunk)
+      if (outputBytes > maxOutputBytes || stdoutBuffer.length + chunk.length > sandboxMaxBridgeFrameBytes) {
+        outputCapped = true
+        if (child) stopOutputCappedMonitor(child)
+        finish(null, 'The sandbox agent exceeded the output limit.')
+        return
+      }
+      stdoutBuffer = appendEncodedText(stdoutBuffer, chunk)
+      let newline = stdoutBuffer.indexOf('\n')
+      while (newline >= 0) {
+        const line = stdoutBuffer.slice(0, newline).trim()
+        stdoutBuffer = stdoutBuffer.slice(newline + 1)
+        if (line && !settled) options.onEvent({ kind: 'line', line })
+        newline = stdoutBuffer.indexOf('\n')
+      }
+    })
+    child.stderr?.setEncoding('utf8')
+    child.stderr?.on('data', (chunk: string) => {
+      stderrTail = (stderrTail + chunk).slice(-4000)
+    })
+    child.on('error', (error) => finish(null, error.message))
+    child.on('close', closed)
+    child.stdin?.on('error', () => undefined)
+    child.stdin?.end(`${JSON.stringify(options.taskSpec)}\n`)
+  })
+
+  return {
+    abort: () => {
+      if (settled) return
+      aborted = true
+      runAbort.abort()
+      terminate()
+    },
+    done,
+    scratchDir,
+  }
+}
+
+export function startSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
+  if (options.bridge === 'tcp') return startLoopbackSandboxRun(options)
+  const timeoutMs = options.timeoutMs ?? sandboxDefaultTimeoutMs
+  const startupTimeoutMs = options.startupTimeoutMs ?? sandboxStartupTimeoutMs
+  const maxOutputBytes = options.maxOutputBytes ?? sandboxMaxOutputBytes
+  const killGraceMs = options.killGraceMs ?? defaultKillGraceMs
+  const settleGraceMs = options.settleGraceMs ?? defaultSettleGraceMs
+  const scratchDir = mkdtempSync(join(tmpdir(), agentScratchPrefix(sandboxAgentScratchPrefix)))
+  mkdirSync(joinUnderPath(scratchDir, 'tmp'))
   const token = randomBytes(24).toString('hex')
   // Not the token: the run's processes carry this id in their environment so the deadline can find them.
   const runId = randomBytes(12).toString('hex')
   const runAbort = new AbortController()
 
   let child: ChildProcess
+  let watch: SandboxRunWatch | undefined
   try {
     const launch = options.launch({ scratchDir, token, runId })
+    watch = launch.watch
     child = spawnSupervised('sandbox-run', launch.file, launch.args, {
       cwd: scratchDir,
       env: withTelemetryOff(launch.env),
@@ -418,9 +633,7 @@ export function startSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
     // Before the first terminate signal, while descendants still name this child as parent.
     // The deadline reaps those pids even if the child has been reparented out of the group walk.
     if (!killTimer) marked = markRunProcesses(child.pid ?? 0)
-    try { child.kill('SIGTERM') } catch {
-      // best-effort: killing a process that has already gone
-    }
+    signalRunChild(child)
     killTimer ??= setTimeout(() => {
       // Still running at the deadline: kill the run's process groups, the child's own and each
       // one below it (the monitor's confined group), and nothing outside them (an exited child's
@@ -447,12 +660,18 @@ export function startSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
     clearTimeout(startupTimer)
   }
   bridgeSocket?.once('data', markStarted)
+  let overLimit: { code: number; message: string } | undefined
+  const stopWatching = child.pid === undefined ? undefined : watch?.(child.pid, (limit) => {
+    overLimit = limit
+    terminate()
+  })
 
   let resolveDone: () => void = () => {}
   const done = new Promise<void>((resolve) => { resolveDone = resolve })
   const finish = (code: number | null, error?: string) => {
     if (settled) return
     settled = true
+    stopWatching?.()
     clearTimeout(timeoutTimer)
     clearTimeout(startupTimer)
     if (killTimer) clearTimeout(killTimer)
@@ -495,6 +714,10 @@ export function startSandboxRun(options: SandboxRunOptions): SandboxRunHandle {
   const closed = (code: number | null) => {
     if (startupFailed) {
       finish(sandboxRuntimeDidNotStartCode, sandboxRuntimeDidNotStartMessage)
+      return
+    }
+    if (overLimit) {
+      finish(overLimit.code, overLimit.message)
       return
     }
     const error = timedOut

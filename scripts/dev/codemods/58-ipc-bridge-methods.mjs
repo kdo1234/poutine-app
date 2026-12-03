@@ -98,7 +98,7 @@ for (const target of targets) {
     const used = ['IpcMethod', 'IpcSendMethod'].filter((type) => edits.some((edit) => edit.text.includes(`${type}<`)))
     text = text.replace(/^(import [^\n]+\n)(?!import )/mu, `$1import type { ${used.join(', ')} } from './ipcChannels'\n`)
   }
-  report.push(`${path.relative(repoRoot, target.file)} ${target.container}: ${edits.length} members now typed from the table`)
+  report.push(`${path.relative(repoRoot, target.file).split(path.sep).join('/')} ${target.container}: ${edits.length} members now typed from the table`)
   if (write) writeFileSync(target.file, text)
 }
 

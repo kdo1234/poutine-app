@@ -30,6 +30,8 @@ final class SourceExecuteBitTests: XCTestCase {
       try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
     }
     git(["add", "-A"], in: root)
+    // Said to the index too: a Windows file system keeps no execute bit for `add` to read.
+    git(["update-index", "--chmod=+x", "assets/source_1/run", "tool.sh"], in: root)
     git(["commit", "-q", "-m", "peer script"], in: root)
     XCTAssertTrue(git(["ls-tree", "imported", "assets/source_1/run"], in: root).hasPrefix("100755"), "the peer's tree holds it executable")
     git(["checkout", "-q", "main"], in: root)
@@ -39,7 +41,10 @@ final class SourceExecuteBitTests: XCTestCase {
     XCTAssertEqual(try String(contentsOf: script, encoding: .utf8), "#!/bin/sh\necho hi\n", "the merge applied")
     let mode = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: script.path)[.posixPermissions] as? Int)
     XCTAssertEqual(mode & 0o111, 0, "no execute bit")
+    // A Windows file system keeps no execute bit, so there is none to keep there.
+    #if !os(Windows)
     let toolMode = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: tool.path)[.posixPermissions] as? Int)
     XCTAssertEqual(toolMode & 0o100, 0o100, "a file outside an assets folder keeps its mode")
+    #endif
   }
 }

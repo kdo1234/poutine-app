@@ -2,6 +2,7 @@ import { chmodSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { itOnOs } from '../src/test/skipPolicy'
 import { agentScratchPrefix, claudeScratchPrefix } from './agentScratchSweep'
 import { createCodingAgentSignInHost } from './codingAgentSignInHost'
 import { useTempDirs } from '../src/test/tempDirs'
@@ -25,7 +26,7 @@ function memoryStore() {
 const signInScratch = () => readdirSync(tmpdir()).filter((name) => name.startsWith(agentScratchPrefix(claudeScratchPrefix)))
 
 describe('coding-agent sign-in host (electron/codingAgentSignInHost.ts)', () => {
-  it('runs setup-token through the helper, opens the page it prints, writes the code, saves the token and removes its scratch', async () => {
+  itOnOs(['darwin'], 'Claude Code sign-in uses the Mac helper pty')('runs setup-token through the helper, opens the page it prints, writes the code, saves the token and removes its scratch', async () => {
     // A stand-in helper: prints the sign-in link the way setup-token does, reads one byte of the code, prints a token.
     const helper = join(temp.make('poutine-fake-helper-'), 'PoutineSandboxHelper')
     writeFileSync(helper, [

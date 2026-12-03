@@ -38,3 +38,26 @@ export function hardenedGitEnv(inherited: NodeJS.ProcessEnv, explicit: Record<st
   }
   return withTelemetryOff({ ...env, ...explicit, ...hardenedGitEnvironment })
 }
+
+const hardenedGitConfigArgs: readonly string[] = [
+  '-c', 'core.fsmonitor=false',
+  '-c', `core.hooksPath=${nullDevice}`,
+  '-c', `core.attributesFile=${nullDevice}`,
+  '-c', 'core.sshCommand=false',
+  '-c', 'commit.gpgSign=false',
+  '-c', 'tag.gpgSign=false',
+  '-c', 'gpg.program=false',
+  '-c', 'gpg.openpgp.program=false',
+  '-c', 'gpg.ssh.program=false',
+  '-c', 'gpg.x509.program=false',
+]
+
+/**
+ * `git` arguments with the hardening config prepended (global options must precede the subcommand).
+ * `vaultRoot`: the one repository this call runs in (its path as written and its real path, which
+ * git compares), allowed although another account may own its folder. Scripts load this file by its
+ * `.ts` path; `gitCommand.ts` re-exports it.
+ */
+export function hardenedGitArgs(args: readonly string[], vaultRoot: readonly string[] = []): string[] {
+  return [...hardenedGitConfigArgs, ...[...new Set(vaultRoot)].flatMap((path) => ['-c', `safe.directory=${path}`]), ...args]
+}

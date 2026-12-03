@@ -8,6 +8,19 @@ import PoutineSpeechHelperCore
 // and Apple Foundation Models (`llm*` commands, E3) from the same process.
 // Exits when stdin closes (Electron quit or crashed) or on `shutdown`.
 
+// `--prepare-recognition`: read one page with Apple Vision and exit, so macOS compiles Vision's
+// text models for this new binary at build time (scripts/build-speech-helper.mjs), not on the first page.
+if CommandLine.arguments.dropFirst().first == "--prepare-recognition" {
+  do {
+    try await SpeechHelperController.prepareTextRecognition()
+    exit(0)
+  } catch {
+    let nsError = error as NSError
+    FileHandle.standardError.write(Data("speech helper could not prepare text recognition: \(type(of: error)) \(nsError.domain) \(nsError.code)\n".utf8))
+    exit(1)
+  }
+}
+
 let echo = ProcessInfo.processInfo.environment["POUTINE_SPEECH_HELPER_ENGINE"] == "echo"
 let engine: SpeechHelperEngine = echo ? EchoSpeechHelperEngine() : SpeechAnalyzerHelperEngine()
 let llm: any FoundationModelsEngine = echo ? EchoFoundationModelsEngine() : FoundationModelsEngineFactory.make()

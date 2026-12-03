@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { grantOpenDialogFile, ReadOnlyImportRoots } from './readOnlyImportRoots'
 
@@ -8,7 +9,7 @@ describe('ReadOnlyImportRoots: a file picked in an open dialog is readable, neve
     roots.grantFile('/Users/me/Desktop/attachment.pdf')
     roots.grantFile(null)
     roots.grantFile('  ')
-    await expect(roots.grantedReadPath('/Users/me/Desktop/attachment.pdf')).resolves.toBe('/Users/me/Desktop/attachment.pdf')
+    await expect(roots.grantedReadPath('/Users/me/Desktop/attachment.pdf')).resolves.toBe(resolve('/Users/me/Desktop/attachment.pdf'))
     await expect(roots.grantedReadPath('/Users/me/Desktop/other.pdf')).resolves.toBeNull()
     await expect(roots.grantedReadPath(42)).resolves.toBeNull()
   })
@@ -22,7 +23,7 @@ describe('ReadOnlyImportRoots: a file picked in an open dialog is readable, neve
     }
     await expect(grantOpenDialogFile(roots, show, { title: 'Open' })).resolves.toBe('/Users/me/Desktop/picked.txt')
     expect(shown[0]?.properties).toEqual(['openFile', 'dontAddToRecent'])
-    await expect(roots.grantedReadPath('/Users/me/Desktop/picked.txt')).resolves.toBe('/Users/me/Desktop/picked.txt')
+    await expect(roots.grantedReadPath('/Users/me/Desktop/picked.txt')).resolves.toBe(resolve('/Users/me/Desktop/picked.txt'))
     await expect(roots.grantedReadPath('/Users/me/Desktop/other.txt')).resolves.toBeNull()
     await expect(grantOpenDialogFile(roots, async () => ({ canceled: true, filePaths: ['/Users/me/Desktop/nope.txt'] }), { title: 'Open' })).resolves.toBeNull()
     await expect(roots.grantedReadPath('/Users/me/Desktop/nope.txt')).resolves.toBeNull()

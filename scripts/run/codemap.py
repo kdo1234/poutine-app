@@ -267,5 +267,5 @@ s = ''
 for line in L:
     if len((s + line + '\n').encode()) > cap - 40: s += '- (truncated at ~4 KB)\n'; break
     s += line + '\n'
-tmp = out + '.tmp'; open(tmp, 'w').write(s); os.replace(tmp, out)
+tmp = out + '.tmp'; open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, out)
 print(f'codemap item={item} files={len(top)} tests={len(tests)} bytes={len(s.encode())}')

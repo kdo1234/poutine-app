@@ -3,9 +3,9 @@
  * Codex share this record: labels, which hosts may run them, and the sandbox
  * each one has. The sandbox is a capability of the driver, not a Darwin check.
  * Which hosts may run each one is the harness registry, not a second table.
- * Mac runs all three. Windows may run only Codex. Claude Code and Copilot stay
- * off until a Windows sandbox exists. That branch is unit-tested with a
- * simulated win32 platform. It is not a claim that Codex runs on Windows.
+ * Mac runs all three, and Claude Code only inside Seatbelt. Windows runs all
+ * three without an OS sandbox. Linux runs all three, and Claude Code only
+ * inside bubblewrap. Those branches are unit-tested with a simulated platform.
  *
  * Sessions are never resumed (AI7, folded here): every turn sends the system
  * text and the whole conversation. There is no last-message resume and no
@@ -16,7 +16,7 @@ import type { ChatMessage } from './types'
 import { harnessRegistry, type DesktopHost, type HarnessSandbox } from './harnessRegistry'
 
 export type CodingAgentId = 'claude-code' | 'copilot' | 'codex'
-export type CodingAgentHost = 'mac' | 'windows' | 'other'
+export type CodingAgentHost = 'mac' | 'windows' | 'linux' | 'other'
 
 /** The one registry's coding-agent row. A missing desktop host or sandbox is a broken descriptor. */
 function codingAgentRow(id: CodingAgentId): {
@@ -39,10 +39,11 @@ export function codingAgentLabel(id: CodingAgentId): string {
   return codingAgentRow(id).label
 }
 
-/** `darwin` and `win32` are the only hosts with a branch. Anything else is `other`. */
+/** `darwin`, `win32`, and `linux` are the hosts with a branch. Anything else is `other`. */
 export function codingAgentHostFromPlatform(platform: string): CodingAgentHost {
   if (platform === 'darwin') return 'mac'
   if (platform === 'win32') return 'windows'
+  if (platform === 'linux') return 'linux'
   return 'other'
 }
 
@@ -50,6 +51,8 @@ export function codingAgentHostFromPlatform(platform: string): CodingAgentHost {
 export const claudeCodeNotInstalledMessage = 'The Claude Code CLI is not installed. Install it from https://claude.com/claude-code and try again.'
 
 export const claudeSandboxMessage = 'Claude Code runs only inside the macOS sandbox.'
+
+export const linuxBubblewrapMessage = 'Claude Code runs only inside bubblewrap.'
 
 export function codingAgentNotInstalledMessage(id: CodingAgentId): string {
   if (id === 'claude-code') return claudeCodeNotInstalledMessage
@@ -61,8 +64,8 @@ export function codingAgentSignedOutMessage(id: CodingAgentId): string {
 }
 
 export function codingAgentUnavailableMessage(id: CodingAgentId, host: CodingAgentHost): string {
-  if (host === 'windows') return `${codingAgentLabel(id)} is not available on Windows until it runs in a sandbox.`
-  return `${codingAgentLabel(id)} is only available in the Mac desktop app.`
+  if (host === 'other') return `${codingAgentLabel(id)} is only available in the Mac desktop app.`
+  return `${codingAgentLabel(id)} is not available on this device.`
 }
 
 export type CodingAgentReadinessInput = {
@@ -71,7 +74,7 @@ export type CodingAgentReadinessInput = {
   installed?: boolean
   /** False when an SDK probe says signed out. Null or omitted means unknown and does not block. */
   signedIn?: boolean | null
-  /** Claude Code only: the macOS sandbox opener is present. Other drivers ignore it. */
+  /** Claude Code only: the macOS sandbox opener, or bubblewrap on Linux, is present. Other drivers ignore it. */
   sandboxReady?: boolean
 }
 
@@ -93,14 +96,23 @@ export function codingAgentReadiness(id: CodingAgentId, input: CodingAgentReadin
   }
   if (input.installed === false) return { state: 'not-installed', message: codingAgentNotInstalledMessage(id) }
   if (input.signedIn === false) return { state: 'signed-out', message: codingAgentSignedOutMessage(id) }
-  if (harness.sandbox === 'seatbelt' && input.sandboxReady === false) {
+  if (input.host === 'mac' && harness.sandbox === 'seatbelt' && input.sandboxReady === false) {
     return { state: 'unsandboxed', message: claudeSandboxMessage }
+  }
+  if (input.host === 'linux' && id === 'claude-code' && input.sandboxReady === false) {
+    return { state: 'unsandboxed', message: linuxBubblewrapMessage }
   }
   return { state: 'ready' }
 }
 
-/** Seatbelt drivers refuse to spawn without the sandbox handle. Others do not use it. */
-export function codingAgentSandboxRefusal(id: CodingAgentId, sandboxOpen: boolean): string | null {
+/**
+ * Seatbelt drivers on the Mac refuse to spawn without the sandbox handle.
+ * Claude Code on Linux refuses without bubblewrap. Windows runs the same
+ * driver with no OS sandbox. Other drivers do not use the handle.
+ */
+export function codingAgentSandboxRefusal(id: CodingAgentId, sandboxOpen: boolean, host: CodingAgentHost = 'mac'): string | null {
+  if (host === 'linux') return id === 'claude-code' && !sandboxOpen ? linuxBubblewrapMessage : null
+  if (host !== 'mac') return null
   if (codingAgentRow(id).sandbox === 'seatbelt' && !sandboxOpen) return claudeSandboxMessage
   return null
 }

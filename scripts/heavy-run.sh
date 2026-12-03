@@ -23,6 +23,10 @@
 # in its own process group under scripts/lib/runWithTimeout.mjs, which ends that whole group when
 # this script dies, even by SIGKILL (a killed run once left its command running outside the slot).
 set -u
+# Windows has no usable `ln -s` here: every lock attempt fails and the wait never ends.
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*) PYTHONUTF8=1 exec python3 "$(dirname "$0")/heavy_run.py" "$@" ;;
+esac
 window_heavy=0
 simulator_build=0
 if [ "${1:-}" = "--window-heavy" ]; then

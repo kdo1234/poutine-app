@@ -34,35 +34,11 @@ import { lstat, readFile, readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { errnoCode } from '../src/domain/errors'
 import { directoryKeepsFileModes, removePathSync, removeTree, writeFileAtomic } from './atomicWrite'
-import { hardenedGitEnv, hardenedGitEnvironment } from './hardenedGitEnv'
+import { hardenedGitArgs, hardenedGitEnv, hardenedGitEnvironment } from './hardenedGitEnv'
 import { logElectronError } from './logger'
 import { hostPlatform } from './platform/host'
 
-export {  hardenedGitEnv, hardenedGitEnvironment }
-
-const nullDevice = hardenedGitEnvironment.GIT_CONFIG_GLOBAL
-
-const hardenedGitConfigArgs: readonly string[] = [
-  '-c', 'core.fsmonitor=false',
-  '-c', `core.hooksPath=${nullDevice}`,
-  '-c', `core.attributesFile=${nullDevice}`,
-  '-c', 'core.sshCommand=false',
-  '-c', 'commit.gpgSign=false',
-  '-c', 'tag.gpgSign=false',
-  '-c', 'gpg.program=false',
-  '-c', 'gpg.openpgp.program=false',
-  '-c', 'gpg.ssh.program=false',
-  '-c', 'gpg.x509.program=false',
-]
-
-/**
- * `git` arguments with the hardening config prepended (global options must precede the subcommand).
- * `vaultRoot`: the one repository this call runs in (its path as written and its real path, which
- * git compares), allowed although another account may own its folder.
- */
-export function hardenedGitArgs(args: readonly string[], vaultRoot: readonly string[] = []): string[] {
-  return [...hardenedGitConfigArgs, ...[...new Set(vaultRoot)].flatMap((path) => ['-c', `safe.directory=${path}`]), ...args]
-}
+export { hardenedGitArgs, hardenedGitEnv, hardenedGitEnvironment }
 
 /** Is this spawn a git invocation (a bare `git` or a path ending in `/git`)? */
 export function isGitCommand(command: string): boolean {

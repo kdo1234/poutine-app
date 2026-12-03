@@ -5,13 +5,41 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { hardenedGitEnv } from '../electron/gitCommand.ts'
-import { judgeRun, parseArgs, runMutationCheck } from './lib/mutation-check.mjs'
+import { hostPlatform } from '../electron/platform/host.ts'
+import { judgeRun, parseArgs, runMutationCheck, testCommand } from './lib/mutation-check.mjs'
 import { useTempDirs } from '../src/test/tempDirs.ts'
 
 const temp = useTempDirs('poutine-', { until: 'all' })
 
 const script = resolve(import.meta.dirname, 'mutation-check.mjs')
 const roots = []
+// Node's child.kill('SIGINT') is TerminateProcess on Windows. Python starts the check in a new
+// process group that still shares this console, then a stdin line sends Ctrl+Break, which Node reports as SIGBREAK.
+const windowsBreakHelper = `
+import ctypes, subprocess, sys, threading
+node, cwd = sys.argv[1], sys.argv[2]
+proc = subprocess.Popen([node, *sys.argv[3:]], cwd=cwd, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+def pump():
+    while True:
+        chunk = proc.stdout.read(4096)
+        if not chunk:
+            break
+        sys.stdout.buffer.write(chunk)
+        sys.stdout.buffer.flush()
+threading.Thread(target=pump, daemon=True).start()
+sys.stdin.readline()
+ctypes.WinDLL('kernel32').GenerateConsoleCtrlEvent(1, proc.pid)
+try:
+    code = proc.wait(timeout=10)
+except subprocess.TimeoutExpired:
+    proc.kill()
+    code = proc.wait()
+sys.exit(code if code is not None else 1)
+`
+
+function spawnWindowsBreak(cwd, args) {
+  return spawn('python', ['-u', '-c', windowsBreakHelper, process.execPath, cwd, ...args], { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+}
 const source = 'export const limit = 10\nexport const name = "guarded"\n'
 
 function repo() {
@@ -70,13 +98,16 @@ describe('mutation-check', () => {
   it('applies a JS transform (real node, through the CLI)', () => {
     const root = repo()
     writeFileSync(join(root, 'mutate.mjs'), "export default (text) => text.replace('10', '99')\n")
+    const node = process.execPath.includes(' ') ? `"${process.execPath}"` : process.execPath
     const run = (command) => spawnSync(process.execPath, [script, 'src.ts', '--transform', 'mutate.mjs', '--command', command, '--', 'x'], { cwd: root, encoding: 'utf8' })
-    // The fake guard fails (exit 1) when the planted 99 is present.
-    const caught = run("! grep -q 99 src.ts")
+    // The fake guard fails (exit 1) when the planted 99 is present. A shell `grep` is not a Windows program.
+    writeFileSync(join(root, 'guard.mjs'), "import { readFileSync } from 'node:fs'\nprocess.exit(readFileSync('src.ts', 'utf8').includes('99') ? 1 : 0)\n")
+    writeFileSync(join(root, 'pass.mjs'), 'process.exit(0)\n')
+    const caught = run(`${node} guard.mjs`)
     expect(caught.status).toBe(0)
     expect(caught.stdout).toContain('guard caught it')
     expect(readFileSync(join(root, 'src.ts'), 'utf8')).toBe(source)
-    const missed = run('true')
+    const missed = run(`${node} pass.mjs`)
     expect(missed.status).toBe(1)
     expect(missed.stdout).toContain('guard missed it')
     expect(readFileSync(join(root, 'src.ts'), 'utf8')).toBe(source)
@@ -90,13 +121,19 @@ describe('mutation-check', () => {
 
   it('restores the file when interrupted with Ctrl-C mid-run', async () => {
     const root = repo()
-    const child = spawn(process.execPath, [script, 'src.ts', '--search', 'limit = 10', '--replace', 'limit = 99', '--command', 'sleep 30', '--', 'x'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
-    let out = ''
-    child.stdout.on('data', (chunk) => { out += chunk })
-    for (let i = 0; i < 100 && !out.includes('planted'); i += 1) await new Promise((r) => setTimeout(r, 100))
+    writeFileSync(join(root, 'sleep.mjs'), 'setTimeout(() => {}, 30000)\n')
+    const node = process.execPath.includes(' ') ? `"${process.execPath}"` : process.execPath
+    const args = [script, 'src.ts', '--search', 'limit = 10', '--replace', 'limit = 99', '--command', `${node} sleep.mjs`, '--', 'x']
+    const windows = hostPlatform() === 'win32'
+    const child = windows ? spawnWindowsBreak(root, args) : spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
+    const chunks = []
+    child.stdout.on('data', (chunk) => { chunks.push(Buffer.from(chunk)) })
+    const out = () => Buffer.concat(chunks).toString('utf8')
+    for (let i = 0; i < 100 && !out().includes('planted'); i += 1) await new Promise((r) => setTimeout(r, 100))
     expect(readFileSync(join(root, 'src.ts'), 'utf8')).toContain('limit = 99')
-    child.kill('SIGINT')
-    await new Promise((r) => child.on('exit', r))
+    if (windows) child.stdin.write('break\n')
+    else child.kill('SIGINT')
+    await new Promise((resolveExit) => child.on('exit', resolveExit))
     expect(readFileSync(join(root, 'src.ts'), 'utf8')).toBe(source)
   })
 })
@@ -105,6 +142,17 @@ const fixtureDir = 'scripts/lib/fixtures/mutation-ts'
 const fixtureFile = `${fixtureDir}/limit.fixture.mjs`
 const repoRoot = resolve(import.meta.dirname, '..')
 const vitestArgs = ['--config', `${fixtureDir}/vitest.config.mjs`, `${fixtureDir}/guard.fixture.mjs`]
+
+describe('mutation-check Swift command', () => {
+  const options = { swift: 'swift/Pkg', filter: 'Limit', tests: [] }
+
+  it('runs swift through the Linux toolchain wrapper, and plain where there is none', () => {
+    const wrapped = testCommand(options, { platform: 'linux', wrapper: '/tools/swift-env' })
+    expect(wrapped.args.slice(0, 3)).toEqual(['/tools/swift-env', 'swift', 'test'])
+    expect(testCommand(options, { platform: 'linux', wrapper: '' }).args[0]).toBe('swift')
+    expect(testCommand(options, { platform: 'darwin', wrapper: '/tools/swift-env' }).args[0]).toBe('swift')
+  })
+})
 
 describe('mutation-check run judging', () => {
   const swiftTestingFail = '􀢄  Test limitIsTen() recorded an issue at A.swift:1:1: Expectation failed\n􀢄  Test run with 1 test in 1 suite failed after 0.001 seconds with 1 issue.'

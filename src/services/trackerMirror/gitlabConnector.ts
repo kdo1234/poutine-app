@@ -391,11 +391,16 @@ export function createGitLabConnector(transport: TrackerTransport, httpOptions?:
         if (!ids.includes(id)) ids.push(id)
         if (email) plan.pushedEmails.set(id, email)
       }
+      // A person GitLab cannot match leaves the issue's assignees as they are (reported after
+      // saving): writing only the matched ones would unassign someone, and the engine keeps the
+      // merge base, so the next run pushes the whole assignment again. A create has none to keep.
+      const keepCurrent = current !== null && plan.unknown.length > 0
+      if (keepCurrent) plan.pushedEmails.clear()
       const currentIds = (current?.assignees ?? []).map((user) => user.id)
       // One-assignee links write the first; GitLab's other assignees (Premium) stay.
       const next = gitlabMultipleAssignees(link) ? ids : [...ids.slice(0, 1), ...currentIds.slice(1).filter((id) => !ids.includes(id))]
       const same = next.length === currentIds.length && next.every((id, index) => id === currentIds[index])
-      if (!same && (current || next.length > 0)) {
+      if (!keepCurrent && !same && (current || next.length > 0)) {
         plan.body.assignee_ids = next
         plan.assigneeIds = next
       }

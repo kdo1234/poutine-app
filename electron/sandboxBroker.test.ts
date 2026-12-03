@@ -3,6 +3,7 @@ import { existsSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { readFile, rm } from 'node:fs/promises'
 
 import { join } from 'node:path'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 import { describe, expect, it, vi } from 'vitest'
 import {
   cfUserTextEncoding,
@@ -11,6 +12,7 @@ import {
   sandboxDefaultLimits,
   sandboxExitMessage,
   sandboxedLaunchSpec,
+  pythonAgentDidNotStartMessage,
   sandboxRuntimeDidNotStartCode,
   sandboxRuntimeDidNotStartMessage,
   startSandboxRun,
@@ -18,8 +20,10 @@ import {
   type SandboxRunEvent,
   type SandboxRunOptions,
 } from './sandboxBroker'
+import { loopbackIpv4 } from '../src/domain/loopbackUrl'
 import { useTempDirs } from '../src/test/tempDirs'
 import { at } from '../src/test/at';
+import { hostPlatform } from './platform/host'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -31,10 +35,16 @@ const fixturePath = join(__dirname, 'testFixtures', 'fake-sandbox-sidecar.cjs')
  * broker's process + bridge plumbing. Production launches only ever come from
  * sandboxedLaunchSpec (see electron/sandboxEscape.test.ts for the real one).
  */
-const fakeLaunch = ({ token }: { token: string }): SandboxLaunchSpec => ({
+const win = hostPlatform() === 'win32'
+/** Windows has no inherited bridge fd. The app's Windows launch uses the loopback bridge. */
+const windowsBridge = win ? { bridge: 'tcp' as const } : {}
+
+const fakeLaunch = ({ token, bridgePort }: { token: string; bridgePort?: number }): SandboxLaunchSpec => ({
   file: process.execPath,
   args: [fixturePath],
-  env: { POUTINE_BRIDGE_FD: '3', POUTINE_BRIDGE_TOKEN: token },
+  env: bridgePort === undefined
+    ? { POUTINE_BRIDGE_FD: '3', POUTINE_BRIDGE_TOKEN: token }
+    : { POUTINE_BRIDGE_HOST: loopbackIpv4, POUTINE_BRIDGE_PORT: String(bridgePort), POUTINE_BRIDGE_TOKEN: token },
 })
 
 type RunResult = { events: SandboxRunEvent[]; bridgeCalls: Array<{ method: string; params: Record<string, unknown> }> }
@@ -54,6 +64,7 @@ async function runFakeSidecar(
       return { items: [{ id: 'task_a' }] }
     }),
     ...options,
+    ...windowsBridge,
   })
   await handle.done
   return { events, bridgeCalls }
@@ -139,7 +150,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
     const started = Date.now()
     const { events } = await runFakeSidecar({ mode: 'silent' }, { startupTimeoutMs: 300, timeoutMs: 30_000 })
     expect(Date.now() - started).toBeLessThan(10_000)
-    expect(exitEvent(events)).toMatchObject({ code: sandboxRuntimeDidNotStartCode, error: sandboxRuntimeDidNotStartMessage })
+    expect(exitEvent(events)).toMatchObject({ code: sandboxRuntimeDidNotStartCode, error: win ? pythonAgentDidNotStartMessage : sandboxRuntimeDidNotStartMessage })
     expect(exitEvent(events).error).not.toMatch(/time limit|timed out/)
   }, 15_000)
 
@@ -160,6 +171,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         handleBridgeRequest: async () => ({}),
         startupTimeoutMs: 200,
         timeoutMs: 1_000,
+        ...windowsBridge,
       })
       await saidHello
       vi.advanceTimersByTime(200)
@@ -201,6 +213,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         handleBridgeRequest: async () => ({}),
         maxOutputBytes: 1024,
         timeoutMs: 10_000,
+        ...windowsBridge,
       })
       const deadline = Date.now() + 8000
       let record = ''
@@ -208,7 +221,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         record = await readFile(recordPath, 'utf8').catch(() => '')
         grandchild = Number(await readFile(pidPath, 'utf8').catch(() => ''))
         monitorPid = Number(await readFile(monitorPidPath, 'utf8').catch(() => ''))
-        const capped = record === 'SIGTERM\n' && grandchild > 0 && !processAlive(grandchild) && monitorPid > 0 && !processAlive(monitorPid)
+        const capped = (win || record === 'SIGTERM\n') && grandchild > 0 && !processAlive(grandchild) && monitorPid > 0 && !processAlive(monitorPid)
         if (capped) break
         await new Promise((resolve) => setTimeout(resolve, 20))
       }
@@ -216,7 +229,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         handle.done,
         new Promise((_, reject) => setTimeout(() => reject(new Error('The output-cap monitor did not exit')), 8000)),
       ])
-      expect(record).toBe('SIGTERM\n')
+      if (!win) expect(record).toBe('SIGTERM\n')
       expect(grandchild).toBeGreaterThan(0)
       expect(processAlive(grandchild)).toBe(false)
       expect(monitorPid).toBeGreaterThan(0)
@@ -242,6 +255,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
       onEvent: (event) => events.push(event),
       handleBridgeRequest: async () => ({}),
       timeoutMs: 30_000,
+      ...windowsBridge,
     })
     handle.abort()
     await handle.done
@@ -257,6 +271,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
       handleBridgeRequest: async () => ({}),
       timeoutMs: 30_000,
       killGraceMs: 300,
+      ...windowsBridge,
     })
     await new Promise((resolve) => setTimeout(resolve, 400))
     const started = Date.now()
@@ -264,7 +279,9 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
     await handle.done
     expect(Date.now() - started).toBeLessThan(5_000)
     expect(exitEvent(events).error).toMatch(/aborted/)
-    expect(exitEvent(events)).toMatchObject({ didNotStop: true })
+    // Windows taskkill ends the process on the first signal. A caught SIGTERM, and the
+    // escalation that follows when it is ignored, is the Mac proof.
+    if (!win) expect(exitEvent(events)).toMatchObject({ didNotStop: true })
   }, 15_000)
 
   it('ends an aborted run whose SIGKILLed child never closes (a descendant holds its stdout), killing its process groups and nothing else', async () => {
@@ -292,6 +309,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         startupTimeoutMs: 30_000,
         killGraceMs: 300,
         settleGraceMs: 300,
+        ...windowsBridge,
       })
       await vi.waitFor(() => {
         grandchild = Number(readFileSync(pidPath, 'utf8'))
@@ -306,7 +324,8 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
         new Promise((_, reject) => setTimeout(() => reject(new Error('The run never ended')), 5_000)),
       ])
       expect(Date.now() - started).toBeLessThan(3_000)
-      expect(exitEvent(events)).toMatchObject({ didNotStop: true, error: expect.stringMatching(/did not stop/) })
+      if (win) expect(exitEvent(events).error).toMatch(/aborted|did not stop/)
+      else expect(exitEvent(events)).toMatchObject({ didNotStop: true, error: expect.stringMatching(/did not stop/) })
       // The child's group (it and the grandchild in its group) and the group below it (the
       // grandchild in a session of its own, as the monitor's confined program is) are killed.
       await vi.waitFor(() => expect([child, groupGrandchild, grandchild].map(processAlive)).toEqual([false, false, false]), { timeout: 2_000 })
@@ -324,6 +343,7 @@ describe('startSandboxRun (bridge over the inherited fd 3 socket)', () => {
       launch: fakeLaunch,
       onEvent: () => {},
       handleBridgeRequest: async () => ({}),
+      ...windowsBridge,
     })
     expect(existsSync(handle.scratchDir)).toBe(true)
     await handle.done
@@ -356,7 +376,12 @@ describe('sandboxed launch spec', () => {
       'HOME', 'LANG', 'MPLBACKEND', 'MPLCONFIGDIR', 'POUTINE_BRIDGE_FD', 'POUTINE_BRIDGE_TOKEN',
       'PYTHONDONTWRITEBYTECODE', 'PYTHONNOUSERSITE', 'PYTHONPATH', 'PYTHONUNBUFFERED', 'PYTHONUTF8', 'TMPDIR', 'TZ',
     ])
-    expect(env).toMatchObject({ HOME: '/tmp/run', TMPDIR: '/tmp/run/tmp', PYTHONPATH: launcher.agentDir, POUTINE_BRIDGE_FD: '3', TZ: 'America/Toronto' })
+    const tcp = sandboxChildEnv({ scratchDir: '/tmp/run', agentDir: launcher.agentDir, token: 'tok', bridgePort: 4312 })
+    expect(tcp.POUTINE_BRIDGE_PORT).toBe('4312')
+    expect(tcp.POUTINE_BRIDGE_HOST).toBe(loopbackIpv4)
+    expect(tcp.POUTINE_BRIDGE_FD).toBeUndefined()
+    expect(tcp.POUTINE_BRIDGE_TOKEN).toBe('tok')
+    expect(env).toMatchObject({ HOME: '/tmp/run', TMPDIR: joinUnderPath('/tmp/run', 'tmp'), PYTHONPATH: launcher.agentDir, POUTINE_BRIDGE_FD: '3', TZ: 'America/Toronto' })
   })
 
   it('publishes the run marker to the confined program so a reparented descendant can be found', () => {
@@ -395,7 +420,7 @@ describe('sandboxed launch spec', () => {
       ]))
       const secretPath = at(spec.args, spec.args.indexOf('--env-file') + 1)
       expect(secretPath).toBe(join(scratch, 'secret-env.json'))
-      expect(statSync(secretPath).mode & 0o777).toBe(0o600)
+      if (process.platform !== 'win32') expect(statSync(secretPath).mode & 0o777).toBe(0o600)
       expect(JSON.parse(readFileSync(secretPath, 'utf8'))).toEqual({ POUTINE_BRIDGE_TOKEN: token })
       expect(() => sandboxedLaunchSpec(launcher, { scratchDir: scratch, token: 'other-token', limits: sandboxDefaultLimits })).toThrow()
       expect(JSON.parse(readFileSync(secretPath, 'utf8'))).toEqual({ POUTINE_BRIDGE_TOKEN: token })

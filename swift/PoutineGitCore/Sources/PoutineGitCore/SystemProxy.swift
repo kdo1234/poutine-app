@@ -27,6 +27,7 @@ public enum SystemProxy {
     #endif
   }
 
+  #if canImport(CFNetwork)
   /// The first usable entry of a CFNetwork proxy list, in order. `None` before any proxy is a
   /// direct connection. A PAC entry is expanded once through `expandPac` (the script's answer
   /// for the URL); a PAC answer that names another PAC is not followed.
@@ -45,6 +46,7 @@ public enum SystemProxy {
     }
     return nil
   }
+  #endif
 
   #if canImport(CFNetwork)
   private final class PacResult: Sendable {

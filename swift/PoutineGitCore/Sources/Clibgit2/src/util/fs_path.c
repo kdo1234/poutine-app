@@ -1408,6 +1408,11 @@ int git_fs_path_diriter_init(
 	GIT_ASSERT_ARG(path);
 
 	memset(diriter, 0, sizeof(git_fs_path_diriter));
+#ifdef GIT_USE_ICONV
+	/* Zero is not "no converter". iconv_close(0) faults, and a directory
+	   walk that does not precompose still frees this iterator. */
+	diriter->ic.map = (iconv_t)-1;
+#endif
 
 	if (git_str_puts(&diriter->path, path) < 0)
 		return -1;

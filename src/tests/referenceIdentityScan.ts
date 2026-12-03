@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import ts from 'typescript'
 import { at } from '../test/at';
 
@@ -25,7 +25,7 @@ export function sourceFilesUnder(dir: string, output: string[] = []): string[] {
     if (statSync(path).isDirectory()) {
       if (name !== 'node_modules') sourceFilesUnder(path, output)
     } else if (/\.(ts|tsx|mjs)$/u.test(name) && !/\.(test|spec|e2e)\.(ts|tsx|mjs)$/u.test(name) && !name.endsWith('.d.ts') && !name.includes('.generated.')) {
-      output.push(path)
+      output.push(path.split(sep).join('/'))
     }
   }
   return output

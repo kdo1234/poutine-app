@@ -7,6 +7,7 @@ import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { SyncCommand, SyncCommandName, SyncEvent } from '../src/app/syncBridge'
 import { localDateKey } from '../src/domain/dateKeys'
+import { sameVaultRoot } from '../src/domain/vaultEventRouting'
 import { isMissingFileError } from '../src/domain/errorText/errorCore'
 import { osTime, osTimeIso } from '../src/domain/gitAndOsTime'
 import { historyRestoreRefusal, restoreBlockingPaths } from '../src/domain/objectHistoryRestore'
@@ -275,7 +276,7 @@ export function registerVaultIpc(ipc: IpcLike, deps: VaultIpcDeps): void {
     const trustedRoot = await deps.assertSenderVaultRoot(event.sender.id, root)
     const inside = async (path: string) => {
       const file = await deps.senderVaultFile(event.sender.id, join(trustedRoot, path))
-      if (file.root !== trustedRoot) throw new Error('A vault batch stays inside one vault.')
+      if (!sameVaultRoot(file.root, trustedRoot)) throw new Error('A vault batch stays inside one vault.')
       return deps.vaultQueuePath(trustedRoot, file.trustedPath)
     }
     const ops: VaultFileOp[] = []
@@ -300,7 +301,7 @@ export function registerVaultIpc(ipc: IpcLike, deps: VaultIpcDeps): void {
     const { trustedPath: trustedFromPath, root } = await deps.senderVaultFile(event.sender.id, fromPath)
     const { trustedPath: trustedToPath, root: toRoot } = await deps.senderVaultFile(event.sender.id, toPath)
     // Both ends in one queue: never a rename from one vault into another (or into a nested vault).
-    if (toRoot !== root) throw new Error('Move destination must be inside the same vault.')
+    if (!sameVaultRoot(toRoot, root)) throw new Error('Move destination must be inside the same vault.')
     return deps.vaultWriteQueueFor(root).move(deps.vaultQueuePath(root, trustedFromPath), deps.vaultQueuePath(root, trustedToPath), event.sender.id)
   })
 
@@ -308,7 +309,7 @@ export function registerVaultIpc(ipc: IpcLike, deps: VaultIpcDeps): void {
   ipc.handle('vault:moveFileIfPresent', async (event, fromPath: string, toPath: string) => {
     const { trustedPath: trustedFromPath, root } = await deps.senderVaultFile(event.sender.id, fromPath)
     const { trustedPath: trustedToPath, root: toRoot } = await deps.senderVaultFile(event.sender.id, toPath)
-    if (toRoot !== root) throw new Error('Move destination must be inside the same vault.')
+    if (!sameVaultRoot(toRoot, root)) throw new Error('Move destination must be inside the same vault.')
     try {
       await deps.vaultWriteQueueFor(root).move(deps.vaultQueuePath(root, trustedFromPath), deps.vaultQueuePath(root, trustedToPath), event.sender.id)
       return { ok: true as const, moved: true }
@@ -397,7 +398,7 @@ export function registerVaultIpc(ipc: IpcLike, deps: VaultIpcDeps): void {
   ipc.handle('vault:restoreObjectGitVersion', async (event, root: string, path: string, revision: string) => {
     const trustedRoot = await deps.assertSenderVaultRoot(event.sender.id, root)
     const { trustedPath, root: fileRoot } = await deps.senderVaultFile(event.sender.id, path)
-    if (fileRoot !== trustedRoot) return { ok: false, reason: 'outside-vault' }
+    if (!sameVaultRoot(fileRoot, trustedRoot)) return { ok: false, reason: 'outside-vault' }
     return deps.vaultWriteQueueFor(trustedRoot).run('history-restore', async ({ writeText, writeBinary }) => {
       const version = await deps.readGitObjectVersion(trustedRoot, trustedPath, revision)
       if (!version.ok) return version

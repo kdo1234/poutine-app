@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { resolveComparableRoot } from './vaultRelativePath'
 import { normalizeAppSettingsWithVaultIdentity, type VaultRecord } from '../src/platform/vaultIdentity'
 import { errnoCode } from '../src/domain/errors'
 import { vaultIdFromSettingsYaml } from '../src/services/vaultSettings'
@@ -38,9 +39,9 @@ export function knownVaultRootForMount(
   readSettingsYaml: (root: string) => string | undefined,
 ): KnownVaultTrust {
   if (typeof requestedRoot !== 'string' || !requestedRoot.trim()) return { ok: false, reason: 'no-folder' }
-  const root = resolve(requestedRoot)
+  const root = resolveComparableRoot(requestedRoot)
   const { vaults } = normalizeAppSettingsWithVaultIdentity(settings)
-  const record = Object.values(vaults).find((vault) => resolve(vault.path) === root)
+  const record = Object.values(vaults).find((vault) => resolveComparableRoot(vault.path) === root)
   if (!record) return { ok: false, reason: 'unknown-vault' }
   const text = readSettingsYaml(root)
   const vaultId = text === undefined ? undefined : vaultIdFromSettingsYaml(text)
@@ -56,7 +57,7 @@ export function knownVaultRootForMount(
  */
 export function grantedVaultRootForMount(requestedRoot: string, isTrusted: (root: string) => boolean, readSettingsYaml: (root: string) => string | undefined): KnownVaultTrust | null {
   if (typeof requestedRoot !== 'string' || !requestedRoot.trim()) return null
-  const root = resolve(requestedRoot)
+  const root = resolveComparableRoot(requestedRoot)
   if (!isTrusted(root)) return null
   const text = readSettingsYaml(root)
   const vaultId = text === undefined ? undefined : vaultIdFromSettingsYaml(text)
@@ -97,7 +98,7 @@ export async function vaultRootNamedBy(vaultId: string, roots: readonly string[]
   if (!vaultId) return undefined
   const registered = deps.registry[vaultId]?.path
   for (const root of roots) {
-    if (deps.pathId(root) === vaultId || (registered && resolve(registered) === resolve(root))) return root
+    if (deps.pathId(root) === vaultId || (registered && resolveComparableRoot(registered) === resolveComparableRoot(root))) return root
     if (await deps.stampedId(root) === vaultId) return root
   }
   return undefined
@@ -110,7 +111,7 @@ export async function vaultIdsOfRoots(roots: readonly string[], deps: VaultIdRoo
     ids.add(deps.pathId(root))
     const stamped = await deps.stampedId(root)
     if (stamped) ids.add(stamped)
-    for (const [id, record] of Object.entries(deps.registry)) if (record.path && resolve(record.path) === resolve(root)) ids.add(id)
+    for (const [id, record] of Object.entries(deps.registry)) if (record.path && resolveComparableRoot(record.path) === resolveComparableRoot(root)) ids.add(id)
   }
   return ids
 }

@@ -48,7 +48,7 @@ describe('optional speech transcription commands', () => {
     const result = whisperCppCommands({ audioPath, language: 'en', lookup })
     expect(result).toHaveLength(2)
     expect(at(result, 0).args).toEqual(['-ng', '-m', `${components}/ggml-base-en/rev/hub/snapshot/ggml-base-en.bin`, '-f', audioPath, '-nt', '-np', '-l', 'en'])
-    expect(at(whisperCppCommands({ audioPath, language: 'en', lookup: nothingInstalled }), 0).errorMessage).toMatch(/whisper\.cpp local CPU is not set up on this Mac\. Poutine downloads the pinned ggml-base\.en model/)
+    expect(at(whisperCppCommands({ audioPath, language: 'en', lookup: nothingInstalled }), 0).errorMessage).toMatch(/whisper\.cpp local CPU is not set up on this device\. Poutine downloads the pinned ggml-base\.en model/)
   })
 
   it('runs Distil-Whisper through the owner MLX Whisper and whisper.cpp with the distil ggml, not the default models', () => {
@@ -70,7 +70,7 @@ describe('optional speech transcription commands', () => {
     expect(commands('distil-whisper', mac2)).toEqual([{
       command: '',
       args: [],
-      errorMessage: expect.stringMatching(/Distil-Whisper large-v3 \(MLX\) needs more memory than this Mac can spare/),
+      errorMessage: expect.stringMatching(/Distil-Whisper large-v3 \(MLX\) needs more memory than this device can spare/),
     }])
   })
 
@@ -85,7 +85,7 @@ describe('optional speech transcription commands', () => {
   })
 
   it('refuses Granite Speech on an 8 GB Mac and transcribes without a translation language on 16 GB', () => {
-    expect(commands('granite-speech', mac8)[0]?.errorMessage).toMatch(/IBM Granite Speech 4\.1 needs more memory than this Mac can spare/)
+    expect(commands('granite-speech', mac8)[0]?.errorMessage).toMatch(/IBM Granite Speech 4\.1 needs more memory than this device can spare/)
     const result = commands('granite-speech', mac16, 'en')
     expect(result[0]?.args[1]).toContain(`model = load("${graniteSpeechId}")`)
     expect(result[0]?.args[1]).toContain('result = model.generate(sys.argv[1])')
@@ -94,7 +94,7 @@ describe('optional speech transcription commands', () => {
 
   it.each(['distil-whisper', 'canary', 'granite-speech'] as const)('reports %s as not set up, with the Install hint, when the owner has not installed it', (backend) => {
     const result = commands(backend, mac16, 'en', nothingInstalled)
-    expect(result).toEqual([{ command: '', args: [], errorMessage: expect.stringMatching(/is not set up on this Mac\. .*Install/) }])
+    expect(result).toEqual([{ command: '', args: [], errorMessage: expect.stringMatching(/is not set up on this device\. .*Install/) }])
   })
 
   it('returns the MLX Whisper setup sentence and no command when nothing is installed', () => {

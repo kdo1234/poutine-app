@@ -115,7 +115,7 @@ def test_protocol_version_mismatch_is_refused():
 
 
 def test_missing_bridge_fd_emits_error_result():
-    code, events = run_runner(spec_with(prompt="hi"), {})
+    code, events = run_runner(spec_with(prompt="hi"), {"POUTINE_BRIDGE_TOKEN": "t"})
     assert code == 1
     assert events[0] == {"type": "system", "subtype": "init", "session_id": events[0]["session_id"]}
     assert events[-1]["is_error"] is True

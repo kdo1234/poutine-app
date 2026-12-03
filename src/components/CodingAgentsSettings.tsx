@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDeviceClass } from '../app/deviceClassContext'
 import { Check, ExternalLink, KeyRound, LogIn, LogOut } from 'lucide-react'
 import { RefreshActionIcon } from './ActionIcons'
 import { platformCapability } from '../platform/platformApi'
@@ -13,7 +14,7 @@ import {
   type CodingAgentSignInStatus,
 } from '../domain/codingAgentSignIn'
 import { errorMessageOr } from '../domain/errors.ts'
-import { safeExternalUrl } from '../domain/safeExternalUrl'
+import { openExternalUrl } from '../services/externalUrlOpener'
 import { Pill, StatusLine } from './FormAtoms'
 import { LoadStateNotice } from './LoadStateNotice'
 import { TextButton } from './TextButton'
@@ -87,6 +88,7 @@ type RowProps = { status: CodingAgentSignInStatus; onChanged: () => Promise<void
 /** One agent's row. Its drafts, step and message are its own: nothing is shared between rows. */
 function CodingAgentRow({ status, onChanged }: RowProps) {
   const label = codingAgentLabel(status.agent)
+  const deviceClass = useDeviceClass()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<Message>(null)
   const [step, setStep] = useState<'idle' | 'opening' | 'code' | 'browser'>('idle')
@@ -176,7 +178,7 @@ function CodingAgentRow({ status, onChanged }: RowProps) {
         <span className="on-device-model-pills">
           <Pill className="on-device-model-pill">{codingAgentSignInSummary(status)}</Pill>
         </span>
-        <small className="settings-muted">{codingAgentSignInDetail(status)}</small>
+        <small className="settings-muted">{codingAgentSignInDetail(status, deviceClass)}</small>
         {step === 'opening' ? <small className="settings-muted">Opening the sign-in page in your browser…</small> : null}
         {step === 'browser' ? <small className="settings-muted">Finish signing in in your browser. This row updates when Codex is done.</small> : null}
         {step === 'code' ? (
@@ -228,7 +230,7 @@ function CodingAgentRow({ status, onChanged }: RowProps) {
           <TextButton disabled={busy} onClick={() => void cancel()}>Cancel</TextButton>
         ) : null}
         {status.agent === 'copilot' ? (
-          <TextButton icon={<ExternalLink size={14} aria-hidden="true" />} onClick={() => { const url = safeExternalUrl(copilotTokenPageUrl); if (url) window.open(url, '_blank', 'noopener,noreferrer') }}>
+          <TextButton icon={<ExternalLink size={14} aria-hidden="true" />} onClick={() => openExternalUrl(copilotTokenPageUrl)}>
             Get a token
           </TextButton>
         ) : null}

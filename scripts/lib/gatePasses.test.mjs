@@ -33,7 +33,8 @@ const pieces = {
 /** A store for one gate run whose checkout and log folder paths appear in the piece's command. */
 function store(env = {}, logDir = temp.make('poutine-gate-passes-log-')) {
   const runStore = passStore({ root: repo, logDir, dir, env })
-  const concrete = (piece) => JSON.parse(JSON.stringify(piece).replaceAll('<checkout>', repo).replaceAll('<log>', logDir))
+  const jsonText = (path) => JSON.stringify(path).slice(1, -1)
+  const concrete = (piece) => JSON.parse(JSON.stringify(piece).replaceAll('<checkout>', jsonText(repo)).replaceAll('<log>', jsonText(logDir)))
   return {
     reason: runStore.reason,
     hit: (piece) => runStore.lookup(piece, runStore.keyFor(concrete(piece))),

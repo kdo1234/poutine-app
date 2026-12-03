@@ -2,6 +2,7 @@ import { readFileSync, rmSync } from 'node:fs'
 
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { processStartIdentifiesPid } from '../../../electron/processStartTime.ts'
 import { lockIsStale, parseLockOwner, repoWriteLockProtocol as protocol, withRepoWriteLock, writeLockDir } from './vaultWriter.mjs'
 import { useTempDirs } from '../../../src/test/tempDirs.ts'
 
@@ -32,7 +33,8 @@ describe('soak vault writer: repo write lock', () => {
     roots.push(root)
     const owner = await withRepoWriteLock(root, async () => parseLockOwner(readFileSync(join(writeLockDir(root), protocol.ownerFile), 'utf8')))
     expect(owner?.pid).toBe(process.pid)
-    expect(owner?.start).toEqual(expect.any(Number))
+    // win32 cannot read a process start, so the owner file records null (WN11).
+    expect(owner?.start).toEqual(processStartIdentifiesPid() ? expect.any(Number) : null)
     expect(() => readFileSync(join(writeLockDir(root), protocol.ownerFile))).toThrow()
   })
 })

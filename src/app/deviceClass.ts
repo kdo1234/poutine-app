@@ -7,6 +7,7 @@ export type { DeviceClass }
 export {
   isDesktopDeviceClass,
   isIPadDeviceClass,
+  isLinuxDeviceClass,
   isMacDeviceClass,
   isMobileDeviceClass,
   isPhoneDeviceClass,
@@ -19,9 +20,16 @@ export function isMobileBuild() {
   return mobileBuildFlag()
 }
 
-/** True when the desktop renderer runs on Windows (the navigator platform string; the Mac build never matches). */
-function desktopHostIsWindows(): boolean {
-  return /^Win/i.test(navigatorPlatform())
+/**
+ * Desktop class from the navigator platform string (not the Node host).
+ * Win is windows, Linux is linux, every other desktop string is mac.
+ * No window stays mac.
+ */
+export function desktopDeviceClass(navigatorPlatformString: string, hasWindow: boolean): DeviceClass {
+  if (!hasWindow) return 'mac'
+  if (/^Win/i.test(navigatorPlatformString)) return 'windows'
+  if (/^Linux/i.test(navigatorPlatformString)) return 'linux'
+  return 'mac'
 }
 
 /** Returns the current device class. Cached after first call. */
@@ -30,7 +38,7 @@ export function getDeviceClass(): DeviceClass {
   if (typeof window === 'undefined') return 'mac'
   // __PLATFORM__ is injected by the Vite build config
   if (!isMobileBuild()) {
-    _deviceClass = desktopHostIsWindows() ? 'windows' : 'mac'
+    _deviceClass = desktopDeviceClass(navigatorPlatform(), true)
     return _deviceClass
   }
   // Approximate iPad detection via screen dimensions.

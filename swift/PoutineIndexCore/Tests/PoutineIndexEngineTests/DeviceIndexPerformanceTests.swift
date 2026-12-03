@@ -1,7 +1,8 @@
+#if canImport(Darwin)
 import Darwin
+#endif
 import Foundation
 @testable import PoutineIndexEngine
-import PoutineJSHostJSC
 import Testing
 
 /// The iOS device index's performance targets on the macOS host (READ-6): a full rebuild of a
@@ -40,6 +41,7 @@ enum DeviceIndexPerformanceTargets {
     return Double(elapsed.components.seconds) * 1_000 + Double(elapsed.components.attoseconds) / 1e15
   }
 
+  #if canImport(Darwin)
   /// Process CPU time in milliseconds: user plus system for live threads
   /// (`TASK_THREAD_TIMES_INFO`) and for threads that have already exited
   /// (`MACH_TASK_BASIC_INFO`). Time the process was descheduled is not included.
@@ -83,8 +85,11 @@ enum DeviceIndexPerformanceTargets {
       "task_info flavor \(flavor) failed (\(code))"
     }
   }
+  #endif
 }
 
+// Apple only: the iOS performance targets, measured with the Mach CPU clock.
+#if canImport(Darwin)
 extension DeviceIndexServiceSuite {
   @Test func rebuildsASeededVaultAndPagesItsListWithinTheTargets() async throws {
     let targets = try DeviceIndexPerformanceTargets.targets()
@@ -93,7 +98,7 @@ extension DeviceIndexServiceSuite {
     let tasks = (0..<targets.seededTasks).map { index in (String(format: "task_%08d", index + 1), "Seeded task \(index) harbor ember") }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_perf", tasks: tasks)
     // The app's options (three readers, 50 objects per rebuild transaction).
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime))
     _ = try await service.openVault(vaultId: "vault_perf", root: root)
 
     let cpuBeforeMs = try DeviceIndexPerformanceTargets.processCPUMilliseconds()
@@ -135,3 +140,4 @@ extension DeviceIndexServiceSuite {
     await service.shutdown()
   }
 }
+#endif

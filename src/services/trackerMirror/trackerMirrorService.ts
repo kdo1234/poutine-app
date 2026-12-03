@@ -34,7 +34,7 @@ const trackerMirrorFailureBackoff: BackoffPolicy = { retries: Number.POSITIVE_IN
 export const trackerMirrorTickMs = 30_000
 /** How often a run in flight renews the run lease (its TTL is 5 minutes). */
 const trackerMirrorLeaseHeartbeatMs = 60_000
-export const trackerMirrorLeaseHeldMessage = 'Another Poutine window on this Mac runs the tracker mirror for this vault; use Sync now there.'
+export const trackerMirrorLeaseHeldMessage = 'Another Poutine window on this device runs the tracker mirror for this vault; use Sync now there.'
 
 /**
  * The poll state is stamped by this device's clock. A nextRunAt further ahead

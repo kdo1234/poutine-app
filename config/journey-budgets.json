@@ -1,0 +1,24 @@
+{
+  "objects": 10000,
+  "targetsMs": {
+    "type a character": 32,
+    "search the notes list": 150,
+    "open a note": 150,
+    "save work, without the waits": 200
+  },
+  "limitsMs": {
+    "linux": {
+      "start the app": 3000,
+      "show the notes list": 200,
+      "search the notes list": 150,
+      "open the first note after start": 350,
+      "open a note": 260,
+      "type a character": 40,
+      "longest freeze while typing": 100,
+      "save work, without the waits": 150,
+      "last key to saved on disk": 2600,
+      "longest freeze around a save": 100,
+      "open the command palette": 100
+    }
+  }
+}

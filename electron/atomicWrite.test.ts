@@ -9,7 +9,7 @@ import { existsSync, fstatSync, fsyncSync, mkdirSync, readdirSync, readFileSync,
 import { dirname, join, resolve, win32 } from 'node:path'
 import { Readable } from 'node:stream'
 import { finished, pipeline } from 'node:stream/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { backoffDelayMs } from '../src/domain/backoff'
 import { contentRevision } from '../src/domain/contentRevision'
@@ -79,17 +79,19 @@ describe('assertNoSymlinkComponent (WN7)', () => {
     expect(() => assertNoSymlinkComponent(join(root, 'linked', 'note.md'))).toThrow(UntrustedPathError)
     expect(() => assertNoSymlinkComponent(join(real, 'missing', 'note.md'))).not.toThrow()
 
-    const seen: string[] = []
-    const missing = '/tmp/poutine-wn7-missing/note.md'
-    expect(() => assertNoSymlinkComponent(missing, {
-      stat: (filePath) => {
-        seen.push(filePath)
-        if (filePath === '/tmp') return { isSymbolicLink: () => true }
-        throw Object.assign(new Error(`ENOENT: ${filePath}`), { code: 'ENOENT' })
-      },
-      readlink: () => 'private/tmp',
-    })).not.toThrow()
-    expect(seen).toEqual(['/tmp', '/private'])
+    if (process.platform !== 'win32') {
+      const seen: string[] = []
+      const missing = '/tmp/poutine-wn7-missing/note.md'
+      expect(() => assertNoSymlinkComponent(missing, {
+        stat: (filePath) => {
+          seen.push(filePath)
+          if (filePath === '/tmp') return { isSymbolicLink: () => true }
+          throw Object.assign(new Error(`ENOENT: ${filePath}`), { code: 'ENOENT' })
+        },
+        readlink: () => 'private/tmp',
+      })).not.toThrow()
+      expect(seen).toEqual(['/tmp', '/private'])
+    }
   })
 
   it('lstats the path.win32 path, not a drive-relative or stripped UNC path', () => {
@@ -154,7 +156,7 @@ describe('openExclusiveOwnerWriteStream', () => {
     const stream = openExclusiveOwnerWriteStream(target)
     stream.end('archive')
     await finished(stream)
-    expect(statSync(target).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o600)
     expect(readFileSync(target, 'utf8')).toBe('archive')
 
     expect(() => openExclusiveOwnerWriteStream(target)).toThrow(expect.objectContaining({ name: 'FsError', kind: 'exists', code: 'EEXIST' }))
@@ -183,7 +185,7 @@ describe('openExclusiveOwnerWriteStream', () => {
     order.push('pipeline')
     expect(order).toEqual(['file', 'parent', 'finish', 'pipeline'])
     expect(readFileSync(target, 'utf8')).toBe('archive')
-    expect(statSync(target).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o600)
   })
 
   it('a failed file fsync rejects the write and does not finish', async () => {
@@ -207,7 +209,7 @@ describe('createExclusiveSync', () => {
     createExclusiveSync(target, 'lock')
     expect(order).toEqual(['file', 'parent'])
     expect(readFileSync(target, 'utf8')).toBe('lock')
-    expect(statSync(target).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o600)
 
     expect(() => createExclusiveSync(target, 'other')).toThrow(expect.objectContaining({ name: 'FsError', kind: 'exists', code: 'EEXIST' }))
     expect(readFileSync(target, 'utf8')).toBe('lock')
@@ -232,7 +234,7 @@ describe('ensurePrivateDirectory (SY9)', () => {
   it('makes the folder and its parents, readable by this user only, and returns it', () => {
     const target = join(folder(), 'plaintext', 'one-operation')
     expect(ensurePrivateDirectory(target)).toBe(target)
-    expect(statSync(target).mode & 0o777).toBe(0o700)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o700)
     expect(ensurePrivateDirectory(target)).toBe(target)
   })
 })
@@ -306,7 +308,7 @@ describe('writeAllSync fault injection', () => {
     writeFileSync(target, 'old\n')
     const script = join(root, 'kill-between.mjs')
     const owner = join(repoRoot, 'electron', 'atomicWrite.ts')
-    writeFileSync(script, `import { writeFileAtomic } from ${JSON.stringify(owner)}
+    writeFileSync(script, `import { writeFileAtomic } from ${JSON.stringify(pathToFileURL(owner).href)}
 const target = process.argv[2]
 await writeFileAtomic(target, 'new-bytes-that-must-not-land\\n', {
   beforeRename() {

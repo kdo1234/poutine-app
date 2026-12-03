@@ -77,8 +77,14 @@ function runChild(command, args, rootDir, env = process.env) {
   })
 }
 
+/** Node runs the electron-vite CLI. The npm shim in `.bin` is not a Windows program. */
+export function electronViteBuildCommand(rootDir, execPath = process.execPath) {
+  return [execPath, join(rootDir, 'node_modules', 'electron-vite', 'bin', 'electron-vite.js'), 'build']
+}
+
 export function rebuildElectronBundle(rootDir) {
-  return runChild(join(rootDir, 'node_modules', '.bin', 'electron-vite'), ['build'], rootDir)
+  const [command, ...args] = electronViteBuildCommand(rootDir)
+  return runChild(command, args, rootDir)
 }
 
 /**

@@ -25,6 +25,6 @@ export function writeIfChanged(file, content) {
  */
 export function writeGeneratedFile(file, content, root = process.cwd()) {
   const written = writeIfChanged(file, content)
-  console.log(`${written ? 'Wrote' : 'Unchanged'} ${path.relative(root, file)}`)
+  console.log(`${written ? 'Wrote' : 'Unchanged'} ${path.relative(root, file).split(path.sep).join('/')}`)
   return written
 }

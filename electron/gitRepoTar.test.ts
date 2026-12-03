@@ -69,7 +69,7 @@ describe('gitRepoTar (R13)', () => {
     writeFileSync(join(heads, 'main'), 'abc\n')
     const tgz = join(scratch, 'vault.tgz')
     await gitRepoTar.create(root, openExclusiveOwnerWriteStream(tgz))
-    expect(statSync(tgz).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(tgz).mode & 0o777).toBe(0o600)
     const size = statSync(tgz).size
     expect(() => openExclusiveOwnerWriteStream(tgz)).toThrow(/exist/iu)
     expect(statSync(tgz).size).toBe(size)

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
+import { slashPath } from '../../src/domain/vaultPathIdentity'
 import { join } from 'node:path'
 import { expect, test } from './electronTest'
 import { launchPoutine, realProfileWrites, removeTempRoot } from './electronHarness'
@@ -24,7 +25,8 @@ test('first run: Create Vault makes a vault in Documents and opens it', async ()
       lastActiveVaultId?: string
     }
     const active = settings.lastActiveVaultId ? settings.vaults?.[settings.lastActiveVaultId] : undefined
-    expect(active?.path).toBe(expectedVault)
+    // Settings keep the forward-slash spelling of a Windows path.
+    expect(slashPath(active?.path ?? '')).toBe(slashPath(expectedVault))
   } finally {
     await app.close()
   }

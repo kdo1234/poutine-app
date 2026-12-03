@@ -135,7 +135,11 @@ UI-2, UI-5, SEC-1, SEC-9, PROD-1, TEST-1.
   paragraphs, a table, EXIF orientation 6, a blank page, box positions, the rectifier on a skewed page,
   and the encoder (metadata dropped, 4096 px edge, orientation baked).
 - Electron: `electron/pageOcrRealVision.test.ts` reads a rendered page through the built speech helper
-  and the extraction queue (it skips when the helper build is older than its Swift sources).
+  and the extraction queue (it skips when the helper build is older than its Swift sources). Its
+  vitest project, `native-vision`, prepares Vision for that helper in a globalSetup before the run
+  (scripts/lib/speechHelperGlobalSetup.mjs), outside the tests' 30 s: a helper whose compiled models
+  macOS dropped spends 28-55 s compiling them on its first page (docs/native-contracts.md,
+  `prepareRecognition`), and the tests cover reading a page, not that compile.
 - The real Mac app on a temporary vault: a dropped PNG became a one-page JPEG source with Vision text in
   the same save, `<pageId>.md` and `<pageId>.ocr.json` beside it; Re-run with Ollama (gemma4:12b) added
   a run and chose it on agreement; a new page got its Ollama pass from the background queue, which

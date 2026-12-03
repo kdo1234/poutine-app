@@ -1,10 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { afterAll, describe, expect, it } from 'vitest'
+import { sourcekitLspBin } from '../lib/systemBins.mjs'
 import { socketSandbox, tool } from './daemon-test-helpers.mjs'
 
 // Slow (kind: e2e): starts a real sourcekit-lsp and indexes swift/PoutineGitCore. Listed in scripts/lib/slowTests.mjs.
 const { sockDir, stopDaemons } = socketSandbox('swiftrefs-sock-')
 afterAll(stopDaemons)
+
+// Without sourcekit-lsp the lookups show as skipped, never as passed.
+const installed = existsSync(sourcekitLspBin)
 
 describe('swiftrefs against swift/PoutineGitCore', () => {
   it('has the example symbol its lookups rely on', () => {
@@ -12,13 +16,22 @@ describe('swiftrefs against swift/PoutineGitCore', () => {
     expect(src, 'RestoreSymlinkWalk was renamed or removed: point this test at another public Swift type').toMatch(/public struct RestoreSymlinkWalk\b/)
   })
 
-  it('finds a public symbol definition and its references', () => {
+  // The daemon answers this before it starts sourcekit-lsp, so it needs no raised timeout.
+  it.runIf(!installed)('says sourcekit-lsp is missing, for names and for --find', () => {
+    for (const args of [['RestoreSymlinkWalk'], ['--find', '^restoresymlink']]) {
+      const r = tool('swiftrefs').run([...args, '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir })
+      expect(r.status).toBe(1)
+      expect(r.stdout).toContain(`swiftrefs: sourcekit-lsp is not installed at ${sourcekitLspBin}`)
+    }
+  })
+
+  it.runIf(installed)('finds a public symbol definition and its references', () => {
     const r = tool('swiftrefs').run(['RestoreSymlinkWalk', '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir }, 280000)
     expect(r.status).toBe(0)
     expect(r.stdout).toContain('definition: swift/PoutineGitCore/')
   }, 300000)
 
-  it('answers several names under headers, and --find lists matching symbols with kind and line', () => {
+  it.runIf(installed)('answers several names under headers, and --find lists matching symbols with kind and line', () => {
     const run = (args) => tool('swiftrefs').run([...args, '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir }, 280000)
     const several = run(['RestoreSymlinkWalk', 'NoSuchSwiftSymbolAtAll'])
     expect(several.status).toBe(1)

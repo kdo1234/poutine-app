@@ -13,6 +13,7 @@
  *   the bundled `codex login` and `codex logout`.
  */
 import { codingAgentLabel, type CodingAgentId } from './codingAgentHarness'
+import type { DeviceClass } from './deviceClass'
 
 /** Which agents take a token pasted into Settings. */
 export type CodingAgentTokenAgent = 'claude-code' | 'copilot'
@@ -54,14 +55,15 @@ export function codingAgentSignInSummary(status: CodingAgentSignInStatus): strin
   return 'Signed in'
 }
 
-/** The second line of a row: where the login lives, and what Sign out changes. */
-export function codingAgentSignInDetail(status: CodingAgentSignInStatus): string {
+/** The second line of a row: where the login lives, and what Sign out changes. `host` defaults to the Mac, whose sentence names the sandbox and the Keychain. */
+export function codingAgentSignInDetail(status: CodingAgentSignInStatus, host: DeviceClass = 'mac'): string {
   const label = codingAgentLabel(status.agent)
   if (status.state === 'signed-in' && status.via === 'environment') {
     return `${label} uses a login exported in the environment the app started from. A saved token is used only when none is exported.`
   }
   switch (status.agent) {
     case 'claude-code':
+      if (host !== 'mac') return 'Sign in saves a long-lived token on this device. Runs use that token.'
       return 'Claude Code runs inside the macOS sandbox, which cannot use the Claude login saved in your Keychain. Sign in saves a long-lived token in Poutine.'
     case 'copilot':
       return status.tokenSaved

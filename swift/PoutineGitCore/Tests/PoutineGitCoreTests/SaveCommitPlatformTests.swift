@@ -1,4 +1,5 @@
 import Foundation
+import PoutineSyncTestSupport
 @testable import PoutineGitCore
 import XCTest
 
@@ -17,8 +18,9 @@ final class SaveCommitPlatformTests: XCTestCase {
     try await repo.commitLocalChanges(deviceId: "dev-1")
 
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git", "-C", root.path, "log", "-1", "--format=%s"]
+    let processProgram = testProgram("git", ["-C", root.path, "log", "-1", "--format=%s"])
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     let out = Pipe()
     process.standardOutput = out
     try process.run()
@@ -26,6 +28,10 @@ final class SaveCommitPlatformTests: XCTestCase {
     let subject = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     #if os(macOS)
     XCTAssertTrue(subject.hasPrefix("save: macos Test Mac dev-1 "), subject)
+    #elseif os(Linux)
+    XCTAssertTrue(subject.hasPrefix("save: linux Test Mac dev-1 "), subject)
+    #elseif os(Windows)
+    XCTAssertTrue(subject.hasPrefix("save: windows Test Mac dev-1 "), subject)
     #else
     XCTAssertTrue(subject.hasPrefix("save: ios Test Mac dev-1 "), subject)
     #endif

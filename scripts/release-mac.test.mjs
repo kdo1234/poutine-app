@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gitBin } from './lib/gitBin.mjs'
 import { notarizeProfileMessage } from './mac-sign.mjs'
@@ -53,12 +53,13 @@ function harness(argv, env, { programs = true, calls = [], logs = [] } = {}) {
     ],
     remove: (path) => removed.push(path),
     exists: (path) => {
-      if (path.endsWith('Poutine.app') || path.endsWith('Info.plist')) return true
-      if (!programs && path.endsWith('/claude')) return false
-      return rels.some((rel) => path.endsWith(rel))
+      const name = path.split(sep).join('/')
+      if (name.endsWith('Poutine.app') || name.endsWith('Info.plist')) return true
+      if (!programs && name.endsWith('/claude')) return false
+      return rels.some((rel) => name.endsWith(rel))
     },
     readText: (path) => (path.endsWith('Info.plist') ? plist('0.1.0', '4242') : ''),
-    readBytes: (path) => (path.endsWith('.appex/Contents/MacOS/PoutineShareExtension') ? appexExecutable : null),
+    readBytes: (path) => (path.split(sep).join('/').endsWith('.appex/Contents/MacOS/PoutineShareExtension') ? appexExecutable : null),
     writeText: (path, text) => {
       writes.push({ path, text })
       if (path.endsWith('CHANGELOG.md')) tree.dirty = true
@@ -126,11 +127,11 @@ describe('release:mac', () => {
     expect(exported.args).not.toContain('upload')
     const tag = calls.find((call) => call.command === gitBin && call.args[1] === '-a')
     expect(tag.args).toEqual(['tag', '-a', 'v0.1.0+4242', '-m', 'Poutine 0.1.0+4242', 'HEAD'])
-    expect(removed).toEqual([`${root}/dist/releases/Poutine-0.1.0-1.app.zip`])
+    expect(removed).toEqual([join(root, 'dist', 'releases', 'Poutine-0.1.0-1.app.zip')])
     const commit = calls.find((call) => call.command === gitBin && call.args[0] === 'commit')
     expect(commit.args).toEqual(['commit', '-m', 'docs: changelog for 0.1.0+4242', '--', 'CHANGELOG.md'])
     expect(tree.dirty).toBe(false)
-    const changelog = writes.find((file) => file.path === `${root}/CHANGELOG.md`)
+    const changelog = writes.find((file) => file.path === join(root, 'CHANGELOG.md'))
     expect(changelog.text).toContain('Commits since `marker-newest`')
     expect(changelog.text).toContain('### fix:\n\n- fix: one')
     expect(changelog.text).toContain('### feat:\n\n- feat(ios): two')

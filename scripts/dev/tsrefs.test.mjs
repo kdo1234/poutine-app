@@ -1,11 +1,12 @@
 import { splitLines } from '../lib/splitLines.mjs'
-import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { runNode, socketSandbox } from './daemon-test-helpers.mjs'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
-import { pinnedNodeVersion } from '../lib/nodePin.mjs'
+import { hostPlatform } from '../../electron/platform/host.ts'
+import { pinnedNodePath, pinnedNodeVersion } from '../lib/nodePin.mjs'
 
 const temp = useTempDirs('poutine-', { until: 'all' })
 
@@ -161,10 +162,14 @@ describe('tsrefs daemon', () => {
       const bin = join(home, pinnedNodeVersion(), 'bin')
       const marker = join(home, 'daemon-argv.txt')
       mkdirSync(bin, { recursive: true })
-      writeFileSync(join(bin, 'node'), `#!/bin/sh\necho "$@" > '${marker}'\nexec '${process.execPath}' "$@"\n`)
-      chmodSync(join(bin, 'node'), 0o755)
+      if (hostPlatform() === 'win32') {
+        copyFileSync(process.execPath, pinnedNodePath(undefined, env))
+      } else {
+        writeFileSync(join(bin, 'node'), `#!/bin/sh\necho "$@" > '${marker}'\nexec '${process.execPath}' "$@"\n`)
+        chmodSync(join(bin, 'node'), 0o755)
+      }
       expect(runNode(script, ['greet', '--no-tests'], root, env).status).toBe(0)
-      expect(readFileSync(join(home, 'daemon-argv.txt'), 'utf8')).toMatch(/tsrefs\S* --daemon \S*tsrefs-fixture-/)
+      if (hostPlatform() !== 'win32') expect(readFileSync(join(home, 'daemon-argv.txt'), 'utf8')).toMatch(/tsrefs\S* --daemon \S*tsrefs-fixture-/)
     } finally {
       sandbox.stopDaemons()
     }

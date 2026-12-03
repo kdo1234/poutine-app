@@ -11,6 +11,7 @@
  * Nothing here installs or removes anything outside the components folder; external
  * tools, macOS components and the app's built-in CLIs are never touched.
  */
+import { existsSync } from 'node:fs'
 import { componentInstallState, type ComponentFailure, type ComponentInstallProgress, type ComponentInstallState } from '../../src/domain/componentInstallState'
 import {
   componentsActionFailure,
@@ -23,9 +24,10 @@ import {
 import { ComponentError } from './componentErrors'
 import { featureRequirements, installedVersion, managedRequirements, requirementInstallState, type ManagedRequirement } from './componentFeatures'
 import { directoryBytes, freeBytesAt, installedComponent, removeComponent, verifyInstalledComponent, type ComponentFetch } from './componentInstaller'
-import { componentRegistry, type ComponentRegistryEntry } from './componentRegistry'
+import { componentEntriesFor, desktopExternalToolStatus, desktopToolHint, desktopToolPath, desktopToolPaths } from '../platform/desktopFeatures'
+import type { ComponentRegistryEntry } from './componentRegistry'
 import type { ComponentSources, SourceAuth, ComponentEcosystem } from './componentSources'
-import { externalTool, externalToolPath, externalToolStatus, externalTools, type ExternalToolId, type ExternalToolStatus } from './externalTools'
+import { externalTool } from './externalTools'
 import type { PythonRuntimeArch } from './pythonRuntime'
 import { plainErrorCause } from '../../src/domain/errorText/errorCore'
 import type { ComponentStatusReport } from '../../src/domain/componentStatus'
@@ -51,6 +53,8 @@ export type ComponentsHostDeps = {
   /** Tests only: requirements other than the pinned locks'. */
   managed?: readonly ManagedRequirement[]
   requirements?: typeof featureRequirements
+  /** Main omits this and uses the running machine. Tests pass `win32` to drive the Windows owner. */
+  platform?: NodeJS.Platform
 }
 
 function failureOf(error: unknown): ComponentFailure {
@@ -66,8 +70,9 @@ const sourceHosts = (sources: ComponentSources, entry: ComponentRegistryEntry): 
 const fixedSource: Partial<Record<ComponentRegistryEntry['kind'], string>> = { external: 'Installed by you', system: 'macOS', builtin: 'Built in' }
 
 export function createComponentsHost(deps: ComponentsHostDeps) {
+  const platform = deps.platform ?? hostPlatform()
   const requirementsOf = deps.requirements ?? featureRequirements
-  const managed = deps.managed ?? managedRequirements(deps.arch)
+  const managed = deps.managed ?? managedRequirements(deps.arch, platform)
   const managedById = new Map(managed.map((requirement) => [requirement.id, requirement]))
   const queue: string[] = []
   let current: { id: string; controller: AbortController; progress: ComponentInstallProgress } | null = null
@@ -75,7 +80,7 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
   let sources: ComponentSources = {}
   const failures = new Map<string, ComponentFailure>()
   const verified = new Map<string, { ok: boolean; message: string }>()
-  const external = new Map<ExternalToolId, ExternalToolStatus>()
+  const external = new Map<string, { id: string; path: string | null; version: string | null }>()
   let externalChecked = false
   const diskBytes = new Map<string, number>()
   const measuring = new Set<string>()
@@ -148,12 +153,13 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
   }
 
   function otherRow(entry: ComponentRegistryEntry): ComponentRow {
-    const tool = externalTools.find((candidate) => candidate.id === entry.id)
-    const found = tool ? external.get(tool.id) : undefined
+    const found = external.get(entry.id)
+    const path = found?.path ?? null
+    const hint = desktopToolHint(entry.id, platform)
     const state = componentInstallState({
       kind: entry.kind,
-      // The Ollama models are the Ollama app's; their row says where they download from.
-      found: entry.id === 'ollama-models' ? {} : found?.path ? { ...(found.version ? { version: found.version } : {}), path: found.path } : null,
+      // On the Mac the Ollama models are the app's; the row says where they download from.
+      found: entry.id === 'ollama-models' && platform === 'darwin' ? {} : path ? { ...(found?.version ? { version: found.version } : {}), path } : null,
     })
     return {
       id: entry.id,
@@ -164,17 +170,19 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
       state,
       source: entry.id === 'ollama-models' ? deps.ollamaModelsSource?.() ?? "Ollama's registry" : fixedSource[entry.kind] ?? 'Default',
       ...(found?.version ? { installedVersion: found.version } : {}),
-      ...(found?.path ? { path: found.path } : {}),
-      ...(tool ? { howToInstall: tool.howToInstall } : {}),
+      ...(path ? { path } : {}),
+      ...(hint ? { howToInstall: hint } : {}),
       queued: false,
-      actions: { ...noActions, checkAgain: Boolean(tool), showInFinder: Boolean(found?.path) },
+      actions: { ...noActions, checkAgain: desktopToolPaths(entry.id, () => true, platform).length > 0, showInFinder: Boolean(path) },
     }
   }
 
   /** Re-runs the one probe for every external tool ("Check again"). */
   async function recheck(): Promise<void> {
-    for (const tool of externalTools) {
-      external.set(tool.id, await externalToolStatus(tool.id, { ...(deps.exists ? { exists: deps.exists } : {}), ...(deps.probe ? { probe: deps.probe } : {}) }))
+    const probe = { ...(deps.exists ? { exists: deps.exists } : {}), ...(deps.probe ? { probe: deps.probe } : {}) }
+    for (const entry of componentEntriesFor(platform)) {
+      const status = await desktopExternalToolStatus(entry.id, probe, platform)
+      if (status) external.set(entry.id, status)
     }
     externalChecked = true
     deps.changed()
@@ -187,8 +195,8 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
     } catch {
       sources = {}
     }
-    const rows = componentRegistry
-      .filter((entry) => entry.platforms.includes(hostPlatform()))
+    const rows = componentEntriesFor(platform)
+      .filter((entry) => entry.platforms.includes(platform))
       .map((entry) => {
         const requirement = managedById.get(entry.id)
         return requirement ? managedRow(entry, requirement) : otherRow(entry)
@@ -350,8 +358,7 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
   /** The folder Show in Finder reveals: the installed version, or where an external tool was found. */
   function revealPath(id: string): string | null {
     if (managedById.has(id)) return installedComponent(root(), id)?.dir ?? null
-    const tool = externalTools.find((candidate) => candidate.id === id)
-    return tool ? external.get(tool.id)?.path ?? externalToolPath(tool.id, deps.exists) : null
+    return external.get(id)?.path ?? desktopToolPath(id, deps.exists ?? existsSync, platform)
   }
 
   /** What a feature still needs, for its Install… link; null for one that needs nothing (Apple Speech) or is unknown. */
@@ -359,8 +366,8 @@ export function createComponentsHost(deps: ComponentsHostDeps) {
     const requirements = requirementsOf(feature, deps.arch)
     if (!requirements) return null
     const externalMissing = requirements.external
-      .filter((id) => !externalToolPath(id, deps.exists))
-      .map((id) => ({ label: externalTool(id).label, howToInstall: externalTool(id).howToInstall }))
+      .filter((id) => !desktopToolPath(id, deps.exists ?? existsSync, platform))
+      .map((id) => ({ label: externalTool(id).label, howToInstall: desktopToolHint(id, platform) ?? '' }))
     const unsupported = requirements.managed.find((requirement) => requirement.unsupportedReason)?.unsupportedReason
     if (unsupported) return { state: 'unsupported', missing: [], missingIds: [], downloadBytes: 0, externalMissing, unsupportedReason: unsupported }
     const missing = requirements.managed.filter((requirement) => !sound(requirement))

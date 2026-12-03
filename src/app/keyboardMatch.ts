@@ -26,6 +26,29 @@ function commandKeyIsMeta(deviceClass: string = getDeviceClass()): boolean {
   return isMacDeviceClass(known) || isIPadDeviceClass(known) || isPhoneDeviceClass(known)
 }
 
+/**
+ * The registry writes a Mac-only chord as `Control+CommandOrControl+<key>` (Control-Command, as in
+ * macOS Show Sidebar). Where Command is not a key that is Control twice, which lands on plain Ctrl+<key>
+ * and collides with Save (Ctrl+S) and Tab N (Ctrl+1..9). There the chord is Control+Alt.
+ */
+export function chordFor(accelerator: string, metaPrimary: boolean): string {
+  if (metaPrimary) return accelerator
+  const parts = accelerator.split('+')
+  const modifiers = parts.slice(0, -1)
+  if (!modifiers.includes('CommandOrControl') || !(modifiers.includes('Control') || modifiers.includes('Ctrl'))) return accelerator
+  const kept = modifiers.filter((part) => part !== 'CommandOrControl')
+  return [...kept, 'Alt', parts.at(-1) ?? ''].join('+')
+}
+
+/** The chord for a main-process menu on `platform`: Control-Command chords are Mac-only (see chordFor). */
+export function chordForPlatform(accelerator: string, platform: NodeJS.Platform): string {
+  return chordFor(accelerator, platform === 'darwin')
+}
+
+function chordForDevice(accelerator: string, deviceClass: string | undefined): string {
+  return chordFor(accelerator, commandKeyIsMeta(deviceClass))
+}
+
 function keyFromCode(code: string | undefined): string | undefined {
   if (!code) return undefined
   if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase()
@@ -112,7 +135,7 @@ function keysEqual(acceleratorKey: string, event: KeyboardLikeEvent): boolean {
  * on a Control chord, Shift, Option) does not match.
  */
 export function acceleratorMatchesEvent(accelerator: string, event: KeyboardLikeEvent, deviceClass: string = getDeviceClass()): boolean {
-  const parts = accelerator.split('+').filter((part) => part.length > 0)
+  const parts = chordForDevice(accelerator, deviceClass).split('+').filter((part) => part.length > 0)
   const key = parts.at(-1)?.toLowerCase()
   if (!key) return false
   const modifiers = new Set(parts.slice(0, -1))
@@ -210,10 +233,10 @@ function windowsShortcutHint(parts: readonly string[], has: (...names: string[])
  * palette and editor tooltips all use it.
  */
 export function shortcutHint(accelerator: string, deviceClass?: string): string {
-  const parts = accelerator.split('+')
+  const parts = chordForDevice(accelerator, deviceClass).split('+')
   const key = parts.at(-1) ?? ''
   const has = (...names: string[]) => parts.slice(0, -1).some((part) => names.includes(part))
-  if (deviceClass !== undefined && isWindowsDeviceClass(deviceClass as DeviceClass)) return windowsShortcutHint(parts, has)
+  if (isWindowsDeviceClass((deviceClass ?? getDeviceClass()) as DeviceClass)) return windowsShortcutHint(parts, has)
   const glyph = hintKeyGlyphs[key] ?? (key.length === 1 ? key.toUpperCase() : key)
   const modifiers = `${has('Control', 'Ctrl') ? '⌃' : ''}${has('Alt', 'Option') ? '⌥' : ''}${has('Shift') ? '⇧' : ''}${has('CommandOrControl', 'Command', 'Cmd') ? '⌘' : ''}`
   // A pointer row (an open placement's click) reads as the Mac writes it: ⌘-click, Middle-click.
@@ -231,7 +254,7 @@ const ariaKeyNames: Readonly<Record<string, string>> = { Right: 'ArrowRight', Le
  * as keys.
  */
 export function ariaKeyShortcut(accelerator: string, deviceClass?: string): string {
-  const parts = accelerator.split('+')
+  const parts = chordForDevice(accelerator, deviceClass).split('+')
   const key = parts.at(-1) ?? ''
   const commandName = commandKeyIsMeta(deviceClass) ? 'Meta' : 'Control'
   const modifierNames: Readonly<Record<string, string>> = { Control: 'Control', Ctrl: 'Control', Alt: 'Alt', Option: 'Alt', Shift: 'Shift', CommandOrControl: commandName, Command: 'Meta', Cmd: 'Meta' }

@@ -5,6 +5,7 @@
 // can't hold one, isn't owned by one of these steps), and when a hand-written file is named
 // `generated*`.
 import { spawnSync } from 'node:child_process'
+import { hostPlatform } from '../electron/platform/host.ts'
 
 export const generatedChecks = [
   ['npm', ['run', 'generated-headers:check']],
@@ -38,8 +39,11 @@ export const generatedChecks = [
 ]
 
 if (import.meta.main) {
-  for (const [command, args] of generatedChecks) {
-    const result = spawnSync(command, args, { stdio: 'inherit', shell: false })
+  // npm is npm.cmd on Windows. spawn cannot run a .cmd without a shell.
+  const command = hostPlatform() === 'win32' ? 'npm.cmd' : 'npm'
+  const shell = hostPlatform() === 'win32'
+  for (const [, args] of generatedChecks) {
+    const result = spawnSync(command, args, { stdio: 'inherit', shell })
     if (result.status !== 0) process.exit(result.status ?? 1)
   }
 }

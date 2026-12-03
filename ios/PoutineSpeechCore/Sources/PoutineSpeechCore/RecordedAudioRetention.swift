@@ -177,7 +177,13 @@ public enum RecordedAudioRetention {
 
   /// Run when nothing is recording (plugin load): deletes recordings a crash
   /// or kill left in temp, and expired retry audio.
-  public static func sweep(temporaryDirectory: URL = FileManager.default.temporaryDirectory, now: Date = Date()) {
+  public static func sweep(
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory,
+    now: Date = Date(),
+    creationDate: (URL) -> Date? = { url in
+      (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate // best-effort: nil counts as old below
+    }
+  ) {
     let fileManager = FileManager.default
     // best-effort: temp cleanup; a directory that cannot be listed is swept on the next launch
     let strays = (try? fileManager.contentsOfDirectory(at: temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
@@ -188,7 +194,7 @@ public enum RecordedAudioRetention {
     // best-effort: a missing retry directory has nothing to expire
     let retries = (try? fileManager.contentsOfDirectory(at: retryDir, includingPropertiesForKeys: [.creationDateKey])) ?? []
     for url in retries {
-      let created = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast // best-effort: an unreadable creation date counts as old, so the temp file is removed
+      let created = creationDate(url) ?? .distantPast // best-effort: an unreadable creation date counts as old, so the temp file is removed
       if isExpired(createdAt: created, now: now) {
         try? fileManager.removeItem(at: url) // best-effort: temp recording cleanup; the next sweep retries it
       }

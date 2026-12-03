@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 /**
  * Every network service subscribes to the one reachability owner (src/domain/networkReachability.ts,
@@ -44,9 +45,26 @@ const exempt: Record<string, string> = {
   'src/learn/kernel/kernelNetworkBlock.ts': 'Learn kernel, network blocked',
 }
 
+const requestPattern = /\bfetch\(|net\.fetch\(|net\.request\(|XMLHttpRequest/
+
+/** Source files under `dir` that make an HTTP request. Paths stay slash-separated, as the lists above are (PORT-1). */
+function requestingFilesIn(dir: string, found: string[]) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) {
+      requestingFilesIn(full, found)
+      continue
+    }
+    if (!/\.tsx?$/u.test(name)) continue
+    if (requestPattern.test(readFileSync(full, 'utf8'))) found.push(slashPath(full))
+  }
+}
+
 function requestingFiles(): string[] {
-  const out = execFileSync('rg', ['-l', '\\bfetch\\(|net\\.fetch\\(|net\\.request\\(|XMLHttpRequest', 'src', 'electron', '-g', '*.ts', '-g', '*.tsx'], { encoding: 'utf8' })
-  return out.split('\n').filter((file) => file && !/\.test\.|\.generated\.|\/tests\//.test(file))
+  const found: string[] = []
+  requestingFilesIn('src', found)
+  requestingFilesIn('electron', found)
+  return found.filter((file) => !/\.test\.|\.generated\.|\/tests\//u.test(file))
 }
 
 describe('every network service subscribes to the reachability owner or is exempt', () => {

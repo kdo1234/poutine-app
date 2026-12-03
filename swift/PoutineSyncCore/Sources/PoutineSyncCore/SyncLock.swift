@@ -1,4 +1,7 @@
 import Foundation
+#if os(Windows)
+import WinSDK
+#endif
 
 public struct SyncLockRecord: Codable, Sendable, Equatable {
   public var acquiredAt: Date
@@ -31,6 +34,8 @@ public struct SyncLockRecord: Codable, Sendable, Equatable {
     var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
     guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0, size > 0, info.kp_proc.p_pid == pid else { return nil }
     return Int(info.kp_proc.p_un.__p_starttime.tv_sec)
+    #elseif os(Windows)
+    return windowsProcessStartSeconds(pid)
     #else
     return nil
     #endif
@@ -43,12 +48,26 @@ public struct SyncLockRecord: Codable, Sendable, Equatable {
 /// one is dropped. When the put-back itself fails and the path is empty, the tombstone stays:
 /// it is the only copy of the holder's lock (SYNC-3).
 func restoreDisplacedLock(tombstone: String, lockPath: String) {
+  #if os(Windows)
+  // CreateHardLinkW is link(2): the new name is the lock path, the existing file is the tombstone.
+  switch windowsHardLink(existing: tombstone, newLink: lockPath) {
+  case .created, .exists:
+    unlink(tombstone)
+    return
+  case .failed:
+    break
+  }
+  if VaultPathContainment.renameReplacing(from: tombstone, to: lockPath) { return }
+  // A failed put-back keeps the tombstone unless the lock path already has a file (EEXIST).
+  if windowsPathExists(lockPath) { unlink(tombstone) }
+  #else
   if link(tombstone, lockPath) == 0 || errno == EEXIST {
     unlink(tombstone)
     return
   }
   if VaultPathContainment.renameReplacing(from: tombstone, to: lockPath) { return }
   if errno == EEXIST { unlink(tombstone) }
+  #endif
 }
 
 /// File-backed mutex for vault sync operations (`.poutine/sync/lock.json`, device-local).
@@ -202,8 +221,13 @@ public actor SyncLockManager {
       guard let recorded = record.processStart, let own = SyncLockRecord.ownProcessStart else { return true }
       return abs(recorded - own) <= 1
     }
+    #if os(Windows)
+    // OpenProcess is kill(pid, 0): access denied means alive; a missing process means gone.
+    guard windowsProcessIsRunning(pid) else { return false }
+    #else
     // kill(pid, 0): 0 ⇒ alive; EPERM ⇒ alive (another user's); ESRCH ⇒ gone.
     if kill(pid, 0) != 0, errno == ESRCH { return false }
+    #endif
     guard let recorded = record.processStart, let actual = SyncLockRecord.processStartSeconds(pid) else { return nil }
     return abs(recorded - actual) <= 1
   }
@@ -252,3 +276,56 @@ public actor SyncLockManager {
     }
   }
 }
+
+#if os(Windows)
+private enum WindowsHardLinkResult {
+  case created
+  case exists
+  case failed
+}
+
+private func windowsHardLink(existing: String, newLink: String) -> WindowsHardLinkResult {
+  let created = existing.withCString(encodedAs: UTF16.self) { existingPtr in
+    newLink.withCString(encodedAs: UTF16.self) { newPtr in
+      CreateHardLinkW(newPtr, existingPtr, nil)
+    }
+  }
+  if created { return .created }
+  if GetLastError() == DWORD(ERROR_ALREADY_EXISTS) { return .exists }
+  return .failed
+}
+
+private func windowsPathExists(_ path: String) -> Bool {
+  let attributes = path.withCString(encodedAs: UTF16.self) { GetFileAttributesW($0) }
+  return attributes != INVALID_FILE_ATTRIBUTES
+}
+
+private func windowsProcessHandle(_ pid: Int32) -> UnsafeMutableRawPointer? {
+  guard pid > 0 else { return nil }
+  return OpenProcess(DWORD(PROCESS_QUERY_LIMITED_INFORMATION), false, DWORD(UInt32(bitPattern: pid)))
+}
+
+private func windowsProcessIsRunning(_ pid: Int32) -> Bool {
+  guard let handle = windowsProcessHandle(pid) else {
+    return GetLastError() == DWORD(ERROR_ACCESS_DENIED)
+  }
+  defer { _ = CloseHandle(handle) }
+  var code: DWORD = 0
+  guard GetExitCodeProcess(handle, &code) else { return true }
+  return code == DWORD(STILL_ACTIVE)
+}
+
+private func windowsProcessStartSeconds(_ pid: Int32) -> Int? {
+  guard let handle = windowsProcessHandle(pid) else { return nil }
+  defer { _ = CloseHandle(handle) }
+  var created = FILETIME()
+  var exited = FILETIME()
+  var kernel = FILETIME()
+  var user = FILETIME()
+  guard GetProcessTimes(handle, &created, &exited, &kernel, &user) else { return nil }
+  let ticks = (UInt64(created.dwHighDateTime) << 32) | UInt64(created.dwLowDateTime)
+  let epoch = UInt64(11_644_473_600) * 10_000_000
+  guard ticks > epoch else { return nil }
+  return Int((ticks - epoch) / 10_000_000)
+}
+#endif

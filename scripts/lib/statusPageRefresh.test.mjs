@@ -1,7 +1,8 @@
 import { rmSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { shBin } from './systemBins.mjs'
 import { defaultRunDir, refreshStatusPage, statusPageRunDir } from './statusPageRefresh.mjs'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
 
@@ -30,7 +31,7 @@ describe('refreshStatusPage', () => {
     const { child, spawn } = fakeSpawn()
     expect(refreshStatusPage({ POUTINE_RUN_DIR: dir }, { spawn })).toBe(true)
     const [command, args, options] = spawn.mock.calls[0]
-    expect(command).toBe('/bin/sh')
+    expect(command).toBe(shBin)
     expect(args[1]).toMatch(/^sleep 3; exec python3/u)
     expect(args.at(-1)).toBe(join(dir, 'tools/scripts/run/plan-status.py'))
     expect(options).toMatchObject({ detached: true, stdio: 'ignore' })
@@ -47,10 +48,11 @@ describe('refreshStatusPage', () => {
 
   it('derives the default run dir from the main checkout: the repo, a slot worktree, and the run folder copy', () => {
     const none = () => false
-    expect(defaultRunDir('/w/poutine', undefined, none)).toBe('/w/poutine-run')
-    expect(defaultRunDir('/w/poutine-run/tools', undefined, none)).toBe('/w/poutine-run')
-    expect(defaultRunDir('/w/poutine-slot-a', () => 'gitdir: /w/poutine/.git/worktrees/poutine-slot-a\n', () => true)).toBe('/w/poutine-run')
-    expect(defaultRunDir('/w/poutine', () => { throw new Error('missing') }, () => true)).toBe('/w/poutine-run')
+    const runDir = `${resolve('/w/poutine')}-run`
+    expect(defaultRunDir('/w/poutine', undefined, none)).toBe(runDir)
+    expect(defaultRunDir('/w/poutine-run/tools', undefined, none)).toBe(runDir)
+    expect(defaultRunDir('/w/poutine-slot-a', () => 'gitdir: /w/poutine/.git/worktrees/poutine-slot-a\n', () => true)).toBe(runDir)
+    expect(defaultRunDir('/w/poutine', () => { throw new Error('missing') }, () => true)).toBe(runDir)
   })
 
   it('never throws when the child cannot start', () => {

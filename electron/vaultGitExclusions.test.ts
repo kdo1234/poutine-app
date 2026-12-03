@@ -10,6 +10,7 @@ import { filenameMatchesGlob, isVaultGitExcludedPath, parseVaultGitExclusions, v
 import { hardenedGitEnv } from './gitCommand'
 import { committableRelativePath, isCommittableGitStatusPath, workspaceGitIgnoreContent } from './workspaceGit'
 import { useTempDirs } from '../src/test/tempDirs'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -26,7 +27,7 @@ function gitIgnoreRepo(prefix: string) {
   // check-ignore rejects GIT_LITERAL_PATHSPECS ("pathspec magic not supported").
   // The inherited GIT_* leak is still scrubbed; only that one flag is dropped.
   delete env.GIT_LITERAL_PATHSPECS
-  const git = (...args: string[]) => spawnSync('/usr/bin/git', args, { cwd: root, env, encoding: 'utf8' })
+  const git = (...args: string[]) => spawnSync(gitBin, args, { cwd: root, env, encoding: 'utf8' })
   expect(git('init', '-q').status).toBe(0)
   writeFileSync(join(root, '.gitignore'), workspaceGitIgnoreContent)
   return { root, git }

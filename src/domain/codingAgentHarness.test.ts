@@ -5,6 +5,7 @@ import type { ChatMessage } from './types'
 import {
   claudeCodeNotInstalledMessage,
   claudeSandboxMessage,
+  linuxBubblewrapMessage,
   codingAgentHostFromPlatform,
   codingAgentLabel,
   codingAgentNotInstalledMessage,
@@ -13,7 +14,6 @@ import {
   codingAgentSandboxRefusal,
   codingAgentSessionDropNote,
   codingAgentSignedOutMessage,
-  codingAgentUnavailableMessage,
   isCodingAgentId,
 } from './codingAgentHarness'
 
@@ -29,33 +29,38 @@ describe('coding agent harness', () => {
     expect(isCodingAgentId('agent')).toBe(false)
   })
 
-  it('maps only darwin and win32 onto hosts', () => {
+  it('maps darwin, win32, and linux onto hosts', () => {
     expect(codingAgentHostFromPlatform('darwin')).toBe('mac')
     expect(codingAgentHostFromPlatform('win32')).toBe('windows')
-    expect(codingAgentHostFromPlatform('linux')).toBe('other')
+    expect(codingAgentHostFromPlatform('linux')).toBe('linux')
+    expect(codingAgentHostFromPlatform('freebsd')).toBe('other')
   })
 
-  it('keeps Codex Mac and Windows in the one registry', () => {
-    expect(harnessRegistry.codex.desktopHosts).toEqual(['mac', 'windows'])
+  it('keeps Codex Mac, Windows, and Linux in the one registry', () => {
+    expect(harnessRegistry.codex.desktopHosts).toEqual(['mac', 'windows', 'linux'])
     expect(harnessRegistry.codex.platforms).toEqual(['mac'])
-    expect(harnessRegistry['claude-code'].desktopHosts).toEqual(['mac'])
-    expect(harnessRegistry.copilot.desktopHosts).toEqual(['mac'])
+    expect(harnessRegistry['claude-code'].desktopHosts).toEqual(['mac', 'windows', 'linux'])
+    expect(harnessRegistry.copilot.desktopHosts).toEqual(['mac', 'windows', 'linux'])
     expect(harnessRegistry.codex.dispatch).toBe('coding-agent')
     expect(harnessRegistry.anthropic.desktopHosts).toBeUndefined()
   })
 
-  it('lets the Mac run all three, and Windows run only Codex', () => {
+  it('lets the Mac and Windows run all three, and keeps Claude Code seatbelted on the Mac', () => {
     expect(codingAgentReadiness('claude-code', { host: 'mac', sandboxReady: true })).toEqual({ state: 'ready' })
     expect(codingAgentReadiness('copilot', { host: 'mac' })).toEqual({ state: 'ready' })
     expect(codingAgentReadiness('codex', { host: 'windows' })).toEqual({ state: 'ready' })
-    expect(codingAgentReadiness('claude-code', { host: 'windows' })).toEqual({
-      state: 'unavailable',
-      message: codingAgentUnavailableMessage('claude-code', 'windows'),
+    expect(codingAgentReadiness('claude-code', { host: 'windows', sandboxReady: false })).toEqual({ state: 'ready' })
+    expect(codingAgentReadiness('copilot', { host: 'windows' })).toEqual({ state: 'ready' })
+    expect(codingAgentReadiness('copilot', { host: 'linux' })).toEqual({ state: 'ready' })
+    expect(codingAgentReadiness('codex', { host: 'linux', sandboxReady: false })).toEqual({ state: 'ready' })
+    expect(codingAgentReadiness('claude-code', { host: 'linux', sandboxReady: true })).toEqual({ state: 'ready' })
+    expect(codingAgentReadiness('claude-code', { host: 'linux', sandboxReady: false })).toEqual({
+      state: 'unsandboxed',
+      message: linuxBubblewrapMessage,
     })
-    expect(codingAgentReadiness('copilot', { host: 'windows' })).toEqual({
-      state: 'unavailable',
-      message: 'GitHub Copilot is not available on Windows until it runs in a sandbox.',
-    })
+    expect(codingAgentSandboxRefusal('claude-code', false, 'windows')).toBeNull()
+    expect(codingAgentSandboxRefusal('claude-code', false, 'linux')).toBe(linuxBubblewrapMessage)
+    expect(codingAgentSandboxRefusal('codex', false, 'linux')).toBeNull()
     expect(codingAgentReadiness('codex', { host: 'other' })).toEqual({
       state: 'unavailable',
       message: 'OpenAI Codex is only available in the Mac desktop app.',

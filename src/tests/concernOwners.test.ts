@@ -248,13 +248,24 @@ describe('concern owner primitives', () => {
     const body = "writeFileSync(path, bytes, { mode: 0o600 })\n"
     const result = scanTree({
       'electron/atomicWrite.ts': body,
-      'swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift': body,
+      'swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift': body,
       'electron/other.ts': body,
     }, { 'atomic-write': {} })
     expect(result.status).not.toBe(0)
     expect(result.output).toMatch(/atomic-write: electron\/other\.ts/)
     expect(result.output).not.toMatch(/atomicWrite\.ts/)
-    expect(result.output).not.toMatch(/DarwinVaultPathFiles/)
+    expect(result.output).not.toMatch(/PosixVaultPathFiles/)
+  })
+
+  it('does not count a symlink probe inside the vault-path owners', () => {
+    const body = 'lstatSync(path)\n'
+    const result = scanTree({
+      'swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift': body,
+      'electron/other.ts': body,
+    }, { 'symlink-probe': {} })
+    expect(result.status).not.toBe(0)
+    expect(result.output).toMatch(/symlink-probe: electron\/other\.ts/)
+    expect(result.output).not.toMatch(/PosixVaultPathFiles/)
   })
 
   it('rejects a pinned file whose hit count rose', () => {

@@ -2,7 +2,9 @@
 // packages, and the iOS simulator build. Pure: the caller supplies the package graph and a
 // lookup of which packages' Swift files mention a repo path (shared contract JSON that Swift
 // tests read at runtime). scripts/gate.mjs builds both; scripts/run-swift-tests.mjs runs the result.
-import { basename, join, posix } from 'node:path'
+import { basename, posix } from 'node:path'
+import { hostPlatform } from '../../electron/platform/host.ts'
+import { resolveUnderPath } from '../../src/domain/vaultPathIdentity.ts'
 import { swiftCommitGateEnv, swiftSkipArgs } from './slowTests.mjs'
 
 /** Packages `swift test` runs, in run order (ios/PoutinePlugins and mac/ShareExtension have no tests here). */
@@ -152,6 +154,35 @@ export function selectSwiftGates(changed, { dependencies, mentions }) {
   }
 }
 
+/** The command prefix that holds `file` locked while a command runs. Windows runs one gate at a time. */
+export function fileLock(platform, file) {
+  if (platform === 'darwin') return ['lockf', '-k', file]
+  return platform === 'linux' ? ['flock', file] : []
+}
+
+/** The Swift style checks a system can run: SwiftFormat is checked on macOS, and SwiftLint has no Windows build. */
+export function swiftLintScripts(platform) {
+  if (platform === 'darwin') return ['swift:format:check', 'swift:lint']
+  return platform === 'linux' ? ['swift:lint'] : []
+}
+
+/**
+ * The part of a selection that can run on `platform` (`packagesHere`: the packages
+ * config/test-platforms.json runs there), and the names of the steps that cannot. Those are not
+ * dropped: scripts/platform-verify.mjs requires them from a system that can before a landing (PORT-2).
+ */
+export function swiftSelectionOn(selection, platform, packagesHere) {
+  const packages = selection.packages.filter((dir) => packagesHere.includes(dir))
+  const lint = selection.lint && swiftLintScripts(platform).length > 0
+  const simulatorBuild = selection.simulatorBuild && platform === 'darwin'
+  const deferred = [
+    ...(selection.lint ? ['swift:format:check', 'swift:lint'].filter((script) => !swiftLintScripts(platform).includes(script)) : []),
+    ...selection.packages.filter((dir) => !packagesHere.includes(dir)),
+    ...(selection.simulatorBuild && !simulatorBuild ? ['ios:simulator'] : []),
+  ]
+  return { selection: { ...selection, packages, lint, simulatorBuild }, deferred }
+}
+
 /**
  * The name run-swift-tests.mjs reports a step under: the package of a `swift test`, the npm
  * script of a lint step, or null for a setup step (`mkdir`).
@@ -187,7 +218,7 @@ export const swiftParallelArgs = ['--parallel', '--num-workers', '12']
  * under `env` with their smaller settings (scripts/lib/slowTests.mjs). `--parallel` adds
  * `swiftParallelArgs` (GH10, opt-in).
  */
-export function swiftTestCommands(argv) {
+export function swiftTestCommands(argv, { platform = hostPlatform(), wrapper = process.env.POUTINE_SWIFT_WRAPPER } = {}) {
   let packages = testedSwiftPackages
   let parallel = false
   let lint = true
@@ -215,12 +246,17 @@ export function swiftTestCommands(argv) {
     const skips = [...(skipSlow ? swiftSkipArgs(dir) : []), ...(parallel ? swiftParallelArgs : [])]
     const env = skipSlow ? swiftCommitGateEnv(dir) : []
     const swift = env.length ? ['env', ...env, 'swift'] : ['swift']
-    if (!scratchRoot) return [swift[0], [...swift.slice(1), ...swiftTestArgs(dir, skips)]]
-    const scratch = join(scratchRoot, basename(dir))
-    return ['lockf', ['-k', `${scratch}.lock`, ...swift, ...swiftTestArgs(dir, ['--scratch-path', scratch, ...skips])]]
+    // Linux's toolchain may need its wrapper (the paths and libraries `npm run linux:setup` installs).
+    const toolchain = platform === 'linux' && wrapper ? [wrapper] : []
+    const command = (args) => { const all = [...toolchain, ...args]; return [all[0], all.slice(1)] }
+    if (!scratchRoot) return command([...swift, ...swiftTestArgs(dir, skips)])
+    const scratch = resolveUnderPath(scratchRoot, basename(dir))
+    const [program, args] = command([...swift, ...swiftTestArgs(dir, ['--scratch-path', scratch, ...skips])])
+    const lock = fileLock(platform, `${scratch}.lock`)
+    return lock.length ? [lock[0], [...lock.slice(1), program, ...args]] : [program, args]
   }
   return [
-    ...(lint ? [['npm', ['run', 'swift:format:check']], ['npm', ['run', 'swift:lint']]] : []),
+    ...(lint ? swiftLintScripts(platform).map((script) => ['npm', ['run', script]]) : []),
     ...(scratchRoot && packages.length ? [['mkdir', ['-p', scratchRoot]]] : []),
     ...packages.map(test),
   ]

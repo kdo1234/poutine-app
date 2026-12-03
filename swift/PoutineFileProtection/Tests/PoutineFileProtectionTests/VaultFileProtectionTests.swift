@@ -6,11 +6,14 @@ import Testing
 /// (N6). The class choice, the permissions and the recursive walk are platform-independent and
 /// tested here; the Data Protection round-trip is asserted on iOS only, where it is enforced.
 @Suite struct VaultFileProtectionTests {
+  // Apple only: data protection classes exist on Apple systems.
+  #if canImport(Darwin)
   @Test func protectionClassIsCompleteUntilFirstUserAuthentication() {
     #expect(VaultFileProtection.protectionType == .completeUntilFirstUserAuthentication)
     let attributes = VaultFileProtection.attributes(.protected, isDirectory: false)
     #expect(attributes[.protectionKey] as? FileProtectionType == .completeUntilFirstUserAuthentication)
   }
+  #endif
 
   @Test func enforcementMatchesPlatform() {
     #if os(iOS) || os(watchOS)
@@ -24,6 +27,8 @@ import Testing
     #endif
   }
 
+  // Not on Windows: it has no POSIX permission bits to set or read back.
+  #if !os(Windows)
   @Test(arguments: [
     (VaultFileProtection.Item.ownerOnly, 0o700, 0o600),
     (VaultFileProtection.Item.readable, 0o755, 0o644),
@@ -41,6 +46,7 @@ import Testing
     #expect((try fm.attributesOfItem(atPath: file.path)[.posixPermissions] as? NSNumber)?.intValue == fileMode)
     #expect(VaultFileProtection.creationAttributes(item, isDirectory: false)?[.posixPermissions] as? Int == fileMode)
   }
+  #endif
 
   @Test func aFailedProtectionWriteSurfaces() {
     let missing = URL(fileURLWithPath: "/nonexistent/\(UUID().uuidString)")

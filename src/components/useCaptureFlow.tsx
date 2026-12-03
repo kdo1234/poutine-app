@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { BottomSheet } from './BottomSheet'
 import { CapturePagesReview } from './CapturePagesReview'
 import { useDeviceClass } from '../app/deviceClassContext'
+import { isMobileDeviceClass } from '../domain/deviceClass'
 import type { CapturePorts, CaptureReviewDecision } from '../app/captureFlow'
 import type { CapturedPage, CapturePagesRequest } from '../domain/ocrTypes'
 import { platformApi } from '../platform/platformApi'
@@ -16,7 +17,7 @@ type Pending = { pages: CapturedPage[]; resolve: (decision: CaptureReviewDecisio
  * Render `sheet` once beside the entry points that use `ports`.
  */
 export function useCaptureFlow(): { ports: CapturePorts; sheet: ReactNode; available: boolean } {
-  const touch = useDeviceClass() !== 'mac'
+  const touch = isMobileDeviceClass(useDeviceClass())
   const [pending, setPending] = useState<Pending | null>(null)
   const api = platformApi()
   const capture = api?.capturePages

@@ -8,7 +8,7 @@ import type { VaultCommitHealth } from '../domain/vaultCommitHealth'
 import type { RestoreLeftovers } from '../domain/vaultWatch'
 import { restoreRecoveredNoticeKey, vaultCommitNoticeKey, vaultReadErrorNoticeKey, vaultReadErrorNoticePrefix } from '../domain/vaultNoticeKeys'
 
-export const noticeCodes = ['agent-run-failed', 'quick-entry-failed', 'send-to-inbox-failed', 'restart-failed', 'vault-read-failed', 'vault-commit-failed', 'restore-recovered', 'browser-download-failed'] as const
+export const noticeCodes = ['agent-run-failed', 'quick-entry-failed', 'send-to-inbox-failed', 'restart-failed', 'vault-read-failed', 'vault-commit-failed', 'restore-recovered', 'browser-download-failed', 'text-recognition-preparing'] as const
 
 export type NoticeCode = (typeof noticeCodes)[number]
 

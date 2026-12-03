@@ -1,0 +1,15 @@
+# What the Linux system itself must already have: it cannot come from a user folder.
+# scripts/linux/setup.sh only checks these. A desktop Ubuntu 26.04, and the WSL image, ship them.
+bubblewrap
+ca-certificates
+curl
+git
+libasound2t64
+libgbm1
+libgtk-3-0t64
+libnss3
+python3
+tzdata
+unzip
+util-linux
+xz-utils

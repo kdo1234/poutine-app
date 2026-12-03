@@ -1,4 +1,5 @@
 import Foundation
+import PoutineSyncTestSupport
 import Testing
 @testable import PoutineSyncCore
 
@@ -149,7 +150,8 @@ import Testing
     let deadline = Date().addingTimeInterval(20)
     while Date().timeIntervalSince(touched) >= 60, Date() < deadline {
       try await Task.sleep(nanoseconds: 10_000_000)
-      touched = try #require(try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date)
+      // Windows refuses a look that lands on the touch itself; the next one answers.
+      if let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date { touched = modified }
     }
     #expect(Date().timeIntervalSince(touched) < 60, "the heartbeat never touched the lock")
     await manager.release()
@@ -175,9 +177,11 @@ import Testing
     #expect(Self.isAcquired(try await own.acquire(deviceId: "mac")))
     #expect(await SyncLockManager(repoPath: repo).isHeldByOtherProcess() == false, "this process's own lock was taken for another's")
     await own.release()
+    let helper = try startSleepingProcess()
+    defer { helper.terminate() }
     var record = SyncLockRecord(deviceId: "helper")
-    record.processId = 1 // always alive
-    record.processStart = SyncLockRecord.processStartSeconds(1)
+    record.processId = helper.processIdentifier
+    record.processStart = SyncLockRecord.processStartSeconds(helper.processIdentifier)
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = UtcTimestamp.encodingStrategy
     try encoder.encode(record).write(to: lockURL(repo))

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { getDeviceClass, type DeviceClass } from './deviceClass'
+import { getDeviceClass, isDesktopDeviceClass, type DeviceClass } from './deviceClass'
 import { useDeviceClass } from './deviceClassContext'
 import { platformApi } from '../platform/platformApi'
 import type { PlatformApi } from '../platform/platformApiTypes'
@@ -50,6 +50,10 @@ export type PlatformUiPolicy = {
   supportsMultiplePanelGroups: boolean
   /** From platform-capabilities.yaml: this device draws paper ink. */
   canEditPaperInk: boolean
+  /** From platform-capabilities.yaml: remote git sync is on (LAN pairing is a separate flag). */
+  sync: boolean
+  /** From platform-capabilities.yaml: Settings may restart the local Ollama app. */
+  canRestartOllama: boolean
   /**
    * Whether a person pill inside a list row is its own "open person" button (Mac only).
    * On touch (iPhone, iPad) the whole row is one tap target: a 21–23 pt pill inside the row
@@ -111,7 +115,8 @@ export function platformUiPolicy(deviceClass: DeviceClass = getDeviceClass()): P
   const isPhone = deviceClass === 'iphone'
   const isIPad = deviceClass === 'ipad'
   const isWindows = deviceClass === 'windows'
-  const isMobile = !isMac && !isWindows
+  const isDesktop = isDesktopDeviceClass(deviceClass)
+  const isMobile = !isDesktop
   const isNativePhoneChrome = isPhone && isNativePlatformAvailable()
   const isMobileBuild = mobileBuildPolicy()
   const declared = generatedPlatformCapabilities(deviceClass)
@@ -132,14 +137,16 @@ export function platformUiPolicy(deviceClass: DeviceClass = getDeviceClass()): P
     supportsExpandedPanelSwipe: isIPad,
     supportsMultiplePanelGroups: declared.supportsMultiplePanelGroups,
     canEditPaperInk: declared.canEditPaperInk,
+    sync: declared.sync,
+    canRestartOllama: declared.ollamaAppRestart,
     previewRowPeopleOpenable: !isMobile,
-    taskListModes: { board: isMac || isWindows, calendar: !isPhone },
+    taskListModes: { board: isDesktop, calendar: !isPhone },
     capabilities: platformCapabilities(deviceClass),
     sidebar: {
       showPhoneMenuTrigger: isPhone,
-      showIpadCommandPaletteButton: isIPad || isMac || isWindows,
+      showIpadCommandPaletteButton: isIPad || isDesktop,
       showIPadPowerDimToggle: isIPad && isMobileBuild,
-      showBrowserExtensionActions: isMac,
+      showBrowserExtensionActions: isDesktop && declared.browserClip,
       showMacWindowControls: isMac,
       makeVaultRowNavigable: isMobile,
     },

@@ -24,7 +24,8 @@ function markerLines(text: string): string[] {
 
 describe('KIND-1 generator markers', () => {
   it('no tracked file carries a generator marker or anchor', () => {
-    const files = execFileSync('/usr/bin/git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter((file) => file && !skipped(file))
+    const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+    const files = execFileSync(gitBin, ['ls-files'], { encoding: 'utf8' }).split('\n').filter((file) => file && !skipped(file))
     const hits = files.flatMap((file) => markerLines(readFileSync(file, 'utf8')).map((line) => `${file}:${line}`))
     expect(hits).toEqual([])
   })

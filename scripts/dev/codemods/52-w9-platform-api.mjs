@@ -53,7 +53,8 @@ const groups = {
   touchId: ['checkBiometricAvailability', 'authenticateWithBiometrics'],
   shareExtension: `macShareExtensionStatus openMacShareExtensionInstaller openMacShareExtensionTarget
     captureSelectionToInbox acknowledgeShare shareExportedFile dragObjectFile exportNote`.split(/\s+/),
-  safariMailClipping: `browserExtensionStatus openBrowserExtensionInstaller openBrowserExtensionTarget browserClip`.split(/\s+/),
+  browserClip: `browserExtensionStatus openBrowserExtensionInstaller openBrowserExtensionTarget browserClip`.split(/\s+/),
+  safariMailClipping: ['onBrowserReclipped'],
   fileVault: ['securityPosture', 'openFileVaultSettings'],
   sleepProxy: ['checkSleepProxy'],
   sync: `listSyncConflicts resolveHeldSyncDeletion resolveUnrelatedSyncHistory resolveSyncConflict

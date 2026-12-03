@@ -118,8 +118,11 @@ enum {
 /*
  *  These constants are used in the USHA (Unified SHA) functions.
  */
+/* Bare SHA1/SHA256 names are OpenSSL functions. Nothing in this tree reads
+ * these enumerators; the prefixed names keep HTTPS (OpenSSL) and the bundled
+ * SHA-256 code in the same translation unit. */
 typedef enum SHAversion {
-    SHA1, SHA224, SHA256, SHA384, SHA512
+    GIT_RFC6234_SHA1, GIT_RFC6234_SHA224, GIT_RFC6234_SHA256, GIT_RFC6234_SHA384, GIT_RFC6234_SHA512
 } SHAversion;
 
 /*

@@ -48,17 +48,18 @@ function fakeMac(options: { accessibilityText?: string; copiedText?: string; acc
 }
 
 describe('Send to Inbox (Mac global shortcut)', () => {
-  it('is Cmd-Opt-Shift-Space, registered system-wide on darwin only, and runs the capture', async () => {
+  it('is Cmd-Opt-Shift-Space, registered system-wide on darwin and Windows, and runs the capture', async () => {
     const accelerator = poutineCommandDefinitions.find((command) => command.id === 'inbox.captureSelection')?.accelerator
     expect(accelerator).toBe('CommandOrControl+Alt+Shift+Space')
     for (const platform of ['darwin', 'win32', 'linux'] as const) {
       const register = vi.fn((_keys: string, _callback: () => void) => true)
       const sendToInbox = vi.fn()
+      const registers = platform === 'darwin' || platform === 'win32' || platform === 'linux'
       registerPoutineGlobalShortcuts({ platform, commands: poutineCommandDefinitions, register, quickEntry: vi.fn(), sendToInbox })
       const callback = register.mock.calls.find(([keys]) => keys === accelerator)?.[1]
-      expect(Boolean(callback), platform).toBe(platform === 'darwin')
+      expect(Boolean(callback), platform).toBe(registers)
       callback?.()
-      expect(sendToInbox).toHaveBeenCalledTimes(platform === 'darwin' ? 1 : 0)
+      expect(sendToInbox).toHaveBeenCalledTimes(registers ? 1 : 0)
     }
   })
 

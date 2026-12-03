@@ -63,4 +63,32 @@ describe('useQuickCheckFlow', () => {
     expect(studyMarkDone).toHaveBeenCalledWith('softmax')
     expect(result.current.pending).toBeNull()
   })
+  it('saves a finished quick check once, however often it is pressed while it saves', async () => {
+    const cards = [{ id: 'card_0', learnRef: 'softmax#card:c0' }]
+    // The first write waits, as a slow vault does, so a second press arrives while the first is saving.
+    const waiting: Array<() => void> = []
+    const learnEnsureCardsForConcept = vi.fn().mockImplementation(() => new Promise((resolve) => { waiting.push(() => resolve(cards)) }))
+    const cardApplyReview = vi.fn().mockResolvedValue(null)
+    const studyMarkDone = vi.fn().mockResolvedValue(null)
+    const { result } = renderHook(() => useQuickCheckFlow(), {
+      wrapper: makeWrapper({ cardApplyReview, learnEnsureCardsForConcept, studyMarkDone }),
+    })
+    act(() => result.current.start(softmax))
+    let first = Promise.resolve()
+    let second = Promise.resolve()
+    act(() => {
+      first = result.current.complete([{ learnRef: 'softmax#card:c0', grade: 'good' }])
+      second = result.current.complete([{ learnRef: 'softmax#card:c0', grade: 'good' }])
+    })
+    expect(result.current.saving).toBe(true)
+    await act(async () => {
+      for (const release of waiting.splice(0)) release()
+      await Promise.all([first, second])
+    })
+    expect(learnEnsureCardsForConcept).toHaveBeenCalledTimes(1)
+    expect(cardApplyReview).toHaveBeenCalledTimes(1)
+    expect(studyMarkDone).toHaveBeenCalledTimes(1)
+    expect(result.current.saving).toBe(false)
+    expect(result.current.pending).toBeNull()
+  })
 })

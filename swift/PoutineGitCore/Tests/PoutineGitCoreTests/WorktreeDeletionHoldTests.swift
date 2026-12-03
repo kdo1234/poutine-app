@@ -1,4 +1,5 @@
 import Foundation
+import PoutineSyncTestSupport
 import Synchronization
 @testable import PoutineGitCore
 import PoutineSyncCore
@@ -225,8 +226,9 @@ struct WorktreeDeletionHoldTests {
 
   private func gitOutput(_ args: [String], in directory: URL) throws -> String {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git", "-C", directory.path] + args
+    let processProgram = testProgram("git", ["-C", directory.path] + args)
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     let out = Pipe()
     process.standardOutput = out
     try process.run()

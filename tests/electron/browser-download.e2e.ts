@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -22,7 +23,7 @@ test.describe('in-app browser downloads', () => {
   })
 
   test('a download is saved to Downloads with the quarantine attribute (SC8)', async () => {
-    test.skip(process.platform !== 'darwin', 'The quarantine attribute is macOS only.')
+    onlyOnOs(test, ['darwin'], 'The quarantine attribute is macOS only.')
     test.setTimeout(120_000)
     const server = await serveLocalHttp((_request, response) => {
       response.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename="sc8-download.bin"' })
@@ -32,7 +33,7 @@ test.describe('in-app browser downloads', () => {
       app = await launchPoutine()
       const { page } = app
       await page.getByRole('button', { name: 'Create task from sidebar' }).waitFor()
-      await page.keyboard.press('Meta+K')
+      await page.keyboard.press('ControlOrMeta+K')
       await page.getByRole('combobox', { name: 'Search commands' }).fill('Open browser')
       await page.getByRole('option', { name: /^Open browser/ }).click()
       const address = page.getByRole('textbox', { name: 'Address or search' })

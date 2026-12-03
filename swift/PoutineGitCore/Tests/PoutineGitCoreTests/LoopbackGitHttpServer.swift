@@ -1,4 +1,5 @@
 import Foundation
+import PoutineSyncTestSupport
 import PoutineTestSkip
 import XCTest
 
@@ -119,8 +120,15 @@ final class LoopbackGitHttpServer {
     let scriptURL = stateDir.appendingPathComponent("server.py")
     try Self.script.write(to: scriptURL, atomically: true, encoding: .utf8)
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["python3", scriptURL.path, root.path, token, stall ? "stall" : answerPushTwice ? "twice" : "serve", stateDir.path, oneRequestPerConnection ? "one" : "many", https ? "https" : "http"]
+    // The Windows Python is `python`; there is no `python3.exe` on every install.
+    #if os(Windows)
+    let interpreter = "python"
+    #else
+    let interpreter = "python3"
+    #endif
+    let server = testProgram(interpreter, [scriptURL.path, root.path, token, stall ? "stall" : answerPushTwice ? "twice" : "serve", stateDir.path, oneRequestPerConnection ? "one" : "many", https ? "https" : "http"])
+    process.executableURL = server.url
+    process.arguments = server.arguments
     let out = Pipe()
     process.standardOutput = out
     process.standardError = FileHandle.nullDevice
@@ -144,9 +152,13 @@ final class LoopbackGitHttpServer {
   /// Terminate and reap without `waitUntilExit` (which spins a run loop and can
   /// hang from a Swift-concurrency thread).
   func stop() {
+    #if os(Windows)
+    if process.isRunning { process.terminate() }
+    #else
     if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+    #endif
     for _ in 0 ..< 200 where process.isRunning {
-      usleep(10000)
+      Thread.sleep(forTimeInterval: 0.01)
     }
   }
 

@@ -180,7 +180,7 @@ describe('SettingsPanel', () => {
     fireEvent.blur(input)
     expect(onOllamaBaseUrlChange).not.toHaveBeenCalled()
     expect(screen.getByText(/must start with http/)).toBeInTheDocument()
-    expect(screen.queryByText(/over the network, not this Mac/)).toBeNull()
+    expect(screen.queryByText(/over the network, not this device/)).toBeNull()
     rerender(<SettingsPanel {...baseProps({ onOllamaBaseUrlChange, ollamaBaseUrl: 'http://192.168.1.20:11434' })} />)
     expect(screen.getByText(/192\.168\.1\.20:11434 over the network/)).toBeInTheDocument()
   })
@@ -936,6 +936,37 @@ describe('SettingsPanel', () => {
 
     expect(screen.getByRole('checkbox', { name: /keep apple speech on device/i })).toBeDisabled()
   })
+
+  it('hides Apple and MLX transcript engines on Windows and drops the Homebrew sentence', () => {
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <SettingsPanel {...baseProps({ transcriptBackend: 'whisper-cpp' })} />
+      </DeviceClassContext.Provider>,
+    )
+
+    expect(screen.queryByRole('radio', { name: /^Apple Speech$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^Distil-Whisper$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^NVIDIA Canary$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^IBM Granite Speech$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /MLX Whisper/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /keep apple speech on device/i })).not.toBeInTheDocument()
+    const transcript = screen.getByRole('heading', { name: /^speech to text backend$/i }).closest('.settings-section') as HTMLElement
+    expect(within(transcript).getByText(/this device/i)).toBeInTheDocument()
+    expect(within(transcript).queryByText(/homebrew/i)).not.toBeInTheDocument()
+    expect(within(transcript).queryByText(/brew install/i)).not.toBeInTheDocument()
+  })
+
+  it('shows a Windows backup folder with backslashes', async () => {
+    const onGetBackupFolderInfo = vi.fn(async () => ({ path: 'C:/Users/example/Backups', type: 'custom' as const }))
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <SettingsPanel {...baseProps({ onGetBackupFolderInfo, onPickBackupFolder: vi.fn() })} />
+      </DeviceClassContext.Provider>,
+    )
+
+    const backupsSection = screen.getByRole('heading', { name: /^backups$/i }).closest('.settings-section') as HTMLElement
+    expect(await within(backupsSection).findByText('C:\\Users\\example\\Backups')).toBeInTheDocument()
+  })
   it('shows the device encryption posture and opens FileVault settings when off', async () => {
     const onOpenFileVaultSettings = vi.fn(async () => ({ ok: true as const }))
     const onGetSecurityPosture = vi.fn(async () => ({
@@ -967,6 +998,32 @@ describe('SettingsPanel', () => {
 
     expect(await screen.findByText(/filevault is on/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /open filevault settings/i })).not.toBeInTheDocument()
+  })
+
+  it('names BitLocker and Windows Hello on Windows and does not offer FileVault settings', async () => {
+    const onOpenFileVaultSettings = vi.fn(async () => ({ ok: false as const, reason: 'unsupported-platform' as const }))
+    const onGetSecurityPosture = vi.fn(async () => ({
+      ok: true as const,
+      platform: 'win32',
+      fileVault: 'off' as const,
+      fileVaultDetail: 'Protection Off',
+      vaultPath: 'C:/Users/example/Documents/Poutine',
+      vaultVolume: { known: true, encrypted: false, internal: true },
+    }))
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <SettingsPanel {...baseProps({
+          onGetSecurityPosture,
+          onOpenFileVaultSettings,
+          lockEnabled: false,
+          onLockEnabledChange: vi.fn(),
+        })} />
+      </DeviceClassContext.Provider>,
+    )
+    expect(await screen.findByText(/bitlocker is off/i)).toBeInTheDocument()
+    expect(screen.getByText('Windows Hello or a password will be used to unlock.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /open filevault settings/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/touch id/i)).not.toBeInTheDocument()
   })
 
   it('asks for the password before unpacking an encrypted backup', async () => {

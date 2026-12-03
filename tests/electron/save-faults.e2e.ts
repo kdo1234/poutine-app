@@ -8,6 +8,7 @@ import { killAppNow } from './appRegistry'
 import { expect, test } from './electronTest'
 import { hardenedGitEnv } from '../../electron/gitCommand'
 import { deviceIndexRows, launchPoutine, openListRow, realProfileWrites, removeTempRoot, type PoutineApp } from './electronHarness'
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 
 // Chaos / fault injection against the real desktop app (docs/testing-strategy.md
 // "Chaos and fault-injection tests"): a kill -9 in the middle of typing, a git
@@ -16,11 +17,12 @@ import { deviceIndexRows, launchPoutine, openListRow, realProfileWrites, removeT
 // every vault file is complete, the index matches the files, the user saw a clear
 // error, and saving and history continue once the fault clears.
 
-const noteFile = join('note', 'note_demo_garden_ideas.md')
+// A forward slash: git names a file in a commit (HEAD:note/...) only that way, on Windows too.
+const noteFile = 'note/note_demo_garden_ideas.md'
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function git(vault: string, ...args: string[]) {
-  return spawnSync('/usr/bin/git', args, { cwd: vault, encoding: 'utf8', env: hardenedGitEnv(process.env) }).stdout.trim()
+  return spawnSync(gitBin, args, { cwd: vault, encoding: 'utf8', env: hardenedGitEnv(process.env) }).stdout.trim()
 }
 
 async function openGardenNote(app: PoutineApp) {
@@ -154,7 +156,8 @@ test('a note that turns read-only under the app: a clear error, nothing lost, an
     await typeAtEndOfMarigolds(app, ' and sage')
     const tray = app.page.locator('.vault-error-tray')
     await expect(tray).toContainText('Poutine is not allowed to write this file', { timeout: 15_000 })
-    await expect(tray).toContainText('(EACCES)')
+    // The system's own code for a write to a read-only file.
+    await expect(tray).toContainText(process.platform === 'win32' ? '(EPERM)' : '(EACCES)')
     await expect(tray).not.toContainText('Error invoking remote method')
     expect(readFileSync(notePath, 'utf8')).toBe(before)
 

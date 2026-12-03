@@ -31,8 +31,13 @@ public func runTestProcess(
   environment: [String: String]? = nil
 ) -> TestProcessResult {
   let process = Process()
+  #if os(Windows)
+  process.executableURL = programOnPath(arguments.first ?? "")
+  process.arguments = Array(arguments.dropFirst())
+  #else
   process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
   process.arguments = arguments
+  #endif
   process.currentDirectoryURL = directory
   if let environment { process.environment = environment }
   let outPipe = Pipe()
@@ -60,3 +65,17 @@ public func runTestProcess(
     err: String(decoding: errBytes.data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
   )
 }
+
+#if os(Windows)
+/// `name`.exe in the first PATH folder that has it (Windows has no `/usr/bin/env`); a name found
+/// nowhere gives a URL whose launch fails and names it.
+private func programOnPath(_ name: String) -> URL {
+  let environment = ProcessInfo.processInfo.environment
+  let searchPath = environment.first { $0.key.uppercased() == "PATH" }?.value ?? ""
+  for folder in searchPath.split(separator: ";") {
+    let candidate = URL(fileURLWithPath: String(folder)).appendingPathComponent("\(name).exe")
+    if FileManager.default.fileExists(atPath: candidate.path) { return candidate }
+  }
+  return URL(fileURLWithPath: "\(name).exe")
+}
+#endif

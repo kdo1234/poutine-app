@@ -1,4 +1,5 @@
 import Foundation
+import PoutineFileProtection
 import PoutineSyncTestSupport
 import PoutineSyncCore
 import Testing
@@ -934,7 +935,7 @@ func aDroppedFieldsEntryDecodesAndRestoreWritesTheFieldsBack(decision: ConflictR
     for file in try ConflictCopyFiles.files(for: record, copyPath: copyPath) {
       let url = root.appendingPathComponent(file.path)
       try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try file.data.write(to: url, options: .atomic)
+      try VaultFileAccess.replace(file.data, at: url)
     }
     let inbox = ConflictInboxManager(repoPath: root)
     try await inbox.add(ConflictInboxEntry(id: id, objectPath: "attachment/a.png", objectType: "attachment", device: "iPad", conflictCopyPath: copyPath))

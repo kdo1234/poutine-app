@@ -1,22 +1,28 @@
 import { splitLines } from './lib/splitLines.mjs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpBin, mkdirBin, pgrepBin, shBin, testBin } from './lib/systemBins.mjs'
+import { mkdirBin, pgrepBin, shBin, testBin } from './lib/systemBins.mjs'
 import { gitBin } from './lib/gitBin.mjs'
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { availableParallelism, loadavg } from 'node:os'
-import { dirname, join } from 'node:path'
+import { availableParallelism, loadavg, totalmem } from 'node:os'
+import { dirname, join, sep } from 'node:path'
+import { hostPlatform } from '../electron/platform/host.ts'
 import { describe, expect, it, vi } from 'vitest'
+import { itOnOs } from '../src/test/skipPolicy.ts'
 import packageJson from '../package.json' with { type: 'json' }
 import vitestConfig, { benchProject as configBenchProject, benchFiles } from '../vitest.config.ts'
 import { failureStore } from './lib/gateFailures.mjs'
 import { findPass, recordPass, stepInputs } from './lib/gatePasses.mjs'
 import { slowTestsRequested, slowVitestFiles } from './lib/slowTests.mjs'
-import { planTrailerProblems, benchProject, commitGatePieces, failFastChecks, runFailFast, withoutFailFastTests, securityPieces, commitPlan, mainCheckout, mainCheckoutFromCommonDir, fullModeLine, fullVitestScope, gateCacheDir, hygieneReport, nodeModulesCloneArgs, fullBenchArgs, pathMatchedTests, quickDecision, relatedPlan, snapshotChangedFiles, quickExtraTests, quickGatePieces, scopedTestsFor, wholeSuiteFile, quickModeLine, runCommitGate, swiftModeLine, swiftPieces, swiftSelectionFor, testNamesPath, unqueuedRelatedFileCap, vitestWorkerCap, vitestWorkerFloor, vitestWorkerOverloadFloor, vitestWorkers, withStagedSnapshot, workingTreeHygiene, swiftPathMentions, vitestPieceEnv, stagedChildEnv, boundedSelection, withTestFileReuse, vitestCountLine, passedTestFiles, recordTestFileOutcome, wholeSuiteSelection } from './gate.mjs'
+import { planTrailerProblems, benchProject, commitGatePieces, failFastChecks, runFailFast, withoutFailFastTests, securityPieces, commitPlan, mainCheckout, mainCheckoutFromCommonDir, fullModeLine, fullVitestScope, gateCacheDir, hygieneReport, launchPortableTool, nodeModulesCloneArgs, fullBenchArgs, pathMatchedTests, quickDecision, relatedPlan, snapshotChangedFiles, quickExtraTests, quickGatePieces, scopedTestsFor, wholeSuiteFile, quickModeLine, concurrentGateBytes, gateRunsOneAtATime, runCommitGate, swiftModeLine, swiftPieces, swiftSelectionFor, testNamesPath, unqueuedRelatedFileCap, vitestWorkerCap, vitestWorkerFloor, vitestWorkerOverloadFloor, vitestWorkers, withStagedSnapshot, workingTreeHygiene, swiftPathMentions, vitestPieceEnv, stagedChildEnv, boundedSelection, withTestFileReuse, vitestCountLine, passedTestFiles, recordTestFileOutcome, wholeSuiteSelection } from './gate.mjs'
 import { relatedImportDepth } from './lib/relatedSelection.mjs'
 import { failFastScripts, failFastTests, generatedFix, generatedOutcome, receivedDiffLines, testFixLines, vitestFailureLines } from './lib/failFast.mjs'
 import { useTempDirs } from '../src/test/tempDirs.ts'
 
 const repoRoot = join(import.meta.dirname, '..')
+const windows = hostPlatform() === 'win32'
+const heavyScript = (file) => file.split(sep).join('/').endsWith('scripts/heavy_run.py')
+const isHeavy = (piece) => (windows ? piece.command === 'python' && heavyScript(piece.args[0]) : piece.command.endsWith('scripts/heavy-run.sh'))
+const heavyArgs = (piece) => (windows ? piece.args.slice(1) : piece.args)
 
 const temp = useTempDirs('poutine-', { until: 'all' })
 
@@ -177,7 +183,7 @@ describe('npm run gate', () => {
     }
   })
 
-  it('stops vitest and its children at the first failed fast check, and skips the trail', async () => {
+  itOnOs(['darwin', 'linux'], 'process groups and pgrep are POSIX')('stops vitest and its children at the first failed fast check, and skips the trail', async () => {
     const dir = temp.make('poutine-gate-stop-')
     try {
       // A unique sleep length marks the grandchild, so pgrep finds it without reading a file.
@@ -203,8 +209,10 @@ describe('npm run gate', () => {
       expect(failed).toBe(1)
       expect(Date.now() - started).toBeLessThan(10_000)
       expect(ran.sort()).toEqual(['checks', 'fast'])
-      // The group is ended with SIGTERM; wait (bounded) until the grandchild is gone.
-      execFileSync(shBin, ['-c', `while pgrep -f 'sleep ${marker}' >/dev/null; do sleep 0.05; done`], { timeout: 5_000 })
+      // The group is ended with SIGTERM; wait (bounded) until the grandchild is gone. `[s]leep` matches the
+      // grandchild but not this loop's own shell, whose command line holds the pattern: macOS pgrep skips its
+      // ancestors, Linux (procps) pgrep does not.
+      execFileSync(shBin, ['-c', `while pgrep -f '[s]leep ${marker}' >/dev/null; do sleep 0.05; done`], { timeout: 5_000 })
       expect(spawnSync(pgrepBin, ['-f', `sleep ${marker}`]).status).toBe(1)
     } finally {
       rmSync(dir, { recursive: true, force: true })
@@ -242,7 +250,7 @@ describe('npm run gate', () => {
         summarize: (result) => { spans[id] = JSON.parse(result.stdout); return { counts: 'ok', failures: [] } },
       })
       const selection = { lint: true, packages: ['swift/PoutineSyncCore'], simulatorBuild: true }
-      const withTimedSwift = (fastCode) => swiftPieces(selection).map((piece) => ({ ...piece, ...timed(piece.id, piece.id === 'swift' ? 300 : 10) }))
+      const withTimedSwift = (fastCode) => swiftPieces(selection, { platform: 'darwin' }).map((piece) => ({ ...piece, ...timed(piece.id, piece.id === 'swift' ? 300 : 10) }))
         .concat([{ ...timed('fast', 10, fastCode) }])
       expect(await runCommitGate(dir, withTimedSwift(0))).toBe(0)
       expect(spans['ios:simulator'][0]).toBeGreaterThanOrEqual(spans.swift[1])
@@ -661,32 +669,54 @@ describe('npm run gate', () => {
     expect(main && existsSync(join(main, '.git'))).toBe(true)
   })
 
+  it('runs the steps one at a time on a machine short of memory', async () => {
+    const lines = []
+    expect(gateRunsOneAtATime(concurrentGateBytes - 1, (line) => lines.push(line))).toBe(true)
+    expect(gateRunsOneAtATime(concurrentGateBytes, (line) => lines.push(line))).toBe(false)
+    expect(lines).toEqual(['gate: 16.0 GiB of memory: the steps run one at a time'])
+    const dir = temp.make('poutine-gate-in-turn-')
+    const spans = {}
+    const step = (id, code = 0, extra = {}) => ({
+      id,
+      command: process.execPath,
+      args: ['-e', `const s=Date.now();setTimeout(()=>{console.log(JSON.stringify([s,Date.now()]));process.exit(${code})},100)`],
+      summarize: (result) => { spans[id] = JSON.parse(result.stdout); return { counts: 'ok', failures: [] } },
+      ...extra,
+    })
+    expect(await runCommitGate(dir, [step('slow', 0, { slow: true }), step('first'), step('second')], { oneAtATime: true })).toBe(0)
+    expect(spans.second[0]).toBeGreaterThanOrEqual(spans.first[1])
+    expect(spans.slow[0]).toBeGreaterThanOrEqual(spans.second[1])
+    for (const key of Object.keys(spans)) delete spans[key]
+    expect(await runCommitGate(dir, [step('slow', 0, { slow: true }), step('failing', 1)], { oneAtATime: true })).toBe(1)
+    expect(Object.keys(spans)).toEqual(['failing'])
+  })
+
   it('adds the Swift pieces only for the packages a change can affect', async () => {
-    const ids = (selection) => swiftPieces(selection).map((piece) => piece.id)
+    const ids = (selection) => swiftPieces(selection, { platform: 'darwin' }).map((piece) => piece.id)
     const jsOnly = await swiftSelectionFor(['src/domain/note.ts', 'package.json'])
     expect(ids(jsOnly)).toEqual([])
     expect(ids(await swiftSelectionFor(['docs/technical-guide.md']))).toEqual([])
     const sync = await swiftSelectionFor(['swift/PoutineSyncCore/Sources/PoutineSyncCore/VaultIdentity.swift'])
     expect(sync.packages).toEqual(['swift/PoutineSyncCore', 'swift/PoutineGitCore', 'swift/PoutineIndexCore', 'ios/PoutineMobileCore', 'ios/PoutineWatchCore', 'mac/BluetoothSyncHelper'])
-    const pieces = swiftPieces(sync, { cacheDir: '/cache/gate', mainRoot: '/repo/main' })
+    const pieces = swiftPieces(sync, { platform: 'darwin', cacheDir: '/cache/gate', mainRoot: '/repo/main' })
     expect(pieces.map((piece) => piece.id)).toEqual(['swift', 'ios:simulator'])
     // GH10: 12 parallel workers only on an opted-in full run with the slow tests.
-    const swiftArgs = (options) => swiftPieces(sync, { cacheDir: '/cache/gate', ...options })[0].args
+    const swiftArgs = (options) => swiftPieces(sync, { platform: 'darwin', cacheDir: '/cache/gate', ...options })[0].args
     expect(swiftArgs({})).not.toContain('--parallel')
     expect(swiftArgs({ slow: true })).not.toContain('--parallel')
     expect(swiftArgs({ slow: true, parallel: true })).toContain('--parallel')
     expect(swiftArgs({ slow: true, parallel: true })).not.toContain('--skip-slow')
-    expect(pieces.every((piece) => piece.command.endsWith('scripts/heavy-run.sh'))).toBe(true)
+    expect(pieces.every(isHeavy)).toBe(true)
     expect([pieces[0].slow, pieces[1].trail]).toEqual([true, true])
-    expect(pieces[0].args.slice(1)).toEqual(['scripts/run-swift-tests.mjs', '--packages', sync.packages.join(','), '--scratch-root', '/cache/gate/swift-build', '--skip-slow'])
-    expect(swiftPieces(sync, { slow: true })[0].args).not.toContain('--skip-slow')
-    expect(pieces[1].args.slice(0, 3)).toEqual(['lockf', '-k', '/cache/gate/simulator-build-check.lock'])
-    expect(pieces[1].args.slice(4)).toEqual(['scripts/mobile-simulator-build-check.mjs', '--offline', '--derived-data', '/cache/gate/simulator-build-check', '--vendor-cache-root', '/repo/main', ...(sync.uiTestBuild ? ['--ui-tests'] : [])])
-    const noUiTests = swiftPieces({ lint: false, packages: [], simulatorBuild: true, uiTestBuild: false }, { cacheDir: '/cache/gate', mainRoot: '/repo/main' })
+    expect(heavyArgs(pieces[0]).slice(1)).toEqual(['scripts/run-swift-tests.mjs', '--packages', sync.packages.join(','), '--scratch-root', join('/cache/gate', 'swift-build'), '--skip-slow'])
+    expect(swiftPieces(sync, { platform: 'darwin', slow: true })[0].args).not.toContain('--skip-slow')
+    expect(heavyArgs(pieces[1]).slice(0, 3)).toEqual(['lockf', '-k', join('/cache/gate', 'simulator-build-check.lock')])
+    expect(heavyArgs(pieces[1]).slice(4)).toEqual(['scripts/mobile-simulator-build-check.mjs', '--offline', '--derived-data', join('/cache/gate', 'simulator-build-check'), '--vendor-cache-root', '/repo/main', ...(sync.uiTestBuild ? ['--ui-tests'] : [])])
+    const noUiTests = swiftPieces({ lint: false, packages: [], simulatorBuild: true, uiTestBuild: false }, { platform: 'darwin', cacheDir: '/cache/gate', mainRoot: '/repo/main' })
     expect(noUiTests[0].args).not.toContain('--ui-tests')
-    expect(swiftPieces({ lint: false, packages: [], simulatorBuild: true, uiTestBuild: true }, { cacheDir: '/cache/gate' })[0].args).toContain('--ui-tests')
-    expect(swiftPieces(sync)[0].args).toContain(join(gateCacheDir(), 'swift-build'))
-    expect(swiftPieces(sync)[1].args).not.toContain('--vendor-cache-root')
+    expect(swiftPieces({ lint: false, packages: [], simulatorBuild: true, uiTestBuild: true }, { platform: 'darwin', cacheDir: '/cache/gate' })[0].args).toContain('--ui-tests')
+    expect(swiftPieces(sync, { platform: 'darwin' })[0].args).toContain(join(gateCacheDir(), 'swift-build'))
+    expect(swiftPieces(sync, { platform: 'darwin' })[1].args).not.toContain('--vendor-cache-root')
     const helper = await swiftSelectionFor(['mac/BluetoothSyncHelper/Sources/PoutineBluetoothSyncHelperCore/HelperProtocol.swift'])
     expect(helper).toMatchObject({ packages: ['mac/BluetoothSyncHelper'], simulatorBuild: false })
     // Shared vectors a test joins at run time select the packages that read them (12.2's queue vector,
@@ -696,11 +726,11 @@ describe('npm run gate', () => {
     expect(await swiftPathMentions('shared/contracts/merge/cases.json')).not.toContain('ios/PoutineMobileCore')
     const merge = await swiftSelectionFor(['shared/contracts/merge/files.json'])
     expect(merge).toMatchObject({ lint: false, packages: ['swift/PoutineGitCore'], simulatorBuild: false })
-    expect(swiftPieces(merge)[0].args).toContain('--no-lint')
+    expect(swiftPieces(merge, { platform: 'darwin' })[0].args).toContain('--no-lint')
     const plugins = await swiftSelectionFor(['ios/PoutinePlugins/Sources/PoutinePlugins/PoutineLanSyncPlugin.swift'])
     expect(plugins).toMatchObject({ lint: true, packages: [], simulatorBuild: true })
     const slowTests = slowTestsRequested({ flag: true })
-    for (const pieceList of [commitGatePieces('/tmp/poutine-gate-swift', relatedPlan(['x.swift'], { swift: sync, slowTests })), quickGatePieces('/tmp/poutine-gate-swift', ['x.swift'], 1, { swift: sync, slow: true })]) {
+    for (const pieceList of [commitGatePieces('/tmp/poutine-gate-swift', { ...relatedPlan(['x.swift'], { swift: sync, slowTests }), platform: 'darwin' }), quickGatePieces('/tmp/poutine-gate-swift', ['x.swift'], 1, { platform: 'darwin', swift: sync, slow: true })]) {
       expect(pieceList.map((piece) => piece.id)).toEqual(expect.arrayContaining(['swift', 'ios:simulator']))
       // The simulator build runs after the pool (swift included), one at a time, before the bench step.
       expect(pieceList.filter((piece) => piece.trail).map((piece) => piece.id)).toEqual(['ios:simulator', 'vitest:bench'])
@@ -785,7 +815,7 @@ describe('npm run gate', () => {
     expect(joined).toContain('related --run --passWithNoTests')
     expect(joined).toContain('electron/logger.ts')
     expect(joined).not.toContain('src/tests/principleRatchets.test.ts')
-    expect(joined).toContain(`--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], 'quick')}`)
+    expect(joined).toContain(`--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], 'quick', totalmem())}`)
   })
 
   it('keeps a ratchet config change quick and runs the tests that read it', () => {
@@ -834,9 +864,9 @@ describe('npm run gate', () => {
     expect(small.command).toBe(process.execPath)
     expect(small.args[0]).toBe('node_modules/vitest/vitest.mjs')
     const large = vitest(relatedPlan(['src/domain/note.ts'], { relatedCount: unqueuedRelatedFileCap, pathTests: ['x.test.ts'] }))
-    expect(large.command.endsWith('scripts/heavy-run.sh')).toBe(true)
-    expect(large.args.slice(0, 2)).toEqual([process.execPath, 'node_modules/vitest/vitest.mjs'])
-    expect(vitest(null).command.endsWith('scripts/heavy-run.sh')).toBe(true)
+    expect(isHeavy(large)).toBe(true)
+    expect(heavyArgs(large).slice(0, 2)).toEqual([process.execPath, 'node_modules/vitest/vitest.mjs'])
+    expect(isHeavy(vitest(null))).toBe(true)
   })
 
   it('computes vitest workers from the free CPU (cores less the load average), the mode, a floor and a cap', () => {
@@ -854,6 +884,8 @@ describe('npm run gate', () => {
     expect(vitestWorkerOverloadFloor).toBe(2)
     expect(vitestWorkers(18, 18.5, 'full')).toBe(2)
     expect(vitestWorkers(18, 48, 'quick')).toBe(2)
+    expect(vitestWorkers(18, 0, 'full', concurrentGateBytes - 1)).toBe(2)
+    expect(vitestWorkers(18, 0, 'full', concurrentGateBytes)).toBe(vitestWorkerCap)
   })
 
   it('accepts --staged and still rejects an empty --only before building a worktree', () => {
@@ -863,18 +895,21 @@ describe('npm run gate', () => {
     expect(result.stderr).not.toContain('unknown argument')
   })
 
-  it('clones with cp -c and deleting the clone leaves the source', () => {
+  it('clones node_modules (cp -c on macOS, cp --reflink=auto on Linux) and deleting the clone leaves the source', () => {
     const source = temp.make('poutine-gate-clone-src-')
     const parent = temp.make('poutine-gate-clone-dst-')
     try {
       writeFileSync(join(source, 'a.txt'), 'kept\n')
       const dest = join(parent, 'modules')
+      expect(nodeModulesCloneArgs(source, dest, 'darwin')).toEqual(['-cR', source, dest])
+      expect(nodeModulesCloneArgs(source, dest, 'linux')).toEqual(['-R', '--reflink=auto', source, dest])
       const args = nodeModulesCloneArgs(source, dest)
-      expect(args).toEqual(['-cR', source, dest])
       expect(args.includes('-f') || args.includes('--force')).toBe(false)
-      expect(spawnSync(cpBin, args, { encoding: 'utf8' }).status).toBe(0)
+      const launched = launchPortableTool('cp', args)
+      expect(spawnSync(launched.command, launched.args, { encoding: 'utf8' }).status).toBe(0)
+      expect(readFileSync(join(dest, 'a.txt'), 'utf8')).toBe('kept\n')
       rmSync(parent, { recursive: true, force: true })
-      expect(spawnSync(testBin, ['-s', join(source, 'a.txt')]).status).toBe(0)
+      expect(readFileSync(join(source, 'a.txt'), 'utf8')).toBe('kept\n')
     } finally {
       rmSync(source, { recursive: true, force: true })
       rmSync(parent, { recursive: true, force: true })

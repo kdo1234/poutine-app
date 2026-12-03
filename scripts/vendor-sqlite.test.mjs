@@ -1,11 +1,11 @@
-import { execFileSync } from 'node:child_process'
-import { zipBin } from './lib/systemBins.mjs'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { importAmalgamation, renameHeader } from './vendor-sqlite.mjs'
+import { hostPlatform } from '../electron/platform/host.ts'
 import { useTempDirs } from '../src/test/tempDirs.ts'
 
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -20,6 +20,22 @@ afterEach(() => {
   while (roots.length) rmSync(roots.pop(), { recursive: true, force: true })
 })
 
+/** A zip of `folder`, with slash names, written without the platform zip program. */
+function writeZip(zip, folder) {
+  const script = [
+    'import os, sys, zipfile',
+    'dest, folder = sys.argv[1], sys.argv[2]',
+    'root = os.path.dirname(folder)',
+    'with zipfile.ZipFile(dest, "w") as zipped:',
+    '    for dirpath, _, names in os.walk(folder):',
+    '        for name in names:',
+    '            full = os.path.join(dirpath, name)',
+    "            zipped.write(full, os.path.relpath(full, root).replace(os.sep, '/'))",
+  ].join('\n')
+  const run = spawnSync(hostPlatform() === 'win32' ? 'python' : 'python3', ['-c', script, zip, folder], { encoding: 'utf8' })
+  if (run.status !== 0) throw new Error(run.stderr || 'python zip failed')
+}
+
 const sourceId = '2031-01-02 03:04:05 0123456789abcdef'
 const sqliteC = `#define SQLITE_SOURCE_ID      "${sourceId}"\nSQLITE_API int sqlite3_open(const char*);\nSQLITE_API int sqlite3_close(void*);\n`
 const sha3 = (text) => createHash('sha3-256').update(text).digest('hex')
@@ -33,7 +49,7 @@ function amalgamationFixture() {
   writeFileSync(join(folder, 'sqlite3.h'), `#define SQLITE_VERSION        "3.99.9"\n#define SQLITE_SOURCE_ID      "${sourceId}"\n`)
   writeFileSync(join(folder, 'sqlite3ext.h'), '/* ext */\n')
   const zip = join(root, 'sqlite-amalgamation-3999900.zip')
-  execFileSync(zipBin, ['-qr', zip, 'sqlite-amalgamation-3999900'], { cwd: join(root, 'download') })
+  writeZip(zip, folder)
   const dir = join(root, 'CSQLite')
   mkdirSync(join(dir, 'include'), { recursive: true })
   writeFileSync(join(dir, 'sqlite3.c'), 'old\n')

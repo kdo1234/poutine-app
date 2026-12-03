@@ -39,7 +39,8 @@ export function vaultFileTarget(trustedPath: string, roots: VaultFileTargetRoots
     .filter((root) => root && pathIsStrictlyInsideRoot(root, path))
     .sort((left, right) => resolve(right).length - resolve(left).length)[0]
   if (vault) return { kind: 'vault', root: vault }
-  if (roots.standaloneFiles.has(path) || roots.standaloneFolders.some((folder) => folder && pathIsStrictlyInsideRoot(folder, path))) {
+  const standaloneGranted = [...roots.standaloneFiles].some((file) => file && resolve(file) === path)
+  if (standaloneGranted || roots.standaloneFolders.some((folder) => folder && pathIsStrictlyInsideRoot(folder, path))) {
     return { kind: 'standalone', root: dirname(path) }
   }
   throw new UntrustedPathError('File path is not inside a vault or a file this app session was granted.')

@@ -18,7 +18,13 @@ import { taskListRules } from './taskListRules'
 // ─── Raw YAML imports ────────────────────────────────────────────────────────
 
 import objectActionsRaw from '../../shared/poutine-rules/rules/object-actions.yaml?raw'
-import platformCapabilitiesRaw from '../../shared/poutine-rules/rules/platform-capabilities.yaml?raw'
+import macCapabilitiesRaw from '../../shared/poutine-rules/rules/capabilities/mac.yaml?raw'
+import windowsCapabilitiesRaw from '../../shared/poutine-rules/rules/capabilities/windows.yaml?raw'
+import ipadCapabilitiesRaw from '../../shared/poutine-rules/rules/capabilities/ipad.yaml?raw'
+import iphoneCapabilitiesRaw from '../../shared/poutine-rules/rules/capabilities/iphone.yaml?raw'
+import linuxCapabilitiesRaw from '../../shared/poutine-rules/rules/capabilities/linux.yaml?raw'
+import type { DeviceClass } from './deviceClass'
+import { capabilityRow, composePlatformCapabilities } from './platformCapabilityRows'
 import navigationRegistryRaw from '../../shared/poutine-rules/rules/navigation-registry.yaml?raw'
 
 // ─── YAML parsing ────────────────────────────────────────────────────────────
@@ -27,7 +33,13 @@ const saveTransformsYaml = { saveTransforms: kindSaveTransforms() } as SaveTrans
 const objectActionsYaml = { ...(loadYaml(objectActionsRaw) as Pick<ObjectActionsYaml, 'actions'>), objects: kindActions() } as ObjectActionsYaml
 const objectPanelsYaml = { objectPanels: kindPanels() } as ObjectPanelsYaml
 const previewMetadataYaml = { preview: kindPreviews() } as PreviewMetadataYaml
-const platformCapabilitiesYaml = loadYaml(platformCapabilitiesRaw) as PlatformCapabilitiesYaml
+const platformCapabilitiesYaml = composePlatformCapabilities({
+  mac: macCapabilitiesRaw,
+  windows: windowsCapabilitiesRaw,
+  linux: linuxCapabilitiesRaw,
+  ipad: ipadCapabilitiesRaw,
+  iphone: iphoneCapabilitiesRaw,
+})
 const navigationFile = loadYaml(navigationRegistryRaw) as NavigationFile
 const navigationRegistryYaml: NavigationRegistryYaml = { ...navigationFile, objects: Object.fromEntries([['chats', kindRecordNavigation('chat')], ...Object.entries(kindNavigation()), ...Object.entries(navigationFile.objects ?? {})]) as NavigationRegistryYaml['objects'] }
 
@@ -79,8 +91,8 @@ interface PreviewMetadataYaml {
   preview: Record<string, { items?: PreviewItem[] }>
 }
 
-/** `codingAgentSandbox` is the host's sandbox kind. `none` is not a Windows sandbox. */
-type CodingAgentSandboxKind = 'seatbelt' | 'none'
+/** `codingAgentSandbox` is the host's sandbox kind. `none` leaves the agent APIs off (iPhone and iPad). `unsandboxed` turns them on without an OS sandbox (Windows). `bubblewrap` is the Linux kind. */
+type CodingAgentSandboxKind = 'seatbelt' | 'bubblewrap' | 'unsandboxed' | 'none'
 
 export interface PlatformCapabilityRow {
   supportsMultiplePanelGroups: boolean
@@ -110,10 +122,12 @@ export interface PlatformCapabilityRow {
   shareFolderConsumption: boolean
   dockOpenEvents: boolean
   activationPolicy: boolean
-}
-
-interface PlatformCapabilitiesYaml {
-  platforms: Record<'mac' | 'windows' | 'ipad' | 'iphone', PlatformCapabilityRow>
+  dragOut: boolean
+  noteExport: boolean
+  browserClip: boolean
+  captureSelectionToInbox: boolean
+  setLanOpenAtLogin: boolean
+  recognizeImageText: boolean
 }
 
 interface NavObjectItem {
@@ -446,6 +460,6 @@ export function previewMetadataAllows(kind: string, record: Record<string, unkno
   return generatedPreviewItems(kind, record).includes(id)
 }
 
-export function generatedPlatformCapabilities(platform: 'mac' | 'windows' | 'ipad' | 'iphone'): PlatformCapabilityRow {
-  return platformCapabilitiesYaml.platforms[platform]
+export function generatedPlatformCapabilities(platform: DeviceClass): PlatformCapabilityRow {
+  return capabilityRow(platformCapabilitiesYaml.platforms, platform)
 }

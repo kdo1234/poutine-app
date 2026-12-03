@@ -27,6 +27,7 @@ import { useIosNavigationLinks, type UseIosNavigationLinksDeps } from './useIosN
 import { modelForLocalSettings, modelSelectKey, modelWithEffectiveOllamaBaseUrl } from '../services/ai'
 import { modelOptionLabel as computeModelOptionLabel, modelAvailabilityError as computeModelAvailabilityError, modelUsageLabel } from '../domain/modelAvailability'
 import { saveCurrentUserForVault } from '../services/vaultIdentityService'
+import { macShareSidebarAction } from '../components/useBrowserExtension'
 import { vaultSettingsKeyFor } from '../services/vaultSettings'
 import {
   useGitHistoryState, useObjectHistory, useWorkspaceSplitResize, useObjectFieldRenderers,
@@ -122,7 +123,7 @@ import { refreshOllamaAction, registerSettingsActions } from './actions/settings
 import { lateShellCallbacks, registerShellActions, shellCallbacks } from './actions/shellActions'
 import { type ReleaseClosingPanelsDeps, makeToggleExpandedPanel, closePanelsAction, registerPanelLifecycleActions, runPanelAction } from './panelLifecycle'
 import {
-  makeRetargetEvalPanel, makeCloseWorkspacePanels, confirmCloseWithLostEdits,
+  makeRetargetEvalPanel, makeCloseWorkspacePanels,
   useQuickEntryQueue, setupWorkspaceObjectMutationCoordinator,
   buildRecordOrchestratorsFromFlat, buildRecordActions,
   buildWorkspacePanelOutletDepsFromFlat, buildAppShellChromeProps,
@@ -373,7 +374,7 @@ export function AppShellInner() {
     activeWorkspaceTabId, activeRightWorkspaceTabIds, rightWorkspaceTabGroups, focusedWorkspacePanelId,
     activeWorkspaceTabIdRef, activeRightWorkspaceTabIdsRef, rightWorkspaceTabGroupsRef, focusedWorkspacePanelIdRef, workspacePanelsRef,
     setFocusedWorkspacePanelId, setActiveWorkspaceTabId, setActiveRightWorkspaceTabIds, setRightWorkspaceTabGroups, setWorkspacePanels,
-    ...releaseClosing, panelsThatLoseEditsOnClose: (ids) => panelsThatLoseEditsOnClose(ids), confirmCloseWithLostEdits,
+    ...releaseClosing, panelsThatLoseEditsOnClose: (ids) => panelsThatLoseEditsOnClose(ids), confirmCloseWithLostEdits: (panels) => confirmPanelsCloseWithLostEdits(panels),
     actionsRef: navActionsRef,
     workspaceGroupCapacity: () => workspaceGroupCapacity(deviceClass, measuredWorkspaceWidth(workspaceTabsRef.current)),
     announceColumnsFull: isPhoneDeviceClass(deviceClass) ? 'never' : isIPadDeviceClass(deviceClass) ? 'asked' : 'always',
@@ -787,7 +788,7 @@ export function AppShellInner() {
     workspacePanelsRef, rightWorkspaceTabGroupsRef, activeWorkspaceTabIdRef, activeRightWorkspaceTabIdsRef, focusedWorkspacePanelIdRef,
     setWorkspacePanels, setRightWorkspaceTabGroups, setActiveWorkspaceTabId, setActiveRightWorkspaceTabIds, setFocusedWorkspacePanelId,
     setWorkspaceGroupShares, setWorkspaceTabContextMenu,
-    ...releaseClosing, dismissPanelOwnedPopovers, panelsThatLoseEditsOnClose: (ids) => panelsThatLoseEditsOnClose(ids), confirmCloseWithLostEdits,
+    ...releaseClosing, dismissPanelOwnedPopovers, panelsThatLoseEditsOnClose: (ids) => panelsThatLoseEditsOnClose(ids), confirmCloseWithLostEdits: (panels) => confirmPanelsCloseWithLostEdits(panels),
   })
   const openNoticeObject = useCallback((id: string) => { openObjectAction(navActions, id) }, [navActions])
   useAppNoticeWorkspaceOwners(closeWorkspacePanelsByIds, openEditableRawFilePanel, openNoticeObject, (taskIds) => { void undoTaskCreate(taskIds) }, () => { void runObjectAction(navActions, 'object.undo-delete', { kind: 'none' }) })
@@ -863,7 +864,7 @@ export function AppShellInner() {
     return saveWorkspacePanelDraftHelper(panel, autosaveDeps)
   }
 
-  const { clearWorkspacePanelAutosaveTimers, saveWorkspacePanelBeforeClose, panelsThatLoseEditsOnClose, flushUnsavedData, saveAllDirty, forceSaveDirtyWorkspacePanelsForTests } = useWorkspacePanelAutosave({
+  const { clearWorkspacePanelAutosaveTimers, saveWorkspacePanelBeforeClose, panelsThatLoseEditsOnClose, confirmPanelsCloseWithLostEdits, flushUnsavedData, saveAllDirty, forceSaveDirtyWorkspacePanelsForTests } = useWorkspacePanelAutosave({
     workspacePanels, workspacePanelsRef, stateForWorkspacePanel, saveWorkspacePanelDraft, saveWorkspacePanelDraftRef,
     objectAutosaveTimersRef, objectFieldDraftsRef, localObjectMergeHintsRef, isWorkspaceObjectPersisted, transcription, vaultWriteCoordinator,
     lookups: {
@@ -871,6 +872,7 @@ export function AppShellInner() {
       personReferenceLabel, projectRecords: records.project, personRecords: records.person,
       loadedRecord: loadedWorkspaceObject,
     },
+    markObjectSaveAttempted: drafts.markObjectSaveAttempted,
   })
   saveAllDirtyRef.current = saveAllDirty
 
@@ -901,7 +903,7 @@ export function AppShellInner() {
   const primaryNavItems = sidebarPrimaryItemsFn()
   const settingsSidebarItem = sidebarSettingsItemFn()
   const dueFlashcardCount = useDueCards().count
-  const visibleUtilityNavRows = sidebarUtilityRows({ advancedMode, activeBackgroundJobCount, dueFlashcardCount })
+  const visibleUtilityNavRows = sidebarUtilityRows({ advancedMode, activeBackgroundJobCount, dueFlashcardCount, remoteSync: platform.sync })
   const { workspacePanelTitle, workspacePanelTooltip, workspacePanelIcon, workspacePanelNativeIcon } = workspacePanelChrome
   fr.workspacePanelTitleRef.current = workspacePanelTitle
   const commandPaletteItemsForQuery = useCallback((query: string) => {
@@ -1088,7 +1090,7 @@ export function AppShellInner() {
     ollamaInventory,
     docs, activeDoc, setActiveDoc, docSearch, setDocSearch,
     vaultPath,
-    selectedModel: effectiveSelectedModel, availableModels, modelOptionLabel, modelReadinessReason, reindexStatusPhase: reindexStatus.phase,
+    selectedModel: effectiveSelectedModel, availableModels, modelOptionLabel, modelReadinessReason, reindexStatusPhase: reindexStatus.phase, reindexStatusLabel: reindexStatus.label,
     ollamaModelAvailability, setSelectedModel: setSelectedModelFromUi, ollamaBaseUrl, setOllamaBaseUrl, tabLayoutPersistenceReady,
     embeddingModel, setEmbeddingModel, embeddingStatus, rebuildEmbeddings, backgroundEmbeddingConsent, setBackgroundEmbeddingConsent,
     selectedModelChangedBeforeSettingsLoadRef, ollamaInventoryStatus, ollamaInventoryError, pairedOllamaDevices,
@@ -1189,7 +1191,7 @@ export function AppShellInner() {
   })
 
   const browserExtensionActions = browserExtensionStatus?.browsers.filter((browser) => !browser.installed || browser.needsUpdate) ?? []
-  const macShareExtensionAction = macShareExtensionStatus && !macShareExtensionStatus.enabled ? macShareExtensionStatus : null
+  const macShareExtensionAction = macShareSidebarAction(macShareExtensionStatus, platformMethod('macShareExtensionStatus') !== null)
   const { gitBranch, windowFullScreen, sidebarClockNow, windowPinned, toggleWindowPinned } = useWindowChrome()
   useMobileKeyboardInsets()
   const poutineIconSrc = resolvedTheme === 'dark' ? 'poutine-fry-icon-dark.svg' : 'poutine-fry-icon.png'

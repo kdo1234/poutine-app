@@ -106,6 +106,27 @@
       "paths": ["src/domain/untrustedBlock.ts"],
       "linePattern": "replaceAll\\('<', '&lt;'\\)",
       "reason": "Prompt framing, not HTML escaping: the value goes to a model inside a tagged block, and escaping `<` is what stops it opening or closing a tag (X3). The text is never rendered as HTML."
+    },
+    {
+      "rule": "javascript.lang.security.audit.spawn-shell-true.spawn-shell-true",
+      "paths": ["scripts/lib/groupLeader.mjs", "scripts/check-generated-artifacts.mjs"],
+      "reason": "Windows cannot start npm.cmd or a .cmd/.bat shim without a shell. The shell is on only on Windows and only for that case; the program is a fixed `npm` or the developer's own command line, never fetched or vault input."
+    },
+    {
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "paths": ["scripts/git-hooks/commit_msg.py"],
+      "reason": "The commit-msg hook runs a .cmd or .bat tool (npm, npx) on Windows, which needs a shell; the argv is the gate's own fixed tool list, not commit text."
+    },
+    {
+      "rule": "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions",
+      "paths": ["scripts/dev/install_commit_hook.py"],
+      "linePattern": "os\\.chmod\\(.*0o755\\)",
+      "reason": "A git hook must be executable; the installer sets 0o755 on the hook it copies into this repo's own .git/hooks."
+    },
+    {
+      "rule": "python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected",
+      "paths": ["scripts/dev/node_pin.py"],
+      "reason": "Downloads the pinned Node zip from nodejs.org (or the test's file:// mirror named by POUTINE_NODE_DIST); the archive is refused unless its sha256 matches the one SHASUMS256.txt lists, before anything is unpacked."
     }
   ],
   "toleratedErrors": [
@@ -123,16 +144,6 @@
       "type": "PartialParsing",
       "paths": ["scripts/heavy-run.sh"],
       "reason": "Semgrep's bash grammar cannot parse the script body and skips lines 20-141, most of it: the dev heavy-command slot runner, never shipped (gitleaks still scans it)."
-    },
-    {
-      "type": "PartialParsing",
-      "paths": ["scripts/git-hooks/commit-msg"],
-      "reason": "Semgrep's bash grammar skips two `case` lines (50 and 64) with `|` patterns; the rest of the hook is scanned."
-    },
-    {
-      "type": "PartialParsing",
-      "paths": ["scripts/run/claude-brief.sh"],
-      "reason": "Semgrep's bash grammar cannot parse the script body and skips lines 8-47, most of it: a run-folder dev script, never shipped (gitleaks still scans it)."
     },
     {
       "type": "PartialParsing",

@@ -31,6 +31,12 @@ export function registerIndexServiceIpc(ipc: IpcLike, deps: IndexServiceIpcDeps)
   })
   // Read-your-writes: the writes the vault's queue reported so far are indexed.
   ipc.handle('index-service:indexed', async (event, root) => deps.indexed(await deps.assertSenderVaultRoot(event.sender.id, root)))
-  // The Settings "Rebuild index" button.
-  ipc.handle('index-service:rebuildVault', async (event, root) => deps.rebuild(await deps.assertSenderVaultRoot(event.sender.id, root)))
+  // The Settings "Rebuild index" button. The window may read the id this rebuild
+  // answered, so a port that held another id of the same folder refetches (READ-6).
+  ipc.handle('index-service:rebuildVault', async (event, root) => {
+    const trustedRoot = await deps.assertSenderVaultRoot(event.sender.id, root)
+    const rebuilt = await deps.rebuild(trustedRoot)
+    if (rebuilt) await deps.grantVault(event.sender.id, trustedRoot, rebuilt.vaultId)
+    return rebuilt
+  })
 }

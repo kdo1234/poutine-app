@@ -180,6 +180,8 @@ describe('coding agent SDK options', () => {
     expect(launch.options.configOverrides).toEqual(['projects."/vaults/one".trust_level="untrusted"', ...overrides])
     expect(() => codex({ cwd: '/vaults/"quoted' })).toThrow(/untrusted/)
     expect(() => codex({ cwd: '/vaults/back\\slash' })).toThrow(/untrusted/)
+    expect(codex({ cwd: 'D:\\vaults\\one' }).options.configOverrides?.[0]).toBe('projects."D:/vaults/one".trust_level="untrusted"')
+    expect(() => codex({ cwd: 'D:\\vaults\\"quoted' })).toThrow(/untrusted/)
     expect(codex().options.apiKey).toBeUndefined()
   })
 

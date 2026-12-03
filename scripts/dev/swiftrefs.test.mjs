@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { socketSandbox, tool } from './daemon-test-helpers.mjs'
 
@@ -30,7 +31,17 @@ describe('swiftrefs arguments', () => {
 
 describe('swiftrefs startup progress', () => {
   const { sockDir, stopDaemons } = socketSandbox('swiftrefs-fake-')
-  afterAll(stopDaemons)
+  // The absent-program test starts its own daemon; a shared socket dir would hand the slow-start test an already-running one.
+  const absent = socketSandbox('swiftrefs-absent-')
+  afterAll(() => { stopDaemons(); absent.stopDaemons() })
+
+  it('says sourcekit-lsp is not installed and does not index when that program is absent', () => {
+    const missing = join(absent.sockDir, 'missing-sourcekit-lsp')
+    const r = swiftrefs(['RestoreSymlinkWalk', '--package', 'swift/PoutineGitCore'], { POUTINE_SWIFTREFS_SOCK_DIR: absent.sockDir, POUTINE_SOURCEKIT_LSP: missing })
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain(`swiftrefs: sourcekit-lsp is not installed at ${missing}`)
+    expect(r.stdout).not.toContain('definition:')
+  })
 
   it('says what it waits for while a slow daemon starts', () => {
     const r = swiftrefs(['Anything', '--package', 'swift/NoSuchPackage'], { POUTINE_SWIFTREFS_SOCK_DIR: sockDir, POUTINE_SWIFTREFS_FAKE_STARTUP_MS: '3000', POUTINE_SWIFTREFS_PROGRESS_SECS: '1' })

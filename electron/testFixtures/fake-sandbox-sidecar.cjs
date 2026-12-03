@@ -23,7 +23,17 @@ function emit(event) {
 }
 
 function openBridge() {
-  return new net.Socket({ fd: Number(process.env.POUTINE_BRIDGE_FD || 3), readable: true, writable: true })
+  const port = process.env.POUTINE_BRIDGE_PORT
+  if (port) {
+    const host = process.env.POUTINE_BRIDGE_HOST
+    if (!host) return Promise.reject(new Error('POUTINE_BRIDGE_HOST is not set'))
+    return new Promise((resolve, reject) => {
+      const socket = net.connect({ host, port: Number(port) })
+      socket.once('connect', () => resolve(socket))
+      socket.once('error', reject)
+    })
+  }
+  return Promise.resolve(new net.Socket({ fd: Number(process.env.POUTINE_BRIDGE_FD || 3), readable: true, writable: true }))
 }
 
 function bridgeCall(socket, token, method, params) {
@@ -76,7 +86,7 @@ async function main() {
     return
   }
 
-  const socket = openBridge()
+  const socket = await openBridge()
   const token = spec.mode === 'bad-token' ? 'wrong-token' : process.env.POUTINE_BRIDGE_TOKEN
   if (spec.mode === 'call-then-exit') {
     socket.write(`${JSON.stringify({ id: 1, token, method: 'query_tasks', params: {} })}\n`)

@@ -702,15 +702,18 @@ describe('CapacitorPlatformApi auto-commit', () => {
       { relativePath: 'paper/paper_a.ink.json', event: 'change' },
       { relativePath: 'paper/paper_a.toml', event: 'change' },
     ] })
-    // A file restored from history, and a payload from an unknown writer.
+    // A file restored from history, a payload from an unknown writer, and the removed 'local' name
+    // (no native writer sends it; VaultWriteSource is local-native, external or git).
     nativeFilesChanged.emit({ root: '/vault', source: 'git', jobId: 5, changes: [{ relativePath: 'note/note_a.md', event: 'change' }] })
     nativeFilesChanged.emit({ root: '/vault', source: 'mystery', jobId: 6, changes: [{ relativePath: 'note/note_b.md', event: 'unlink' }] })
+    nativeFilesChanged.emit({ root: '/vault', source: 'local', jobId: 7, changes: [{ relativePath: 'note/note_c.md', event: 'change' }] })
 
-    expect(onChange).toHaveBeenCalledTimes(3)
+    expect(onChange).toHaveBeenCalledTimes(4)
     const paperSource = onChange.mock.calls.map(([, changes]) => changes as Array<{ relativePath: string; event: string; source: string }>)
     const paper = at(paperSource, 0)
     const restored = at(paperSource, 1)
     const unknown = at(paperSource, 2)
+    const oldLocalName = at(paperSource, 3)
     expect(paper.map((change) => [change.relativePath, change.source])).toEqual([
       ['paper/paper_a.pkdrawing', 'external'],
       ['paper/paper_a.ink.json', 'external'],
@@ -718,6 +721,7 @@ describe('CapacitorPlatformApi auto-commit', () => {
     ])
     expect(restored[0]).toMatchObject({ relativePath: 'note/note_a.md', source: 'git' })
     expect(unknown[0]).toMatchObject({ relativePath: 'note/note_b.md', event: 'unlink', source: 'unknown' })
+    expect(oldLocalName[0]).toMatchObject({ relativePath: 'note/note_c.md', source: 'unknown' })
   })
 
   it('moves files through the native write queue and forwards the move as one batch', async () => {
@@ -770,6 +774,55 @@ describe('CapacitorPlatformApi auto-commit', () => {
     await vi.waitFor(() => expect(remove).toHaveBeenCalledOnce())
     indexListener?.({ vaultId: 'vault_primary', indexVersion: 5, changed: [{ kind: '*' }], source: 'rebuild' })
     expect(received).toHaveLength(1)
+  })
+
+  it('delivers the owner\'s already-indexed version when the launch broadcast was missed', async () => {
+    mocks.PoutineVaultMock.indexVaultIndexed.mockResolvedValueOnce({
+      indexed: { vaultId: 'vault_primary', indexVersion: 4, changed: 2 },
+    })
+    const api = makeApi()
+    const port = api.openIndexServicePort()
+    const received: unknown[] = []
+    port.addEventListener('message', (event) => received.push(event.data))
+    port.postMessage({ type: 'subscribe' })
+
+    await vi.waitFor(() => expect(received).toEqual([
+      { type: 'changed', vaultId: 'vault_primary', indexVersion: 4, changed: [{ kind: '*' }], source: 'catch-up' },
+    ]))
+    expect(mocks.PoutineVaultMock.indexVaultIndexed).toHaveBeenCalledWith({ root: '/vault' })
+    expect(mocks.PoutineVaultMock.getVaultRoot).not.toHaveBeenCalled()
+  })
+
+  it('asks the native vault root when this window has not stored one yet', async () => {
+    mocks.PoutineVaultMock.getVaultRoot.mockResolvedValueOnce({ path: '/native/vault' })
+    mocks.PoutineVaultMock.indexVaultIndexed.mockResolvedValueOnce({
+      indexed: { vaultId: 'vault_native', indexVersion: 3, changed: 1 },
+    })
+    const api = new CapacitorPlatformApi()
+    const port = api.openIndexServicePort()
+    const received: unknown[] = []
+    port.addEventListener('message', (event) => received.push(event.data))
+    port.postMessage({ type: 'subscribe' })
+
+    await vi.waitFor(() => expect(received).toEqual([
+      { type: 'changed', vaultId: 'vault_native', indexVersion: 3, changed: [{ kind: '*' }], source: 'catch-up' },
+    ]))
+    expect(mocks.PoutineVaultMock.indexVaultIndexed).toHaveBeenCalledWith({ root: '/native/vault' })
+  })
+
+  it('does not replay an index version whose batch changed nothing', async () => {
+    mocks.PoutineVaultMock.indexVaultIndexed.mockResolvedValueOnce({
+      indexed: { vaultId: 'vault_primary', indexVersion: 4, changed: 0 },
+    })
+    const api = makeApi()
+    const port = api.openIndexServicePort()
+    const received: unknown[] = []
+    port.addEventListener('message', (event) => received.push(event.data))
+    port.postMessage({ type: 'subscribe' })
+
+    await vi.waitFor(() => expect(mocks.PoutineVaultMock.indexVaultIndexed).toHaveBeenCalled())
+    await flushCommitQueue()
+    expect(received).toEqual([])
   })
 
   it('commits each completed platform save in order', async () => {

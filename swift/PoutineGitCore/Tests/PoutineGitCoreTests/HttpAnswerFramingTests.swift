@@ -1,5 +1,6 @@
 import CPoutineGitShim
 import Clibgit2
+import PoutineSyncTestSupport
 import XCTest
 @testable import PoutineGitCore
 
@@ -233,8 +234,9 @@ final class HttpAnswerFramingTests: XCTestCase {
 
   private func git(_ arguments: [String]) throws {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git"] + arguments
+    let processProgram = testProgram("git", arguments)
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     try process.run()

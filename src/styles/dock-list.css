@@ -803,6 +803,7 @@
 }
 
 .app-shell[data-device-class="windows"] .panel-list-content-calendar,
+.app-shell[data-device-class="linux"] .panel-list-content-calendar,
 .app-shell[data-device-class="mac"] .panel-list-content-calendar {
   --calendar-panel-content-gap: 4px;
 }

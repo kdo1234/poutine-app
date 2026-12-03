@@ -41,11 +41,16 @@ export function deviceAssignmentRunsHere(runsOnDeviceId: string | undefined, dev
   return Boolean(owner) && owner === deviceId
 }
 
+/** The local device's name with "(this device)", unless the name already says it (an unnamed device is "This device"). */
+export function thisDeviceLabel(name: string): string {
+  return /^this device$/iu.test(name.trim()) ? name.trim() : `${name} (this device)`
+}
+
 /** The name of the device an item is assigned to, as a sentence part. */
 export function deviceAssignmentName(directory: DeviceAssignmentDirectory, runsOnDeviceId: string | undefined): string {
   const owner = runsOnDeviceId?.trim() ?? ''
   if (!owner) return 'no device'
-  if (owner === directory.local.id) return `${directory.local.name} (this device)`
+  if (owner === directory.local.id) return thisDeviceLabel(directory.local.name)
   return directory.paired.find((device) => device.id === owner)?.name ?? 'an unknown device'
 }
 

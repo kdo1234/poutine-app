@@ -1,4 +1,7 @@
 import Foundation
+#if os(Windows)
+import WinSDK
+#endif
 import PoutineChaosTestSupport
 import PoutineSyncCore
 import Synchronization
@@ -118,6 +121,22 @@ final class MergeWorkingTreeChaosTests: XCTestCase {
     case recreatesAHeldDeletion
   }
 
+  #if os(Windows)
+  /// Any time well before the index was written, so libgit2 trusts the entry's stat (not racy).
+  /// A FILETIME counts 100 ns ticks from 1601.
+  private static let indexStamp: UInt64 = (1_600_000_000 + 11_644_473_600) * 10_000_000 + 1_234_567
+
+  private static func setModified(_ path: String, in repo: URL) {
+    let file = repo.appendingPathComponent(path).path
+    let handle = file.withCString(encodedAs: UTF16.self) {
+      CreateFileW($0, DWORD(FILE_WRITE_ATTRIBUTES), DWORD(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE), nil, DWORD(OPEN_EXISTING), DWORD(FILE_ATTRIBUTE_NORMAL), nil)
+    }
+    XCTAssertNotEqual(handle, INVALID_HANDLE_VALUE)
+    defer { _ = CloseHandle(handle) }
+    var stamp = FILETIME(dwLowDateTime: DWORD(truncatingIfNeeded: indexStamp), dwHighDateTime: DWORD(truncatingIfNeeded: indexStamp >> 32))
+    XCTAssertTrue(SetFileTime(handle, nil, &stamp, &stamp))
+  }
+  #else
   /// Any time well before the index was written, so libgit2 trusts the entry's stat (not racy).
   private static let indexStamp = timespec(tv_sec: 1_600_000_000, tv_nsec: 123_456_789)
 
@@ -125,6 +144,7 @@ final class MergeWorkingTreeChaosTests: XCTestCase {
     var times = [Self.indexStamp, Self.indexStamp]
     XCTAssertEqual(utimensat(AT_FDCWD, repo.appendingPathComponent(path).path, &times, 0), 0)
   }
+  #endif
 
   /// The same few ms, to a path the merge does change (the peer edited seed.md): the forced
   /// checkout wrote the peer's bytes over the save. The checkout writes only over the old
@@ -364,6 +384,8 @@ final class MergeWorkingTreeChaosTests: XCTestCase {
     XCTAssertTrue(merged.contains("title = \"Local\"") && merged.contains("status = \"Done\""), merged)
   }
 
+  // Not on Windows: libgit2 tells these two files apart by ctime and inode, and Windows gives it neither.
+  #if !os(Windows)
   /// The stat cache outside a merge's paths: a same-size save, in place (the inode stays), set
   /// back to the indexed mtime to the ns. Git status and the plain commit still see it, through
   /// the ctime, which no save can set back (core.trustctime; libgit2 diff_generate.c
@@ -382,6 +404,7 @@ final class MergeWorkingTreeChaosTests: XCTestCase {
     try await LibGit2VaultRepository(repoPath: a, repoId: "repo", deviceId: "dev", driver: driver).commitLocalChanges(deviceId: "dev")
     XCTAssertEqual(git(["show", "main:local.md"], in: a), "local v2", "the plain commit missed a same-size save with the indexed mtime")
   }
+  #endif
 
   /// Writes its partial merge of peer.md (reported, as the structured resolver does) when
   /// `writes`, then saves committed.md and seed.md, and peer.md when `saves`, as the app would

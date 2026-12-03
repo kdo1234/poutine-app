@@ -81,3 +81,32 @@ export function learnKernelLaunch(options: {
   args.push('--', options.python, '-m', 'poutine_learn_kernel')
   return { file: options.helper, args, cwd: options.scratchDir, env: {} }
 }
+
+/**
+ * Windows launch: the pinned CPython, no helper. The kernel still reads stdin.
+ * Mac keeps `learnKernelLaunch` and does not call this.
+ */
+export function learnKernelDirectLaunch(options: {
+  python: string
+  kernelDir: string
+  learnDir: string
+  scratchDir: string
+}): LearnKernelLaunch {
+  return {
+    file: options.python,
+    args: ['-m', 'poutine_learn_kernel'],
+    cwd: options.scratchDir,
+    env: {
+      HOME: options.scratchDir,
+      TMPDIR: join(options.scratchDir, 'tmp'),
+      LANG: 'en_US.UTF-8',
+      PYTHONPATH: options.kernelDir,
+      PYTHONNOUSERSITE: '1',
+      PYTHONDONTWRITEBYTECODE: '1',
+      PYTHONUNBUFFERED: '1',
+      PYTHONUTF8: '1',
+      POUTINE_LEARN_DIR: options.learnDir,
+      POUTINE_LEARN_SCRATCH: options.scratchDir,
+    },
+  }
+}

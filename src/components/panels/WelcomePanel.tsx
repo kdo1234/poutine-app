@@ -36,6 +36,8 @@ export type WelcomePanelDeps = {
   availableModelCount: number
   selectedModelLabel: string
   reindexPhase?: string
+  /** The last rebuild's error, shown on the search-index row while that rebuild is the failure. */
+  indexError?: string
   onChooseVault: () => Promise<void> | void
   onRebuildIndex: () => Promise<void> | void
   onRefreshModels: () => Promise<void> | void
@@ -87,6 +89,7 @@ export function WelcomePanel({ deps }: { deps: WelcomePanelDeps }): ReactNode {
     // The index is ready once it answers; still loading is not reported as a failed check.
     workspaceIndexReady: currentUserRows.status !== 'error',
     reindexPhase: deps.reindexPhase,
+    indexError: deps.indexError,
     currentUserId: vaultSettings.currentUserId,
     currentUserResolved,
     availableModelCount: deps.availableModelCount,
@@ -102,7 +105,7 @@ export function WelcomePanel({ deps }: { deps: WelcomePanelDeps }): ReactNode {
     let cancelled = false
     async function checkAppGroupAccess() {
       if (!isMobileDeviceClass(deviceClass)) {
-        setAppGroupAccess({ status: 'passed', detail: 'Not required on Mac.' })
+        setAppGroupAccess({ status: 'passed', detail: 'Not required on this device.' })
         return
       }
       if (!vaultPath || vaultPath === noVaultSelectedLabel) {

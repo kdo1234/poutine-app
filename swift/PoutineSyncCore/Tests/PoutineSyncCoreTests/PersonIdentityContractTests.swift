@@ -1,5 +1,4 @@
 import Foundation
-import PoutineJSHostJSC
 import Testing
 @testable import PoutineSyncCore
 
@@ -8,7 +7,7 @@ import Testing
 // here. The TS rules assert the same cases (src/domain/personEmail.test.ts,
 // personIds.test.ts, personAutoMerge.test.ts).
 
-private let identity = PersonIdentity(runtime: JSCBundleRuntime.factory)
+private let identity = PersonIdentity(runtime: testBundleRuntimeFactory)
 
 private let peopleContracts = URL(fileURLWithPath: #filePath)
   .deletingLastPathComponent() // PoutineSyncCoreTests

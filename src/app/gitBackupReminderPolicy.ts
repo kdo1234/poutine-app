@@ -46,6 +46,25 @@ export type GitBackupReminderDecision<Status> =
   | { kind: 'clear' }
   | { kind: 'prompt'; status: Status }
 
+/**
+ * The dialog after one check. Suppression (a young vault or onboarding) clears a prompt
+ * that is already up, and it also drops a status result that was in flight before
+ * `createdAt` or the current user arrived. `pending` is a check that has not asked
+ * native status yet. A missing `createdAt` is not suppression; the caller passes
+ * `suppressed: false` and a needed backup still shows.
+ */
+export function nextGitBackupPrompt<Status>(input: {
+  suppressed: boolean
+  shown: Status | null
+  decision: GitBackupReminderDecision<Status> | 'pending'
+}): Status | null {
+  if (input.suppressed) return null
+  if (input.decision === 'pending' || input.decision.kind === 'skip') return input.shown
+  if (input.decision.kind === 'clear') return null
+  if (input.shown) return input.shown
+  return input.decision.status
+}
+
 type GitBackupStatusLike = { ok: boolean; needsBackup?: boolean }
 
 /**

@@ -13,6 +13,7 @@ import { forgetNoteAssetCleanup, runNoteAssetCleanupAfterSave } from './noteAsse
 import type { LocalObjectMergeHints } from '../services/localObjectMergeHints'
 import { showVaultReadErrors } from './appNoticeStore'
 import { errorMessage } from '../domain/errors.ts'
+import { noVaultSelectedLabel } from '../domain/vaultSelection'
 import { nowMs } from '../domain/dateKeys'
 
 export type AppVaultWriteCoordinatorDeps = {
@@ -102,7 +103,8 @@ async function drainAppVaultQueue(vaultPath: string) {
   const api = platformApi()
   const flush = api?.flushVaultGitCommits?.bind(api)
   // A quitting window's vault is being unmounted; main's quit commits it once (windowQuitState.ts).
-  if (!vaultPath || !flush || windowIsQuitting()) return
+  // "No vault selected" is not a folder. Flushing it asks main to trust a path it never mounted (SEC-1).
+  if (!vaultPath || vaultPath === noVaultSelectedLabel || !flush || windowIsQuitting()) return
   try {
     await flush(vaultPath)
   } catch (error) {

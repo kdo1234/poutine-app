@@ -1,4 +1,6 @@
+#if canImport(AVFoundation)
 import AVFoundation
+#endif
 import Foundation
 import Testing
 @testable import PoutineWatchCore
@@ -102,10 +104,14 @@ func sineSamples(seconds: Double, amplitude: Double = 0.3, sampleRate: Double = 
   #expect(item.stopReason == .interrupted)
   #expect(abs((item.durationSeconds ?? 0) - 2) < 0.01)
 
-  // The repaired file is a readable CAF holding exactly the 2 s that were recorded.
+  // The repaired file is a readable CAF holding exactly the 2 s that were recorded (read by Apple's reader).
   let audioURL = try #require(relaunched.audioURL(for: item))
+  #if canImport(AVFoundation)
   let file = try AVAudioFile(forReading: audioURL)
   #expect(file.length == 32000)
+  #else
+  _ = audioURL
+  #endif
 }
 
 @Test func killBeforeAnyAudioLeavesNoPhantomCapture() throws {
@@ -128,7 +134,9 @@ func sineSamples(seconds: Double, amplitude: Double = 0.3, sampleRate: Double = 
 
   let frames = try CAFRecovery.repair(url)
   #expect(frames == 16000)
+  #if canImport(AVFoundation)
   #expect(try AVAudioFile(forReading: url).length == 16000)
+  #endif
 }
 
 @Test func savingToTheOutboxAfterStopIsWithinTheLatencyBudget() throws {

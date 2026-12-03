@@ -7,29 +7,6 @@ import PoutineSyncTestSupport
 @testable import PoutineGitCore
 @testable import PoutineSyncCore
 
-struct ConvergencePeer {
-  let repo: LanTestRepo
-  let signing = P256.Signing.PrivateKey()
-  let agreement = P256.KeyAgreement.PrivateKey()
-  let id: String
-  /// The name this peer's pairing (the trust store) gives it; the id when nil.
-  var name: String?
-  var paired: PairedDevice {
-    PairedDevice(id: id, name: name ?? id, publicKey: signing.publicKey.rawRepresentation, keyAgreementPublicKey: agreement.publicKey.rawRepresentation)
-  }
-}
-
-/// Fault seams for one `runLanSync` (all nil ⇒ a normal sync).
-struct LanSyncFaults {
-  var active: SyncFaultInjector?
-  var passive: SyncFaultInjector?
-  var activeTransport: SyncFaultInjector?
-  var passiveTransport: SyncFaultInjector?
-  /// Every wait ends on an event, not a 30 s timer, so a loaded machine cannot time a sync
-  /// out (FLAKE-H); a stalled wait is traced to the test log (`LanWaitClock.eventsOnly`).
-  var configuration = LanTcpSyncTransport.Configuration(waitClock: .eventsOnly())
-}
-
 /// Drive a real sync from `active` to `passive` over loopback TCP using two
 /// SyncCoordinators + LanTcpSyncTransports against real git repos. Returns the
 /// active coordinator's SyncResult.
@@ -40,8 +17,10 @@ func runLanSync(active: ConvergencePeer, passive: ConvergencePeer, tmp: URL,
                         pairing: (active: VaultJoinRole?, passive: VaultJoinRole?) = (nil, nil),
                         onVaultJoin: (@Sendable (String, VaultJoinOutcome, VaultIdAdoption?) -> Void)? = nil,
                         faults: LanSyncFaults = LanSyncFaults()) async throws -> SyncResult {
+  var configuration = faults.configuration
+  if let cap = faults.maxBundleBytes { configuration = LanTcpSyncTransport.Configuration(maxBundleBytes: cap, waitClock: .eventsOnly()) }
   let passiveTransport = LanTcpSyncTransport(
-    configuration: faults.configuration,
+    configuration: configuration,
     // Bound to 127.0.0.1, so no server another process starts takes its port (LoopbackSyncListener.swift).
     parameters: loopbackListenerParameters(),
     bundleDirectory: tmp.appendingPathComponent("\(passive.id)-in"),
@@ -74,7 +53,7 @@ func runLanSync(active: ConvergencePeer, passive: ConvergencePeer, tmp: URL,
   let port = try await passiveTransport.startListener()
 
   let activeTransport = LanTcpSyncTransport(
-    configuration: faults.configuration,
+    configuration: configuration,
     bundleDirectory: tmp.appendingPathComponent("\(active.id)-in"),
     nonceStore: lanTestNonceStore(),
     localRepoId: "vault", localVaultId: activeVaultId,

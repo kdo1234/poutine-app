@@ -6,6 +6,7 @@ import { settingsPanelMeta } from '../app/panelMeta'
 import { urlHost } from '../domain/loopbackUrl'
 import { OnDeviceModelsSettings } from './OnDeviceModelsSettings'
 import { platformRuntimePolicy, usePlatformUiPolicy } from '../app/platformPolicy'
+import { generatedPlatformCapabilities } from '../domain/poutineRules'
 import { normalizedOllamaBaseUrl } from '../services/ai'
 import { AcknowledgementsSettings } from './AcknowledgementsSettings'
 import { ApiKeysSettings } from './ApiKeysSettings'
@@ -262,6 +263,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
     workspaceReady,
     hasMountedVaults: mountedVaults !== null && mountedVaults !== undefined,
     lanSync: platform.capabilities.lanSync,
+    recognizeImageText: generatedPlatformCapabilities(platform.deviceClass).recognizeImageText,
     securityShown,
     components,
     shellBindings,

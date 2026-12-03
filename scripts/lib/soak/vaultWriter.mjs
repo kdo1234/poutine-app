@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, utimesSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createExclusiveSync, renamePathSync, writeFileAtomicSync } from '../../../electron/atomicWrite.ts'
-import { processStartSeconds } from '../../../electron/processStartTime.ts'
+import { processStartIdentifiesPid, processStartSeconds } from '../../../electron/processStartTime.ts'
 import {
   formatRepoWriteLockOwner,
   parseRepoWriteLockOwner,
@@ -73,8 +73,9 @@ export function lockIsStale(input) {
 let ownStart
 function ownerAlive(owner) {
   const alive = pidAlive(owner.pid)
-  if (!alive || owner.start === null) {
-    return repoWriteLockOwnerIsAlive({ pidAlive: alive, recordedStart: owner.start, actualStart: null, identifiesPid: true })
+  const identifiesPid = processStartIdentifiesPid()
+  if (!alive || !identifiesPid || owner.start === null) {
+    return repoWriteLockOwnerIsAlive({ pidAlive: alive, recordedStart: owner.start, actualStart: null, identifiesPid })
   }
   return repoWriteLockOwnerIsAlive({ pidAlive: true, recordedStart: owner.start, actualStart: processStartSeconds(owner.pid), identifiesPid: true })
 }

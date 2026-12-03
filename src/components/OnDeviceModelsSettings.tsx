@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Check, Download, Trash2, X } from 'lucide-react'
-import { isMobileBuild } from '../app/deviceClass'
+import { isIPadDeviceClass, isMacDeviceClass, isMobileBuild, isPhoneDeviceClass } from '../app/deviceClass'
+import { useDeviceClass } from '../app/deviceClassContext'
+import type { DeviceClass } from '../domain/deviceClass'
+import { generatedPlatformCapabilities } from '../domain/poutineRules'
 import { useOllamaModelSource } from '../app/useOllamaModelSource'
 import { useOnDeviceModels } from '../app/useOnDeviceModels'
 import { mlxModelCatalog } from '../config/appConfig'
@@ -43,7 +46,13 @@ const systemName = () => (isMobileBuild() ? 'iOS' : 'macOS')
  * in Settings → Components (ComponentFeatureLink). The iOS Models section keeps its
  * own MLX rows (SettingsPanel) and reads the same view model for its details.
  */
+function appleManagedDevice(deviceClass: DeviceClass) {
+  return isMacDeviceClass(deviceClass) || isIPadDeviceClass(deviceClass) || isPhoneDeviceClass(deviceClass)
+}
+
 export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
+  const deviceClass = useDeviceClass()
+  const mlx = generatedPlatformCapabilities(deviceClass).mlx
   const source = useOllamaModelSource()
   const models = useOnDeviceModels({
     ollamaModelSource: source.choice,
@@ -69,8 +78,13 @@ export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
     if (confirmed) await models.deleteOllama(row)
   }
 
+  const shownRows = models.rows.filter((row) => {
+    if (!mlx && row.entry.runtime === 'mlx-swift') return false
+    if (!appleManagedDevice(deviceClass) && (row.entry.runtime === 'system' || row.entry.managedBySystem)) return false
+    return true
+  })
   const groups = (['llm', 'embedding', 'speech'] as const)
-    .map((kind) => ({ kind, rows: models.rows.filter((row) => row.entry.kind === kind) }))
+    .map((kind) => ({ kind, rows: shownRows.filter((row) => row.entry.kind === kind) }))
     .filter((group) => group.rows.length > 0)
 
   return (
@@ -80,7 +94,7 @@ export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
       </div>
       <small className="settings-muted">
         {models.ollamaHost.loopback
-          ? 'Models that run on this Mac. Recommended picks fit this Mac’s memory.'
+          ? 'Models that run on this device. Recommended picks fit this device’s memory.'
           : `Chat and embedding models run on the Ollama at ${models.ollamaHost.host}; download or delete them on that machine.`}
       </small>
       {models.ollamaHost.loopback ? (
@@ -119,7 +133,7 @@ export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
                   <small className="mlx-model-id">{onDeviceModelMetaLine(row)}</small>
                   <ModelLicenceNote entry={row.entry} />
                   {row.fits === false ? (
-                    <small className="mlx-model-state-text is-warning">More memory than this Mac can spare</small>
+                    <small className="mlx-model-state-text is-warning">More memory than this device can spare</small>
                   ) : null}
                   <small className={`mlx-model-state-text${row.upstreamChanged ? ' is-warning' : ''}`}>{row.statusLabel}</small>
                   {row.entry.runtime === 'ollama' && models.ollamaHost.loopback ? (
@@ -184,7 +198,7 @@ export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
           </div>
         </div>
       ))}
-      <div className="on-device-model-group">
+      {mlx ? <div className="on-device-model-group">
         <h3 className="on-device-model-group-title">MLX chat models (Apple silicon)</h3>
         {mlxSupport?.state === 'unsupported' ? (
           <small className="settings-muted">MLX chat models need a Mac with Apple silicon.</small>
@@ -204,7 +218,7 @@ export function OnDeviceModelsSettings(props: OnDeviceModelsSettingsProps) {
             </div>
           </>
         )}
-      </div>
+      </div> : null}
       {models.message ? <StatusLine error>{models.message}</StatusLine> : null}
       <CenteredPopup
         open={consentRow !== null}

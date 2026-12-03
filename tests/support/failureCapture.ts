@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { slashPath } from '../../src/domain/vaultPathIdentity'
 
 // What a failing Electron e2e test keeps (docs/testing-strategy.md "Electron e2e failure capture"):
 // a Playwright trace of each app window, the tail of the app's main-process log and why the
@@ -40,7 +41,7 @@ function profileLogTails(profileDir: string, count = 200): Array<{ name: string;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name)
       if (entry.isDirectory()) stack.push(path)
-      else if (entry.name.endsWith('.log')) logs.push({ name: path.slice(profileDir.length + 1), text: readFileSync(path, 'utf8').split('\n').slice(-count).join('\n') })
+      else if (entry.name.endsWith('.log')) logs.push({ name: slashPath(path.slice(profileDir.length + 1)), text: readFileSync(path, 'utf8').split('\n').slice(-count).join('\n') })
     }
   }
   return logs.sort((a, b) => a.name.localeCompare(b.name))

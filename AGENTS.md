@@ -215,6 +215,7 @@ Follow these repository-specific rules when working in this repo.
     `git push origin fix/review-findings`, and the other refusals listed above; a refusal is never worked around.
   - Model names: Claude Code Haiku / Sonnet / Opus map to Grok `grok-4.7-build-fast` / `grok-4.7` at medium effort /
     `grok-4.7` at high effort, for the three tiers under "Starting And Briefing Agents".
+  - On a Mac, read `docs/mac-followups.md` first, while it exists: work from other systems that waits for a Mac.
   - `docs/product-roadmap.md` is the feature roadmap: only open work; its "Order of Work" section says what comes next.
 - A finished task reports: commit hashes, what changed, every gate's exact numbers, anything
   deferred. Prove each new guard fails on a planted violation
@@ -258,9 +259,22 @@ Follow these repository-specific rules when working in this repo.
 
 ## Product Rules
 
-- Windows-ready, no Windows support yet. Write new code so adding Windows later needs no rework:
-  path handling, process and signal code, and file operations go through their owners, and nothing assumes macOS where
-  a platform owner can decide. Don't build or test Windows-only features now.
+- Three desktop systems, all supported: macOS, Linux and Windows (PORT-2). A change to shared behavior is done when it
+  works on all three, not on the one it was written on.
+  - A sync command says what answers it on Linux and Windows (`electron/platform/syncCommandRoutes.ts`; a new command
+    does not compile until it does). What a system cannot serve answers an error at once, and the interface hides it
+    there. Nothing is dropped without an answer.
+  - A capability is named for the one thing it gates. A call that two features need is gated by what they share, never
+    by one of them (gating Remote Sync's vault setup on `lanSync` broke Connect on Linux and Windows).
+  - An operating-system branch goes in `electron/platform/` and a device-type branch behind a named capability in
+    `src/platform/`. The two ratchets that count the others never rise.
+  - A Swift package with conditions for a system runs its tests there.
+  - Nothing lands on `fix/review-findings` until all three systems have passed the same tree: on each, run
+    `node scripts/platform-verify.mjs record` (docs/testing-strategy.md "One commit, three systems"). `land.py` checks.
+    The commit gate runs what its own system can and names what it leaves to the others.
+  - Never write that a system works unless its suites ran there. Say which systems did not run.
+- Speed of the everyday journeys (type, save, search, open a note) has budgets, measured in the real app on each
+  system (PERF-1). A change that slows one past its budget is a bug; docs/performance.md says how to measure.
 - No Android support. The `android/` tree is a deferred tablet MVP: don't change,
   build or test it, don't add Android code paths, and a native contract or plugin method needs no Android implementation.
 - No backwards compatibility. The app has never shipped: any file format, settings

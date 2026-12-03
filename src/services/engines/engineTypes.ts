@@ -110,6 +110,8 @@ export interface SpeechEngine {
   readonly label: string
   /** Runs entirely on this device (no audio leaves it). */
   readonly local: boolean
+  /** whisper.cpp's `whisper-cli`. Apple engines leave this unset. */
+  readonly executable?: string | null
   availability(options?: { language?: string }): Promise<EngineAvailability>
   /** Download (with consent for OS assets) and load the model for a locale. */
   prepare(options: EnginePrepareOptions & { language?: string }): Promise<void>

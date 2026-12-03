@@ -1,6 +1,8 @@
 import { removePathIfPresentSync, setPathModeSync } from './atomicWrite'
 import { appendEncodedText } from './commandRunner'
 import { launchSeam } from './devOnlyEnv'
+import { hostPlatform } from './platform/host.ts'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer, type Server } from 'node:net'
@@ -55,13 +57,27 @@ function withOwnerUmask(run: () => void): void {
   }
 }
 
+function absoluteControlPath(path: string): boolean {
+  if (path.startsWith('/')) return true
+  return hostPlatform() === 'win32' && (/^[A-Za-z]:[\\/]/u.test(path) || path.startsWith('\\\\'))
+}
+
+/** The address `listen` and `connect` use. Windows has no Unix socket, so a filesystem path becomes one named pipe. */
+export function controlListenPath(socketPath: string): string {
+  if (hostPlatform() !== 'win32') return socketPath
+  if (socketPath.startsWith('\\\\.\\pipe\\') || socketPath.startsWith('\\\\?\\pipe\\')) return socketPath
+  const name = createHash('sha256').update(socketPath).digest('hex').slice(0, 32)
+  return `\\\\.\\pipe\\poutine-${name}`
+}
+
 export function testControlSocketPath(env: NodeJS.ProcessEnv, build: { isTemporaryProfile: boolean; isPackaged: boolean }): string | null {
   const path = launchSeam(env, 'POUTINE_TEST_CONTROL_SOCKET')
-  return build.isTemporaryProfile && !build.isPackaged && typeof path === 'string' && path.startsWith('/') ? path : null
+  return build.isTemporaryProfile && !build.isPackaged && typeof path === 'string' && absoluteControlPath(path) ? path : null
 }
 
 export function startTestControlServer(socketPath: string, handlers: TestControlHandlers): Server {
-  removePathIfPresentSync(socketPath)
+  const listenPath = controlListenPath(socketPath)
+  if (listenPath === socketPath) removePathIfPresentSync(socketPath)
   const server = createServer((socket) => {
     socket.setEncoding('utf8')
     let buffer = ''
@@ -101,10 +117,13 @@ export function startTestControlServer(socketPath: string, handlers: TestControl
   // A worker thread rejects process.umask, and `listening` can flip true before the
   // listen callback, so the mode is set here as soon as the socket file exists.
   withOwnerUmask(() => {
-    server.listen(socketPath, () => setPathModeSync(socketPath, 0o600))
+    server.listen(listenPath, () => {
+      if (hostPlatform() !== 'win32') setPathModeSync(socketPath, 0o600)
+    })
   })
   // `listening` can already be true before that callback. Set the mode now when the file is there.
-  if (existsSync(socketPath)) setPathModeSync(socketPath, 0o600)
+  // A Windows named pipe has no Unix mode.
+  if (hostPlatform() !== 'win32' && existsSync(socketPath)) setPathModeSync(socketPath, 0o600)
   server.unref()
   return server
 }

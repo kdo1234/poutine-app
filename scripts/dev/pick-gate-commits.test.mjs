@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { bashBin } from '../lib/systemBins.mjs'
+import { bashBin, unixToolEnv } from '../lib/systemBins.mjs'
 import { gitBin } from '../lib/gitBin.mjs'
 import { existsSync, rmSync, writeFileSync } from 'node:fs'
 
@@ -13,7 +13,7 @@ const temp = useTempDirs('poutine-', { until: 'all' })
 const script = resolve(import.meta.dirname, 'pick-gate-commits.sh')
 const root = temp.make('pick-gate-')
 afterAll(() => rmSync(root, { recursive: true, force: true }))
-const env = hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' })
+const env = unixToolEnv(hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }))
 const git = (cwd, ...args) => spawnSync(gitBin, args, { cwd, env, encoding: 'utf8' })
 const commit = (cwd, file, text, msg) => { writeFileSync(join(cwd, file), text); git(cwd, 'add', file); git(cwd, 'commit', '-q', '-m', msg); return git(cwd, 'rev-parse', 'HEAD').stdout.trim() }
 const pick = (cwd, list) => spawnSync(bashBin, [script, list], { cwd, env, encoding: 'utf8' })

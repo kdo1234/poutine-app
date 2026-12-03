@@ -16,9 +16,11 @@ import { spawn, spawnSync } from 'node:child_process'
 import { niceBin } from './systemBins.mjs'
 import { gitBin } from './gitBin.mjs'
 import { splitLines } from './splitLines.mjs'
-import { hardenedGitEnv } from '../../electron/hardenedGitEnv.ts'
+import { resolvedPath } from '../../electron/atomicWrite.ts'
+import { hardenedGitArgs, hardenedGitEnv } from '../../electron/hardenedGitEnv.ts'
+import { hostPlatform } from '../../electron/platform/host.ts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { availableParallelism, loadavg } from 'node:os'
+import { availableParallelism, loadavg, totalmem } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { vitestWorkers } from '../gate.mjs'
@@ -105,8 +107,13 @@ export async function mutate(original, options, cwd) {
   return next
 }
 
+function gitRoots(cwd) {
+  const written = resolve(cwd)
+  return [written, resolvedPath(written)]
+}
+
 function gitDirty(file, cwd) {
-  const result = spawnSync(gitBin, ['status', '--porcelain', '--', file], { cwd, encoding: 'utf8', env: hardenedGitEnv(process.env) })
+  const result = spawnSync(gitBin, hardenedGitArgs(['status', '--porcelain', '--', file], gitRoots(cwd)), { cwd, encoding: 'utf8', env: hardenedGitEnv(process.env) })
   if (result.status !== 0) throw new Error(`git status failed: ${result.stderr}`)
   return result.stdout.trim() !== ''
 }
@@ -130,16 +137,16 @@ export async function runMutationCheck(options, { cwd = process.cwd(), runTests,
     for (const child of running) child.kill('SIGTERM')
     try { restore() } finally { process.exit(130) }
   }
-  process.once('SIGINT', onSignal)
-  process.once('SIGTERM', onSignal)
+  // Windows delivers a catchable interrupt as SIGBREAK (Ctrl+Break to this process group). SIGINT from another process is TerminateProcess there.
+  const interruptSignals = hostPlatform() === 'win32' ? ['SIGINT', 'SIGBREAK', 'SIGTERM'] : ['SIGINT', 'SIGTERM']
+  for (const signal of interruptSignals) process.once(signal, onSignal)
   let run
   try {
     writeFileSync(path, await mutate(original.toString('utf8'), options, cwd))
-    log(`planted a violation in ${options.file}; running ${options.tests.join(' ') || options.command}`)
+    log(`planted a violation in ${options.file}; running ${options.tests.join(' ') || options.command || `swift test --filter ${options.filter}`}`)
     run = await runTests(cwd)
   } finally {
-    process.removeListener('SIGINT', onSignal)
-    process.removeListener('SIGTERM', onSignal)
+    for (const signal of interruptSignals) process.removeListener(signal, onSignal)
     restore()
   }
   if (gitDirty(options.file, cwd)) throw new Error(`${options.file} is dirty after restore`)
@@ -151,12 +158,20 @@ export async function runMutationCheck(options, { cwd = process.cwd(), runTests,
 const running = new Set()
 
 /** The command line of the default run: the fixture/guard vitest files, or a Swift package test through heavy-run. */
-export function testCommand(options) {
+export function testCommand(options, { platform = hostPlatform(), wrapper = process.env.POUTINE_SWIFT_WRAPPER } = {}) {
   if (options.swift !== undefined) {
-    const heavyRun = resolve(import.meta.dirname, '../heavy-run.sh')
-    return { kind: 'swift', file: heavyRun, args: ['swift', 'test', '--package-path', options.swift, '--disable-automatic-resolution', '--filter', options.filter] }
+    // Linux's toolchain may need its wrapper, as in swiftTestCommands (scripts/lib/swiftSelection.mjs).
+    const toolchain = platform === 'linux' && wrapper ? [wrapper] : []
+    const swiftTest = [...toolchain, 'swift', 'test', '--package-path', options.swift, '--disable-automatic-resolution', '--filter', options.filter]
+    // Windows cannot run the shell script: the Python queue takes the same command.
+    if (platform === 'win32') return { kind: 'swift', file: 'python', args: [resolve(import.meta.dirname, '../heavy_run.py'), ...swiftTest] }
+    return { kind: 'swift', file: resolve(import.meta.dirname, '../heavy-run.sh'), args: swiftTest }
   }
-  const workers = `--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], 'full')}`
+  const workers = `--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], 'full', totalmem())}`
+  // Windows npx is npx.cmd. Git nice starts bash, which cannot run that cmd, so the vitest binary runs directly.
+  if (hostPlatform() === 'win32') {
+    return { kind: 'vitest', file: process.execPath, args: ['node_modules/vitest/vitest.mjs', 'run', ...options.tests, workers] }
+  }
   return { kind: 'vitest', file: niceBin, args: ['-n', '10', 'npx', 'vitest', 'run', ...options.tests, workers] }
 }
 

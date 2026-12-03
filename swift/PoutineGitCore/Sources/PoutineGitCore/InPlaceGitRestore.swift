@@ -321,6 +321,7 @@ private func foundationDeletionFollowsSymlink(vaultRoot: URL, parts: [String]) -
   var current = vaultRoot
   for part in parts.dropLast() {
     current.appendPathComponent(part)
+    if VaultPathContainment.isWindowsLink(current) { return true }
     guard let values = SurfacedSyncFailure.optional("git.in_place_git_restore.stat_321", absentIfMissing: true, { try current.resourceValues(forKeys: [.isSymbolicLinkKey]) })else { return false }
     if values.isSymbolicLink == true { return true }
   }

@@ -42,7 +42,7 @@ class GuardTest(unittest.TestCase):
         write(os.path.join(old, 'briefs/units.tsv'), '# id\n')
         for args in (['layout'], ['lock', '--as', ID]):
             res = self.check(*args, env={'POUTINE_RUN_DIR': old})
-            self.assertEqual(res.returncode, 3); self.assertIn(f'layout check: {old}/LAYOUT is missing', res.stderr)
+            self.assertEqual(res.returncode, 3); self.assertIn(f'layout check: {os.path.join(old, "LAYOUT")} is missing', res.stderr)
         res = run(['python3', script('plan-status.py'), os.path.join(old, 'page.html')], env={'POUTINE_RUN_DIR': old})
         self.assertEqual(res.returncode, 3); self.assertIn('layout check:', res.stderr)
         self.assertFalse(os.path.exists(os.path.join(old, 'page.html')))
@@ -96,7 +96,7 @@ class GuardTest(unittest.TestCase):
         rows = runlib.read_registry(os.path.join(self.run, 'state/active-agents'))
         self.assertEqual([(r['id'], r['unit'], r['harness'], r['model'], r['effort'], r['log']) for r in rows],
                          [('a1', 'S9', 'grok', 'grok-4.7', 'high', '/logs/s1')])
-        self.assertEqual(rows[0]['report'], os.path.join(self.run, 'tasks/S9/report.md'))
+        self.assertEqual(rows[0]['report'], os.path.join(self.run, 'tasks', 'S9', 'report.md'))
         self.assertEqual(self.launch(*args).returncode, 2)   # the same id twice
         runlib.write_lock(runlib.Run(self.run), 'grok', 'other')
         res = self.launch(*(args[:4] + ['a2'] + args[5:]))

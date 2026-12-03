@@ -25,6 +25,13 @@ import { processesCarryingRunMarker } from './openFileHolders'
 import { kernelProcessTable, pidAlive, processStartSeconds } from './processStartTime'
 import { withTelemetryOff } from './telemetryOffEnv'
 import { hostPlatform } from './platform/host'
+import { taskkillTree } from './taskkillTree'
+
+/** Start a program the user installed and leave it running after this process exits. */
+export function startDetachedApp(file: string): void {
+  const child = nodeSpawn(file, [], { detached: true, stdio: 'ignore', windowsHide: true, shell: false })
+  child.unref()
+}
 
 export type SupervisedChildKind =
   | 'mlx-server'
@@ -368,15 +375,33 @@ export function exitWatchdogScript(pid: number, seconds: number) {
   return `sleep ${seconds.toFixed(3)}; [ "$(ps -o ppid= -p $$ | tr -d ' ')" = "${pid}" ] && kill -KILL ${pid}; exit 0`
 }
 
+function windowsPowerShellPath(): string {
+  return `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`
+}
+
+/**
+ * Takes a handle on `pid` first, so the id cannot pass to another process while it waits; then ends
+ * that process if it has not exited in `timeoutMs`. Both numbers are integers made here.
+ */
+function windowsExitWatchdogScript(pid: number, timeoutMs: number): string {
+  return `$p = Get-Process -Id ${Math.trunc(pid)} -ErrorAction SilentlyContinue; if ($p -and -not $p.WaitForExit(${Math.max(0, Math.trunc(timeoutMs))})) { $p.Kill() }`
+}
+
 /**
  * Bounds the native teardown after the app's `quit` event (electron/appShutdown.ts): when
- * `pid` (this process) still runs `timeoutMs` later, a detached `/bin/sh` child SIGKILLs it.
- * Every write is flushed before `quit`; what Chromium does after it (a shutdown-blocking task
- * stuck in a Keychain read no one answers) kept the app alive for good. POSIX only.
+ * `pid` (this process) still runs `timeoutMs` later, a detached child ends it: `/bin/sh` with
+ * SIGKILL, or PowerShell on Windows. Every write is flushed before `quit`; what Chromium does after
+ * it (a shutdown-blocking task stuck in a Keychain read no one answers) kept the app alive for good.
  */
 export function armExitWatchdog(pid: number, timeoutMs: number, deps: { spawn?: typeof nodeSpawn; platform?: NodeJS.Platform } = {}): boolean {
-  if ((deps.platform ?? hostPlatform()) === 'win32' || !Number.isInteger(pid) || pid <= 0) return false
-  const watchdog = (deps.spawn ?? nodeSpawn)('/bin/sh', ['-c', exitWatchdogScript(pid, timeoutMs / 1000)], { detached: true, stdio: 'ignore', shell: false, windowsHide: true })
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  const windows = (deps.platform ?? hostPlatform()) === 'win32'
+  const [program, args] = windows
+    ? [windowsPowerShellPath(), ['-NoProfile', '-NonInteractive', '-Command', windowsExitWatchdogScript(pid, timeoutMs)]]
+    : ['/bin/sh', ['-c', exitWatchdogScript(pid, timeoutMs / 1000)]]
+  // Not detached on Windows: PowerShell with no console exits before running anything. There an
+  // attached child ends with the app, which is right: it is only needed while the app still runs.
+  const watchdog = (deps.spawn ?? nodeSpawn)(program, args, { detached: !windows, stdio: 'ignore', shell: false, windowsHide: true })
   watchdog.unref()
   return true
 }
@@ -386,7 +411,12 @@ export function armExitWatchdog(pid: number, timeoutMs: number, deps: { spawn?: 
  * normal quit and arms the exit watchdog, so a quit held by an unanswered question or a stuck
  * flush still ends within `graceMs` instead of needing SIGKILL. The first signal acts; later ones are ignored.
  */
-export function quitOnTerminationSignal(options: { quit: () => void; graceMs: number; target?: Pick<NodeJS.Process, 'on' | 'pid'>; arm?: (pid: number, timeoutMs: number) => boolean }) {
+/** Signals that quit the app. Windows uses SIGHUP for launcher-console close, so a window stays up after the starter exits. */
+export function terminationQuitSignals(platform: NodeJS.Platform = hostPlatform()): NodeJS.Signals[] {
+  return platform === 'win32' ? ['SIGTERM'] : ['SIGTERM', 'SIGHUP']
+}
+
+export function quitOnTerminationSignal(options: { quit: () => void; graceMs: number; target?: Pick<NodeJS.Process, 'on' | 'pid'>; arm?: (pid: number, timeoutMs: number) => boolean; platform?: NodeJS.Platform }) {
   const target = options.target ?? process
   let signalled = false
   const onSignal = () => {
@@ -395,8 +425,7 @@ export function quitOnTerminationSignal(options: { quit: () => void; graceMs: nu
     ;(options.arm ?? armExitWatchdog)(target.pid, options.graceMs)
     options.quit()
   }
-  target.on('SIGTERM', onSignal)
-  target.on('SIGHUP', onSignal)
+  for (const signal of terminationQuitSignals(options.platform)) target.on(signal, onSignal)
 }
 
 async function waitUntilGone(alive: (pid: number) => boolean, pid: number, graceMs: number, wait: (ms: number) => Promise<void>) {
@@ -409,8 +438,7 @@ async function waitUntilGone(alive: (pid: number) => boolean, pid: number, grace
 }
 
 function defaultTaskkill(pid: number) {
-  const killer = nodeSpawn(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
-  killer.unref()
+  taskkillTree(pid)
 }
 
 type LiveChild = {

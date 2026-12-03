@@ -1,6 +1,8 @@
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { hostPlatform } from '../../electron/platform/host.ts'
 import { descendantsWithGroups } from './processListing.mjs'
 import { groupAlive } from './runWithTimeout.mjs'
 import { runningSwiftTests, waitingTaskFrames, runWatchedStep, stopStalledSwiftStep, swiftTestStallMs, watchSwiftStep, xctestWorkerTests } from './swiftTestWatchdog.mjs'
@@ -29,6 +31,8 @@ describe('xctestWorkerTests', () => {
       [11, '/usr/bin/swift-test --parallel'],
     ])
     expect(xctestWorkerTests(commands)).toEqual([{ pid: 10, test: 'PoutineTests.GammaTests/testStuck' }])
+    const windows = new Map([[12, 'C:\\build\\HangTests-test-runner.exe HangTests.HangTests/testPlantedHang']])
+    expect(xctestWorkerTests(windows)).toEqual([{ pid: 12, test: 'HangTests.HangTests/testPlantedHang' }])
   })
 })
 
@@ -98,13 +102,18 @@ describe('runWatchedStep with a planted hanging Swift test', () => {
     const pkg = temp.make()
     mkdirSync(join(pkg, 'Tests/HangTests'), { recursive: true })
     writeFileSync(join(pkg, 'Package.swift'), '// swift-tools-version:5.9\nimport PackageDescription\nlet package = Package(name: "Hang", targets: [.testTarget(name: "HangTests")])\n')
-    writeFileSync(join(pkg, 'Tests/HangTests/HangTests.swift'), 'import XCTest\nfinal class HangTests: XCTestCase {\n  func testPlantedHang() { sleep(600) }\n}\n')
+    writeFileSync(join(pkg, 'Tests/HangTests/HangTests.swift'), 'import Foundation\nimport XCTest\nfinal class HangTests: XCTestCase {\n  func testPlantedHang() { Thread.sleep(forTimeInterval: 600) }\n}\n')
+    // On Linux the toolchain starts through its wrapper (scripts/linux/setup.sh), as the Swift runner starts it.
+    const [command, ...before] = process.env.POUTINE_SWIFT_WRAPPER ? [process.env.POUTINE_SWIFT_WRAPPER, 'swift'] : ['swift']
+    // Build first, outside the watchdog: a silent compile under load must not read as a hung test.
+    const built = spawnSync(command, [...before, 'build', '--build-tests', '--package-path', pkg], { encoding: 'utf8', timeout: 400_000 })
+    expect(built.status, built.stderr).toBe(0)
     const dir = temp.make()
     const logs = []
-    const result = await runWatchedStep('swift', ['test', '--parallel', '--package-path', pkg], process.env, 'swift test Hang', { stallMs: 15_000, pollMs: 1_000, stop: { dir, log: (line) => logs.push(line) } })
+    const result = await runWatchedStep(command, [...before, 'test', '--parallel', '--package-path', pkg], process.env, 'swift test Hang', { stallMs: 15_000, pollMs: 1_000, stop: { dir, log: (line) => logs.push(line) } })
     expect(result.status).toBe(1)
     expect(result.stopped).toContain('HangTests.HangTests/testPlantedHang')
-    expect(readdirSync(dir).some((file) => file.startsWith('sample-'))).toBe(true)
+    if (hostPlatform() === 'darwin') expect(readdirSync(dir).some((file) => file.startsWith('sample-'))).toBe(true)
     // Where swift-inspect attaches it leaves a dump; where it cannot, the log says so instead.
     const dumped = readdirSync(dir).some((file) => file.startsWith('concurrency-'))
     const said = logs.join('\n')
@@ -112,5 +121,5 @@ describe('runWatchedStep with a planted hanging Swift test', () => {
     expect(dumped ? said.includes('waiting tasks of process') : said.includes('no swift-inspect dump-concurrency output')).toBe(true)
     // Nothing of the package's process group is left.
     expect(groupAlive(result.pgid)).toBe(false)
-  }, 240_000)
+  }, 480_000)
 })

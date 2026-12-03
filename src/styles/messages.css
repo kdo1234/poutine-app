@@ -152,6 +152,7 @@
 }
 
 .app-shell[data-device-class="windows"] .chat-linked-object-editable-row[data-editing="true"] .chat-linked-object-edit-button,
+.app-shell[data-device-class="linux"] .chat-linked-object-editable-row[data-editing="true"] .chat-linked-object-edit-button,
 .app-shell[data-device-class="mac"] .chat-linked-object-editable-row[data-editing="true"] .chat-linked-object-edit-button,
 .app-shell[data-device-class="ipad"] .chat-linked-object-edit-button,
 .app-shell[data-device-class="iphone"] .chat-linked-object-edit-button {

@@ -30,7 +30,6 @@ export const protectedFiles = new Set([
   'scripts/dev/codemods/scan-fix-s4036-system-bins.test.mjs',
   'scripts/dev/deny-guard.mjs',
   'scripts/dev/slow-tests.mjs',
-  'scripts/git-hooks/commit-msg',
   'scripts/lib/runWithTimeout.test.mjs',
   'scripts/lib/systemBins.mjs',
   'scripts/lib/systemBins.test.mjs',

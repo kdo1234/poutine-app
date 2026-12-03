@@ -84,8 +84,18 @@ function covers(entry, finding) {
 
 export const infrastructureProblemPrefix = 'infrastructure:'
 
-/** Every problem in `report` (Semgrep's JSON output) under `policy`, as one line each; empty when it passes. */
-export function semgrepProblems(report, policy, { stale = true } = {}) {
+/** `value` with every `path` string written with `/`: Semgrep on Windows reports a backslash path, and the policy's globs use `/`. */
+function slashPaths(value) {
+  if (Array.isArray(value)) return value.map(slashPaths)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'path' && typeof item === 'string' ? item.replaceAll('\\', '/') : slashPaths(item)]))
+  }
+  return value
+}
+
+/** Every problem in `semgrepReport` (Semgrep's JSON output) under `policy`, as one line each; empty when it passes. */
+export function semgrepProblems(semgrepReport, policy, { stale = true } = {}) {
+  const report = slashPaths(semgrepReport)
   const problems = []
   const used = new Set()
   for (const finding of report.results ?? []) {
@@ -141,9 +151,39 @@ export function cachedRulesArgs(args, file) {
 }
 
 function spawnSemgrep(args) {
-  const result = spawnSync('semgrep', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] })
+  // Windows Python reads files in the ANSI code page unless told to use UTF-8, as the rules and sources are.
+  const result = spawnSync('semgrep', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, PYTHONUTF8: '1' } })
   if (result.error) throw new InfrastructureError(`semgrep did not start: ${result.error.message} (brew install semgrep)`)
   return result
+}
+
+/**
+ * `report` with the registry's rule ids back. Semgrep names a rule from a local config file with that file's
+ * folder first (/home/u/.cache/poutine/semgrep/p-default.yaml gives `home.u..cache.poutine.semgrep.<id>`), so an
+ * offline scan of the cached rules would match no suppression. `ruleIds` are the ids the cached file holds.
+ */
+export function registryRuleIds(report, ruleIds) {
+  const known = new Set(ruleIds)
+  const unprefixed = (id) => {
+    if (typeof id !== 'string' || known.has(id)) return id
+    for (let at = id.indexOf('.'); at >= 0; at = id.indexOf('.', at + 1)) {
+      if (known.has(id.slice(at + 1))) return id.slice(at + 1)
+    }
+    return id
+  }
+  return {
+    ...report,
+    results: (report.results ?? []).map((finding) => ({ ...finding, check_id: unprefixed(finding.check_id) })),
+    errors: (report.errors ?? []).map((error) => (error.rule_id ? { ...error, rule_id: unprefixed(error.rule_id) } : error)),
+  }
+}
+
+function cachedRuleIds(text, file) {
+  try {
+    return JSON.parse(text).rules.map((rule) => rule.id)
+  } catch (error) {
+    throw new InfrastructureError(`the cached p/default rules at ${file} are not the registry's JSON (${error.message}); delete the file and run the scan once online`)
+  }
 }
 
 /** Keeps the registry's rules for an offline run; reports (does not hide) a fetch that fails. */
@@ -157,7 +197,7 @@ async function cacheRules(file, fetchRules, write) {
   }
 }
 
-export async function runSemgrep(args, { scan = spawnSemgrep, probe = offlineCause, cache = cachedRulesFile, exists = existsSync, fetchRules = fetch, write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text) } } = {}) {
+export async function runSemgrep(args, { scan = spawnSemgrep, probe = offlineCause, cache = cachedRulesFile, exists = existsSync, read = (file) => readFileSync(file, 'utf8'), fetchRules = fetch, write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text) } } = {}) {
   const cause = await probe(rulesHost)
   const cached = exists(cache)
   const offlineRun = cause !== null && cached
@@ -169,7 +209,8 @@ export async function runSemgrep(args, { scan = spawnSemgrep, probe = offlineCau
     throw new InfrastructureError(cause === null ? exit : `${exit}: the sast step has no network (${cause}) and no cached p/default rules at ${cache}; run it once online`)
   }
   if (cause === null && !cached) await cacheRules(cache, fetchRules, write)
-  return JSON.parse(result.stdout)
+  const report = JSON.parse(result.stdout)
+  return offlineRun ? registryRuleIds(report, cachedRuleIds(read(cache), cache)) : report
 }
 
 async function main(argv) {

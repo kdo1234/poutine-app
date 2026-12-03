@@ -1,4 +1,5 @@
 import Foundation
+import PoutineSyncTestSupport
 @testable import PoutineGitCore
 import Testing
 
@@ -9,8 +10,9 @@ struct CommitsReachableTests {
   private func git(_ args: [String], in directory: URL) throws -> String {
     let process = Process()
     let out = Pipe()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git", "-c", "user.name=T", "-c", "user.email=t@example.test", "-C", directory.path] + args
+    let processProgram = testProgram("git", ["-c", "user.name=T", "-c", "user.email=t@example.test", "-C", directory.path] + args)
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     process.standardOutput = out
     process.standardError = FileHandle.nullDevice
     try process.run()

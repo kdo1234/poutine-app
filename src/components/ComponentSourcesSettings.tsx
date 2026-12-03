@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Check, FlaskConical, KeyRound, Trash2, Wand2 } from 'lucide-react'
+import { getDeviceClass } from '../app/deviceClass'
 import { useComponentSources } from '../app/useComponentSources'
+import { componentSourceTokenSavedText, type ComponentSourceRow } from '../platform/componentPlatformTypes'
 import type { ArtifactoryKeys } from '../domain/artifactorySources'
-import type { ComponentSourceRow } from '../platform/componentPlatformTypes'
 import { CenteredPopup } from './CenteredPopup'
 import { RadioGroup, StatusLine } from './FormAtoms'
 import { TextButton } from './TextButton'
@@ -121,7 +122,7 @@ function SourceRow({ row, sources }: { row: ComponentSourceRow; sources: ReturnT
         ) : null}
       </div>
       {row.token?.saved ? (
-        <small className="settings-muted"><KeyRound size={12} aria-hidden="true" /> A token is saved in the Keychain for {row.token.origin ?? 'this source'}; it is sent only there.</small>
+        <small className="settings-muted"><KeyRound size={12} aria-hidden="true" /> {componentSourceTokenSavedText(row.token.origin, getDeviceClass())}</small>
       ) : null}
       {sources.canTest && row.testArtifact ? <small className="settings-muted">Test source downloads {row.testArtifact} and {row.testCheck ?? 'checks its checksum'}.</small> : null}
       {message ? <StatusLine error={message.error} role={message.error ? 'alert' : undefined}>{message.text}</StatusLine> : null}

@@ -224,7 +224,7 @@ describe('streamSandboxAgent', () => {
   it('throws when the platform has no agent bridge (mobile/web)', async () => {
     initPlatformApi({} as PlatformApi)
     await expect(collect(streamSandboxAgent([chatMessage('user', 'hi')])))
-      .rejects.toThrow(/Mac desktop app/)
+      .rejects.toThrow(/not available on this device/)
   })
 
   it('says what a refused start means, by its closed reason', async () => {

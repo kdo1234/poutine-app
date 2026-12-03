@@ -382,7 +382,7 @@ describe('object schemas', () => {
       createdAt: '2026-05-09T12:00:00.000Z',
       updatedAt: '2026-05-09T12:00:00.000Z',
     })).toMatchObject({
-      name: 'Name is required.',
+      name: 'Name must not be empty.',
       status: 'Status must be one of New, Open, Done, or Skipped.',
       dueDate: 'Due date must be a date in YYYY-MM-DD format.',
     })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fileUrlForAbsolutePath, joinVaultPath, pathBaseName, pathEscapesVault, pathInside, pathParentDir, pathSegments } from './vaultPathIdentity'
+import { fileUrlForAbsolutePath, joinVaultPath, pathBaseName, pathEscapesVault, pathInside, pathParentDir, pathSegments, resolveUnderPath } from './vaultPathIdentity'
 
 describe('joinVaultPath (CH8)', () => {
   it.each([
@@ -69,5 +69,17 @@ describe('pathParentDir (CH8)', () => {
     ['', ''],
   ])('takes the folder of %j as %j', (path, expected) => {
     expect(pathParentDir(path)).toBe(expected)
+  })
+})
+
+describe('resolveUnderPath (PORT-1)', () => {
+  it('keeps a POSIX base slash-separated and folds ..', () => {
+    expect(resolveUnderPath('/work/app', '..', 'run-folder')).toBe('/work/run-folder')
+    expect(resolveUnderPath('/cache/swift-build', 'PoutineGitCore')).toBe('/cache/swift-build/PoutineGitCore')
+  })
+
+  it('keeps a Windows base backslash-separated and folds ..', () => {
+    expect(resolveUnderPath('C:\\work\\app', '..', 'run')).toBe('C:\\work\\run')
+    expect(resolveUnderPath('D:\\cache', 'pkg')).toBe('D:\\cache\\pkg')
   })
 })

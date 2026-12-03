@@ -1,6 +1,6 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { writeFileAtomicSync } from './atomicWrite'
 import { assertNotSymlink, isGitDirectorySegment, openNoFollow, pathHasGitDirectorySegment, readFileNoFollow, readFileTailNoFollow, realpathOfNearestExisting, regularFileExistsNoFollow, resolveTrustedFilePath, resolveTrustedFilePathReal, resolveTrustedVaultRoot, resolveTrustedVaultRootReal, UntrustedPathError } from './vaultPathTrust'
@@ -16,10 +16,10 @@ const standalone = new Set(['/Users/example/Desktop/note.md'])
 
 describe('resolveTrustedFilePath', () => {
   it('accepts files inside a trusted root and granted standalone files', () => {
-    expect(resolveTrustedFilePath('/Users/example/Vault/note/a.md', roots, standalone)).toBe('/Users/example/Vault/note/a.md')
-    expect(resolveTrustedFilePath('/Users/example/Vault/.gitignore', roots, standalone)).toBe('/Users/example/Vault/.gitignore')
-    expect(resolveTrustedFilePath('/Users/example/Vault/notes.git.md', roots, standalone)).toBe('/Users/example/Vault/notes.git.md')
-    expect(resolveTrustedFilePath('/Users/example/Desktop/note.md', roots, standalone)).toBe('/Users/example/Desktop/note.md')
+    expect(resolveTrustedFilePath('/Users/example/Vault/note/a.md', roots, standalone)).toBe(resolve('/Users/example/Vault/note/a.md'))
+    expect(resolveTrustedFilePath('/Users/example/Vault/.gitignore', roots, standalone)).toBe(resolve('/Users/example/Vault/.gitignore'))
+    expect(resolveTrustedFilePath('/Users/example/Vault/notes.git.md', roots, standalone)).toBe(resolve('/Users/example/Vault/notes.git.md'))
+    expect(resolveTrustedFilePath('/Users/example/Desktop/note.md', roots, standalone)).toBe(resolve('/Users/example/Desktop/note.md'))
   })
 
   it('rejects any .git segment below the root, in any case, including via ..', () => {
@@ -55,7 +55,7 @@ describe('resolveTrustedFilePath', () => {
     expect(() => resolveTrustedFilePath('/Users/example/Vault/inner-vault', nested, standalone)).toThrow(/vault folder itself/u)
     // Granting a vault root as a standalone file grants nothing.
     expect(() => resolveTrustedFilePath('/Users/example/Vault', roots, new Set(['/Users/example/Vault']))).toThrow(/vault folder itself/u)
-    expect(resolveTrustedFilePath('/Users/example/Vault/inner-vault/a.md', nested, standalone)).toBe('/Users/example/Vault/inner-vault/a.md')
+    expect(resolveTrustedFilePath('/Users/example/Vault/inner-vault/a.md', nested, standalone)).toBe(resolve('/Users/example/Vault/inner-vault/a.md'))
   })
 
   it('shares the .git segment rule with agent-run paths', () => {
@@ -93,9 +93,9 @@ describe('resolveTrustedFilePath', () => {
 
 describe('resolveTrustedVaultRoot (SEC-1)', () => {
   it('accepts exactly a trusted root, normalized', () => {
-    expect(resolveTrustedVaultRoot('/Users/example/Vault', roots)).toBe('/Users/example/Vault')
-    expect(resolveTrustedVaultRoot('/Users/example/Vault/', roots)).toBe('/Users/example/Vault')
-    expect(resolveTrustedVaultRoot('/Users/example/Vault/note/..', roots)).toBe('/Users/example/Vault')
+    expect(resolveTrustedVaultRoot('/Users/example/Vault', roots)).toBe(resolve('/Users/example/Vault'))
+    expect(resolveTrustedVaultRoot('/Users/example/Vault/', roots)).toBe(resolve('/Users/example/Vault'))
+    expect(resolveTrustedVaultRoot('/Users/example/Vault/note/..', roots)).toBe(resolve('/Users/example/Vault'))
   })
 
   it('refuses a descendant of a trusted root: its backup folder would be the vault itself', () => {
@@ -193,7 +193,9 @@ describe('realpath checks with real symlinks (SEC-1)', () => {
 
   it('reads a real file through the opened fd and refuses a directory symlink (SEC-1)', async () => {
     const { vault, outside } = fixture()
-    // tmpdir is under /var, a macOS root symlink. The walk follows that link and still refuses a vault link.
+    // The walk starts at the path's own root. On Windows that is the drive (`C:\`),
+    // not `\` on the current drive, which opens `D:\C:` when this process is on D:.
+    // tmpdir on macOS is under /var, a root symlink the walk follows before refusing a vault link.
     const note = await openNoFollow(join(vault, 'note', 'a.md'))
     await note.close()
     await expect(readFileNoFollow(join(vault, 'note', 'a.md'))).resolves.toEqual(Buffer.from('a\n'))
@@ -225,7 +227,7 @@ describe('writeFileAtomicSync (real symlinks)', () => {
     expect(readFileSync(target, 'utf8')).toBe('old\n')
     writeFileAtomicSync(target, 'new\n')
     expect(readFileSync(target, 'utf8')).toBe('new\n')
-    expect(statSync(target).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o600)
     expect(lstatSync(target).isSymbolicLink()).toBe(false)
   })
 

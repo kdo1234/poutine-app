@@ -15,6 +15,23 @@ enum SQLiteJSON {
     return try values.map(parameter)
   }
 
+  private static func isBoolean(_ number: NSNumber) -> Bool {
+    #if canImport(Darwin)
+    return CFGetTypeID(number) == CFBooleanGetTypeID()
+    #else
+    // Foundation off Apple records a JSON boolean's type as a C char (or C++ bool); its integers are wider.
+    return ["c", "B"].contains(String(cString: number.objCType))
+    #endif
+  }
+
+  private static func isFloatingPoint(_ number: NSNumber) -> Bool {
+    #if canImport(Darwin)
+    return CFNumberIsFloatType(number)
+    #else
+    return ["d", "f"].contains(String(cString: number.objCType))
+    #endif
+  }
+
   private static func parameter(_ value: Any) throws -> SQLiteValue {
     switch value {
     case is NSNull:
@@ -22,8 +39,8 @@ enum SQLiteJSON {
     case let text as String:
       return .text(text)
     case let number as NSNumber:
-      if CFGetTypeID(number) == CFBooleanGetTypeID() { return .integer(number.boolValue ? 1 : 0) }
-      if CFNumberIsFloatType(number) {
+      if isBoolean(number) { return .integer(number.boolValue ? 1 : 0) }
+      if isFloatingPoint(number) {
         let double = number.doubleValue
         if double.rounded() == double, abs(double) < 9_007_199_254_740_992 { return .integer(Int64(double)) }
         return .real(double)

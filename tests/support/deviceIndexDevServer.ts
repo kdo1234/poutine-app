@@ -1,7 +1,8 @@
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
+import { relativePathLeavesRoot } from '../../electron/vaultRelativePath'
 import { createTestDeviceIndex, type TestDeviceIndex } from '../../src/test/deviceIndexTestService'
 import { indexValueJson, unpackIndexValue } from '../../src/services/readModel/client/wireValues'
 import { indexReadFailure, type IndexChangedEvent, type IndexPortMessage, type ServicePortLike } from '../../src/services/readModel/client/indexWireProtocol'
@@ -108,7 +109,9 @@ function realRoot(entry: Session, root: string) {
 
 function writeVaultFile(folder: string, path: string, content: string | null) {
   const target = join(folder, path)
-  if (!target.startsWith(`${folder}/`)) throw new Error(`${path} is outside the vault.`)
+  // By relative path: Windows joins with `\`, so a `/` prefix test refused every file there.
+  const inside = relative(folder, target)
+  if (!inside || relativePathLeavesRoot(inside)) throw new Error(`${path} is outside the vault.`)
   if (content === null) {
     rmSync(target, { force: true })
     return

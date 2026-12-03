@@ -240,11 +240,16 @@ export function createElectronGitRepoBackupStore(deps: ElectronGitRepoBackupStor
     const extracts: Array<{ path: string; name: string; updatedAt: string; size: number; files: Array<{ path: string; updatedAt: string; size: number }> }> = []
     for (const entry of entries) {
       const fullPath = join(parent, entry.name)
-      const entryStat = await stat(fullPath).catch(backupAbsent('backup.list_entry_unreadable', null))
+      const archiveName = entry.isFile() && isGitRepoArchiveName(entry.name)
+      const unpackedName = entry.isDirectory() && isGitRepoUnpackedBackupName(entry.name)
+      // The default folder is the vault's parent (Documents). Names that are not backups,
+      // including Windows shell junctions, are skipped. A link is not followed (PORT-1).
+      if (!archiveName && !unpackedName) continue
+      const entryStat = await entryNoFollowSkipLink(fullPath)
       if (!entryStat) continue
-      if (entry.isFile() && isGitRepoArchiveName(entry.name)) {
+      if (archiveName && entryStat.isFile()) {
         archives.push({ path: fullPath, name: entry.name, updatedAt: osTimeIso(osTime(entryStat.mtime)), size: entryStat.size, encrypted: isEncryptedGitRepoArchiveName(entry.name) || undefined })
-      } else if (entry.isDirectory() && isGitRepoUnpackedBackupName(entry.name)) {
+      } else if (unpackedName && entryStat.isDirectory()) {
         // An unpacked backup in the folder is untrusted until its .git is sanitized (SEC-6).
         try {
           await sanitizeUntrustedGitDir(join(fullPath, '.git'))
@@ -1033,6 +1038,13 @@ function entryNoFollow(path: string) {
   return lstat(path).catch(backupAbsent('backup.entry_unreadable', null))
 }
 
+/** The entry itself, or null when it is missing or a link. */
+async function entryNoFollowSkipLink(path: string) {
+  const info = await entryNoFollow(path)
+  if (!info || info.isSymbolicLink()) return null
+  return info
+}
+
 /** One object so a test can slow the vault-staging delete that must stay inside the repo write lock. */
 export const backupTreeRemoval = {
   remove: (target: string, options: { recursive?: boolean; force?: boolean }) => options.recursive ? removeTree(target) : removePathIfPresent(target),
@@ -1293,9 +1305,8 @@ function gitRepoArchivePrefix(vaultName: string) {
 }
 
 async function chmodTreeWritableSearchable(target: string) {
-  const targetStats = await entryNoFollow(target)
+  const targetStats = await entryNoFollowSkipLink(target)
   if (!targetStats) return
-  if (targetStats.isSymbolicLink()) return
   if (targetStats.isDirectory()) {
     // best-effort: a mode tighten on a backup directory after the backup itself succeeded
     await setPathMode(target, 0o700).catch(() => undefined)

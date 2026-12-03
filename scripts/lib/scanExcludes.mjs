@@ -16,6 +16,8 @@ export const scanExcludeDirNames = Object.freeze([
   '.cache', '.npm', '.build', '.swiftpm', 'DerivedData', 'SourcePackages',
   // Build output and scratch.
   'dist', 'dist-electron', 'out', 'build', 'coverage', 'tmp', '.stryker-tmp',
+  // Playwright output, written and deleted while e2e runs beside a scan.
+  'test-results', 'playwright-report',
 ])
 
 /** Vendored third-party bundles, by repo path. */

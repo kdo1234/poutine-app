@@ -32,7 +32,6 @@ export const protectedFiles = new Set([
   'scripts/lib/thirdPartyNotices.mjs',
   'scripts/dev/slow-tests.mjs',
   'scripts/lib/runWithTimeout.test.mjs',
-  'scripts/git-hooks/commit-msg',
 ])
 
 /**

@@ -1,4 +1,5 @@
 import type { EnginePrepareProgress } from '../services/engines/engineTypes'
+import type { DeviceClass } from '../domain/deviceClass'
 import type { ComponentFailureCode, ComponentInstallState, ComponentKind, ComponentSourceEcosystem } from '../domain/componentInstallState'
 import type { ComponentStatusReport } from '../domain/componentStatus'
 import { formatModelBytes } from '../domain/onDeviceModels'
@@ -167,7 +168,7 @@ export function componentsActionFailure(reason: ComponentsActionReason, disk?: {
 export function componentsActionMessage(failure: ComponentsActionFailure): string {
   switch (failure.reason) {
     case 'low-disk':
-      return `Installing needs about ${formatModelBytes(failure.neededBytes ?? 0)} of free space; this Mac has ${formatModelBytes(failure.freeBytes ?? 0)}. Free some space or select fewer components.`
+      return `Installing needs about ${formatModelBytes(failure.neededBytes ?? 0)} of free space; this device has ${formatModelBytes(failure.freeBytes ?? 0)}. Free some space or select fewer components.`
     case 'not-removable':
       return 'Only components Poutine installed can be removed.'
     case 'not-verifiable':
@@ -181,7 +182,7 @@ export function componentsActionMessage(failure: ComponentsActionFailure): strin
     case 'install':
       return 'The install failed.'
     case 'unsupported':
-      return 'This component is not supported on this Mac.'
+      return 'This component is not supported on this device.'
     case 'source':
       return 'The download source refused the install.'
     case 'invalid-request':
@@ -205,6 +206,12 @@ export function componentsActionMessage(failure: ComponentsActionFailure): strin
     case 'huggingface-only':
       return 'Only the Hugging Face source can be set on this device.'
   }
+}
+
+/** Where a saved component-source token lives. Windows uses DPAPI, not the Mac Keychain. */
+export function componentSourceTokenSavedText(origin: string | undefined, device: DeviceClass): string {
+  const where = device === 'windows' ? 'for this device (DPAPI)' : device === 'linux' ? 'for this device' : 'in the Keychain'
+  return `A token is saved ${where} for ${origin ?? 'this source'}; it is sent only there.`
 }
 
 /** An Ollama model pull's failure, one literal per reason. `cancelled` keeps the flag the renderer checks. */

@@ -66,7 +66,7 @@ class Fixture:
 
     def write(self, rel, text):
         p = os.path.join(self.home, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'w') as fh: fh.write(text)
+        with open(p, 'w', encoding='utf-8') as fh: fh.write(text)
         return p
 
     def units(self, rows):
@@ -84,7 +84,7 @@ class Fixture:
         if final:
             rows.append({'type': 'assistant', 'agentId': aid, 'message': {'content': [{'type': 'tool_use', 'name': 'SubagentHandback', 'input': {'message': 'done'}}]}})
             rows.append({'type': 'user', 'agentId': aid, 'message': {'content': [{'type': 'tool_result', 'content': 'ok'}]}})
-        if log and not harness_log: open(path, 'w').write(''.join(json.dumps(r, separators=(',', ':')) + '\n' for r in rows))
+        if log and not harness_log: open(path, 'w', encoding='utf-8').write(''.join(json.dumps(r, separators=(',', ':')) + '\n' for r in rows))
         runlib.append_registry(os.path.join(self.home, registry), {'id': aid, 'unit': unit, 'harness': 'grok' if harness_log else 'claude',
                                'model': 'opus', 'effort': 'high', 'worktree': '', 'log': path, 'launched': launched, 'report': ''})
         return path
@@ -100,7 +100,7 @@ class Fixture:
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()): rc = ps.main([], self.cfg(now))
         p = os.path.join(self.tmp, 'page.html')
-        page = open(p).read() if os.path.exists(p) else None
+        page = open(p, encoding='utf-8').read() if os.path.exists(p) else None
         self.open_page = page
         self.done_exists = os.path.exists(os.path.join(self.tmp, 'page-done.html'))
         if os.path.exists(p): os.remove(p)
@@ -236,10 +236,10 @@ class PlanStatusTest(unittest.TestCase):
         ):
             session = os.path.join(root, 'encoded', aid)
             os.makedirs(session)
-            open(os.path.join(session, 'events.jsonl'), 'w').write(events)
-            open(os.path.join(session, 'chat_history.jsonl'), 'w').write('')
+            open(os.path.join(session, 'events.jsonl'), 'w', encoding='utf-8').write(events)
+            open(os.path.join(session, 'chat_history.jsonl'), 'w', encoding='utf-8').write('')
             notes = os.path.join(fx.logs, aid + '.log')
-            open(notes, 'w').write('notes\n')
+            open(notes, 'w', encoding='utf-8').write('notes\n')
             fx.agent(aid, unit, harness_log=notes)
         fx.commit('fix: half', 'S60')
         old = os.environ.get('POUTINE_GROK_SESSIONS')
@@ -258,7 +258,7 @@ class PlanStatusTest(unittest.TestCase):
         for sid, ended in (('g1', False), ('g2', True)):
             d = os.path.join(fx.logs, sid); os.makedirs(d)
             ev = [{'type': 'turn_started', 'model_id': 'grok-4.7'}] + ([{'type': 'turn_ended', 'outcome': 'completed'}] if ended else [])
-            open(os.path.join(d, 'events.jsonl'), 'w').write(''.join(json.dumps(e) + '\n' for e in ev))
+            open(os.path.join(d, 'events.jsonl'), 'w', encoding='utf-8').write(''.join(json.dumps(e) + '\n' for e in ev))
         fx.agent('g1', 'S50', harness_log=os.path.join(fx.logs, 'g1'))
         fx.agent('g2', 'S51', harness_log=os.path.join(fx.logs, 'g2'))
         fx.agent('old', 'S52', registry='logs/agents/index.tsv')  # an index row never runs, whatever its log says
@@ -340,7 +340,7 @@ class PlanStatusTest(unittest.TestCase):
         fx = self.fx
         fx.units([U('a1'), U('a2'), U('a3'), U('a4')])
         fx.commit('fix: a1', 'a1', 'a1', date='2026-10-21T10:00:00'); fx.commit('fix: a2', 'a2', 'a2', date='2026-10-22T10:00:00'); fx.agent('x3', 'a3')
-        with open(os.path.join(fx.tmp, 'page-done.html'), 'w') as fh: fh.write('old done page')
+        with open(os.path.join(fx.tmp, 'page-done.html'), 'w', encoding='utf-8') as fh: fh.write('old done page')
         rc, page, err = fx.run()
         self.assertEqual(rc, 0, err)
         ids = re.findall(r'<tr data-status="[^"]+"><td class="nw">([^<]+)</td>', page)
@@ -523,7 +523,7 @@ class PlanStatusTest(unittest.TestCase):
         session = os.path.join(fx.logs, 'grok-session')
         os.makedirs(session)
         chat = os.path.join(session, 'chat_history.jsonl')
-        open(chat, 'w').write('hello\n')
+        open(chat, 'w', encoding='utf-8').write('hello\n')
         fx.agent('g4', 'd', launched_min=10, harness_log=session)
         links = re.findall(r'<a class="s" href="([^"]+)" target="_blank" rel="noopener">(.*?)</a>', fx.rows()['d']['details'])
         self.assertEqual([(html.unescape(h), html.unescape(t)) for h, t in links], [
@@ -545,10 +545,10 @@ class PlanStatusTest(unittest.TestCase):
         os.makedirs(real)
         chat = os.path.join(real, 'chat_history.jsonl')
         for path in (chat, os.path.join(real, 'events.jsonl')):
-            with open(path, 'w') as fh: fh.write('{}\n')
+            with open(path, 'w', encoding='utf-8') as fh: fh.write('{}\n')
         other = os.path.join(root, '%2Fother', '01a10000-0000-4000-8000-000000000001')
         os.makedirs(other)
-        with open(os.path.join(other, 'chat_history.jsonl'), 'w') as fh: fh.write('{}\n')
+        with open(os.path.join(other, 'chat_history.jsonl'), 'w', encoding='utf-8') as fh: fh.write('{}\n')
         fx.agent('g', 'd', harness_log=recorded)
         with mock.patch.object(ps, 'GROK_SESSIONS', root):
             links = re.findall(r'<a class="s" href="([^"]+)" target="_blank" rel="noopener">', fx.rows()['d']['details'])
@@ -620,17 +620,17 @@ class RebuildStatusPageTest(unittest.TestCase):
             with mock.patch.dict(os.environ, {'POUTINE_REPO': fx.repo}), contextlib.redirect_stderr(err):
                 stale = page.replace('status.html', 'status-done.html')
                 os.makedirs(os.path.dirname(stale), exist_ok=True)
-                with open(stale, 'w') as fh: fh.write('old done page')
+                with open(stale, 'w', encoding='utf-8') as fh: fh.write('old done page')
                 self.assertTrue(runlib.rebuild_status_page(run))
-                with open(page) as f: before = f.read()
+                with open(page, encoding='utf-8') as f: before = f.read()
                 self.assertFalse(os.path.exists(stale))
                 fx.commit('fix: chat', item='13', done='13')
                 self.assertTrue(runlib.rebuild_status_page(run))
-                with open(page) as f: after = f.read()
+                with open(page, encoding='utf-8') as f: after = f.read()
                 self.assertIn('<tr data-status="not started"', before); self.assertIn('<tr data-status="done"', after)
                 self.assertNotIn('<tr data-status="not started"', after)
                 fx.units([('13', '13', '13', '', 'chat', '')])           # an empty description: the page refuses
                 self.assertFalse(runlib.rebuild_status_page(run))
             self.assertEqual(len(err.getvalue().splitlines()), 1, err.getvalue())
             self.assertTrue(err.getvalue().startswith('status page not rebuilt: '))
-            with open(page) as f: self.assertEqual(f.read(), after)       # the last good page stays
+            with open(page, encoding='utf-8') as f: self.assertEqual(f.read(), after)       # the last good page stays

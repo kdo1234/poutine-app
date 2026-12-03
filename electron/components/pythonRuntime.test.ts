@@ -19,33 +19,67 @@ import {
 } from './pythonRuntime'
 import { at } from '../../src/test/at';
 
-// A fake "standalone CPython" tarball: bin/python3 is a shell script that
-// records `-m pip install` arguments and accepts the post-install smoke check.
+const windows = process.platform === 'win32'
+
+// A fake "standalone CPython" tarball. On Darwin, bin/python3 is a shell script.
+// On Windows the archive is the layout the installer runs: python\python.exe, built
+// with the same tar.exe the Windows extract owner uses, plus a win_amd64 wheel name.
 function buildFakePythonTarball(workDir: string): Buffer {
   const root = join(workDir, 'tar-src')
   const python = join(root, 'python')
   mkdirSync(join(python, 'bin'), { recursive: true })
   mkdirSync(join(python, 'lib', 'python3.13', 'site-packages', 'pip'), { recursive: true })
   writeFileSync(join(python, 'bin', 'pip3'), '#!/bin/sh\n')
-  writeFileSync(join(python, 'bin', 'python3'), [
-    '#!/bin/sh',
-    'here="$(cd "$(dirname "$0")/.." && pwd)"',
-    'if [ "$1" = "-m" ] && [ "$2" = "pip" ]; then',
-    '  shift 2; for arg in "$@"; do case "$arg" in *.whl) basename "$arg" >> "$here/installed.txt";; esac; done',
-    '  exit 0',
-    'fi',
-    'if [ "$1" = "-c" ]; then [ -f "$here/installed.txt" ] && exit 0; echo "packages missing" >&2; exit 3; fi',
-    'exit 9',
-    '',
-  ].join('\n'))
-  chmodSync(join(python, 'bin', 'python3'), 0o755)
+  if (windows) {
+    const source = join(workDir, 'fake-python.cs')
+    writeFileSync(source, [
+      'using System;',
+      'using System.IO;',
+      'class FakePython {',
+      '  static int Main(string[] args) {',
+      '    string here = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);',
+      '    string installed = Path.Combine(here, "installed.txt");',
+      '    if (args.Length >= 2 && args[0] == "-m" && args[1] == "pip") {',
+      '      for (int i = 2; i < args.Length; i++) {',
+      '        if (args[i].EndsWith(".whl", StringComparison.OrdinalIgnoreCase))',
+      '          File.AppendAllText(installed, Path.GetFileName(args[i]) + "\\n");',
+      '      }',
+      '      return 0;',
+      '    }',
+      '    if (args.Length >= 1 && args[0] == "-c") {',
+      '      if (File.Exists(installed)) return 0;',
+      '      Console.Error.WriteLine("packages missing");',
+      '      return 3;',
+      '    }',
+      '    return 9;',
+      '  }',
+      '}',
+      '',
+    ].join('\n'))
+    const systemRoot = process.env.SystemRoot || 'C:\\Windows'
+    execFileSync(join(systemRoot, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe'), ['/nologo', '/target:exe', `/out:${join(python, 'python.exe')}`, source])
+  } else {
+    writeFileSync(join(python, 'bin', 'python3'), [
+      '#!/bin/sh',
+      'here="$(cd "$(dirname "$0")/.." && pwd)"',
+      'if [ "$1" = "-m" ] && [ "$2" = "pip" ]; then',
+      '  shift 2; for arg in "$@"; do case "$arg" in *.whl) basename "$arg" >> "$here/installed.txt";; esac; done',
+      '  exit 0',
+      'fi',
+      'if [ "$1" = "-c" ]; then [ -f "$here/installed.txt" ] && exit 0; echo "packages missing" >&2; exit 3; fi',
+      'exit 9',
+      '',
+    ].join('\n'))
+    chmodSync(join(python, 'bin', 'python3'), 0o755)
+  }
   const tarball = join(workDir, 'python.tar.gz')
-  execFileSync('/usr/bin/tar', ['-czf', tarball, '-C', root, 'python'])
+  const tar = windows ? join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : '/usr/bin/tar'
+  execFileSync(tar, ['-czf', tarball, '-C', root, 'python'])
   return readFileSync(tarball)
 }
 
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex')
-const numpyWheel = 'numpy-2.0-cp313-cp313-macosx_11_0_arm64.whl'
+const numpyWheel = windows ? 'numpy-2.0-cp313-cp313-win_amd64.whl' : 'numpy-2.0-cp313-cp313-macosx_11_0_arm64.whl'
 const sixWheel = 'six-1.0-py3-none-any.whl'
 const githubPython = 'https://github.com/astral-sh/python-build-standalone/releases/download/20260924/python.tar.gz'
 const pythonHosted = 'https://files.pythonhosted.org/packages/ab/cd'
@@ -105,7 +139,7 @@ describe('installPythonRuntime (the first managed component)', () => {
     const installed = await installPythonRuntime({ root, lock: lock(), arch: 'arm64', onProgress: (event) => progress.push(event), allowHttpLoopback: true, fetchImpl: guardedFetch })
     const lockId = pythonRuntimeLockId(lock(), 'arm64')
     expect(installed.dir).toBe(join(root, pythonRuntimeComponentId, lockId))
-    expect(installed.python).toBe(join(installed.dir, 'python', 'bin', 'python3'))
+    expect(installed.python).toBe(windows ? join(installed.dir, 'python', 'python.exe') : join(installed.dir, 'python', 'bin', 'python3'))
     expect(readFileSync(join(installed.dir, 'python', 'installed.txt'), 'utf8').trim().split('\n').sort()).toEqual([numpyWheel, sixWheel])
     // No package manager is left in the runtime: the package set is fixed.
     expect(existsSync(join(installed.dir, 'python', 'lib', 'python3.13', 'site-packages', 'pip'))).toBe(false)

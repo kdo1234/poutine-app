@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,6 +17,28 @@ import {
 import { poutineElectronLogger } from './logger'
 
 const roots: string[] = []
+
+/** chmod 0o000 does not stop the owner reading on Windows. A read-data deny does, and delete still works. */
+function denyOwnerRead(file: string): void {
+  if (process.platform !== 'win32') {
+    chmodSync(file, 0o000)
+    return
+  }
+  const user = process.env.USERNAME ?? ''
+  execFileSync('icacls', [file, '/inheritance:r'], { stdio: 'ignore' })
+  execFileSync('icacls', [file, '/grant:r', `${user}:(D,DE,DC,WDAC,AD,REA,WEA)`], { stdio: 'ignore' })
+  execFileSync('icacls', [file, '/deny', `${user}:(RD)`], { stdio: 'ignore' })
+}
+
+function allowOwnerRead(file: string): void {
+  if (process.platform !== 'win32') {
+    chmodSync(file, 0o644)
+    return
+  }
+  execFileSync('icacls', [file, '/remove:d', process.env.USERNAME ?? ''], { stdio: 'ignore' })
+  // Modify, not read alone: the test deletes the file next, and a folder outside the user folder need not let its owner delete a child.
+  execFileSync('icacls', [file, '/grant:r', `${process.env.USERNAME ?? ''}:(M)`], { stdio: 'ignore' })
+}
 
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -83,13 +106,28 @@ describe('object drag-out (SM15)', () => {
     expect(resolveObjectDragOutFile(payload, [])).toBeNull()
     expect(resolveObjectDragOutFile({ root, kind: 'note', id: '../note_a1' }, [root])).toBeNull()
     expect(resolveObjectDragOutFile({ root, kind: 'chat', id: 'chat_1' }, [root])).toBeNull()
-    expect(drag(payload, [root], 'win32').started).toBe(false)
+    expect(drag(payload, [root], 'aix').started).toBe(false)
+    expect(drag(payload, [root], 'linux').started).toBe(true)
     const startDrag = vi.fn()
     expect(objectDragOutReply(payload, { platform: 'darwin', mountedRoots: [root], icon: { isEmpty: () => true }, startDrag })).toBe(false)
     expect(startDrag).not.toHaveBeenCalled()
     expect(drag({ root, kind: 'note', id: 'note_a1' }, [root]).startDrag).toHaveBeenCalled()
     rmSync(join(root, objectRelativePath('note', 'note_a1')))
     expect(resolveObjectDragOutFile(payload, [root])).toBeNull()
+  })
+
+  it('drags on Windows with a normal non-empty icon and refuses an empty one', () => {
+    const root = tempDir()
+    const relative = objectRelativePath('note', 'note_a1')
+    const written = writeVaultFile(root, relative, '# Hello\n')
+    const payload = { root, kind: 'note', id: 'note_a1' }
+    const { started, startDrag } = drag(payload, [root], 'win32')
+    expect(started).toBe(true)
+    expect(startDrag).toHaveBeenCalledWith({ file: realpathSync(written), icon })
+    expect(icon.isEmpty()).toBe(false)
+    const emptyDrag = vi.fn()
+    expect(objectDragOutReply(payload, { platform: 'win32', mountedRoots: [root], icon: { isEmpty: () => true }, startDrag: emptyDrag })).toBe(false)
+    expect(emptyDrag).not.toHaveBeenCalled()
   })
 
   it('refuses a file whose real path leaves the vault through a directory symlink', () => {
@@ -143,16 +181,16 @@ describe('object drag-out (SM15)', () => {
       expect(logged.mock.calls.map((call) => call[0])).toContain('object_drag.record_unreadable')
       logged.mockClear()
       writeFileSync(objectFile, serializeWorkspaceObject('source', record, { preserveUnknownFrom: null }))
-      chmodSync(objectFile, 0o000)
+      denyOwnerRead(objectFile)
       expect(resolveObjectDragOutFile({ root, kind: 'source', id: record.id }, [root])).toBeNull()
       expect(logged.mock.calls.map((call) => call[0])).toContain('object_drag.asset_unreadable')
       logged.mockClear()
-      chmodSync(objectFile, 0o644)
+      allowOwnerRead(objectFile)
       rmSync(objectFile)
       expect(resolveObjectDragOutFile({ root, kind: 'source', id: record.id }, [root])).toBeNull()
       expect(logged.mock.calls.map((call) => call[0])).not.toContain('object_drag.asset_unreadable')
     } finally {
-      if (existsSync(objectFile)) chmodSync(objectFile, 0o644)
+      if (existsSync(objectFile)) allowOwnerRead(objectFile)
       logged.mockRestore()
     }
   })

@@ -24,9 +24,11 @@ import { splitLines } from '../lib/splitLines.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { parse } from 'smol-toml'
 import { stripTrailing } from '../lib/textTails.mjs'
+
+const slash = (p) => p.split(sep).join('/')
 
 const repoRoot = resolve(import.meta.dirname, '../..')
 
@@ -52,13 +54,13 @@ export function claudeRulesLoads(log, dir) {
  * the requested spelling, so identity is the device and inode.
  */
 export function grokInspectChecks(inspect, dir, rulesLastLine, read, sameFile = (a, b) => a === b) {
-  const agentsMd = join(dir, 'AGENTS.md')
-  const norm = (p) => stripTrailing(p, '/')
+  const agentsMd = slash(join(dir, 'AGENTS.md'))
+  const norm = (p) => stripTrailing(slash(p), '/')
   const files = inspect.projectInstructions ?? []
   const own = files.filter((f) => sameFile(norm(f.path), agentsMd))
   const copies = files.filter((f) => !sameFile(norm(f.path), agentsMd) && read(f.path).includes(rulesLastLine))
   const guardHooks = (inspect.hooks ?? []).filter((h) => JSON.stringify(h).includes('wait-loop-guard'))
-  const agents = new Set((inspect.agents ?? []).filter((a) => (a.source?.path ?? '').startsWith(join(dir, '.grok/agents'))).map((a) => a.name))
+  const agents = new Set((inspect.agents ?? []).filter((a) => slash(a.source?.path ?? '').startsWith(slash(join(dir, '.grok/agents')))).map((a) => a.name))
   return [
     ['the slot is trusted', inspect.projectTrusted === true],
     [`AGENTS.md loads once (${own.length})`, own.length === 1],

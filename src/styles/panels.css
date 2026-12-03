@@ -273,6 +273,7 @@ body:has(.app-shell[data-theme='dark']) .app-hover-tooltip::before {
 }
 
 .app-shell[data-device-class="windows"] .panel-body,
+.app-shell[data-device-class="linux"] .panel-body,
 .app-shell[data-device-class="mac"] .panel-body {
   --panel-scroll-end-padding: 0px;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { formatLocalDate } from './dateDisplay'
-import { deviceAssignmentChoice, deviceAssignmentDefaultMacId, deviceAssignmentName, deviceAssignmentRunsHere, unknownAssignedDeviceLabel, type DeviceAssignmentDirectory } from './deviceAssignment'
+import { deviceAssignmentChoice, deviceAssignmentDefaultMacId, deviceAssignmentName, deviceAssignmentRunsHere, thisDeviceLabel, unknownAssignedDeviceLabel, type DeviceAssignmentDirectory } from './deviceAssignment'
 import { at } from '../test/at';
 
 const now = new Date('2026-10-25T15:00:00')
@@ -99,5 +99,12 @@ describe('deviceAssignmentDefaultMacId (ledger 926: an iPhone routine defaults t
   })
   it('is undefined when no Mac is known', () => {
     expect(deviceAssignmentDefaultMacId({ local: phone, paired: [] })).toBeUndefined()
+  })
+})
+
+describe('thisDeviceLabel', () => {
+  it('does not say "this device" twice for an unnamed device', () => {
+    expect(thisDeviceLabel('Studio Mac')).toBe('Studio Mac (this device)')
+    expect(thisDeviceLabel('This device')).toBe('This device')
   })
 })

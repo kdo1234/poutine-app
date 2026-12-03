@@ -70,6 +70,11 @@ export type GitCallOptions = {
   signal?: AbortSignal
   /** Called once the child exists, before its output is read. */
   onStarted?: () => void
+  /**
+   * Extra environment for this git call. Hardening still wins (`GIT_CONFIG_GLOBAL`
+   * stays the null device). A one-shot `http.extraheader` uses `GIT_CONFIG_COUNT`.
+   */
+  env?: Record<string, string>
 }
 
 const timedOutChildren = new WeakSet<object>()
@@ -152,7 +157,10 @@ function launchChild(command: string, args: string[], allowed: string[], options
   const signal = AbortSignal.any([timeout, ...(options.signal ? [options.signal] : []), ...(options.overflow ? [options.overflow] : [])])
   const argv = git ? hardenedGitArgs(args, allowed) : args
   const ambientEnv = options.exactEnv ? {} : process.env
-  const spawnOptions: SpawnOptions = { stdio: [stdin, 'pipe', 'pipe'], ...(options.cwd === undefined ? {} : { cwd: options.cwd }) }
+  // windowsHide: a console program (manage-bde, git) started from this GUI process
+  // otherwise stalls the window for the child's whole life (PORT-1). The child
+  // still runs off this thread; the flag only stops Windows from allocating it a console.
+  const spawnOptions: SpawnOptions = { stdio: [stdin, 'pipe', 'pipe'], windowsHide: true, ...(options.cwd === undefined ? {} : { cwd: options.cwd }) }
   // A supervised child is one of the app's own system tools (never git or a user CLI): telemetry off.
   const child = options.supervised
     ? spawnSupervised(options.supervised, command, argv, { ...spawnOptions, env: withTelemetryOff({ ...ambientEnv, ...options.env }) })
@@ -181,6 +189,12 @@ function launchChild(command: string, args: string[], allowed: string[], options
   child.once('close', release)
   // stdout and stderr are always piped; stdin only when asked.
   return child as ChildProcessByStdio<Writable | null, Readable, Readable>
+}
+
+/** A one-shot child with stdin, stdout and stderr piped. Stopped by `options.signal` or its time limit. */
+export function openPipedCommand(command: string, args: string[], options: RunCommandOptions = {}) {
+  const overflow = new AbortController()
+  return launchChild(command, args, [], { ...options, overflow: overflow.signal }, 'pipe') as ChildProcessByStdio<Writable, Readable, Readable>
 }
 
 /** Run `command` (hardened when it is git), cancellable through `options.signal` and stopped at its time limit. Never rejects. */

@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'no
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { useTempDirs } from '../src/test/tempDirs'
-import { electronBuildLockCommand, electronBundleStale, shouldRebuildElectronBundle } from './electron-launch.mjs'
+import { hostPlatform } from '../electron/platform/host'
+import { electronBuildLockCommand, electronBundleStale, electronViteBuildCommand, shouldRebuildElectronBundle } from './electron-launch.mjs'
 import { splitLines } from './lib/splitLines.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
@@ -96,6 +97,16 @@ describe('electron . launches a current bundle', () => {
   })
 })
 
+describe('electron-vite rebuild command', () => {
+  it('runs node against the CLI script', () => {
+    const [command, script, action] = electronViteBuildCommand('/repo', '/node')
+    expect(command).toBe('/node')
+    expect(script.replaceAll('\\', '/')).toBe('/repo/node_modules/electron-vite/bin/electron-vite.js')
+    expect(action).toBe('build')
+    expect(script).not.toContain('.bin')
+  })
+})
+
 describe('two apps that find the bundle stale do not build at once', () => {
   it('keys the lock to the checkout and leaves other platforms unlocked', () => {
     const argv = ['node', 'x.mjs']
@@ -110,6 +121,11 @@ describe('two apps that find the bundle stale do not build at once', () => {
     const root = tempDirs.make('poutine-bundle-lock-')
     const log = join(root, 'log')
     const step = `echo start >> ${log}; sleep 0.2; echo end >> ${log}`
+    // lockf is the macOS build lock. Other platforms run the command as it is (PORT-1).
+    if (hostPlatform() !== 'darwin') {
+      expect(electronBuildLockCommand(root, ['sh', '-c', step])).toEqual(['sh', '-c', step])
+      return
+    }
     await Promise.all([1, 2, 3].map(() => new Promise<void>((resolve, reject) => {
       const [cmd, ...args] = electronBuildLockCommand(root, ['sh', '-c', step], 'darwin')
       spawn(cmd, args).on('error', reject).on('exit', () => resolve())

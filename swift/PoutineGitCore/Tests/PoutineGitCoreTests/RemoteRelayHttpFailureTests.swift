@@ -135,7 +135,9 @@ final class RemoteRelayHttpFailureTests: XCTestCase {
     let a = try await makeDevice("a", under: tmp)
     let vaultId = vaultId
     let token = token
-    let finished: Bool? = await bounded(3) {
+    // WinHTTP times out each request of the round in turn, so Windows takes a few seconds; without the
+    // timeouts the call never returns.
+    let finished: Bool? = await bounded(15) {
       _ = try? await RemoteGitRelayTransport().verifyRemote(repoPath: a, remoteUrl: url, localVaultId: vaultId, credentials: RemoteGitCredentials(token: token))
       return true
     }

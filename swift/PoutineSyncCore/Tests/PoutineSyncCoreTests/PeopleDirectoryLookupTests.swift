@@ -1,10 +1,12 @@
 import Foundation
-import PoutineJSHostJSC
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Synchronization
 import Testing
 @testable import PoutineSyncCore
 
-private let directoryIdentity = PersonIdentity(runtime: JSCBundleRuntime.factory)
+private let directoryIdentity = PersonIdentity(runtime: testBundleRuntimeFactory)
 
 // Swift half of the shared People directory URL policy contract
 // (directory-url-policy.json beside the other person contracts); the TS rules
@@ -116,7 +118,7 @@ private final class DirectoryStubProtocol: URLProtocol, @unchecked Sendable {
 private func stubbedLookup() -> PeopleDirectoryLookup {
   let configuration = URLSessionConfiguration.ephemeral
   configuration.protocolClasses = [DirectoryStubProtocol.self]
-  return PeopleDirectoryLookup(runtime: JSCBundleRuntime.factory, configuration: configuration)
+  return PeopleDirectoryLookup(runtime: testBundleRuntimeFactory, configuration: configuration)
 }
 
 private func request(template: String = "https://directory.example.com/people?email={email}", email: String = "Casey.Morgan@Example.com") -> PeopleDirectoryLookupRequest {

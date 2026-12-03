@@ -45,7 +45,7 @@ describe('secret store', () => {
     await store.set('apiKey_anthropic', 'sk-ant-1')
     expect(readFileSync(join(dir, 'apiKey_anthropic.secret'), 'utf8')).not.toContain('sk-ant-1')
     // Written by temp + rename and owner-only (SC9); no temp is left beside it.
-    expect(statSync(join(dir, 'apiKey_anthropic.secret')).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(join(dir, 'apiKey_anthropic.secret')).mode & 0o777).toBe(0o600)
     expect(readdirSync(dir)).toEqual(['apiKey_anthropic.secret'])
     await expect(store.get('apiKey_anthropic')).resolves.toBe('sk-ant-1')
     await expect(store.has('apiKey_anthropic')).resolves.toBe(true)

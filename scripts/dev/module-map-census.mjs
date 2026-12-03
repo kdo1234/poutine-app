@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const skip = (f) => /\.(test|spec)\.tsx?$/.test(f) || f.endsWith('.d.ts') || f.includes('/tests/') || f.includes('/test/') || f.includes('/__tests__/')
+const skip = (file) => {
+  const f = file.split(path.sep).join('/')
+  return /\.(test|spec)\.tsx?$/.test(f) || f.endsWith('.d.ts') || f.includes('/tests/') || f.includes('/test/') || f.includes('/__tests__/')
+}
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

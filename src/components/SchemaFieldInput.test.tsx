@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ObjectFieldSchema } from '../domain/objectSchemas'
 import { DeviceClassContext } from '../app/deviceClassContext'
 import type { DeviceClass } from '../app/deviceClass'
@@ -207,5 +207,68 @@ describe('SchemaFieldInput', () => {
     expect(input).toHaveAttribute('data-empty', 'true')
     expect(screen.queryByText('No date')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add date' })).not.toBeInTheDocument()
+  })
+})
+
+describe('SchemaFieldInput web addresses (TextLinkLayer)', () => {
+  const nameField: ObjectFieldSchema = { key: 'name', label: 'Name', type: 'string', ui: { control: 'text', order: 1 } }
+  const notesField: ObjectFieldSchema = { key: 'details', label: 'Details', type: 'string', ui: { control: 'textarea', order: 2 } }
+  const taskName = 'Read https://example.com/spec (draft), then reply.'
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows an address in a task name as a link while the name is not edited; a click opens it outside the app', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    renderField(<SchemaFieldInput field={nameField} icon={null} value={taskName} onChange={vi.fn()} />)
+
+    const link = screen.getByRole('link', { name: 'https://example.com/spec' })
+    expect(link).toHaveAttribute('href', 'https://example.com/spec')
+    expect(link.closest('.text-link-layer')).not.toHaveClass('is-editing')
+    await user.click(link)
+
+    expect(open).toHaveBeenCalledWith('https://example.com/spec', '_blank', 'noopener,noreferrer')
+    expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveFocus()
+  })
+
+  it('a click on the text outside the link starts editing, and the field shows its own text', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const onChange = vi.fn()
+    renderField(<SchemaFieldInput field={nameField} icon={null} value={taskName} onChange={onChange} />)
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(input)
+    await user.type(input, '!')
+
+    expect(input).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'https://example.com/spec' }).closest('.text-link-layer')).toHaveClass('is-editing')
+    expect(onChange).toHaveBeenLastCalledWith(`${taskName}!`)
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('Tab reaches the link after the field and Enter opens it', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    renderField(<SchemaFieldInput field={nameField} icon={null} value={taskName} onChange={vi.fn()} />)
+
+    await user.click(screen.getByRole('textbox', { name: 'Name' }))
+    await user.tab()
+    const link = screen.getByRole('link', { name: 'https://example.com/spec' })
+    expect(link).toHaveFocus()
+    expect(link.closest('.text-link-layer')).not.toHaveClass('is-editing')
+    await user.keyboard('{Enter}')
+
+    expect(open).toHaveBeenCalledWith('https://example.com/spec', '_blank', 'noopener,noreferrer')
+  })
+
+  it('links a multi-line text field and leaves text with no address, or with an unsafe one, plain', () => {
+    renderField(<>
+      <SchemaFieldInput field={notesField} icon={null} value={'Notes\nsee www.example.org/a.'} onChange={vi.fn()} />
+      <SchemaFieldInput field={textField} icon={null} value="Call Anna javascript:alert(1) file:///etc/passwd" onChange={vi.fn()} />
+    </>)
+
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['https://www.example.org/a'])
+    expect(screen.getByRole('link').closest('.text-link-layer')).toHaveClass('is-multiline')
   })
 })

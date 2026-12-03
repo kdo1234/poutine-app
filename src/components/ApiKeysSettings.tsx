@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useDeviceClass } from '../app/deviceClassContext'
+import { isWindowsDeviceClass } from '../domain/deviceClass'
 import { Check, KeyRound, Trash2 } from 'lucide-react'
 import { isImeCompositionKeyEvent } from '../app/keyboardMatch'
 import { userFacingError } from '../domain/errorText/errorCore'
@@ -22,6 +24,13 @@ type ProviderKeyState = {
 
 const emptyState: ProviderKeyState = { saved: false, draft: '', endpoint: '', testing: false, message: '', error: false, confirmingRemove: false }
 
+/** Where a provider key is kept. The Mac names the Keychain; Windows names DPAPI. */
+function apiKeyStorageSentence(windows: boolean) {
+  return windows
+    ? 'Keys are encrypted with Windows DPAPI and stored only on this device. They are never written to the vault or synced.'
+    : 'Keys are encrypted with the system keychain and stored only on this device. They are never written to the vault or synced.'
+}
+
 /**
  * Settings section for provider API keys. Self-contained: reads and writes
  * keys through the secure-storage-backed apiKeys service, never through
@@ -30,6 +39,7 @@ const emptyState: ProviderKeyState = { saved: false, draft: '', endpoint: '', te
  * list and never the editor; Settings shows both, with "Test key" on iOS.
  */
 export function ApiKeysSettings({ promptOnly = false }: { promptOnly?: boolean } = {}) {
+  const windows = isWindowsDeviceClass(useDeviceClass())
   const available = apiKeysAvailable()
   const [stateByProvider, setStateByProvider] = useState<Partial<Record<ProviderKind, ProviderKeyState>>>({})
   // Set when which keys are saved could not be read: that is an error, never "no key saved".
@@ -172,7 +182,7 @@ export function ApiKeysSettings({ promptOnly = false }: { promptOnly?: boolean }
         <section className="settings-section">
           <div>
             <h2>API keys</h2>
-            <p>Keys are encrypted with the system keychain and stored only on this device. They are never written to the vault or synced.</p>
+            <p>{apiKeyStorageSentence(windows)}</p>
           </div>
           {statusError ? <small className="settings-status-message is-error" role="alert">{statusError}</small> : null}
           {apiKeyProviders.map(({ provider, label, hint }) => {

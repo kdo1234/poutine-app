@@ -59,6 +59,8 @@ Designs and decisions, some only partly built or deferred. Each opens with its s
 - [Sandboxed agents](sandboxed-agents-design.md): running agents inside a sandbox.
 - [Vault encryption](vault-encryption-design.md): a decision record for encryption at rest; not built.
 - [Desktop on Linux and Windows](desktop-linux-windows.md): the paused plan for running the desktop app on Linux and Windows, by phase and by feature.
+- [Platform copy and capability plan](platform-copy-and-capability-plan.md): Mac copy and Mac-only controls to change on Windows and Linux.
+- [Windows function inventory](windows-function-inventory.md): the live Windows pass over commands, settings, and capabilities.
 - [Portable sync core](portable-sync-core-decision.md): where sync and merge logic live today and the rules a non-Apple sync client must meet.
 - [Android tablet build](mobile-android-mvp.md): what the deferred Android tablet build does today and the rules it follows.
 - [Vault storage boundary](vault-storage-boundary-plan.md): what lives in the vault versus device-local storage, and the rules for each.
@@ -86,6 +88,7 @@ Designs and decisions, some only partly built or deferred. Each opens with its s
 - [Code quality audits](code-quality-audits.md): duplication, dead code and race-pattern audits.
 - [Horizontal checks](horizontal-checks.md): the quality, security, UX and duplication checks to run again before a large feature.
 - [Security scanning](security-scanning.md): the security scanners and how to run them.
+- [npm install glob warning](npm-install-vulnerability.md): the deprecated glob 7 and 8 warning `npm install` prints, the dependency chains, and the overrides that leave those copies in place.
 - [Releasing](release.md): the local Mac and iOS release. It checks a clean tree, runs the full gate, signs, notarizes unless `--local`, and does not push or upload.
 - [Learn authoring guide](../packs/ai/content/AUTHORING.md): how to write Learn content.
 - [Learn code markers](../packs/ai/python/MARKERS.md): the markers in Learn's reference code.
@@ -100,7 +103,11 @@ Designs and decisions, some only partly built or deferred. Each opens with its s
 ## Testing
 
 - [Testing strategy](testing-strategy.md): test layers, guards, ratchet classes, developer tools and how to protect the desktop during big runs.
+- [Speed of the everyday journeys](performance.md): how start, open, type, save and search are timed in the real app, the limits per system and the measured baseline.
 - [Test index](test-index.md): every suite and the command that runs it.
+- [Work waiting for a Mac](mac-followups.md): what was changed on Linux and has not been built or run on a Mac.
+- [Source-search test cleanup](test-guard-cleanup.md): the open items from the review of tests that search source text, each with its status.
+- [Source-search test cleanup: L2 and L3](test-guard-cleanup-ratchets.md): how each test in the object-id guard file and the principle ratchets file was classified.
 - [GitLab multi-user test plan](gitlab-multi-user-test-plan.md): three people, seven vaults, Remote Sync and the tracker mirror against a local GitLab, Mac only.
 - [Testing the coding agents by hand](testing-coding-agents.md): a one-command preflight for the bundled Claude Code, Copilot and Codex logins, then a five-step chat test per agent.
 

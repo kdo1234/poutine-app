@@ -14,7 +14,7 @@ export default defineConfig(withSocketGuard({
   // Capped: parallel WebKit pages hold WindowServer surfaces (tests/support/worktreePort.ts).
   workers: browserWorkers(),
   // Stops the run before WindowServer runs out of window surfaces (tests/support/surfaceGuard.ts).
-  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/runTempRootGlobalSetup.mjs'],
+  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/playwrightWebkitGlobalSetup.mjs', './scripts/lib/runTempRootGlobalSetup.mjs'],
   // The first request makes Vite pre-bundle dependencies for the mobile graph.
   timeout: 120_000,
   // A hang fails the run instead of stalling it (the suite takes a few minutes).
@@ -32,7 +32,9 @@ export default defineConfig(withSocketGuard({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: `POUTINE_DEVICE_INDEX_HARNESS=1 npx vite --config vite.mobile.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `npx vite --config vite.mobile.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+    // Not a `VAR=1 command` prefix: Windows starts this through cmd.exe, which has none.
+    env: { POUTINE_DEVICE_INDEX_HARNESS: '1' },
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: reuseDevServer(),
     timeout: 300_000,

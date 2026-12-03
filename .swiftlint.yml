@@ -69,7 +69,7 @@ only_rules:
 custom_rules:
   # A release build (whole-module optimization) gives an internal @_cdecl
   # function's C symbol local linkage, so a module that reaches it through
-  # @_silgen_name fails to link (PoutineVaultPathApple, S14e).
+  # @_silgen_name fails to link (PoutineVaultPathPosix, S14e).
   public_cdecl:
     name: "Public @_cdecl"
     regex: '@_cdecl\("[^"]*"\)(?:\s+(?:@\w+(?:\([^)]*\))?|(?!public\b)[a-z]+))*\s+func\b'

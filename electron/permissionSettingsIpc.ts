@@ -3,6 +3,7 @@
  * that permission is turned back on, or on Windows the Settings privacy page (R21 W).
  */
 import { permissionKinds, type PermissionKind } from '../src/domain/permissions'
+import { linuxPermissionSettingsUrl } from './platform/linux/permissionSettings'
 import type { IpcRegistrar } from '../src/platform/ipcChannels'
 
 const privacyPane = (anchor: string) => `x-apple.systempreferences:com.apple.preference.security?${anchor}`
@@ -29,7 +30,9 @@ const windowsPermissionSettingsUrls: Partial<Record<PermissionKind, string>> = {
 
 /** Where "Open Settings" goes for `kind` on this OS, or null when the OS has no such page. */
 export function permissionSettingsUrl(kind: PermissionKind, platform: NodeJS.Platform): string | null {
-  return (platform === 'win32' ? windowsPermissionSettingsUrls[kind] : permissionSettingsUrls[kind]) ?? null
+  if (platform === 'win32') return windowsPermissionSettingsUrls[kind] ?? null
+  if (platform === 'linux') return linuxPermissionSettingsUrl(kind)
+  return permissionSettingsUrls[kind] ?? null
 }
 
 type IpcLike = Pick<IpcRegistrar<unknown>, 'handle'>

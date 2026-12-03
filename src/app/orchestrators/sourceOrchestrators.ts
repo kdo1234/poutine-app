@@ -8,7 +8,7 @@ import { type EditorStatesFor } from '../objectStateHelperDeps'
 import { createBlankSourceRecord } from '../../domain/sourceCreation'
 import { intakeSizeRejection, readIntakeBytes } from '../../domain/fileIntake'
 import { sourceCapturedNotice, sourceRefusedNotice } from '../../domain/appNotices'
-import { getDeviceClass } from '../deviceClass'
+import { getDeviceClass, isMobileDeviceClass } from '../deviceClass'
 import { requestSourceAddSheet } from '../cameraSourceRequest'
 import { platformApi } from '../../platform/platformApi'
 import type { PickedAttachmentFile } from '../../platform/vaultPlatformTypes'
@@ -52,7 +52,7 @@ export function makeSourceOrchestrators(ctx: SourceOrchestratorContext) {
     }
     const importFile = () => { void sourceImportFile({ open: true, mode: options.mode, origin: 'new-source' }) }
     // Touch devices have no context menu: the "+" opens the Import / Take Photo / Scan Document sheet.
-    if (getDeviceClass() !== 'mac' && requestSourceAddSheet(importFile)) return
+    if (isMobileDeviceClass(getDeviceClass()) && requestSourceAddSheet(importFile)) return
     importFile()
   }
 

@@ -12,7 +12,9 @@ import { tmpdir } from 'node:os'
 import { removeTree } from './atomicWrite'
 import { agentScratchPrefix, learnKernelScratchPrefix } from './agentScratchSweep'
 import { join } from 'node:path'
-import { learnKernelLaunch, learnKernelStopMessage, type LearnKernelLaunch } from './learnKernelLaunch'
+import { learnKernelDirectLaunch, learnKernelLaunch, learnKernelStopMessage, type LearnKernelLaunch } from './learnKernelLaunch'
+import { hostPlatform } from './platform/host'
+import { linuxConfinedLaunch } from './platform/linux/confine'
 import { logElectronError, poutineElectronLogger } from './logger'
 import { resolveSandboxLauncher, sandboxMaxBridgeFrameBytes, sandboxMaxOutputBytes, stopOutputCappedMonitor } from './sandboxBroker'
 import { errorMessageOr } from '../src/domain/errors.ts'
@@ -32,6 +34,8 @@ type LearnKernelPaths = {
   python: string
   kernelDir: string
   learnDir: string
+  /** Set when the kernel runs as pinned CPython with no Seatbelt helper. */
+  direct?: boolean
 }
 
 export type LearnKernelResolveResult =
@@ -98,8 +102,28 @@ export function resolveLearnKernelPaths(options: {
   learnDir: string
   runtime: { pythonDir: string; python: string } | null
   exists?: (path: string) => boolean
+  /** Mac requires the helper. Windows passes false and launches CPython directly. */
+  requireHelper?: boolean
 }): LearnKernelResolveResult {
   const exists = options.exists ?? existsSync
+  if (options.requireHelper === false) {
+    if (!options.runtime || !exists(options.runtime.python)) {
+      return { ok: false, message: 'The Python runtime for agents is not installed yet. Install it in Settings → Components.' }
+    }
+    if (!exists(options.kernelDir)) return { ok: false, message: 'The Learn kernel is not installed.' }
+    if (!exists(options.learnDir)) return { ok: false, message: 'The Learn lesson files are not installed.' }
+    return {
+      ok: true,
+      paths: {
+        helper: '',
+        pythonDir: options.runtime.pythonDir,
+        python: options.runtime.python,
+        kernelDir: options.kernelDir,
+        learnDir: options.learnDir,
+        direct: true,
+      },
+    }
+  }
   const resolved = resolveSandboxLauncher({
     helper: options.helper,
     agentDir: options.kernelDir,
@@ -242,7 +266,16 @@ export function createLearnKernelHost(deps: LearnKernelHostDeps) {
         forgetScratch(scratch)
         return fail({ ok: false, message: 'The Learn kernel stopped before it started.' })
       }
-      const spec: LearnKernelLaunch = learnKernelLaunch({ ...resolved.paths, scratchDir: scratch })
+      const raw: LearnKernelLaunch = resolved.paths.direct
+        ? learnKernelDirectLaunch({ ...resolved.paths, scratchDir: scratch })
+        : learnKernelLaunch({ ...resolved.paths, scratchDir: scratch })
+      const spec: LearnKernelLaunch = resolved.paths.direct && hostPlatform() === 'linux'
+        ? linuxConfinedLaunch(raw, {
+          readOnly: [resolved.paths.pythonDir, resolved.paths.kernelDir],
+          readWrite: [scratch, resolved.paths.learnDir],
+          shareNet: false,
+        })
+        : raw
       const child = spawnProcess(spec.file, spec.args, { cwd: scratch, env: spec.env })
       const session: Session = { child, scratch, buffer: '', stderrTail: '', outputBytes: 0, stopping: false, scratchRemoved: false }
       attach(sender, session)

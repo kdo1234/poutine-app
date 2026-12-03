@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { EventEmitter, once } from 'node:events'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { afterEach, describe, expect, it } from 'vitest'
-import { armExitWatchdog, commandStarts, quitOnTerminationSignal, createProcessSupervisor, exitWatchdogScript, killNow, killRunProcessGroups, markRunProcesses, processExists, reapMarkedProcesses, reapRunMarkedProcesses, runProcessGroups, runProcessSync, supervisedChildrenFileName, type SupervisedChildRecord, type SupervisedFault } from './processSupervisor'
+import { armExitWatchdog, commandStarts, quitOnTerminationSignal, terminationQuitSignals, createProcessSupervisor, exitWatchdogScript, killNow, killRunProcessGroups, markRunProcesses, processExists, reapMarkedProcesses, reapRunMarkedProcesses, runProcessGroups, runProcessSync, supervisedChildrenFileName, type SupervisedChildRecord, type SupervisedFault } from './processSupervisor'
 import { hostPlatform } from './platform/host'
 import { kernelProcessTable, pidAlive, processStartSeconds } from './processStartTime'
-import { describeUnlessMissing } from '../src/test/skipPolicy'
+import { describeOnOs, itOnOs } from '../src/test/skipPolicy'
 import { useTempDirs } from '../src/test/tempDirs'
 import { at } from '../src/test/at';
 
@@ -36,7 +36,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-describeUnlessMissing(process.platform === 'win32' && 'process groups and kernel start times are POSIX')('IN6 process supervisor', () => {
+describeOnOs(['darwin', 'linux'], 'process groups and kernel start times are POSIX')('IN6 process supervisor', () => {
   it('starts a child as the leader of its own process group, records it while it runs and forgets it when it exits', async () => {
     const dir = userData()
     const supervisor = createProcessSupervisor()
@@ -246,7 +246,7 @@ describe('R11 supervisor faults', () => {
   })
 })
 
-describeUnlessMissing(process.platform === 'win32' && 'the exit watchdog is a POSIX shell')('exit watchdog (QUIT-HANG)', () => {
+describeOnOs(['darwin', 'linux'], 'the exit watchdog is a POSIX shell')('exit watchdog (QUIT-HANG)', () => {
   it('SIGKILLs the process that armed it when that process is still running at the time limit', async () => {
     // The parent arms the watchdog for itself, as main does at Electron's quit, and then hangs.
     const parent = spawn(process.execPath, ['-e', [
@@ -269,15 +269,38 @@ describeUnlessMissing(process.platform === 'win32' && 'the exit watchdog is a PO
     }
   })
 
-  it('starts the shell detached and unreferenced, and does nothing on win32', () => {
+  it('starts the shell detached and unreferenced', () => {
     const calls: unknown[][] = []
     const unref = { count: 0 }
     const fakeSpawn = ((...args: unknown[]) => { calls.push(args); return { unref: () => { unref.count += 1 } } }) as unknown as typeof spawn
     expect(armExitWatchdog(4242, 3_000, { spawn: fakeSpawn, platform: 'darwin' })).toBe(true)
     expect(calls).toEqual([['/bin/sh', ['-c', exitWatchdogScript(4242, 3)], { detached: true, stdio: 'ignore', shell: false, windowsHide: true }]])
     expect(unref.count).toBe(1)
-    expect(armExitWatchdog(4242, 3_000, { spawn: fakeSpawn, platform: 'win32' })).toBe(false)
     expect(calls).toHaveLength(1)
+  })
+})
+
+describeOnOs(['win32'], 'the Windows exit watchdog is PowerShell')('exit watchdog on Windows (QUIT-HANG)', () => {
+  it('ends a process that is still running at the time limit', async () => {
+    const hung = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
+    const exited = once(hung, 'exit')
+    try {
+      expect(armExitWatchdog(hung.pid!, 300)).toBe(true)
+      await exited
+      expect(pidAlive(hung.pid!)).toBe(false)
+    } finally {
+      hung.kill()
+    }
+  })
+
+  it('starts PowerShell attached and unreferenced: with no console it would run nothing', () => {
+    const calls: unknown[][] = []
+    const unref = { count: 0 }
+    const fakeSpawn = ((...args: unknown[]) => { calls.push(args); return { unref: () => { unref.count += 1 } } }) as unknown as typeof spawn
+    expect(armExitWatchdog(4242, 3_000, { spawn: fakeSpawn, platform: 'win32' })).toBe(true)
+    expect(calls[0]![0]).toContain('powershell.exe')
+    expect(calls[0]![2]).toMatchObject({ detached: false, shell: false })
+    expect(unref.count).toBe(1)
   })
 })
 
@@ -351,8 +374,7 @@ describe('a sandbox run\'s kill deadline signals only the run\'s own process gro
     expect(result.stderr).toBe('ok')
   })
 
-  it('reads pid, ppid and pgid from the kernel, not ps', () => {
-    if (hostPlatform() !== 'darwin' && hostPlatform() !== 'linux') return
+  itOnOs(['darwin', 'linux'], 'the kernel process table is read on macOS and Linux')('reads pid, ppid and pgid from the kernel, not ps', () => {
     const rows = kernelProcessTable()
     const self = rows?.find((row) => row.pid === process.pid)
     expect(self).toMatchObject({ pid: process.pid, ppid: process.ppid })
@@ -363,7 +385,7 @@ describe('a sandbox run\'s kill deadline signals only the run\'s own process gro
   })
 })
 
-describeUnlessMissing(process.platform === 'win32' && 'process groups are POSIX')('killNow', () => {
+describeOnOs(['darwin', 'linux'], 'process groups are POSIX')('killNow', () => {
   it('SIGKILLs a SIGTERM-ignoring child and its grandchild at once, without a grace', async () => {
     const supervisor = createProcessSupervisor({ log: () => {} })
     const child = supervisor.spawn('mlx-server', '/bin/sh', ['-c', "trap '' TERM; /bin/sh -c \"trap '' TERM; sleep 30\" & echo $!; wait"], { stdio: ['ignore', 'pipe', 'ignore'] })
@@ -397,10 +419,15 @@ describe('quitOnTerminationSignal', () => {
     const handlers = new Map<string, () => void>()
     const target = { pid: 77, on: (event: string, handler: () => void) => { handlers.set(event, handler); return target } } as unknown as NodeJS.Process
     const calls: string[] = []
-    quitOnTerminationSignal({ quit: () => calls.push('quit'), graceMs: 9_000, target, arm: (pid, ms) => { calls.push(`arm ${pid} ${ms}`); return true } })
+    quitOnTerminationSignal({ quit: () => calls.push('quit'), graceMs: 9_000, target, platform: 'darwin', arm: (pid, ms) => { calls.push(`arm ${pid} ${ms}`); return true } })
     expect([...handlers.keys()].sort()).toEqual(['SIGHUP', 'SIGTERM'])
     handlers.get('SIGTERM')?.()
     handlers.get('SIGHUP')?.()
     expect(calls).toEqual(['arm 77 9000', 'quit'])
+  })
+
+  it('does not quit a Windows app when the launcher console closes', () => {
+    expect(terminationQuitSignals('win32')).toEqual(['SIGTERM'])
+    expect(terminationQuitSignals('darwin')).toEqual(['SIGTERM', 'SIGHUP'])
   })
 })

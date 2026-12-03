@@ -1,5 +1,12 @@
 import Foundation
 import PoutineSyncCore
+#if os(Windows)
+import WinSDK
+
+public typealias pid_t = Int32
+typealias dev_t = UInt32
+typealias ino_t = UInt64
+#endif
 
 /// Recovery for the git lock files a writer that crashed (or was killed) mid-write left behind —
 /// the Swift twin of `electron/gitIndexLockRecovery.ts`.
@@ -9,6 +16,16 @@ public enum GitIndexLockRecovery {
   /// doesn't cover (a `git status` refreshing the index, Electron's save autocommit) may
   /// hold one right now.
   public static let writerLockGrace: TimeInterval = 2
+
+  /// Whether this system's writer-lock sweep removes anything. Not on Windows: the app clears
+  /// abandoned git locks before it starts the sync program (`withRecoveredRepoWriteLock`,
+  /// electron/repoWriteLock.ts) with a walk of every process. This code has no such walk there,
+  /// where any program may run git in a vault.
+  #if os(Windows)
+  public static let sweepsLocks = false
+  #else
+  public static let sweepsLocks = true
+  #endif
 
   /// Removes the lock files a git writer killed mid-write leaves: every `.lock` under
   /// `.git/refs/` (`refs/heads/main.lock` from a commit or fast-forward —
@@ -30,6 +47,7 @@ public enum GitIndexLockRecovery {
   /// evidence can't be read counts, rightly, as one that may be working in any repository.
   @discardableResult
   public static func removeAbandonedWriterLocks(repoPath: URL, grace: TimeInterval = writerLockGrace, now: Date = Date(), processScan: ProcessScan = macProcessScan) -> [String] {
+    guard sweepsLocks else { return [] }
     let git = repoPath.appendingPathComponent(".git")
     var candidates = ["HEAD.lock", "packed-refs.lock", "index.lock"].map { git.appendingPathComponent($0) }
     if let files = FileManager.default.enumerator(at: git.appendingPathComponent("refs"), includingPropertiesForKeys: [.contentModificationDateKey]) {
@@ -44,7 +62,7 @@ public enum GitIndexLockRecovery {
       aged.append((lock.path, modified))
     }
     guard !aged.isEmpty else { return [] }
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
     let scan = processScan(aged.map(\.path), repoPath.path)
     let abandoned = aged.filter { isAbandoned($0.path, written: $0.written, scan: scan) }
     #else
@@ -55,7 +73,7 @@ public enum GitIndexLockRecovery {
     for lock in abandoned where (SurfacedSyncFailure.optional("git.git_index_lock_recovery.remove_59", absentIfMissing: true, { try FileManager.default.removeItem(atPath: lock.path) })) != nil {
       removed.append(lock.path)
     }
-    #if !os(macOS)
+    #if !os(macOS) && !os(Linux)
     RepoWriterJournal.app?.forgetDeadWriters(repoPath: repoPath)
     #endif
     return removed
@@ -64,9 +82,10 @@ public enum GitIndexLockRecovery {
   /// One walk of every process: who holds each of the paths, and the gits that may work in the repository.
   public typealias ProcessScan = @Sendable (_ paths: [String], _ repo: String) -> OpenFileScan?
 
-  /// The production walk (`scanProcesses` on the Mac; iOS sweeps by `SandboxWriters` and walks nothing).
+  /// The production walk (`scanProcesses` on the Mac and Linux; iOS sweeps by `SandboxWriters` and
+  /// walks nothing). A Linux home folder is not an app sandbox: other gits write in it.
   public static let macProcessScan: ProcessScan = { paths, repo in
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
     scanProcesses(paths: paths, repo: repo)
     #else
     nil
@@ -157,12 +176,17 @@ public enum GitIndexLockRecovery {
     var current = path
     var previous: (dev_t, ino_t)?
     for _ in 0..<256 {
-      var info = stat()
-      guard stat(current, &info) == 0 else { return nil }
-      if repo.roots.contains(where: { $0.dev == info.st_dev && $0.ino == info.st_ino }) { return true }
-      if let previous, previous == (info.st_dev, info.st_ino) { return false } // `/..` is `/`: the top
-      previous = (info.st_dev, info.st_ino)
+      guard let identity = fileIdentity(current) else { return nil }
+      if repo.roots.contains(where: { $0.dev == identity.dev && $0.ino == identity.ino }) { return true }
+      if let previous, previous == (identity.dev, identity.ino) { return false } // `/..` is `/`: the top
+      previous = (identity.dev, identity.ino)
+      #if os(Windows)
+      let parent = URL(fileURLWithPath: current).deletingLastPathComponent().path
+      if parent == current { return false }
+      current = parent
+      #else
       current += "/.."
+      #endif
     }
     return nil
   }
@@ -213,8 +237,35 @@ public enum GitIndexLockRecovery {
   }
 
   private static func repoRoot(_ path: String) -> RepoRoot? {
+    guard let identity = fileIdentity(path) else { return nil }
+    return RepoRoot(path: path, dev: identity.dev, ino: identity.ino)
+  }
+
+  /// Device and inode, or the Windows volume serial and file index. nil when the path can't be read.
+  private static func fileIdentity(_ path: String) -> (dev: dev_t, ino: ino_t)? {
+    #if os(Windows)
+    let handle = path.withCString(encodedAs: UTF16.self) { pointer in
+      CreateFileW(
+        pointer,
+        DWORD(FILE_READ_ATTRIBUTES),
+        DWORD(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE),
+        nil,
+        DWORD(OPEN_EXISTING),
+        DWORD(FILE_FLAG_BACKUP_SEMANTICS),
+        nil
+      )
+    }
+    guard let handle, handle != INVALID_HANDLE_VALUE else { return nil }
+    defer { _ = CloseHandle(handle) }
+    var info = BY_HANDLE_FILE_INFORMATION()
+    guard GetFileInformationByHandle(handle, &info) else { return nil }
+    let index = (UInt64(info.nFileIndexHigh) << 32) | UInt64(info.nFileIndexLow)
+    return (dev_t(info.dwVolumeSerialNumber), ino_t(index))
+    #else
     var info = stat()
-    return stat(path, &info) == 0 ? RepoRoot(path: path, dev: info.st_dev, ino: info.st_ino) : nil
+    guard stat(path, &info) == 0 else { return nil }
+    return (info.st_dev, info.st_ino)
+    #endif
   }
 
   /// The repository at `path` and its linked worktrees: each `.git/worktrees/<name>/gitdir` names
@@ -233,6 +284,68 @@ public enum GitIndexLockRecovery {
     }
     return RepoIdentity(roots: [main] + linked)
   }
+
+  #if os(Linux)
+  /// One walk of `/proc`, with no subprocess: who has each of `paths` open, and which live gits may
+  /// be working in `repo` (twin of `procScan` in electron/openFileHolders.ts). Open files are compared
+  /// by device and inode. A process whose fds this user can't read is skipped, as `lsof` skips it; a
+  /// git whose facts can't be read counts as working in the repository. nil when it can't tell.
+  public static func scanProcesses(paths: [String], repo: String) -> OpenFileScan? {
+    let targets = paths.map(fileIdentity)
+    let names: [String]
+    do { names = try FileManager.default.contentsOfDirectory(atPath: "/proc") } catch {
+      return nil // unknown: the caller keeps every lock
+    }
+    guard let identity = repoIdentity(repo) else { return nil }
+    var holders = Dictionary(paths.map { ($0, [pid_t]()) }, uniquingKeysWith: { first, _ in first })
+    var repoGits: [RepoGit] = []
+    for pid in names.compactMap({ pid_t($0) }) {
+      let directory = "/proc/\(pid)"
+      // best-effort: another user's fds can't be listed, and a process may exit during the walk
+      let descriptors: [String]
+      do { descriptors = try FileManager.default.contentsOfDirectory(atPath: "\(directory)/fd") } catch {
+        descriptors = []
+      }
+      for descriptor in descriptors {
+        guard let open = fileIdentity("\(directory)/fd/\(descriptor)") else { continue }
+        for (index, target) in targets.enumerated() {
+          if let target, target == open, holders[paths[index]]?.contains(pid) != true { holders[paths[index], default: []].append(pid) }
+        }
+      }
+      guard let process = procStat(pid), process.running, isGitExecutable(process.name) else { continue }
+      let arguments = FileManager.default.contents(atPath: "\(directory)/cmdline")
+      let environment = FileManager.default.contents(atPath: "\(directory)/environ")
+      let commandLine = arguments.flatMap { argv in environment.map { argv + $0 } }
+      let mayWork = mayWorkInRepo(cwd: "\(directory)/cwd", commandLine: commandLine, repo: identity)
+      // Read again after the facts: a git that exited since renames no lock, and its unreadable
+      // working directory would read as another user's.
+      if mayWork, procStat(pid)?.running == true {
+        repoGits.append(RepoGit(pid: pid, startSeconds: procStartSeconds(ticks: process.startTicks)))
+      }
+    }
+    return OpenFileScan(holders: holders, repoGits: repoGits)
+  }
+
+  /// `/proc/<pid>/stat`: the command name, whether it still runs (not a zombie), and its start in
+  /// clock ticks since boot (field 22).
+  private static func procStat(_ pid: pid_t) -> (name: String, running: Bool, startTicks: Int?)? {
+    guard let data = FileManager.default.contents(atPath: "/proc/\(pid)/stat") else { return nil }
+    let line = String(decoding: data, as: UTF8.self)
+    guard let open = line.firstIndex(of: "("), let close = line.lastIndex(of: ")"), open < close else { return nil }
+    let fields = line[line.index(after: close)...].split(separator: " ")
+    guard let state = fields.first else { return nil }
+    return (String(line[line.index(after: open) ..< close]), state != "Z" && state != "X", fields.count > 19 ? Int(fields[19]) : nil)
+  }
+
+  private static func procStartSeconds(ticks: Int?) -> Int? {
+    let perSecond = sysconf(Int32(_SC_CLK_TCK))
+    guard let ticks, perSecond > 0, let data = FileManager.default.contents(atPath: "/proc/stat"),
+      let stat = Optional(String(decoding: data, as: UTF8.self)), let found = stat.range(of: "\nbtime "),
+      let bootSeconds = Int(stat[found.upperBound...].prefix(while: \.isNumber))
+    else { return nil }
+    return bootSeconds + ticks / Int(perSecond)
+  }
+  #endif
 
   #if os(macOS)
   /// One walk of every process, with no subprocess: who has each of `paths` open, and which

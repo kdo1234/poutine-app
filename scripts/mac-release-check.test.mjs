@@ -1,3 +1,4 @@
+import { sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { builtAppProblems, gitPushArgvHits, nonAppleCryptoHits, releaseConfigProblems } from './mac-release-check.mjs'
 import { notarizeProfileMessage } from './mac-sign.mjs'
@@ -41,10 +42,11 @@ describe('mac release check', () => {
       exists: () => true,
       run: (command, args) => { calls.push(`${command} ${args.join(' ')}`); return args[0] === '-d' ? entitlementsXml(group) : '' },
       read: (path) => plist(path.includes('PlugIns') ? '0.1.0' : '0.1.0', '9'),
-      readBytes: (path) => (path === `${appex}/Contents/MacOS/PoutineShareExtension` ? machO(2) : null),
+      readBytes: (path) => (path.split(sep).join('/') === `${appex}/Contents/MacOS/PoutineShareExtension` ? machO(2) : null),
     })
     expect(ok).toEqual([])
-    expect(calls).toEqual(['/usr/bin/codesign --verify --deep --strict --verbose=2 /dist/Poutine.app', `/usr/bin/codesign -d --entitlements - --xml ${appex}`])
+    const slash = (path) => path.split(sep).join('/')
+    expect(calls.map(slash)).toEqual(['/usr/bin/codesign --verify --deep --strict --verbose=2 /dist/Poutine.app', `/usr/bin/codesign -d --entitlements - --xml ${appex}`])
     const drifted = builtAppProblems('/dist/Poutine.app', {
       exists: (path) => path.endsWith('.app') || path.endsWith('Info.plist'),
       run: () => { throw new Error('failed') },

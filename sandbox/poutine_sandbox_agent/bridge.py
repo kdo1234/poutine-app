@@ -7,6 +7,7 @@ schema validation, and write quotas on the other side.
 """
 from __future__ import annotations
 
+import os
 import socket
 import threading
 from typing import Any
@@ -23,17 +24,27 @@ class BridgeClient:
     """
 
     def __init__(self, fd: str | int | None, token: str):
-        if fd is None or str(fd).strip() == "":
-            raise BridgeError("POUTINE_BRIDGE_FD is not set; the sandbox bridge is required.")
         if not token:
             raise BridgeError("POUTINE_BRIDGE_TOKEN is not set; the sandbox bridge is required.")
         self._token = token
         self._next_id = 0
         self._lock = threading.Lock()
-        try:
-            self._socket = socket.socket(fileno=int(fd))
-        except (OSError, ValueError) as error:
-            raise BridgeError(f"Unable to open the sandbox bridge (fd {fd}): {error}") from error
+        port = os.environ.get("POUTINE_BRIDGE_PORT", "").strip()
+        if port:
+            host = os.environ.get("POUTINE_BRIDGE_HOST", "").strip()
+            if not host:
+                raise BridgeError("POUTINE_BRIDGE_HOST is not set; the sandbox bridge is required.")
+            try:
+                self._socket = socket.create_connection((host, int(port)))
+            except (OSError, ValueError) as error:
+                raise BridgeError(f"Unable to open the sandbox bridge at {host}:{port}: {error}") from error
+        else:
+            if fd is None or str(fd).strip() == "":
+                raise BridgeError("POUTINE_BRIDGE_FD is not set; the sandbox bridge is required.")
+            try:
+                self._socket = socket.socket(fileno=int(fd))
+            except (OSError, ValueError) as error:
+                raise BridgeError(f"Unable to open the sandbox bridge (fd {fd}): {error}") from error
         self._socket.settimeout(None)
         self._reader = self._socket.makefile("r", encoding="utf-8", newline="\n")
         self._writer = self._socket.makefile("w", encoding="utf-8", newline="\n")

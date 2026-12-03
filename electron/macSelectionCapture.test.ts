@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
-import { itUnlessMissing } from '../src/test/skipPolicy'
+import { itUnlessMissing, itOnOs } from '../src/test/skipPolicy'
 import {
   createAccessibilityTrustCheck,
   accessibilityDeniedMessage, captureMacSelection, concealedSelectionMessage, createJxaPasteboard, jxaPasteboardSnapshotScript, markedClipboardMessage, nsPasteboardMarkerTypes,
@@ -177,10 +177,11 @@ const clobberScript = `ObjC['import']('AppKit');
 function run(argv) { const pb = $.NSPasteboard.pasteboardWithName(argv[0]); pb.clearContents; pb.setStringForType('clobbered', 'public.utf8-plain-text'); return 'ok'; }`
 
 const hasOsascript = process.platform === 'darwin' && spawnSync('/usr/bin/osascript', ['-l', 'JavaScript', '-e', '1']).status === 0
+const itWithOsascript = process.platform === 'darwin' ? itUnlessMissing(!hasOsascript && 'needs a working osascript') : itOnOs(['darwin'], 'needs osascript (macOS)')
 
 describe('the JXA pasteboard (macOS)', () => {
   // A private named pasteboard: the user's clipboard is never touched by the test.
-  itUnlessMissing(!hasOsascript && 'needs osascript (macOS)')('snapshots and restores every item and type exactly', async () => {
+  itWithOsascript('snapshots and restores every item and type exactly', async () => {
     const name = `com.poutine.test.selection-capture.${process.pid}`
     const run: JxaRunner = runJxa
     await runJxa(seedScript, [name])
@@ -199,7 +200,7 @@ describe('the JXA pasteboard (macOS)', () => {
   }, 30_000)
 
   // SM7 against AppKit itself, on a private named pasteboard: the marker is read from the types alone.
-  itUnlessMissing(!hasOsascript && 'needs osascript (macOS)')('answers marked for a concealed or transient pasteboard, with none of its data', async () => {
+  itWithOsascript('answers marked for a concealed or transient pasteboard, with none of its data', async () => {
     const name = `com.poutine.test.selection-capture-marked.${process.pid}`
     const pasteboard = createJxaPasteboard(runJxa, name)
     for (const marker of ['concealed', 'transient'] as const) {

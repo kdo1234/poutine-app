@@ -7,6 +7,8 @@ import { createMountedVaultSession, type MountedVaultSession } from './mountedVa
 import { persistQuickEntryToMountedVault } from './quickEntryActions'
 import { fakeReadModelReader, testReadModelReader } from '../test/readModelTestClient'
 import { at } from '../test/at';
+import { canonicalVaultRoot } from '../domain/vaultEventRouting'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 let session: MountedVaultSession | null = null
 afterEach(async () => {
@@ -42,12 +44,16 @@ describe('persistQuickEntryToMountedVault (M2 share destination)', () => {
     }, { text: 'Read the shared article', kind: 'task' })
 
     expect(saved).toBe(true)
-    expect(api.accessLog.filter((entry) => entry.path !== work.root && !entry.path.startsWith(`${work.root}/`))).toEqual([])
-    const taskFiles = work.listFiles().filter((file) => file.path.includes('/task/'))
+    const workRoot = canonicalVaultRoot(work.root)
+    expect(api.accessLog.filter((entry) => {
+      const path = canonicalVaultRoot(entry.path)
+      return path !== workRoot && !path.startsWith(`${workRoot}/`)
+    })).toEqual([])
+    const taskFiles = work.listFiles().filter((file) => slashPath(file.path).includes('/task/'))
     expect(taskFiles).toHaveLength(1)
     expect(work.readFile(at(taskFiles, 0).path)).toContain('Read the shared article')
     expect(work.readFile(vaultPathForObject('project', inboxProjectId))).toContain('Inbox')
-    expect(personal.listFiles().filter((file) => file.path.includes('/task/'))).toHaveLength(0)
+    expect(personal.listFiles().filter((file) => slashPath(file.path).includes('/task/'))).toHaveLength(0)
   })
 
   it('keeps a project picked in that vault and creates the people the entry named there', async () => {
@@ -66,7 +72,7 @@ describe('persistQuickEntryToMountedVault (M2 share destination)', () => {
       assignees: ['person_new'],
       created: [{ kind: 'person', id: 'person_new', name: 'Ava Doe' }],
     })
-    const task = work.listFiles().find((file) => file.path.includes('/task/'))
+    const task = work.listFiles().find((file) => slashPath(file.path).includes('/task/'))
     expect(task && work.readFile(task.path)).toContain('projectId = "project_work_launch"')
     expect(work.readFile(vaultPathForObject('person', 'person_new'))).toContain('firstName = "Ava"')
   })

@@ -15,10 +15,10 @@
  * Only Electron *types* are imported so the policy is unit-testable in node.
  */
 import { existsSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
+import { basename, extname } from 'node:path'
 import { sanitizeBrowserNavigationUrl } from '../src/domain/browserAddress'
 import { isAppRendererOrigin, type AppOrigin } from './navigationGuard'
-import { slashPath } from '../src/domain/vaultPathIdentity'
+import { joinUnderPath, slashPath } from '../src/domain/vaultPathIdentity'
 
 // Structural slices of the Electron types. Importing 'electron' types here
 // would pull electron.d.ts's DOM augmentations into the renderer tsconfig
@@ -236,9 +236,9 @@ function uniqueDownloadPath(dir: string, filename: string, pathExists: (path: st
   const safe = safeDownloadFilename(filename)
   const extension = extname(safe)
   const stem = extension ? safe.slice(0, -extension.length) : safe
-  let candidate = join(dir, safe)
+  let candidate = joinUnderPath(dir, safe)
   for (let index = 1; pathExists(candidate) && index < 10_000; index += 1) {
-    candidate = join(dir, `${stem} (${index})${extension}`)
+    candidate = joinUnderPath(dir, `${stem} (${index})${extension}`)
   }
   return candidate
 }

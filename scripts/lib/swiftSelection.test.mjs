@@ -1,13 +1,16 @@
 import { splitLines } from './splitLines.mjs'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
+import { hostPlatform } from '../../electron/platform/host.ts'
 import { describe, expect, it } from 'vitest'
 import { summarizeSwiftOutput } from './gate-summaries.mjs'
 import { swiftSkipArgs } from './slowTests.mjs'
-import { affectsSimulatorBuild, affectsUiTestBuild, swiftStepLabel, parsePackageDependencies, selectSwiftGates, swiftTestCommands, testedSwiftPackages, withDependents, pathPieceSets } from './swiftSelection.mjs'
+import { affectsSimulatorBuild, affectsUiTestBuild, swiftStepLabel, parsePackageDependencies, selectSwiftGates, swiftSelectionOn, swiftTestCommands, testedSwiftPackages, withDependents, pathPieceSets } from './swiftSelection.mjs'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
+
+const onMac = (args) => swiftTestCommands(args, { platform: 'darwin' })
 
 const temp = useTempDirs('poutine-', { until: 'all' })
 
@@ -116,52 +119,88 @@ describe('swift gate selection', () => {
     expect(select(['ios/App/App/AppUITests/AppUITests.swift'])).toMatchObject({ simulatorBuild: true, uiTestBuild: true })
   })
 
+  it('holds the same lock on Linux through flock, and runs the toolchain through its wrapper there', () => {
+    const args = ['--packages', 'swift/PoutineRegistry', '--scratch-root', '/s']
+    expect(swiftTestCommands(args, { platform: 'linux', wrapper: '/tools/swift-env' }).map(([command, rest]) => [command, rest.slice(0, 4)])).toEqual([
+      ['npm', ['run', 'swift:lint']],
+      ['mkdir', ['-p', '/s']],
+      // A Linux command line, so its paths have `/` on whichever system runs this test.
+      ['flock', ['/s/PoutineRegistry.lock', '/tools/swift-env', 'swift', 'test']],
+    ])
+    expect(swiftTestCommands(args, { platform: 'win32' }).map(([command]) => command)).toEqual(['mkdir', 'swift'])
+  })
+
+  it('names what a system cannot run instead of dropping it (PORT-2)', () => {
+    const wanted = { lint: true, packages: ['swift/PoutineSyncCore', 'ios/PoutineMobileCore'], simulatorBuild: true, uiTestBuild: false }
+    expect(swiftSelectionOn(wanted, 'linux', ['swift/PoutineSyncCore'])).toEqual({
+      selection: { ...wanted, packages: ['swift/PoutineSyncCore'], simulatorBuild: false },
+      deferred: ['swift:format:check', 'ios/PoutineMobileCore', 'ios:simulator'],
+    })
+    expect(swiftSelectionOn(wanted, 'darwin', wanted.packages)).toEqual({ selection: wanted, deferred: [] })
+  })
+
   it('maps run-swift-tests arguments to commands, and no arguments to everything', () => {
-    const all = swiftTestCommands([])
+    const all = onMac([])
     expect(all.slice(0, 2)).toEqual([['npm', ['run', 'swift:format:check']], ['npm', ['run', 'swift:lint']]])
     expect(all.slice(2).map(([, args]) => args[2])).toEqual(testedSwiftPackages)
-    expect(swiftTestCommands(['--packages', 'mac/SandboxHelper,swift/PoutineSyncCore', '--no-lint'])).toEqual([
+    expect(onMac(['--packages', 'mac/SandboxHelper,swift/PoutineSyncCore', '--no-lint'])).toEqual([
       ['swift', ['test', '--package-path', 'swift/PoutineSyncCore', '--disable-automatic-resolution']],
       ['swift', ['test', '--package-path', 'mac/SandboxHelper', '--disable-automatic-resolution']],
     ])
-    expect(swiftTestCommands(['--packages', ''])).toHaveLength(2)
+    expect(onMac(['--packages', ''])).toHaveLength(2)
     // --skip-slow adds the slow-test filters of each package (scripts/lib/slowTests.mjs); a package without slow tests gets none.
-    expect(swiftTestCommands(['--packages', 'mac/SandboxHelper,swift/PoutineIndexCore', '--no-lint', '--skip-slow'])).toEqual([
+    expect(onMac(['--packages', 'mac/SandboxHelper,swift/PoutineIndexCore', '--no-lint', '--skip-slow'])).toEqual([
       ['swift', ['test', '--package-path', 'swift/PoutineIndexCore', '--disable-automatic-resolution', ...swiftSkipArgs('swift/PoutineIndexCore')]],
       ['swift', ['test', '--package-path', 'mac/SandboxHelper', '--disable-automatic-resolution']],
     ])
     expect(swiftSkipArgs('swift/PoutineIndexCore').length).toBeGreaterThan(0)
     // A reduced entry runs under env with its smaller setting instead of being skipped.
-    expect(swiftTestCommands(['--packages', 'swift/PoutineGitCore', '--no-lint', '--skip-slow'])).toEqual([
+    expect(onMac(['--packages', 'swift/PoutineGitCore', '--no-lint', '--skip-slow'])).toEqual([
       ['env', ['POUTINE_FUZZ_SEEDS=5', 'swift', 'test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution', ...swiftSkipArgs('swift/PoutineGitCore')]],
     ])
-    expect(swiftTestCommands(['--packages', 'swift/PoutineGitCore', '--no-lint', '--skip-slow', '--scratch-root', '/s'])[1][1].slice(2, 5)).toEqual(['env', 'POUTINE_FUZZ_SEEDS=5', 'swift'])
-    expect(swiftTestCommands(['--packages', 'swift/PoutineGitCore', '--no-lint'])).toEqual([['swift', ['test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution']]])
-    expect(swiftTestCommands(['--packages', 'swift/PoutineGitCore', '--no-lint', '--parallel'])).toEqual([['swift', ['test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution', '--parallel', '--num-workers', '12']]])
-    expect(swiftTestCommands(['--packages=', '--no-lint'])).toEqual([])
-    expect(() => swiftTestCommands(['--packages', 'ios/PoutinePlugins'])).toThrow('unknown Swift package')
-    expect(() => swiftTestCommands(['--bogus'])).toThrow('unknown argument')
+    expect(onMac(['--packages', 'swift/PoutineGitCore', '--no-lint', '--skip-slow', '--scratch-root', '/s'])[1][1].slice(2, 5)).toEqual(['env', 'POUTINE_FUZZ_SEEDS=5', 'swift'])
+    expect(onMac(['--packages', 'swift/PoutineGitCore', '--no-lint'])).toEqual([['swift', ['test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution']]])
+    expect(onMac(['--packages', 'swift/PoutineGitCore', '--no-lint', '--parallel'])).toEqual([['swift', ['test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution', '--parallel', '--num-workers', '12']]])
+    expect(onMac(['--packages=', '--no-lint'])).toEqual([])
+    expect(() => onMac(['--packages', 'ios/PoutinePlugins'])).toThrow('unknown Swift package')
+    expect(() => onMac(['--bogus'])).toThrow('unknown argument')
   })
 
   it('builds each package in its own kept scratch folder under a lock when given a scratch root', () => {
-    expect(swiftTestCommands(['--packages', 'swift/PoutineGitCore,mac/SandboxHelper', '--no-lint', '--scratch-root', '/cache/swift-build'])).toEqual([
+    expect(onMac(['--packages', 'swift/PoutineGitCore,mac/SandboxHelper', '--no-lint', '--scratch-root', '/cache/swift-build'])).toEqual([
       ['mkdir', ['-p', '/cache/swift-build']],
       ['lockf', ['-k', '/cache/swift-build/PoutineGitCore.lock', 'swift', 'test', '--package-path', 'swift/PoutineGitCore', '--disable-automatic-resolution', '--scratch-path', '/cache/swift-build/PoutineGitCore']],
       ['lockf', ['-k', '/cache/swift-build/SandboxHelper.lock', 'swift', 'test', '--package-path', 'mac/SandboxHelper', '--disable-automatic-resolution', '--scratch-path', '/cache/swift-build/SandboxHelper']],
     ])
     expect(new Set(testedSwiftPackages.map((dir) => dir.split('/').at(-1))).size).toBe(testedSwiftPackages.length)
-    expect(swiftTestCommands(['--packages', '', '--no-lint', '--scratch-root', '/cache/swift-build'])).toEqual([])
-    expect(() => swiftTestCommands(['--scratch-root', 'relative'])).toThrow('absolute')
+    expect(onMac(['--packages', '', '--no-lint', '--scratch-root', '/cache/swift-build'])).toEqual([])
+    expect(() => onMac(['--scratch-root', 'relative'])).toThrow('absolute')
   })
 
   it('runs every package after one fails, and ends with PASS/FAIL per package', () => {
     const bin = temp.make('poutine-fake-swift-')
+    const calls = join(bin, 'calls.txt')
     try {
       // A fake swift that fails for PoutineSyncCore and passes everything else.
-      writeFileSync(join(bin, 'swift'), `#!/bin/sh\necho "$*" >> ${JSON.stringify(join(bin, 'calls.txt'))}\ncase "$*" in *PoutineSyncCore*) echo "error: planted"; exit 1;; esac\nexit 0\n`)
-      chmodSync(join(bin, 'swift'), 0o755)
+      // Windows cannot exec a shebang script. A copy of python.exe named swift.exe loads sitecustomize.py and exits (PORT-1).
+      if (hostPlatform() === 'win32') {
+        const python = spawnSync('where.exe', ['python'], { encoding: 'utf8' }).stdout.split(/\r?\n/u).map((line) => line.trim()).find((line) => line.toLowerCase().endsWith('python.exe') && !line.toLowerCase().includes('windowsapps'))
+        if (!python) throw new Error('python.exe is required to stand in for swift on Windows')
+        copyFileSync(python, join(bin, 'swift.exe'))
+        writeFileSync(join(bin, 'sitecustomize.py'), `import os, sys\nline = " ".join(sys.argv)\nopen(${JSON.stringify(calls)}, "ab").write((line + "\\n").encode("utf-8"))\nif "PoutineSyncCore" in line:\n    sys.stdout.buffer.write(b"error: planted\\n")\n    sys.stdout.buffer.flush()\n    os._exit(1)\nsys.stdout.buffer.flush()\nos._exit(0)\n`)
+      } else {
+        writeFileSync(join(bin, 'swift'), `#!/bin/sh\necho "$*" >> ${JSON.stringify(calls)}\ncase "$*" in *PoutineSyncCore*) echo "error: planted"; exit 1;; esac\nexit 0\n`)
+        chmodSync(join(bin, 'swift'), 0o755)
+      }
       const result = spawnSync(process.execPath, ['scripts/run-swift-tests.mjs', '--no-lint', '--packages', 'swift/PoutineSyncCore,mac/SandboxHelper'], {
-        encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${bin}${delimiter}${process.env.PATH ?? ''}`,
+          // Linux's toolchain wrapper would put the real swift ahead of the stand-in.
+          POUTINE_SWIFT_WRAPPER: '',
+          ...(hostPlatform() === 'win32' ? { PYTHONPATH: bin, PYTHONNOUSERSITE: '1' } : {}),
+        },
       })
       expect(result.status).toBe(1)
       expect(splitLines(readFileSync(join(bin, 'calls.txt'), 'utf8').trim())).toEqual(['test --package-path swift/PoutineSyncCore --disable-automatic-resolution', 'test --package-path mac/SandboxHelper --disable-automatic-resolution'])

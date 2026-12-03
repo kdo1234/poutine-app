@@ -1,6 +1,7 @@
 /* ── Density custom properties by device class ───────────────────────── */
 
 /* Mac (dense) — unchanged from existing defaults */
+.app-shell[data-device-class="linux"],
 .app-shell[data-device-class="mac"],
 .app-shell[data-device-class="windows"],
 .app-shell:not([data-device-class]) {

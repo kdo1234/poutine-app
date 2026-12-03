@@ -18,7 +18,7 @@ describe('ModelManagerSettings', () => {
       onRunCommand={vi.fn()}
       openParallelRequests={0}
       activeBackgroundJobCount={0}
-      platform={{ isMac: true }}
+      platform={{ isMac: true, canRestartOllama: true, capabilities: { speechCapture: false, paperDrawing: false, lanSync: false, localInference: true, secureKeyStorage: true, quickCapture: false } }}
       embeddingHost={urlHost('http://127.0.0.1:11434')}
     />)
     expect(screen.getByRole('heading', { name: 'Model manager', level: 2 })).toBeInTheDocument()

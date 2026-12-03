@@ -7,6 +7,7 @@ import { SyncPanel } from './SyncPanel'
 import { settingStore } from '../services/settingStore'
 import * as destructiveConfirm from '../platform/confirmDestructive'
 import { at } from '../test/at';
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 
 // A valid typed pairing code (30 Crockford base32 characters, grouped) and the QR
 // invitation the native layer returns for `advertise`.
@@ -1340,7 +1341,7 @@ describe('SyncPanel', () => {
   // and keeping a side sends no value (the host writes that side's raw bytes).
   it('shows a binary side by its size and keeps it without decoding it', async () => {
     const png = (tag: number) => Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0xff, 0xfe, tag, 0x00])
-    const side = (bytes: Buffer) => ({ blobOid: execFileSync('/usr/bin/git', ['hash-object', '--stdin'], { input: bytes, encoding: 'utf8' }).trim(), size: bytes.length, binary: true, deleted: false })
+    const side = (bytes: Buffer) => ({ blobOid: execFileSync(gitBin, ['hash-object', '--stdin'], { input: bytes, encoding: 'utf8' }).trim(), size: bytes.length, binary: true, deleted: false })
     const resolveSyncConflictGroup = vi.fn(async () => ({ ok: true as const }))
     const conflict = titleConflict({ id: 'ipad_alex:attachment/photo.png', objectPath: 'attachment/photo.png', pendingFields: [], beforeRestore: true, fieldChanges: [{ field: '', localSide: side(png(0xa)), remoteSide: side(png(0xb)) }] })
     renderInbox({ heldDeletions: [], conflicts: [conflict] }, { resolveSyncConflictGroup })

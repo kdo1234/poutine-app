@@ -113,8 +113,9 @@ final class SyncMergeSafetyTests: XCTestCase {
 
   private func gitProcess(_ args: [String], in directory: URL, capture: Bool = false) throws -> Process {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git", "-C", directory.path] + args
+    let processProgram = testProgram("git", ["-C", directory.path] + args)
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     var environment = ProcessInfo.processInfo.environment
     for key in environment.keys where key.hasPrefix("GIT_") { environment.removeValue(forKey: key) }
     environment["GIT_CONFIG_GLOBAL"] = "/dev/null"

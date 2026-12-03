@@ -1,5 +1,6 @@
 import { createReadStream } from 'node:fs'
-import type { Writable } from 'node:stream'
+import { Readable, type Writable } from 'node:stream'
+import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 import { pipeline } from 'node:stream/promises'
 import { create, extract, list, type ReadEntry } from 'tar'
 import { claimGitBackupCase, gitBackupOutsideGit, normalizedGitBackupEntryPath, type GitBackupCaseFold } from '../src/domain/gitBackupPaths'
@@ -26,22 +27,29 @@ export type GitRepoTar = {
   extract(tgzPath: string, destination: string, signal?: AbortSignal): Promise<void>
 }
 
+/** The archive file as a web stream tar 8 reads; the abort signal errors the stream, which fails the read. */
+function archiveInput(tgzPath: string, signal?: AbortSignal): ReadableStream<Uint8Array> {
+  return Readable.toWeb(createReadStream(tgzPath, { signal })) as ReadableStream<Uint8Array>
+}
+
 export const gitRepoTar: GitRepoTar = {
   async create(root, output, signal) {
     // portable: no uid, gid, user or group names, and a zero gzip mtime.
     // An exclusive owner stream fsyncs the archive and its parent before finish, so this resolves only then.
-    await pipeline(create({ cwd: root, gzip: true, portable: true, strict: true }, ['.git']), output, { signal })
+    // tar 8 returns a web stream; Readable.fromWeb makes it a node stream, which the abort signal destroys.
+    const archive = create({ cwd: root, gzip: true, portable: true, strict: true }, ['.git'])
+    await pipeline(Readable.fromWeb(archive as WebReadableStream<Uint8Array>), output, { signal })
   },
   async list(tgzPath, signal) {
     const entries: GitRepoTarEntry[] = []
-    await pipeline(createReadStream(tgzPath), list({ strict: true, onReadEntry: (entry) => { entries.push({ path: entry.path, type: entry.type }) } }), { signal })
+    await list({ input: archiveInput(tgzPath, signal), strict: true, onEntry: (entry) => { entries.push({ path: entry.path, type: entry.type }) } })
     return entries
   },
   async extract(tgzPath, destination, signal) {
     // Not strict: a refused entry is skipped and the unpack
     // runs to its end, so no write is still landing when the failure is thrown.
     const refused: string[] = []
-    await pipeline(createReadStream(tgzPath), extract({ cwd: destination, preserveOwner: false, onwarn: (code, message) => { refused.push(`${code}: ${message}`) } }), { signal })
+    await extract({ input: archiveInput(tgzPath, signal), cwd: destination, preserveOwner: false, onwarn: (code, message) => { refused.push(`${code}: ${message}`) } })
     if (refused.length > 0) throw new Error(refused.join('; '))
   },
 }

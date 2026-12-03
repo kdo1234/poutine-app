@@ -108,6 +108,7 @@ export function StudyObjectPanel({ panel }: { panel: Extract<WorkspacePanel, { t
               <QuickCheckSheet
                 concept={quickCheck.pending.concept}
                 pack={pack}
+                saving={quickCheck.saving}
                 onFinish={(answers) => void quickCheck.complete(answers)}
                 onCancel={quickCheck.cancel}
               />

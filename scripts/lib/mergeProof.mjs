@@ -33,7 +33,7 @@ function resolveImport(from, specifier, root) {
   if (!specifier.startsWith('.')) return null
   const base = resolve(dirname(join(root, from)), replaceTail(specifier, /\?/u))
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`]) {
-    if (existsSync(candidate) && candidate.match(/\.(ts|tsx|mjs)$/u)) return relative(root, candidate)
+    if (existsSync(candidate) && candidate.match(/\.(ts|tsx|mjs)$/u)) return relative(root, candidate).replace(/\\/g, '/')
   }
   return null
 }

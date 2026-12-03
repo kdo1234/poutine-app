@@ -43,3 +43,15 @@ export async function requestWhenHelperRuns<T>(state: { configured: () => boolea
   if (!state.configured() && !state.hasIdentity()) throw new Error('LAN sync is not running on this device: it has no sync identity yet. Open Sync once to set it up.')
   return request()
 }
+
+/** What `app:listSyncConflicts` answers when this host has no LAN sync: nothing to list, and no helper to ask. */
+export const emptyLanConflictList = { conflicts: [], heldDeletions: [], unrelatedHistories: [] }
+
+/**
+ * The conflict list when LAN sync is on, or the empty list at once when it is off.
+ * `load` is not called while the capability is off, so a host that never starts the helper does not wait out its timeout.
+ */
+export function lanConflictList<T>(lanSync: boolean, load: () => Promise<T>): Promise<T | typeof emptyLanConflictList> {
+  if (!lanSync) return Promise.resolve(emptyLanConflictList)
+  return load()
+}

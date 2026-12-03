@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DeviceClassContext } from '../app/deviceClassContext'
 import { componentRowElementId, openComponentRows } from '../app/componentRowLinks'
 import { confirmDestructiveAction } from '../platform/confirmDestructive'
 import { initPlatformApi } from '../platform/platformApi'
 import type { PlatformApi } from '../platform/platformApiTypes'
-import type { ComponentRow, ComponentSourcesStatus, ComponentsPaneStatus } from '../platform/componentPlatformTypes'
+import { componentSourceTokenSavedText, type ComponentRow, type ComponentSourcesStatus, type ComponentsPaneStatus } from '../platform/componentPlatformTypes'
 import { ComponentsSettings } from './ComponentsSettings'
 import { testPlatformApi } from '../test/testPlatformApi'
 import { at } from '../test/at';
@@ -77,6 +78,13 @@ afterEach(() => {
 })
 
 describe('Settings → Components', () => {
+  it('says a saved source token is on this device on Windows and in the Keychain on a Mac', () => {
+    expect(componentSourceTokenSavedText('https://mirror.example', 'windows')).toBe('A token is saved for this device (DPAPI) for https://mirror.example; it is sent only there.')
+    expect(componentSourceTokenSavedText('https://mirror.example', 'linux')).toBe('A token is saved for this device for https://mirror.example; it is sent only there.')
+    expect(componentSourceTokenSavedText('https://mirror.example', 'mac')).toBe('A token is saved in the Keychain for https://mirror.example; it is sent only there.')
+    expect(componentSourceTokenSavedText(undefined, 'windows')).not.toMatch(/Keychain/)
+  })
+
   it('renders nothing without the desktop bridge', () => {
     initPlatformApi({} as PlatformApi)
     const { container } = render(<ComponentsSettings ollamaInventory={null} vaultPath="/vault" />)
@@ -126,7 +134,22 @@ describe('Settings → Components', () => {
     // MLX on an Intel Mac: one line instead of rows that cannot install.
     expect(document.getElementById(componentRowElementId('mlx-lm'))).toBeNull()
     expect(screen.getByText(/1 MLX components need a Mac with Apple silicon/)).toBeInTheDocument()
-    expect(screen.getByText(/50 GB free on this Mac/)).toBeInTheDocument()
+    expect(screen.getByText(/50 GB free on this device/)).toBeInTheDocument()
+  })
+
+  it('names Explorer and this device on Windows', async () => {
+    installPlatform()
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <ComponentsSettings ollamaInventory={null} vaultPath="/vault" />
+      </DeviceClassContext.Provider>,
+    )
+    expect((await screen.findAllByRole('button', { name: 'Show in Explorer' })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Show in Finder' })).not.toBeInTheDocument()
+    expect(screen.getByText(/50 GB free on this device/)).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Built in' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Managed by macOS')).not.toBeInTheDocument()
+    expect(screen.queryByText(/MLX components need a Mac/)).not.toBeInTheDocument()
   })
 
   it('shows every optional component in one status table, each with its state and last check', async () => {

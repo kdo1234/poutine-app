@@ -1,4 +1,16 @@
+#if os(Windows)
+import WinSDK
+#elseif canImport(Darwin)
 import Darwin
+#else
+import Glibc
+#endif
+
+#if canImport(Darwin)
+private let datagramSocket = SOCK_DGRAM
+#elseif !os(Windows)
+private let datagramSocket = Int32(SOCK_DGRAM.rawValue)
+#endif
 import Foundation
 import Synchronization
 import Testing
@@ -59,8 +71,42 @@ import Testing
     #expect(await waker.wake(macs: ["garbage"]) == .noEthernetAddress)
   }
 
+  #if os(Windows)
   @Test func udpSenderDeliversTheMagicPacketToALoopbackSocket() throws {
+    var startup = WSADATA()
+    #expect(WSAStartup(0x0202, &startup) == 0)
+    defer { WSACleanup() }
     let receiver = socket(AF_INET, SOCK_DGRAM, 0)
+    #expect(receiver != INVALID_SOCKET)
+    defer { closesocket(receiver) }
+    var address = sockaddr_in()
+    address.sin_family = ADDRESS_FAMILY(AF_INET)
+    #expect(inet_pton(AF_INET, "127.0.0.1", &address.sin_addr) == 1)
+    address.sin_port = 0
+    var length = Int32(MemoryLayout<sockaddr_in>.size)
+    let bound = withUnsafeMutablePointer(to: &address) {
+      $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(receiver, $0, length) == 0 && getsockname(receiver, $0, &length) == 0 }
+    }
+    #expect(bound)
+    var timeoutMilliseconds: DWORD = 2000
+    _ = withUnsafeBytes(of: &timeoutMilliseconds) {
+      setsockopt(receiver, SOL_SOCKET, SO_RCVTIMEO, $0.baseAddress?.assumingMemoryBound(to: CChar.self), Int32($0.count))
+    }
+    let port = UInt16(bigEndian: address.sin_port)
+
+    let packet = try #require(WakeOnLan.magicPacket(mac: "aa:bb:cc:dd:ee:01"))
+    try WakeOnLanUDPSender(host: "127.0.0.1", ports: [port]).send(packet)
+
+    var buffer = [UInt8](repeating: 0, count: 256)
+    let received = buffer.withUnsafeMutableBytes {
+      Int(recv(receiver, $0.baseAddress?.assumingMemoryBound(to: CChar.self), Int32($0.count), 0))
+    }
+    #expect(received == 102)
+    #expect(Data(buffer.prefix(max(received, 0))) == packet)
+  }
+  #else
+  @Test func udpSenderDeliversTheMagicPacketToALoopbackSocket() throws {
+    let receiver = socket(AF_INET, datagramSocket, 0)
     #expect(receiver >= 0)
     defer { close(receiver) }
     var address = sockaddr_in()
@@ -84,6 +130,7 @@ import Testing
     #expect(received == 102)
     #expect(Data(buffer.prefix(max(received, 0))) == packet)
   }
+  #endif
 }
 
 private final class FakeWakeClock: Sendable {

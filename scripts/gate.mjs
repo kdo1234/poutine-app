@@ -44,8 +44,9 @@ import { splitLines } from './lib/splitLines.mjs'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createWriteStream, mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
-import { availableParallelism, loadavg, tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path'
+import { availableParallelism, loadavg, tmpdir, totalmem } from 'node:os'
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
+import { hostPlatform } from '../electron/platform/host.ts'
 import { fileURLToPath } from 'node:url'
 import { markdownTextLines } from '../src/domain/markdownLineEndings.ts'
 import { appendLineSync } from '../electron/atomicWrite.ts'
@@ -62,7 +63,7 @@ import { nodePinFix, nodePinProblems } from './lib/nodePin.mjs'
 import { cssFilesOf, cssParseProblems } from './lib/cssParse.mjs'
 import { isInfrastructureFailure } from './lib/infraFailure.mjs'
 import { installFix, installProblems } from './lib/installProblems.mjs'
-import { playwrightConfigs, playwrightListFix, playwrightListProblems } from './lib/playwrightList.mjs'
+import { playwrightConfigs, playwrightListEnv, playwrightListFix, playwrightListProblems } from './lib/playwrightList.mjs'
 import { failFastReport, failFastScripts, failFastTests, generatedOutcome, receivedDiffLines, testFixLines, vitestFailureLines } from './lib/failFast.mjs'
 import { generatedChecks } from './check-generated-artifacts.mjs'
 import { gitPackageJsonWidens } from './lib/packageJsonWidens.mjs'
@@ -71,7 +72,8 @@ import { commitGateKind } from './lib/commitGateMode.mjs'
 import { acquireGateSlot } from './dev/gate-slots.mjs'
 import { isNewCommitMessage, planTrailerProblem } from './dev/plan-trailers.mjs'
 import { describeExit, filesWithoutResult, msSinceProgress, progressReporter, progressState, readProgressEvents, requestStallDiagnostics, sampleStalledGroup, stallDiagnosticsDir, stallLimitMs, stallLine, watchedReport } from './lib/vitestWatch.mjs'
-import { parsePackageDependencies, selectSwiftGates, testedSwiftPackages, pathPieceSets } from './lib/swiftSelection.mjs'
+import { fileLock, parsePackageDependencies, selectSwiftGates, swiftSelectionOn, testedSwiftPackages, pathPieceSets } from './lib/swiftSelection.mjs'
+import { swiftPackagesOn } from './test-platforms.mjs'
 import { computedReadGrepPattern, computedReadTestsFor, repoDirectories, treeScanTestsFor, walkCallGrepPattern } from './lib/treeScanTests.mjs'
 import { refreshStatusPage, statusPageRunDir } from './lib/statusPageRefresh.mjs'
 import { passStore, stepInputs, unchangedLine } from './lib/gatePasses.mjs'
@@ -79,7 +81,26 @@ import { relatedImportDepth, testsWithinDepth, transitiveImports, vitestImportGr
 import { failureStore, failuresFirstPlan, readFailedFiles, sumCounts } from './lib/gateFailures.mjs'
 
 const root = resolve(import.meta.dirname, '..')
-const heavy = join(root, 'scripts/heavy-run.sh')
+
+/** Mac queues through the shell runner. Windows cannot run that script, so the same args go through the Python runner. */
+function heavyRun(args) {
+  if (hostPlatform() === 'win32') return { command: 'python', args: [join(root, 'scripts/heavy_run.py'), ...args] }
+  return { command: join(root, 'scripts/heavy-run.sh'), args }
+}
+
+/**
+ * Mac keeps mkdir, rm, ln and cp. Windows has no clonefile `cp -c` and no POSIX tools on PATH,
+ * so those four run as Python. Every other command is unchanged.
+ */
+export function launchPortableTool(command, args) {
+  if (hostPlatform() !== 'win32') return { command, args }
+  const path = args[args.length - 1]
+  if (command === 'rm') return { command: 'python', args: ['-c', 'import shutil,sys\nshutil.rmtree(sys.argv[1], ignore_errors=True)', path] }
+  if (command === 'mkdir') return { command: 'python', args: ['-c', 'import os,sys\nos.makedirs(sys.argv[1], exist_ok=True)', path] }
+  if (command === 'ln') return { command: 'python', args: ['-c', 'import os,sys\nos.symlink(sys.argv[1], sys.argv[2], target_is_directory=os.path.isdir(sys.argv[1]))', args[args.length - 2], path] }
+  if (command === 'cp') return { command: 'python', args: ['-c', 'import shutil,sys\nshutil.copytree(sys.argv[1], sys.argv[2], symlinks=True)', args[args.length - 2], path] }
+  return { command, args }
+}
 const groupLeader = join(root, 'scripts/lib/groupLeader.mjs')
 const esbuildExitWrapper = join(root, 'scripts/lib/esbuildExitLog.mjs')
 
@@ -177,9 +198,10 @@ export function run(command, args, logPath, env = {}, cwd = root, inherit = fals
     const output = inherit ? 'inherit' : 'pipe'
     // A step that can be stopped runs in its own process group under groupLeader.mjs, whose stdin
     // pipe closes if this process dies first: the leader then kills the group.
+    const launched = launchPortableTool(command, args)
     const child = group
-      ? spawn(process.execPath, [groupLeader, command, ...args], { cwd, env: { ...process.env, ...env }, stdio: ['pipe', output, output], detached: true })
-      : spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'] })
+      ? spawn(process.execPath, [groupLeader, launched.command, ...launched.args], { cwd, env: { ...process.env, ...env }, stdio: ['pipe', output, output], detached: true })
+      : spawn(launched.command, launched.args, { cwd, env: { ...process.env, ...env }, stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'] })
     if (group) {
       startedGroups.add(child.pid)
       child.stdin.on('error', () => {})
@@ -251,15 +273,20 @@ export function run(command, args, logPath, env = {}, cwd = root, inherit = fals
   })
 }
 
-export function nodeModulesCloneArgs(source, dest) {
-  return ['-cR', source, dest]
+/**
+ * The `cp` arguments that clone node_modules into a snapshot: `-c` (an APFS clone) on macOS, `--reflink=auto` on
+ * Linux (GNU cp has no `-c`; it clones on btrfs or XFS and copies elsewhere). Windows maps `cp` in launchPortableTool.
+ * Never `-f`: a clone never overwrites.
+ */
+export function nodeModulesCloneArgs(source, dest, platform = hostPlatform()) {
+  return platform === 'darwin' ? ['-cR', source, dest] : ['-R', '--reflink=auto', source, dest]
 }
 
 /** Content-keyed gate caches. `POUTINE_GATE_CACHE`, when set, is an absolute directory. */
 /** Per-file times from the last whole-suite vitest pass, beside the other gate caches. */
 export function gateCacheDir(repo = root, override = process.env.POUTINE_GATE_CACHE) {
   if (override) {
-    if (!override.startsWith('/')) throw new Error('POUTINE_GATE_CACHE must be an absolute path')
+    if (!isAbsolute(override)) throw new Error('POUTINE_GATE_CACHE must be an absolute path')
     return override
   }
   return join(repo, 'node_modules', '.cache', 'poutine-gate')
@@ -298,10 +325,16 @@ const stagedIdentity = {
   GIT_COMMITTER_EMAIL: 'poutine-gate@local',
 }
 
+function escapesDirectory(parent, child) {
+  const fold = (value) => (hostPlatform() === 'win32' ? value.toLowerCase() : value)
+  const rel = relative(fold(parent), fold(child))
+  return rel === '' || rel.startsWith('..') || isAbsolute(rel)
+}
+
 function assertUnderTmp(dir) {
   const real = resolve(dir)
   const temp = resolve(tmpdir())
-  if (real === temp || !real.startsWith(`${temp}/`)) throw new Error(`refusing to remove ${real}`)
+  if (escapesDirectory(temp, real)) throw new Error(`refusing to remove ${real}`)
 }
 
 /**
@@ -427,7 +460,10 @@ export async function runWatchedPiece(piece, signal, { logDir, fileStallMs = sta
       fileStall = `${stallLine(events, fileStallMs, now)} (stacks and samples: ${stallDiagnosticsDir(spec.progress)})`
       void requestStallDiagnostics(spec.progress).finally(() => stop.abort())
     }, Math.min(pollMs, fileStallMs))
-    const result = await run(spec.command, spec.args, join(logDir, `${label}.log`), { ...(spec.env ?? {}), POUTINE_GATE_PROGRESS: spec.progress, ESBUILD_BINARY_PATH: esbuildExitWrapper, POUTINE_ESBUILD_EXIT_LOG: join(logDir, 'esbuild-exits.txt') }, root, false, combined, {
+    // esbuild spawns ESBUILD_BINARY_PATH as a program. The wrapper is a node script, which Windows
+    // cannot start, so a Windows gate uses the real esbuild binary (PORT-1).
+    const esbuildDiag = hostPlatform() === 'win32' ? {} : { ESBUILD_BINARY_PATH: esbuildExitWrapper, POUTINE_ESBUILD_EXIT_LOG: join(logDir, 'esbuild-exits.txt') }
+    const result = await run(spec.command, spec.args, join(logDir, `${label}.log`), { ...(spec.env ?? {}), POUTINE_GATE_PROGRESS: spec.progress, ...esbuildDiag }, root, false, combined, {
       stallMs: outputStallMs,
       now: () => clock(spec.progress),
       onStall: async () => {
@@ -467,7 +503,12 @@ export async function runWatchedPiece(piece, signal, { logDir, fileStallMs = sta
 function failedOrBlamed(run) {
   const ran = [...run.state.ended.keys()]
   const blamed = unhandledVitestErrors(run.result.text).map((error) => error.file).filter(Boolean)
-  return unique([...run.state.failedFiles, ...blamed.map((file) => ran.find((name) => name === file || name.endsWith(`/${file}`)) ?? file)])
+  const slash = (file) => file.split(sep).join('/')
+  const ranSlash = ran.map(slash)
+  return unique([...run.state.failedFiles.map(slash), ...blamed.map((file) => {
+    const wanted = slash(file)
+    return ranSlash.find((name) => name === wanted || name.endsWith(`/${wanted}`)) ?? wanted
+  })])
 }
 
 /** A vitest piece's command up to its vitest binary (node, or heavy-run.sh and node). */
@@ -486,7 +527,7 @@ export async function selectedTestFiles(piece) {
   const { filter, options } = parseCLI(['vitest', ...cli])
   const ctx = await createVitest('test', { ...options, watch: false })
   try {
-    return unique((await ctx.getRelevantTestSpecifications(filter)).map((spec) => relative(root, spec.moduleId)))
+    return unique((await ctx.getRelevantTestSpecifications(filter)).map((spec) => relative(root, spec.moduleId).split(sep).join('/')))
   } finally {
     await ctx.close()
   }
@@ -583,15 +624,19 @@ export const vitestWorkerCap = 14
  * When the load is above the core count every run, in a slot or not (the quick gate's and a
  * small related run start without one), gets vitestWorkerOverloadFloor: five slots at 4 workers
  * plus the slotless runs put load 48 on 18 cores.
+ * A machine with less than concurrentGateBytes gets vitestWorkerOverloadFloor whatever its CPU:
+ * the workers are threads of one process, which reached 4.75 GiB on a 7.7 GiB machine and froze
+ * the suite in swap with 39 of its 2,027 files left.
  */
-export function vitestWorkers(cores, load, mode) {
+export function vitestWorkers(cores, load, mode, memoryBytes = Infinity) {
+  if (memoryBytes < concurrentGateBytes) return vitestWorkerOverloadFloor
   const reserve = mode === 'quick' ? 3 : 4
   const floor = load > cores ? vitestWorkerOverloadFloor : vitestWorkerFloor
   return Math.min(vitestWorkerCap, Math.max(floor, Math.floor(cores - load - reserve)))
 }
 
 function vitestWorkerArgs(mode = 'full') {
-  return [`--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], mode)}`]
+  return [`--maxWorkers=${vitestWorkers(availableParallelism(), loadavg()[0], mode, totalmem())}`]
 }
 
 function vitestReporterArgs(vitestJson, mode = 'full') {
@@ -610,7 +655,10 @@ function vitestJsonReporters(vitestJson) {
  * 10.6-11.7 s -> 9.6 s.
  */
 export function vitestPieceEnv(cacheDir = gateCacheDir()) {
-  return { NODE_COMPILE_CACHE: join(cacheDir, 'node-compile-cache') }
+  const child = 'node-compile-cache'
+  // A posix cache path (the tests pass `/cache/gate`) stays posix. A Windows path stays a Windows path Node can open.
+  const native = cacheDir.includes('\\') || /^[A-Za-z]:[\\/]/u.test(cacheDir)
+  return { NODE_COMPILE_CACHE: native ? join(cacheDir, child) : posix.join(cacheDir, child) }
 }
 
 /** The bench piece: after every other piece (`trail`), the bench project's files one at a time. */
@@ -676,6 +724,9 @@ const scopedFiles = [
   ['config/duplication-baseline.json', ['src/tests/principleRatchets.test.ts']],
   ['config/sibling-test-covered-elsewhere.json', ['scripts/lib/siblingTests.test.mjs', 'src/tests/principleRatchets.test.ts']],
   ['config/semgrep-policy.json', ['scripts/semgrep-check.test.mjs']],
+  ['config/test-platforms.json', ['scripts/test-platforms.test.mjs']],
+  ['config/journey-budgets.json', ['tests/journeys/journeyBudgets.test.ts']],
+  ['config/swift-test-platforms.json', ['scripts/test-platforms.test.mjs']],
   ['.gitleaks.toml', ['scripts/gitleaks-check.test.mjs']],
   [/^config\/semgrep-rules\//u, ['scripts/semgrep-check.test.mjs']],
   ['config/allowed-fixture-terms.json', ['scripts/audit-fixture-names.test.mjs']],
@@ -742,10 +793,10 @@ export function quickExtraTests(files, relatedCount, listDir = (dir) => entryNam
   if (relatedCount === 0 && sources.length) {
     const namesByDir = new Map()
     for (const file of sources) {
-      const dir = dirname(file)
+      const dir = dirname(file).split(sep).join('/')
       if (!namesByDir.has(dir)) namesByDir.set(dir, listDir(dir))
       for (const name of namesByDir.get(dir)) {
-        if (testFile.test(name) && testNamedForSource(basename(file), name)) extra.add(join(dir, name))
+        if (testFile.test(name) && testNamedForSource(basename(file), name)) extra.add(posix.join(dir, name))
       }
     }
   }
@@ -840,7 +891,7 @@ export function securityPieces(changed, env = process.env, exists = (file) => ex
  * `files`; `pathTests` are the tests that name a changed file or walk its directory; `swift` is the
  * swiftSelection result (null: no Swift pieces).
  */
-export function quickGatePieces(logDir, files, relatedCount = null, { pathTests = [], swift = null, mainRoot = null, slow = false, selection = null } = {}) {
+export function quickGatePieces(logDir, files, relatedCount = null, { pathTests = [], swift = null, mainRoot = null, slow = false, selection = null, platform } = {}) {
   const vitestJson = vitestJsonPath(logDir)
   const present = files.filter((file) => existsSync(join(root, file)))
   const lintFiles = present.filter((file) => lintable.test(file))
@@ -849,7 +900,7 @@ export function quickGatePieces(logDir, files, relatedCount = null, { pathTests 
   if (lintFiles.length) pieces.push({ id: 'lint', command: process.execPath, args: eslintArgs(false, lintFiles), inputs: stepInputs.js, summarize: exitSummary })
   const relatedSources = present.length ? present : files
   const related = ['node_modules/vitest/vitest.mjs', 'related', '--run', '--passWithNoTests', ...relatedSources, ...unique([...quickExtraTests(files, relatedCount), ...pathTests])]
-  pieces.push(...swiftPieces(swift, { mainRoot, slow }))
+  pieces.push(...swiftPieces(swift, { mainRoot, slow, platform }))
   const projects = slow ? notBench : notSlow
   const scoped = slow ? selection : withoutSlowVitestFiles(selection)
   const { vitestArgs, ...passScope } = vitestRunScope(scoped ? { scope: 'related', selection: scoped } : null, related.slice(1))
@@ -1011,14 +1062,14 @@ function steps(logDir, related) {
   const vitestJson = vitestJsonPath(logDir)
   const reporters = vitestReporterArgs(vitestJson)
   const vitestResult = summarizeVitestResult(vitestJson)
-  const playwright = (args) => ({ command: heavy, args: ['--window-heavy', 'npx', 'playwright', 'test', ...args, '--reporter=line'], summarize: (result) => summarizePlaywrightOutput(result.text) })
+  const playwright = (args) => ({ ...heavyRun(['--window-heavy', 'npx', 'playwright', 'test', ...args, '--reporter=line']), summarize: (result) => summarizePlaywrightOutput(result.text) })
   return {
     tsc: { command: process.execPath, args: [tscBin, '-b'], summarize: (result) => ({ failures: result.code ? [tailOutput(result.text, 40)] : [] }) },
-    test: { command: heavy, args: ['npm', 'test', '--', ...reporters], summarize: vitestResult },
+    test: { ...heavyRun(['npm', 'test', '--', ...reporters]), summarize: vitestResult },
     related: { command: process.execPath, args: ['node_modules/vitest/vitest.mjs', 'related', '--run', ...related, ...reporters], summarize: vitestResult },
-    swift: { command: heavy, args: ['npm', 'run', 'swift:test'], summarize: (result) => summarizeSwiftOutput(result.text) },
-    sim: { command: heavy, args: ['npm', 'run', 'mobile:simulator:build:check', '--', '--offline'], summarize: (result) => summarizeSwiftOutput(result.text) },
-    probe: { command: heavy, args: ['npm', 'run', 'ios:index:probe', '--', '--no-build'], summarize: (result) => summarizeProbeOutput(result.text) },
+    swift: { ...heavyRun(['npm', 'run', 'swift:test']), summarize: (result) => summarizeSwiftOutput(result.text) },
+    sim: { ...heavyRun(['npm', 'run', 'mobile:simulator:build:check', '--', '--offline']), summarize: (result) => summarizeSwiftOutput(result.text) },
+    probe: { ...heavyRun(['npm', 'run', 'ios:index:probe', '--', '--no-build']), summarize: (result) => summarizeProbeOutput(result.text) },
     electron: playwright(['--config', 'playwright.electron.config.ts', '--workers=1']),
     web: playwright(['--project=e2e', '--workers=3']),
     mobile: playwright(['--config', 'playwright.mobile.config.ts', '--workers=3']),
@@ -1141,7 +1192,7 @@ export function commitGatePieces(logDir, plan = null) {
     ...securityPieces(plan?.changed ?? null),
     { id: 'lint', command: process.execPath, args: eslintArgs(false), inputs: stepInputs.js, summarize: exitSummary },
     { id: 'lint:typechecked', command: process.execPath, args: eslintArgs(true), inputs: stepInputs.js, summarize: exitSummary },
-    ...swiftPieces(plan?.swift ?? null, { mainRoot: plan?.mainRoot ?? null, slow }),
+    ...swiftPieces(plan?.swift ?? null, { mainRoot: plan?.mainRoot ?? null, slow, platform: plan?.platform }),
     withVitestWatch(logDir, {
       id: 'vitest',
       slow: true,
@@ -1152,7 +1203,7 @@ export function commitGatePieces(logDir, plan = null) {
       ...(notRun ? { passWithoutRun: notRun } : {}),
       summarize: summarizeVitestResult(vitestJson),
     }, vitestJson, (files) => ['node_modules/vitest/vitest.mjs', 'run', ...files, slow ? notBench : notSlow, ...vitestWorkerArgs('full')]),
-    ...(slow ? [benchPiece(logDir, heavy, fullBenchArgs(plan))] : []),
+    ...(slow ? [(() => { const bench = heavyRun(fullBenchArgs(plan)); return benchPiece(logDir, bench.command, bench.args) })()] : []),
   ]
 }
 
@@ -1169,7 +1220,7 @@ export function queuedVitestCommand(plan, args) {
   const selected = plan?.selection?.run ?? plan?.selection?.tests
   const files = selected ? selected.length : (plan?.relatedCount ?? 0) + (plan?.pathTests?.length ?? 0)
   if (plan?.scope === 'related' && files <= unqueuedRelatedFileCap) return { command: args[0], args: args.slice(1) }
-  return { command: heavy, args }
+  return heavyRun(args)
 }
 
 /**
@@ -1178,15 +1229,16 @@ export function queuedVitestCommand(plan, args) {
  * `lockf` per package or DerivedData folder; `mainRoot` (the main checkout) fills the snapshot's
  * missing Pyodide cache and a cold DerivedData's SourcePackages.
  */
-export function swiftPieces(selection, { cacheDir = gateCacheDir(), mainRoot = null, slow = false, parallel = slow && process.env.POUTINE_SWIFT_PARALLEL === '1' } = {}) {
-  if (!selection) return []
+export function swiftPieces(wanted, { cacheDir = gateCacheDir(), mainRoot = null, slow = false, parallel = slow && process.env.POUTINE_SWIFT_PARALLEL === '1', platform = hostPlatform(), log = console.log } = {}) {
+  if (!wanted) return []
+  const { selection, deferred } = swiftSelectionOn(wanted, platform, swiftPackagesOn(platform))
+  if (deferred.length) log(`gate: not run on ${platform}, owed to platform-verify before landing: ${deferred.join(', ')}`)
   const pieces = []
   if (selection.lint || selection.packages.length) {
     pieces.push({
       id: 'swift',
       slow: true,
-      command: heavy,
-      args: [process.execPath, 'scripts/run-swift-tests.mjs', '--packages', selection.packages.join(','), '--scratch-root', join(cacheDir, 'swift-build'), ...(selection.lint ? [] : ['--no-lint']), ...(slow ? [] : ['--skip-slow']), ...(parallel ? ['--parallel'] : [])],
+      ...heavyRun([process.execPath, 'scripts/run-swift-tests.mjs', '--packages', selection.packages.join(','), '--scratch-root', join(cacheDir, 'swift-build'), ...(selection.lint ? [] : ['--no-lint']), ...(slow ? [] : ['--skip-slow']), ...(parallel ? ['--parallel'] : [])]),
       inputs: stepInputs.swift,
       summarize: (result) => summarizeSwiftOutput(result.text),
     })
@@ -1197,14 +1249,13 @@ export function swiftPieces(selection, { cacheDir = gateCacheDir(), mainRoot = n
     pieces.push({
       id: 'ios:simulator',
       trail: true,
-      command: heavy,
-      args: [
-        'lockf', '-k', join(cacheDir, 'simulator-build-check.lock'),
+      ...heavyRun([
+        ...fileLock(platform, join(cacheDir, 'simulator-build-check.lock')),
         process.execPath, 'scripts/mobile-simulator-build-check.mjs', '--offline',
         '--derived-data', join(cacheDir, 'simulator-build-check'),
         ...(mainRoot ? ['--vendor-cache-root', mainRoot] : []),
         ...(selection.uiTestBuild ? ['--ui-tests'] : []),
-      ],
+      ]),
       inputs: stepInputs.simulator,
       summarize: (result) => summarizeSwiftOutput(result.text),
     })
@@ -1392,7 +1443,30 @@ export function recordTestFileOutcome(passes, piece, passed, outcome) {
   if (ok && piece.testFiles.whole && piece.testFiles.reused.size === 0) passes.noteFullRun()
 }
 
-async function runCommitGatePieces(logDir, pieces, { passes = null, failures = null }) {
+/** Machines with less memory than this run the commit gate's steps one at a time. */
+export const concurrentGateBytes = 16 * 1024 ** 3
+
+/**
+ * Whether the commit gate runs one step at a time. Side by side on a 7.7 GiB Linux machine, typed
+ * lint took 3.3 GiB and tsc 2.6 GiB beside vitest, the security scan and Swift, and no step wrote
+ * anything for four hours of swapping.
+ */
+export function gateRunsOneAtATime(memoryBytes = totalmem(), log = console.log) {
+  const small = memoryBytes < concurrentGateBytes
+  if (small) log(`gate: ${(memoryBytes / 1024 ** 3).toFixed(1)} GiB of memory: the steps run one at a time`)
+  return small
+}
+
+/** The quick steps ahead of the slow ones, so a failing quick step costs no slow run. */
+const fastFirst = (pieces) => [...pieces.filter((piece) => !piece.slow), ...pieces.filter((piece) => piece.slow)]
+
+async function inTurn(pieces, start) {
+  const outcomes = []
+  for (const piece of pieces) outcomes.push(await start(piece))
+  return outcomes
+}
+
+async function runCommitGatePieces(logDir, pieces, { passes = null, failures = null, oneAtATime = false }) {
   const trail = pieces.filter((piece) => piece.trail)
   const rest = pieces.filter((piece) => !piece.trail)
   const stopSlow = new AbortController()
@@ -1442,11 +1516,14 @@ async function runCommitGatePieces(logDir, pieces, { passes = null, failures = n
     return 1
   }
   const skip = (list) => { for (const piece of list) note({ piece, skipped: true }) }
-  const outcomes = await Promise.all(rest.map(async (piece) => {
-    const outcome = await runPiece(piece, piece.slow ? stopSlow.signal : undefined)
+  const startPiece = async (piece) => {
+    const signal = piece.slow ? stopSlow.signal : undefined
+    if (signal?.aborted) return { piece, skipped: true }
+    const outcome = await runPiece(piece, signal)
     if (!piece.slow && !outcome.skipped && !outcome.reused && !outcome.reusedFiles && !outcome.passWithoutRun && outcome.result.code !== 0 && !isInfrastructureFailure(outcome.result)) stopSlow.abort()
     return outcome
-  }))
+  }
+  const outcomes = oneAtATime ? await inTurn(fastFirst(rest), startPiece) : await Promise.all(rest.map(startPiece))
   for (const outcome of outcomes) failed += note(outcome)
   // Only an infrastructure failure (the scanner starved) leaves the trail (bench) worth running: no check found a problem.
   const onlyInfrastructure = outcomes.every((outcome) => outcome.skipped || outcome.reused || outcome.reusedFiles || outcome.passWithoutRun || outcome.result.code === 0 || isInfrastructureFailure(outcome.result))
@@ -1651,7 +1728,7 @@ async function runFullCommitGate(logDir, prefix = '', slowFlag = false) {
   const passes = gatePassStore(logDir)
   const plan = await commitPlan(await snapshotChangedFiles(), process.env, slowFlag, { passes, failed: lastFailedTests() })
   await writeModeLines(logDir, [fullModeLine(plan), swiftModeLine(plan.swift), slowModeLine(plan.slowTests)], plan.selection, prefix)
-  return (await runCommitGate(logDir, commitGatePieces(logDir, plan), { passes, failures: failureStore(gateFailuresDir()) })) ? 1 : 0
+  return (await runCommitGate(logDir, commitGatePieces(logDir, plan), { passes, failures: failureStore(gateFailuresDir()), oneAtATime: gateRunsOneAtATime() })) ? 1 : 0
 }
 
 const gateFailuresDir = () => join(gateCacheDir(), 'failures')
@@ -1803,7 +1880,7 @@ export function failFastChecks(logDir, change, { trailers = () => planTrailerPro
       fix: playwrightListFix,
       exec: async () => {
         const problems = await playwrightListProblems(playwrightConfigs(root), async (config) => {
-          const result = await run('npx', ['playwright', 'test', '--config', config, '--list'], join(logDir, `fail-fast-playwright-list-${config}.txt`))
+          const result = await run('npx', ['playwright', 'test', '--config', config, '--list'], join(logDir, `fail-fast-playwright-list-${config}.txt`), playwrightListEnv(config, logDir))
           return { code: result.code, text: result.text }
         }, (text) => tailOutput(text, 12))
         return { ok: problems.length === 0, failures: problems }
@@ -1899,7 +1976,7 @@ async function execute(options) {
     const swift = await swiftSelectionFor(options.related)
     // The hook's gate-mode.log records the requested mode; this records what ran.
     await writeModeLines(logDir, [`${quickModeLine(decision, count)}, ${pathTests.length} named by path${labels.note ? `, ${labels.note}` : ''}`, swiftModeLine(swift), slowModeLine(slowTests)], selection)
-    return (await runCommitGate(logDir, quickGatePieces(logDir, options.related, count, { pathTests, swift, mainRoot: await mainCheckout(), slow: slowTests.slow, selection }), { passes, failures: failureStore(gateFailuresDir()) })) ? 1 : 0
+    return (await runCommitGate(logDir, quickGatePieces(logDir, options.related, count, { pathTests, swift, mainRoot: await mainCheckout(), slow: slowTests.slow, selection }), { passes, failures: failureStore(gateFailuresDir()), oneAtATime: gateRunsOneAtATime() })) ? 1 : 0
   }
   if (concurrent) return runFullCommitGate(logDir, '', options.slow)
   const table = steps(logDir, options.related)

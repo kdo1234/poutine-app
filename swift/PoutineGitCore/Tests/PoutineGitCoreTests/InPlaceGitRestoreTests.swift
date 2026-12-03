@@ -1,5 +1,8 @@
 import Clibgit2
 import Foundation
+#if os(Windows)
+import WinSDK
+#endif
 @testable import PoutineGitCore
 import PoutineGitRestoreApple
 import XCTest
@@ -222,9 +225,8 @@ final class InPlaceGitRestoreTests: XCTestCase {
     let (vault, extract) = try await seedVaultAndBackup()
     try await commitFile(repo: vault, relative: "gone/old.md", contents: "old\n")
     try await swapGit(vault: vault, extract: extract)
-    let locked = vault.appendingPathComponent("gone", isDirectory: true)
-    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
-    defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
+    let unlock = try makeUnremovable(vault.appendingPathComponent("gone/old.md"))
+    defer { unlock() }
 
     do {
       _ = try await settle(vault)
@@ -233,7 +235,7 @@ final class InPlaceGitRestoreTests: XCTestCase {
 
     XCTAssertTrue(InPlaceGitRestore.hasUnsettledRestore(vaultRoot: vault))
     XCTAssertEqual(try text("gone/old.md", in: vault), "old\n")
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
+    unlock()
     let settled = try await settle(vault)
     XCTAssertTrue(settled.restored)
     XCTAssertFalse(FileManager.default.fileExists(atPath: vault.appendingPathComponent("gone/old.md").path))
@@ -553,4 +555,24 @@ final class InPlaceGitRestoreTests: XCTestCase {
     XCTAssertEqual(code, 0)
     XCTAssertEqual(git_index_write(indexPtr), 0)
   }
+}
+
+/// Makes removing `file` fail until the answered closure runs (running it again does nothing): a folder
+/// without write permission, or on Windows, which ignores that, a handle that does not share deletion.
+private func makeUnremovable(_ file: URL) throws -> () -> Void {
+  #if os(Windows)
+  let handle = file.path.withCString(encodedAs: UTF16.self) {
+    CreateFileW($0, DWORD(GENERIC_READ), DWORD(FILE_SHARE_READ), nil, DWORD(OPEN_EXISTING), DWORD(FILE_ATTRIBUTE_NORMAL), nil)
+  }
+  guard let handle, handle != INVALID_HANDLE_VALUE else { throw CocoaError(.fileReadUnknown) }
+  var open = true
+  return {
+    if open { _ = CloseHandle(handle) }
+    open = false
+  }
+  #else
+  let folder = file.deletingLastPathComponent().path
+  try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+  return { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) } // best-effort: the test's cleanup
+  #endif
 }

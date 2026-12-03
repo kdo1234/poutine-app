@@ -106,8 +106,9 @@ function fullApplicationMenuTemplate(deps: ApplicationMenuDeps): MenuItemConstru
         command('file.newWindow'),
         separator,
         command('quickEntry.open'),
-        // The global shortcut (shown here) sends the frontmost app's selection; this menu item,
-        // with Poutine frontmost, sends Poutine's own.
+        // The shortcut is shown here. On the Mac it sends the frontmost app's selection
+        // (this item, with Poutine frontmost, sends Poutine's own). On Windows both this
+        // item and the shortcut read the clipboard at that moment.
         deps.sendToInbox,
         separator,
         command('new.chat'),

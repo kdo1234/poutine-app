@@ -130,7 +130,7 @@ public actor SyncJournalManager {
         return d1 > d2
       }
     for url in completed.dropFirst(keepRecent) {
-      try? FileManager.default.removeItem(at: url) // best-effort: an old journal file that is already gone needs no removal
+      try? VaultFileAccess.remove(url) // best-effort: an old journal file that is already gone needs no removal
     }
   }
 

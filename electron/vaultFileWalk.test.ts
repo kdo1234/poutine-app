@@ -1,6 +1,7 @@
 import { mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 
 import { join } from 'node:path'
+import { slashPath } from '../src/domain/vaultPathIdentity'
 import { describe, expect, it } from 'vitest'
 import { listVaultDirectory, walkVaultFileEntries } from './vaultFileWalk'
 import { useTempDirs } from '../src/test/tempDirs'
@@ -17,7 +18,7 @@ describe('walkVaultFileEntries (vault:listFiles, PF15)', () => {
       await mkdir(join(root, 'a b'), { recursive: true })
       for (const path of ['note/b.md', 'note/C.md', 'note/deep/x.md', '.git/HEAD', 'a b/z.md', 'a.md', 'Z.md']) await writeFile(join(root, path), 'x')
       const entries = await walkVaultFileEntries(root)
-      expect(entries.map((entry) => entry.path.slice(root.length + 1))).toEqual(['Z.md', 'a b/z.md', 'a.md', 'note/C.md', 'note/b.md', 'note/deep/x.md'])
+      expect(entries.map((entry) => slashPath(entry.path.slice(root.length + 1)))).toEqual(['Z.md', 'a b/z.md', 'a.md', 'note/C.md', 'note/b.md', 'note/deep/x.md'])
       expect(entries.every((entry) => !Number.isNaN(Date.parse(entry.updatedAt)))).toBe(true)
       expect(await walkVaultFileEntries(join(root, 'missing'))).toEqual([])
     } finally {

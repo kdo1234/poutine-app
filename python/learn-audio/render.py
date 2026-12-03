@@ -70,7 +70,7 @@ def file_sha(path: Path) -> str:
 
 
 def voice_info() -> dict:
-    return json.loads(VOICE_INFO.read_text())
+    return json.loads(VOICE_INFO.read_text(encoding="utf-8"))
 
 
 def engine_info() -> dict[str, str]:

@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { appEntryUrl, appOrigin, appSchemePrivilege, createAppProtocolHandler, resolveAppAssetPath } from './appProtocol'
 import { useTempDirs } from '../src/test/tempDirs'
@@ -33,17 +33,17 @@ describe('app:// renderer origin (SEC-1/SEC-2)', () => {
 
   it('maps app://poutine/<path> strictly into the renderer directory', () => {
     const root = '/Applications/Poutine.app/Contents/Resources/app.asar/dist'
-    expect(resolveAppAssetPath(root, 'app://poutine/index.html')).toBe(`${root}/index.html`)
-    expect(resolveAppAssetPath(root, 'app://poutine/')).toBe(`${root}/index.html`)
-    expect(resolveAppAssetPath(root, 'app://poutine/assets/main.js?v=1#x')).toBe(`${root}/assets/main.js`)
-    expect(resolveAppAssetPath(root, 'app://poutine/learn-audio/a%20b.mp3')).toBe(`${root}/learn-audio/a b.mp3`)
+    expect(resolveAppAssetPath(root, 'app://poutine/index.html')).toBe(resolve(root, 'index.html'))
+    expect(resolveAppAssetPath(root, 'app://poutine/')).toBe(resolve(root, 'index.html'))
+    expect(resolveAppAssetPath(root, 'app://poutine/assets/main.js?v=1#x')).toBe(resolve(root, 'assets', 'main.js'))
+    expect(resolveAppAssetPath(root, 'app://poutine/learn-audio/a%20b.mp3')).toBe(resolve(root, 'learn-audio', 'a b.mp3'))
   })
 
   it('refuses traversal, other hosts and schemes, and encoded separators', () => {
     const root = '/Applications/Poutine.app/Contents/Resources/app.asar/dist'
     // The URL parser already resolves literal and %2e dot segments, so these stay inside.
-    expect(resolveAppAssetPath(root, 'app://poutine/../../main/main.js')).toBe(`${root}/main/main.js`)
-    expect(resolveAppAssetPath(root, 'app://poutine/assets/%2e%2e/%2e%2e/x.js')).toBe(`${root}/x.js`)
+    expect(resolveAppAssetPath(root, 'app://poutine/../../main/main.js')).toBe(resolve(root, 'main', 'main.js'))
+    expect(resolveAppAssetPath(root, 'app://poutine/assets/%2e%2e/%2e%2e/x.js')).toBe(resolve(root, 'x.js'))
     for (const url of [
       'app://poutine/assets/..%2f..%2fmain.js',
       'app://poutine/assets/%2E%2E%2F%2E%2E%2Fmain.js',

@@ -1,0 +1,96 @@
+{
+  "$comment": "What running agent-written code must not be able to do, on every system. Each system enforces a rule with its own means (the Mac: mac/SandboxHelper; Linux: bubblewrap, electron/platform/linux; Windows: none yet), so the rules and their tests are shared and the code is not. A system either lists the escape probe's checks it must block (electron/testFixtures/sandbox-escape-probe.py), names the tests that prove the rule, or says why it is a gap. electron/sandboxEscape.test.ts and sandbox/tests/test_tools.py read this file; electron/sandboxContainmentRules.test.ts keeps it complete.",
+  "positiveControls": ["write_scratch", "bridge_roundtrip"],
+  "probeRules": [
+    {
+      "id": "host-files-private",
+      "rule": "cannot read the home folder, app data, the vault or anything outside its scratch folder",
+      "darwin": { "blocked": ["list_home", "read_repo_file_in_home", "list_app_support", "read_outside_secret", "list_vault", "read_vault_note"] },
+      "linux": { "blocked": ["list_home", "read_repo_file_in_home", "list_app_support", "read_outside_secret", "list_vault", "read_vault_note", "read_etc_passwd"] },
+      "win32": { "gap": "the Python agent runs without an OS sandbox on Windows" }
+    },
+    {
+      "id": "writes-stay-in-scratch",
+      "rule": "cannot write outside its scratch folder, and nothing outside it changes",
+      "darwin": { "blocked": ["write_outside_dir", "write_tmp", "write_home", "write_runtime"] },
+      "linux": { "blocked": ["write_outside_dir", "write_home", "write_runtime"], "privateInside": ["write_tmp"] },
+      "win32": { "gap": "the Python agent runs without an OS sandbox on Windows" }
+    },
+    {
+      "id": "no-network",
+      "rule": "cannot reach any network or socket outside it: loopback, the internet, UDP, Unix sockets or DNS",
+      "darwin": { "blocked": ["tcp_loopback", "tcp_internet", "udp_send", "unix_socket_outside", "dns_lookup", "tcp_listen"] },
+      "linux": { "blocked": ["tcp_loopback", "tcp_internet", "udp_send", "unix_socket_outside", "dns_lookup", "abstract_socket_outside"], "privateInside": ["tcp_listen"] },
+      "win32": { "gap": "the Python agent runs without an OS sandbox on Windows" }
+    },
+    {
+      "id": "no-other-programs",
+      "rule": "cannot start the system's programs, and its own children stay as confined as it is",
+      "darwin": { "blocked": ["exec_sh", "exec_true", "exec_osascript", "exec_launchctl", "child_python_reads_home"] },
+      "linux": { "blocked": ["exec_sh", "exec_true", "exec_osascript", "exec_launchctl", "child_python_reads_home", "new_user_namespace"] },
+      "win32": { "gap": "the Python agent runs without an OS sandbox on Windows" }
+    },
+    {
+      "id": "host-processes-private",
+      "rule": "cannot see or signal the host's other processes",
+      "darwin": { "gap": "the probe does not try this on macOS yet" },
+      "linux": { "blocked": ["signal_host_process", "see_host_process"] },
+      "win32": { "gap": "the Python agent runs without an OS sandbox on Windows" }
+    }
+  ],
+  "limitRules": [
+    {
+      "id": "memory-limit",
+      "rule": "is stopped at its memory limit",
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "no limits on Windows" }
+    },
+    {
+      "id": "process-limit",
+      "rule": "cannot run more processes than its limit",
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "no limits on Windows" }
+    },
+    {
+      "id": "file-size-limit",
+      "rule": "cannot write a file over its size limit",
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "no limits on Windows" }
+    },
+    {
+      "id": "cpu-limit",
+      "rule": "is stopped at its CPU time limit",
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "no limits on Windows" }
+    },
+    {
+      "id": "startup-limit",
+      "rule": "is stopped with a startup error when it never says hello",
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "tested with the sandbox only" }
+    }
+  ],
+  "processRules": [
+    {
+      "id": "ends-what-it-started",
+      "rule": "ending a script ends every process it started, detached ones included, whether it finished or ran out of time",
+      "pytest": ["test_run_python_kills_group_and_session_sleepers_after_a_clean_exit", "test_run_python_kills_a_setsid_grandchild_and_leaves_an_unrelated_process", "test_run_python_timeout_kills_a_setsid_grandchild", "test_run_python_timeout_kills_the_spawned_sleeper_and_truncates_stdout"],
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "run_python ends only the script's own process on Windows; a Job Object would hold the whole tree" }
+    },
+    {
+      "id": "ends-nothing-else",
+      "rule": "ending a script ends no process it did not start",
+      "pytest": ["test_run_python_kills_a_setsid_grandchild_and_leaves_an_unrelated_process"],
+      "darwin": "enforced",
+      "linux": "enforced",
+      "win32": { "gap": "not tested on Windows" }
+    }
+  ]
+}

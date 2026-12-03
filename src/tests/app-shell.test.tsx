@@ -5,7 +5,9 @@ import { readModelUnavailableMessage } from '../services/readModel/readFailures'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkVaultWritePrecondition } from '../services/vaultWritePrecondition'
+import { getDeviceClass, setDeviceClass } from '../app/deviceClass'
 import { setupAppTestLifecycle, renderBootedApp, appSettingsForTestVault, windowSessionGroupsForTestLayout, clickLastEnabledButton, installMediaRecorder, waitForAppReady, installSystemAppearance, installWorkspaceApi, mockRunModel, openPanelActionMenu, testEvalPromptFile, findTabRestoreNotice } from '../test/appTestUtils'
+import { useTestDeviceClass } from '../test/deviceClassForTest'
 import { testDeviceIndex } from '../test/deviceIndexTestService'
 import { warmOllamaModel } from '../services/ai'
 import { serializeTaskEvalConfigToml } from '../eval/taskEvalFiles'
@@ -460,7 +462,7 @@ describe('Poutine app shell', () => {
     expect(within(paperPanel).getByRole('button', { name: /^Open project Platform$/i })).toBeInTheDocument()
     const linkedTaskRow = within(paperPanel).getByRole('button', { name: /^Open task Review launch checklist$/i })
     expect(linkedTaskRow).toHaveClass('object-reference-display', 'schema-reference-display')
-    expect(within(paperPanel).getByText('Drawings are view only on Mac. Pan or zoom the drawing to inspect it.')).toHaveClass('panel-help-text')
+    expect(within(paperPanel).getByText('Drawings are view only on this device. Pan or zoom the drawing to inspect it.')).toHaveClass('panel-help-text')
     expect(within(paperPanel).getByRole('button', { name: /^new task$/i })).toBeInTheDocument()
     expect(within(paperPanel).getByRole('button', { name: /^new note$/i })).toBeInTheDocument()
     expect(within(paperPanel).getByLabelText(/^filter tasks$/i)).toBeInTheDocument()
@@ -617,6 +619,9 @@ describe('Poutine app shell', () => {
   })
 
   it('shows Mac share extension setup when the share extension is not enabled', async () => {
+    const prior = getDeviceClass()
+    useTestDeviceClass('mac')
+    try {
     const user = userEvent.setup()
     const api = installWorkspaceApi()
     vi.mocked(api.macShareExtensionStatus!).mockResolvedValue({
@@ -649,6 +654,9 @@ describe('Poutine app shell', () => {
     expect(within(notice).getByRole('button', { name: /^open extensions settings$/i })).toBeInTheDocument()
     await user.click(within(notice).getByRole('button', { name: /^open extensions settings$/i }))
     expect(api.openMacShareExtensionTarget).toHaveBeenCalledTimes(1)
+    } finally {
+      setDeviceClass(prior)
+    }
   })
 
   it('shows the current day and time under the app name only when the window is fullscreen', async () => {

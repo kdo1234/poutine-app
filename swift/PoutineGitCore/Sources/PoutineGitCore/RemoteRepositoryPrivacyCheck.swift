@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import PoutineSyncCore
 
 /// PV6: Remote Sync pushes the whole vault history in plaintext, so a hosted remote must be a
@@ -130,6 +133,10 @@ public struct RemoteRepositoryPrivacyCheck: Sendable {
   static func location(of remoteUrl: String, trustsLoopback: Bool = false) -> Location {
     let trimmed = remoteUrl.trimmingCharacters(in: .whitespaces)
     guard trimmed.contains("://") else {
+      #if os(Windows)
+      // `D:\Drive\vault.git` and `D:/Drive/vault.git` are paths on this device, not SSH shorthand.
+      if trimmed.range(of: "^[A-Za-z]:[\\\\/]", options: .regularExpression) != nil { return .onThisDevice }
+      #endif
       // `user@host:path` is git's SSH shorthand; anything else without a scheme is a path.
       let beforeSlash = trimmed.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""
       return beforeSlash.contains(":") ? .unsupported : .onThisDevice

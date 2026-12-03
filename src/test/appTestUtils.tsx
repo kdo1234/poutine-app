@@ -2,7 +2,8 @@ import type { PlatformApi } from '../platform/platformApiTypes'
 import { cleanup, fireEvent, render, screen, waitFor, within, type RenderResult } from '@testing-library/react'
 import { resetAppNoticesForTest } from '../app/appNoticeStore'
 import type userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, vi, type Mock } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, vi, type Mock } from 'vitest'
+import { installFsyncForTests } from '../../electron/atomicWrite'
 import type { TaskEvalConfigFile, TaskEvalPromptFile } from '../app/types'
 import { savedGroupsFromTabLayout, type VaultRecord } from '../platform/vaultIdentity'
 import type { PersistedTabLayout } from '../app/types'
@@ -394,11 +395,16 @@ export function installSystemAppearance(theme: 'dark' | 'light') {
 }
 
 export async function clickLastEnabledButton(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
-  const buttons = await screen.findAllByRole('button', { name })
-  const button = [...buttons].reverse().find((item) => !(item as HTMLButtonElement).disabled)
-  expect(button).toBeTruthy()
-  await user.click(button as HTMLElement)
-  return button as HTMLElement
+  // A create button stays disabled until the workspace is ready. Wait for that, the same way a
+  // sidebar section waits, instead of clicking a disabled button or giving up on the first paint.
+  const button = await waitFor(() => {
+    const buttons = screen.getAllByRole('button', { name })
+    const enabled = [...buttons].reverse().find((item) => !(item as HTMLButtonElement).disabled)
+    expect(enabled).toBeTruthy()
+    return enabled as HTMLElement
+  })
+  await user.click(button)
+  return button
 }
 
 /**
@@ -556,6 +562,11 @@ export async function findTabRestoreNotice() {
 }
 
 export function setupAppTestLifecycle() {
+  // The test vault is a real temp folder written through the durable writer (electron/atomicWrite), and every save
+  // costs fsyncs whose time follows the disk's load: a full gate made one eval model comparison outlast its wait.
+  // No app test checks durability; atomicWrite's own tests and the crash and kill tests do, and they keep real fsync.
+  beforeAll(() => installFsyncForTests(() => undefined))
+  afterAll(() => installFsyncForTests(null))
   beforeEach(() => {
     installLocalStorage()
     vi.clearAllMocks()

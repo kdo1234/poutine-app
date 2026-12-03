@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -183,6 +184,7 @@ test('AI11 the approval card clears when its run is cancelled, and a queue shows
 // RUN-ROUTINE-GATE: chat's run_routine goes through the same dialog, names the routine, runs once per
 // Approve and never when denied, and an Off routine is refused with no dialog at all.
 test('run_routine asks by the routine\'s name, Deny runs nothing, Approve runs once, and an Off routine is refused', async ({ browserName: _browserName }, testInfo) => {
+  onlyOnOs(test, ['darwin'], 'canRunRoutines is off on this system (shared/poutine-rules/rules/capabilities)')
   test.setTimeout(180_000)
   const root = mkdtempSync(join(tmpdir(), 'poutine-runroutine-'))
   const { app, socket } = await launchWithControlSocket({ root })

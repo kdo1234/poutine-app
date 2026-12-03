@@ -11,7 +11,7 @@
 # (scripts/dev/public-export-prune.mjs), runs gitleaks and the export check (scripts/check-public-export.mjs
 # --export), stops on any finding, then makes one commit there. It only reads this repo:
 # it adds no remote, pushes nothing and changes nothing here. It prints what it excluded and the next commands.
-# The new repo has no hooks: install the commit gate there with scripts/dev/install-commit-hook.sh.
+# The new repo has no hooks: install the commit gate there with python3 scripts/dev/install_commit_hook.py.
 # POUTINE_PERSONAL_TEXT=<a name> adds one term to the warning about personal text left in the export.
 set -uo pipefail
 
@@ -155,7 +155,12 @@ printf '%s' "$excluded"
 # this file, because the file ships. POUTINE_PERSONAL_TEXT adds one more term.
 warned=''
 full_name=$(id -F 2>/dev/null || true)
-for term in "$HOME" "$(git config user.email || true)" "$full_name" "${full_name%% *}" "${POUTINE_PERSONAL_TEXT:-}"; do
+# Git bash rewrites HOME to a /d/... path. The export still contains the Windows spelling.
+windows_home=''
+if command -v cygpath >/dev/null 2>&1; then
+  windows_home=$(cygpath -w "$HOME" 2>/dev/null || true)
+fi
+for term in "$HOME" "$windows_home" "$(git config user.email || true)" "$full_name" "${full_name%% *}" "${POUTINE_PERSONAL_TEXT:-}"; do
   [ "${#term}" -ge 3 ] || continue
   hits=$(cd "$target_abs" && grep -rnIFw --exclude-dir=.git -e "$term" . 2>/dev/null | cut -d: -f1,2 | head -20)
   [ -z "$hits" ] || warned+="$hits"$'\n'
@@ -170,7 +175,7 @@ cat <<NEXT
 Next, by hand. This script runs none of them:
   cd $target_abs
   npm ci && npx tsc -b
-  scripts/dev/install-commit-hook.sh    # .git/hooks is empty here: this installs the commit gate
+  python3 scripts/dev/install_commit_hook.py    # .git/hooks is empty here: this installs the commit gate
   # review the tree; then create the new, empty GitHub repo yourself and run:
   git remote add origin <the new repo URL>
   git push -u origin main

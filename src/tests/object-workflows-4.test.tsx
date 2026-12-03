@@ -56,7 +56,7 @@ describe('Poutine object workflows 4', () => {
     const rightGroup = await findLatestWorkspaceGroup()
     const nameInput = await within(rightGroup).findByLabelText(/^first$/i, { selector: 'input' })
     expect(nameInput).toHaveValue('')
-    expect(screen.queryByText('First name is required.')).not.toBeInTheDocument()
+    expect(screen.queryByText('First name must not be empty.')).not.toBeInTheDocument()
     // The id action button is always present, but disabled with no ID value until a name is entered.
     const newPersonObjectId = await findPanelAction(user, rightGroup, /^copy id$/i)
     expect(newPersonObjectId).toBeDisabled()

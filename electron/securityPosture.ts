@@ -1,5 +1,8 @@
 import type { SecurityPostureResult as IpcSecurityPostureResult } from '../src/platform/hostIntegrationTypes'
 import type { CommandResult } from './commandRunner'
+import { featureOwner } from './platform/owner'
+import { windowsFileVaultProbe } from './platform/win32/fileVault'
+import { linuxFileVaultProbe } from './platform/linux/fileVault'
 
 export type FileVaultState = 'on' | 'off' | 'unknown'
 
@@ -15,7 +18,7 @@ export type SecurityPostureResult = Extract<IpcSecurityPostureResult, { ok: true
 
 export type SecurityPostureDeps = {
   platform: NodeJS.Platform
-  runCommand(command: string, args: string[], options?: { allowFailure?: boolean }): Promise<CommandResult>
+  runCommand(command: string, args: string[], options?: { allowFailure?: boolean; timeoutMs?: number }): Promise<CommandResult>
   currentVaultPath(): Promise<string>
 }
 
@@ -84,15 +87,19 @@ export function parseDiskutilInfo(output: string): VaultVolumeInfo {
 /**
  * Read-only security posture probe for the settings Security section.
  * On macOS it runs `fdesetup status` (never mutates FileVault state) and a
- * best-effort `diskutil info` on the current vault path. On other platforms
- * it reports 'unknown' without running anything.
+ * best-effort `diskutil info` on the current vault path. On Windows the
+ * BitLocker owner runs a read-only status query. On Linux the LUKS owner
+ * runs a read-only status query. Anywhere else it reports 'unknown' without
+ * running anything.
  */
 export function createSecurityPostureProbe(deps: SecurityPostureDeps) {
   async function probeSecurityPosture(): Promise<SecurityPostureResult> {
     // best-effort: no current vault path, the probe still answers
     const vaultPath = await deps.currentVaultPath().catch(() => '')
     if (deps.platform !== 'darwin') {
-      return { ok: true, platform: deps.platform, fileVault: 'unknown', fileVaultDetail: '', vaultPath, vaultVolume: { known: false } }
+      const probe = featureOwner(deps.platform, { win32: windowsFileVaultProbe, linux: linuxFileVaultProbe })
+      if (!probe) return { ok: true, platform: deps.platform, fileVault: 'unknown', fileVaultDetail: '', vaultPath, vaultVolume: { known: false } }
+      return probe(deps, vaultPath)
     }
     let fileVault: FileVaultState = 'unknown'
     let fileVaultDetail = ''

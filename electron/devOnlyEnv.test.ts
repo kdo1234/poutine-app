@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { applyPackagedEnvPolicy, chromiumDebugSwitchNames, devArgvFrom, devOnlyEnv, devRendererUrl, devRendererUrlFrom, devSeamNames, dropPackagedDebugSwitches, isDevSeamName } from './devOnlyEnv'
 import { parseRuntimeProfile } from './runtimeProfile'
 import { lanSyncHelperEnv, resolveLanSyncHelperPath } from './lanSyncHelperPath'
@@ -56,7 +57,7 @@ describe('dev and test seams (electron/devOnlyEnv.ts, SC1/V3/ST9)', () => {
   // Each reader, handed the environment a packaged main leaves, answers its packaged default.
   it.each<[string, (env: NodeJS.ProcessEnv) => unknown, unknown]>([
     ['runtime profile (POUTINE_PROFILE_DIR, POUTINE_VAULT, --profile, --vault)', (env) => parseRuntimeProfile(env, ['Poutine', '--profile', '/tmp/p', '--vault', '/tmp/v'], true), { profileDir: null, vaultPath: null }],
-    ['LAN helper binary (POUTINE_LAN_SYNC_HELPER)', (env) => resolveLanSyncHelperPath({ env, isPackaged: true, appPath: '/app', resourcesPath: '/res', mtimeMs: () => 1 }), '/res/PoutineLanSyncHelper'],
+    ['LAN helper binary (POUTINE_LAN_SYNC_HELPER)', (env) => resolveLanSyncHelperPath({ env, isPackaged: true, appPath: '/app', resourcesPath: '/res', mtimeMs: () => 1 }), join('/res', 'PoutineLanSyncHelper')],
     ['LAN helper trust store (POUTINE_HELPER_TEST_TRUST_DIR)', (env) => lanSyncHelperEnv({ env, isTemporaryProfile: false, userData: '/u' }).POUTINE_HELPER_TEST_TRUST_DIR, undefined],
     ['test control socket', (env) => testControlSocketPath(env, { isTemporaryProfile: false, isPackaged: true }), null],
     ['invariant monitors', (env) => mainInvariantMonitorsRequested(env, true), false],

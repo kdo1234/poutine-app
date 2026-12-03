@@ -12,7 +12,7 @@ describe('secretEnvFileArgs', () => {
       const args = secretEnvFileArgs(dir, { B: '2', A: '1' })
       expect(args).toEqual(['--env-file', join(dir, 'secret-env.json')])
       expect(readFileSync(args[1] ?? '', 'utf8')).toBe('{"A":"1","B":"2"}')
-      expect(statSync(args[1] ?? '').mode & 0o777).toBe(0o600)
+      if (process.platform !== 'win32') expect(statSync(args[1] ?? '').mode & 0o777).toBe(0o600)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

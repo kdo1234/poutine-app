@@ -4,6 +4,7 @@ import { readFile, rm } from 'node:fs/promises'
 
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { itOnOs } from '../src/test/skipPolicy'
 import { createLearnKernelHost, learnContentDirectory, type LearnKernelHostDeps, type LearnKernelSender } from './learnKernelHost'
 import { learnKernelLimits } from './learnKernelLaunch'
 import { useTempDirs } from '../src/test/tempDirs'
@@ -174,7 +175,7 @@ describe('learn kernel host (SEC-3)', () => {
     await armed(child)
     kernel.stop(sender.id)
     await exited(child)
-    expect(child.signalCode).toBe('SIGTERM')
+    if (process.platform !== 'win32') expect(child.signalCode).toBe('SIGTERM')
   })
 
   it('removes the scratch directory when the stopped child exits, and does not deliver that exit', async () => {
@@ -195,7 +196,7 @@ describe('learn kernel host (SEC-3)', () => {
     await armed(child)
     await emitFrom(child, 'stdout', '0123456789')
     await exited(child)
-    expect(child.signalCode).toBe('SIGTERM')
+    if (process.platform !== 'win32') expect(child.signalCode).toBe('SIGTERM')
     expect(sender.send).toHaveBeenCalledWith('learn-kernel:message', {
       type: 'fatal',
       message: 'The Learn kernel exceeded the output limit.',
@@ -223,7 +224,7 @@ describe('learn kernel host (SEC-3)', () => {
     }
   })
 
-  it('SIGTERMs the monitor when stdout passes the cap and the grandchild is dead', async () => {
+  itOnOs(['darwin', 'linux'], 'the output-cap monitor records a POSIX signal name')('SIGTERMs the monitor when stdout passes the cap and the grandchild is dead', async () => {
     const dir = await temp.make('poutine-learn-cap-')
     const recordPath = join(dir, 'signal')
     const pidPath = join(dir, 'grandchild')
@@ -294,7 +295,7 @@ describe('learn lesson directory (SEC-3)', () => {
       rendererRoot: '/App.asar/dist',
       resourcesPath: '/Resources',
       exists,
-    })).toBe('/Resources/learn')
+    })).toBe(join('/Resources', 'learn'))
   })
 
   it('uses the repo public/learn directory when the app is not packaged', () => {
@@ -303,7 +304,7 @@ describe('learn lesson directory (SEC-3)', () => {
       appPath: '/repo',
       rendererRoot: '/repo/dist',
       resourcesPath: '/Resources',
-      exists: (path) => path === '/repo/public/learn/manifest.json',
-    })).toBe('/repo/public/learn')
+      exists: (path) => path === join('/repo', 'public', 'learn', 'manifest.json'),
+    })).toBe(join('/repo', 'public', 'learn'))
   })
 })

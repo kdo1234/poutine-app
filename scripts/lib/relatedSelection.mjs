@@ -4,7 +4,7 @@
 // `relatedImportDepth` imports of a changed file (1: the test imports the changed file itself),
 // not the whole transitive graph; the merge batch gate runs every test.
 import { existsSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 
 /**
  * How many imports a selected test may be from a changed file. Depth 2 is that bound
@@ -15,7 +15,8 @@ export const relatedImportDepth = 2
 /** The repo-relative path of `file`, or null for a file outside the repo. */
 function inside(root, file) {
   const path = relative(root, file)
-  return path === '' || path.startsWith('..') || path.startsWith('/') ? null : path
+  if (path === '' || path.startsWith('..') || isAbsolute(path)) return null
+  return path.split(sep).join('/')
 }
 
 /**

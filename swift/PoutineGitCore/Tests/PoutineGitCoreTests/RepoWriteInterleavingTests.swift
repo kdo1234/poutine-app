@@ -20,7 +20,7 @@ struct RepoWriteInterleavingTests {
   private func vault() async throws -> (root: URL, repo: LibGit2VaultRepository) {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("interleave-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: root.appendingPathComponent("task"), withIntermediateDirectories: true)
-    let driver = BundledLibGit2RepositoryDriver()
+    let driver = BundledLibGit2RepositoryDriver(branchMoveHook: nil, lockScan: LanFaultInjectionSuite.thisRunsProcessScan)
     try await driver.ensureRepository(at: root, mainBranch: "main", deviceBranch: "main")
     let repo = LibGit2VaultRepository(repoPath: root, repoId: "vault", deviceId: "iphone", deviceName: "iPhone", driver: driver)
     return (root, repo)
@@ -47,11 +47,12 @@ struct RepoWriteInterleavingTests {
     #expect(FileManager.default.fileExists(atPath: lock.path))
     #expect(commitCount(root) >= 1)
 
-    // Once it is older than the grace it is crash residue, and the next commit clears it.
+    // Once it is older than the grace it is crash residue, and the next commit clears it
+    // (where the app clears it instead, the commit leaves it and still succeeds).
     try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -10)], ofItemAtPath: lock.path)
     try Data("y".utf8).write(to: root.appendingPathComponent("task/task_interleave01.toml"))
     try await repo.commitLocalChanges(deviceId: "iphone")
-    #expect(!FileManager.default.fileExists(atPath: lock.path))
+    #expect(FileManager.default.fileExists(atPath: lock.path) == !GitIndexLockRecovery.sweepsLocks)
   }
 
   @Test func anIOSSaveWaitsForARunningSyncAndNeverTouchesItsRefLock() async throws {

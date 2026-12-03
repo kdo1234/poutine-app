@@ -1,6 +1,6 @@
 import { bytesToBase64 } from '../platform/base64Bytes'
 import type { SyncDeviceInfo } from '../platform/syncBridgeTypes'
-import { getDeviceClass, isIPadDeviceClass, isPhoneDeviceClass, type DeviceClass } from './deviceClass'
+import { getDeviceClass, isIPadDeviceClass, isLinuxDeviceClass, isPhoneDeviceClass, isWindowsDeviceClass, type DeviceClass } from './deviceClass'
 import { asciiIdPart } from '../domain/ids'
 import { registerSettingParser } from '../domain/settings/settingRegistries'
 import { bytesToHex } from '../domain/bytesToHex'
@@ -118,7 +118,7 @@ function isGenericSyncDeviceName(value: string) {
   // auto name is replaced once a better one is available (e.g. the real device name from
   // the user-assigned-device-name entitlement, or the Mac's computer name). A name the
   // user typed ("Alex's iPad") doesn't match, so it's never overwritten.
-  return /^(mac|ipad|iphone|poutine device)( \(.+\))?$/i.test(value.trim())
+  return /^(mac|windows|linux|ipad|iphone|poutine device)( \(.+\))?$/i.test(value.trim())
 }
 
 function syncDeviceBaseName(deviceInfo?: SyncDeviceInfo) {
@@ -138,6 +138,8 @@ function syncDeviceBaseName(deviceInfo?: SyncDeviceInfo) {
 function deviceClassDisplayName(deviceClass: DeviceClass) {
   if (isPhoneDeviceClass(deviceClass)) return 'iPhone'
   if (isIPadDeviceClass(deviceClass)) return 'iPad'
+  if (isWindowsDeviceClass(deviceClass)) return 'Windows'
+  if (isLinuxDeviceClass(deviceClass)) return 'Linux'
   return 'Mac'
 }
 

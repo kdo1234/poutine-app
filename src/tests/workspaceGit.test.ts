@@ -56,8 +56,10 @@ function withTempGitRepo(run: (root: string) => void | Promise<void>): void | Pr
 /** The main process's git runners (electron/main.ts readGitObjectVersion). */
 const mainGit = { text: runGit, bytes: runGitBytes }
 
+const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+
 function git(root: string, ...args: string[]) {
-  return execFileSync('/usr/bin/git', args, { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) }).trim()
+  return execFileSync(gitBin, args, { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) }).trim()
 }
 
 function commitFile(root: string, path: string, content: string | Buffer, message: string) {

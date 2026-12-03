@@ -10,6 +10,7 @@
  * with `import type` (no re-export; .dependency-cruiser.cjs).
  */
 import type { CorePlatformApi, PlatformApi, PlatformApiCapability, PlatformCapabilityApis } from './platformApiTypes'
+import type { DeviceClass } from '../domain/deviceClass'
 import { generatedPlatformCapabilities, type PlatformCapabilityRow } from '../domain/poutineRules'
 
 let _platformApi: PlatformApi | null = null
@@ -47,10 +48,10 @@ export function setPlatformApiDecorator(decorate: ((api: PlatformApi) => Platfor
   _decoratedPlatformApis = new WeakMap()
 }
 
-let readDeviceClass: () => 'mac' | 'windows' | 'ipad' | 'iphone' = () => 'mac'
+let readDeviceClass: () => DeviceClass = () => 'mac'
 
 /** App boot registers getDeviceClass. Until then a desktop host is mac, which matches getDeviceClass off mobile. */
-export function setPlatformDeviceClassReader(reader: () => 'mac' | 'windows' | 'ipad' | 'iphone') {
+export function setPlatformDeviceClassReader(reader: () => DeviceClass) {
   readDeviceClass = reader
 }
 
@@ -67,8 +68,8 @@ type BoundMethod<T> = [T] extends [(...args: infer A) => infer R] ? ((...args: A
 
 const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabilityRow>> = {
   "reportLockState": "secureKeyStorage",
-  "browserExtensionStatus": "safariMailClipping",
-  "browserClipPairingCode": "safariMailClipping",
+  "browserExtensionStatus": "browserClip",
+  "browserClipPairingCode": "browserClip",
   "onCloudDeletionQuestion": "sync",
   "answerCloudDeletionQuestion": "sync",
   "dismissCloudDeletionQuestion": "sync",
@@ -96,7 +97,7 @@ const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabili
   "deleteTrackerCredential": "secureKeyStorage",
   "trackerRequest": "secureKeyStorage",
   "speechHelper": "speechEngines",
-  "recognizePage": "localInference",
+  "recognizePage": "recognizeImageText",
   "correctDocumentImage": "localInference",
   "setListeningKeepAwake": "speechCapture",
   "appleFoundationModels": "appleFoundationModels",
@@ -122,7 +123,8 @@ const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabili
   "getBluetoothDevicePublicKey": "lanSync",
   "lanSyncCommand": "lanSync",
   "scanPairingCode": "lanSync",
-  "lanSyncConfigure": "lanSync",
+  // Also Remote Sync's: it gives main the window's open vault, which commands that name no vault mean.
+  "lanSyncConfigure": "sync",
   "lanSyncMountRepo": "lanSync",
   "lanSyncUnmountRepo": "lanSync",
   "lanSyncForgetRepo": "lanSync",
@@ -161,7 +163,7 @@ const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabili
   "lanBackgroundSyncStatus": "lanSync",
   "lanBackgroundSyncSettingsStatus": "lanSync",
   "setLanStayAwakeOnPower": "lanSync",
-  "setLanOpenAtLogin": "lanSync",
+  "setLanOpenAtLogin": "setLanOpenAtLogin",
   "importApnsKey": "lanSync",
   "removeApnsKey": "lanSync",
   "testApnsPush": "lanSync",
@@ -193,7 +195,7 @@ const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabili
   "componentSourcesStatus": "localInference",
   "componentSourceSave": "localInference",
   "componentSourceTest": "localInference",
-  "browserClip": "safariMailClipping",
+  "browserClip": "browserClip",
   "onBrowserReclipped": "safariMailClipping",
   "listSyncConflicts": "sync",
   "resolveHeldSyncDeletion": "sync",
@@ -204,16 +206,16 @@ const memberCapability: Partial<Record<keyof PlatformApi, keyof PlatformCapabili
   "discardSyncConflictCopy": "sync",
   "onSyncConflictEvent": "sync",
   "systemMemoryBytes": "localInference",
-  "dragObjectFile": "shareExtension",
-  "exportNote": "shareExtension",
+  "dragObjectFile": "dragOut",
+  "exportNote": "noteExport",
   "checkBiometricAvailability": "touchId",
   "authenticateWithBiometrics": "touchId",
-  "openBrowserExtensionInstaller": "safariMailClipping",
-  "openBrowserExtensionTarget": "safariMailClipping",
+  "openBrowserExtensionInstaller": "browserClip",
+  "openBrowserExtensionTarget": "browserClip",
   "macShareExtensionStatus": "shareExtension",
   "openMacShareExtensionInstaller": "shareExtension",
   "openMacShareExtensionTarget": "shareExtension",
-  "captureSelectionToInbox": "shareExtension",
+  "captureSelectionToInbox": "captureSelectionToInbox",
   "acknowledgeShare": "shareExtension",
   "restartOllama": "localInference",
   "mlx": "mlx"

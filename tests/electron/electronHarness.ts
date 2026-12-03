@@ -9,6 +9,7 @@
 //     key never creates or prompts for a login-Keychain item.
 //   - The profile starts with Ollama pointed at an unreachable port and semantic-search
 //     embeddings off, so no spec talks to (or loads a model into) a local Ollama.
+import { slashPath } from '../../src/domain/vaultPathIdentity'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -25,6 +26,7 @@ import type { AppCaptureSource } from '../support/failureCapture'
 import { allowSpecPort } from '../support/socketGuard'
 import { isProcessAlive, killAppNow, registerApp, signalAppOnly, unregisterApp } from './appRegistry'
 import { runGit } from '../../electron/commandRunner'
+import { controlListenPath } from '../../electron/testControl'
 import { withRepoWriteLock } from '../../electron/repoWriteLock'
 import { runtimeDebugLogRelativePath } from '../../src/domain/vaultLogRetention'
 
@@ -70,6 +72,8 @@ export type PoutineApp = {
   page: Page
   /** PID of the Electron main process (its descendants are the renderer, GPU and utility processes). */
   pid: number
+  /** Asks the app to quit as its user would, without waiting for it to end (requestQuit). */
+  requestQuit: () => Promise<void>
   /** Temp root holding the fake home, the profile and the vault. */
   root: string
   fakeHome: string
@@ -281,6 +285,20 @@ async function everyPageCrashed(pages: readonly Page[]): Promise<boolean> {
  * `allowInvariantViolations`: invariants this test breaks on purpose (the invariant monitors
  * run in every launched app; any other violation fails the test — electronTest.ts).
  */
+/**
+ * Asks the app alone to quit: SIGTERM on macOS and Linux, as Cmd-Q or a logout does, so its children
+ * stay up for the quit-time flush. Windows has no such signal (SIGTERM ends the process at once, with
+ * nothing flushed), so there the app is asked over its control socket to run app.quit().
+ */
+async function requestQuit(pid: number, controlSocket: string | undefined): Promise<void> {
+  if (process.platform !== 'win32' || !controlSocket) {
+    signalAppOnly(pid)
+    return
+  }
+  // A page that never loaded, or a main too busy to answer, is killed by the caller's timer.
+  await Promise.race([testControl(controlSocket, 'app.quit').catch(() => undefined), delay(3_000)])
+}
+
 export async function launchPoutine(options: { vault?: VaultMode; root?: string; vaultPath?: string; env?: Record<string, string>; allowInvariantViolations?: string[] } = {}): Promise<PoutineApp> {
   assertBuilt()
   const vault = options.vault ?? 'seeded'
@@ -298,11 +316,13 @@ export async function launchPoutine(options: { vault?: VaultMode; root?: string;
     if (vault === 'seeded' && readdirSync(vaultPath).length === 0) seedDemoVault(vaultPath)
   }
   const logs: string[] = []
+  // Windows needs the control socket to ask for a quit; elsewhere only a caller that wants it sets one.
+  const controlSocket = options.env?.POUTINE_TEST_CONTROL_SOCKET ?? (process.platform === 'win32' ? join(root, 'control.sock') : undefined)
   // Its own process group (detached), so the whole tree — main, GPU, renderer, helpers —
   // can be killed at once; every launch is registered so none outlives the run.
   const child: ChildProcess = spawn(electronBinary(), ['.', '--use-mock-keychain'], {
     cwd: repoRoot,
-    env: { ...appEnv({ root, fakeHome, profileDir, vaultPath }), ...options.env },
+    env: { ...appEnv({ root, fakeHome, profileDir, vaultPath }), ...(controlSocket ? { POUTINE_TEST_CONTROL_SOCKET: controlSocket } : {}), ...options.env },
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   })
@@ -339,7 +359,7 @@ export async function launchPoutine(options: { vault?: VaultMode; root?: string;
     // A wedged CDP connection must not keep the app alive.
     await Promise.race([browser?.close().catch(() => {}), delay(5_000)])
     if (pid && isProcessAlive(pid) && child.exitCode === null && child.signalCode === null) {
-      signalAppOnly(pid)
+      await requestQuit(pid, controlSocket)
       const killTimer = setTimeout(() => killAppNow(pid), 5_000)
       await Promise.race([exited, delay(15_000)])
       clearTimeout(killTimer)
@@ -400,6 +420,7 @@ export async function launchPoutine(options: { vault?: VaultMode; root?: string;
       invariantViolations: async () => await settledInvariantViolations(page) ?? [],
       nativeDialogs: () => readNativeDialogs(root),
       close,
+      requestQuit: () => requestQuit(child.pid ?? 0, controlSocket),
       openPages: async () => {
         if (port === null) return []
         const attach = async () => {
@@ -490,7 +511,7 @@ export function realProfileWrites(app: Pick<PoutineApp, 'fakeHome'>): string[] {
     .flatMap((name) => {
       const dir = join(appSupport, name)
       const files = statSync(dir).isDirectory() ? listFilesUnder(dir).map((file) => join(name, file)) : ['']
-      return (files.length > 0 ? files : ['']).map((file) => relative(app.fakeHome, join(appSupport, file)))
+      return (files.length > 0 ? files : ['']).map((file) => slashPath(relative(app.fakeHome, join(appSupport, file))))
     })
     .sort((left, right) => (String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0))
 }
@@ -532,7 +553,7 @@ export async function launchWithControlSocket(options: { vault?: VaultMode; root
 /** One request over the app's test control socket (electron/testControl.ts). */
 export function testControl<T>(socket: string, command: string, args: Record<string, unknown> = {}): Promise<T> {
   return new Promise((resolve, reject) => {
-    const client = connect(socket)
+    const client = connect(controlListenPath(socket))
     let buffer = ''
     client.setEncoding('utf8')
     client.on('data', (chunk: string) => {
@@ -542,7 +563,7 @@ export function testControl<T>(socket: string, command: string, args: Record<str
       const reply = JSON.parse(buffer.slice(0, newline)) as { ok: boolean; value?: T; reason?: string }
       client.end()
       if (reply.ok) resolve(reply.value as T)
-      else reject(new Error(reply.reason ?? 'failed'))
+      else reject(new Error(`test control ${command}: ${reply.reason ?? 'failed'}`))
     })
     client.on('error', reject)
     client.write(`${JSON.stringify({ id: 1, command, args })}\n`)
@@ -566,7 +587,8 @@ export async function commitAsPeer(vault: string, paths: string[], message = 'Sy
 }
 
 export function removeTempRoot(app: Pick<PoutineApp, 'root'>) {
-  if (process.env.POUTINE_E2E_KEEP !== '1') rmSync(app.root, { recursive: true, force: true })
+  // Windows refuses to delete a file a just-ended process still holds for a moment.
+  if (process.env.POUTINE_E2E_KEEP !== '1') rmSync(app.root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
 }
 
 /**

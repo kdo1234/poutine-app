@@ -23,6 +23,7 @@ import { findRegex, parseRefsArgs, renderSections } from './refs-sections.mjs'
 
 const SELF = fileURLToPath(import.meta.url)
 const { sockDir, sockPath } = socketPaths('tsrefs')
+const slash = (p) => p.split('\\').join('/')
 
 // ---------------------------------------------------------------- the project and the queries
 function openProject(root) {
@@ -54,7 +55,7 @@ function openProject(root) {
       else if (now !== old) { sf?.refreshFromFileSystemSync(); mtimes.set(p, now); changed += 1 }
     }
     for (const p of configFiles()) {
-      if (!mtimes.has(p) && !p.includes('/node_modules/')) { project.addSourceFileAtPathIfExists(p); mtimes.set(p, stamp(p)); changed += 1 }
+      if (!mtimes.has(p) && !slash(p).includes('/node_modules/')) { project.addSourceFileAtPathIfExists(p); mtimes.set(p, stamp(p)); changed += 1 }
     }
     return changed
   }
@@ -71,9 +72,9 @@ function runQuery(ctx, root, argv) {
   if (missing.length || (!importersOf && !find && !names.length)) return { code: 64, text: USAGE }
   const findRe = find === undefined ? null : findRegex(find)
   if (find !== undefined && !findRe) return { code: 64, text: `tsrefs: --find ${find} is not a valid regular expression` }
-  const rel = (p) => relative(root, p)
-  const isTest = (p) => /\.test\.|\/tests?\/|Tests\//.test(p)
-  const keep = (p) => !p.includes('/node_modules/') && !(noTests && isTest(p))
+  const rel = (p) => slash(relative(root, p))
+  const isTest = (p) => /\.test\.|\/tests?\/|Tests\//.test(slash(p))
+  const keep = (p) => !slash(p).includes('/node_modules/') && !(noTests && isTest(p))
   const hint = '--in <file> or --no-tests'
   const testsNote = noTests ? ' (tests excluded)' : ''
 
@@ -81,7 +82,7 @@ function runQuery(ctx, root, argv) {
     const sf = project.getSourceFile(resolve(root, importersOf))
     if (!sf) return { code: 1, text: `tsrefs: ${importersOf} is not in tsconfig.app.json/tsconfig.node.json` }
     const files = new Set()
-    const base = sf.getFilePath().replace(/\.(ts|tsx)$/, '')
+    const base = slash(sf.getFilePath()).replace(/\.(ts|tsx)$/, '')
     for (const other of project.getSourceFiles()) {
       if (!keep(other.getFilePath())) continue
       const specs = [...other.getImportDeclarations(), ...other.getExportDeclarations()]
@@ -89,7 +90,7 @@ function runQuery(ctx, root, argv) {
       for (const call of other.getDescendantsOfKind(SyntaxKind.CallExpression)) {
         const arg = call.getArguments()[0]
         if (call.getExpression().getKind() === SyntaxKind.ImportKeyword && Node.isStringLiteral(arg) && arg.getLiteralText().startsWith('.')
-          && resolve(other.getDirectory().getPath(), arg.getLiteralText()).replace(/\.(ts|tsx|js|mjs)$/, '') === base) files.add(rel(other.getFilePath()))
+          && slash(resolve(other.getDirectory().getPath(), arg.getLiteralText())).replace(/\.(ts|tsx|js|mjs)$/, '') === base) files.add(rel(other.getFilePath()))
       }
     }
     const lines = [`${files.size} files import ${importersOf}${testsNote}:`, ...[...files].sort((left, right) => (String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0)).map((f) => `  ${f}`)]
@@ -101,7 +102,7 @@ function runQuery(ctx, root, argv) {
     const decls = []
     for (const sf of project.getSourceFiles()) {
       const p = sf.getFilePath()
-      if (p.includes('/node_modules/') || (inFile && rel(p) !== inFile)) continue
+      if (slash(p).includes('/node_modules/') || (inFile && rel(p) !== inFile)) continue
       for (const [name, nodes] of sf.getExportedDeclarations()) {
         if (!match(name)) continue
         for (const n of nodes) if (n.getSourceFile() === sf) decls.push({ name, node: n })

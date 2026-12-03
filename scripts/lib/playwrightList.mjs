@@ -4,11 +4,21 @@
  * that cannot load (a bad import, a syntax error) fails the commit gate instead of the later e2e run.
  */
 import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { splitLines } from './splitLines.mjs'
 
 /** The Playwright configs at the root of `root`, sorted. */
 export function playwrightConfigs(root) {
   return readdirSync(root).filter((name) => /^playwright(?:\.[\w-]+)?\.config\.(?:ts|mjs|js)$/u.test(name)).sort()
+}
+
+/**
+ * The environment of one config's listing: its own Playwright transform cache. Playwright writes each cached
+ * file in place (writeFileSync), so listings that run side by side in one shared cache can read a half-written
+ * module and report a false "does not provide an export named ...".
+ */
+export function playwrightListEnv(config, cacheRoot) {
+  return { PWTEST_CACHE_DIR: join(cacheRoot, `playwright-cache-${config}`) }
 }
 
 export const playwrightListFix = 'fix the spec or the module it imports that the output names; recheck with `npx playwright test --config <config> --list`'

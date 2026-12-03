@@ -65,6 +65,7 @@ describe('platformCapabilities', () => {
   })
 
   it('keeps all capabilities on non-native hosts (desktop, web preview)', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' })
     expect(platformCapabilities()).toEqual({
       speechCapture: true,
       paperDrawing: true,
@@ -88,13 +89,16 @@ describe('platformCapabilities', () => {
       supportsMultiplePanelGroups: true,
       canEditPaperInk: false,
       lanSync: false,
-      codingAgentSandbox: 'none',
-      fileVault: false,
+      codingAgentSandbox: 'unsandboxed',
+      fileVault: true,
+      sync: true,
     })
     expect(platformCapabilities('mac').lanSync).toBe(true)
-    expect(platformCapabilities('windows')).toMatchObject({ lanSync: false, speechCapture: false, localInference: false })
+    expect(platformCapabilities('windows')).toMatchObject({ lanSync: false, speechCapture: true, localInference: true })
     const hidden = sidebarUtilityRows({ advancedMode: false, activeBackgroundJobCount: 0, capabilities: platformCapabilities('windows') }).flat().map((item) => item.label)
     expect(hidden).not.toContain('Sync')
+    const remote = sidebarUtilityRows({ advancedMode: false, activeBackgroundJobCount: 0, capabilities: platformCapabilities('windows'), remoteSync: true }).flat().map((item) => item.label)
+    expect(remote).toContain('Sync')
     const shown = sidebarUtilityRows({ advancedMode: false, activeBackgroundJobCount: 0, capabilities: platformCapabilities('mac') }).flat().map((item) => item.label)
     expect(shown).toContain('Sync')
   })

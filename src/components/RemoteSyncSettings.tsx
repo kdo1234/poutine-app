@@ -1,5 +1,6 @@
 import { CheckboxInput, StatusLine } from './FormAtoms'
 import { useEffect, useId, useState } from 'react'
+import { useDeviceClass } from '../app/deviceClassContext'
 import { Cloud, FolderDown, Unplug } from 'lucide-react'
 import { RefreshActionIcon } from './ActionIcons'
 import { TextButton } from './TextButton'
@@ -67,6 +68,8 @@ export function RemoteSyncSettings({ vaultPath, onEraseNoteFromRemoteHistory }: 
   onEraseNoteFromRemoteHistory?: (objectPath: string, previewOnly: boolean) => Promise<RemoteHistoryEraseResult>
 }) {
   const available = remoteSyncAvailable()
+  const localRepoExample = useDeviceClass() === 'windows' ? 'D:\\Drive\\vault.git' : '/Volumes/Drive/vault.git'
+  const bareRepoHost = useDeviceClass() === 'windows' ? 'another computer or a NAS' : 'a Mac/NAS'
   // The settings key of the vault this panel shows; '' until it has loaded for this vaultPath, so
   // no action can save a config under an empty key or the previous vault's key (J5-1).
   const [loadedKey, setLoadedKey] = useState({ vaultPath: '', key: '' })
@@ -282,8 +285,8 @@ export function RemoteSyncSettings({ vaultPath, onEraseNoteFromRemoteHistory }: 
     <section className="settings-section settings-inline-section remote-sync-section">
       <h3>Remote Sync</h3>
       <small className="settings-muted">
-        Share, back up and sync this vault through a git remote — a private GitHub, GitLab or Gitea repository, or a bare repo on a Mac/NAS.
-        The token is stored only on this device. SSH remotes are not supported yet. The URL can also be a local path, such as /Volumes/Drive/vault.git, which needs no token.
+        Share, back up and sync this vault through a git remote — a private GitHub, GitLab or Gitea repository, or a bare repo on {bareRepoHost}.
+        The token is stored only on this device. SSH remotes are not supported yet. The URL can also be a local path, such as {localRepoExample}, which needs no token.
       </small>
       <small className="settings-muted">{remoteSyncPrivacyNotice}</small>
       <small className="settings-muted">{remoteSyncHistoryNotice}</small>

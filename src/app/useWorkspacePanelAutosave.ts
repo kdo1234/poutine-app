@@ -17,8 +17,11 @@ import {
   autosaveModeForWorkspacePanel,
   autosaveSignatureForWorkspacePanel,
   hasAutosaveDraftChangesForWorkspacePanel,
+  panelFieldProblems,
+  panelFieldStateKey,
   type WorkspacePanelAutosaveDeps,
 } from './workspacePanelDraft'
+import { confirmCloseWithLostEdits } from './closeWithLostEdits'
 
 export interface WorkspacePanelAutosaveInput {
   workspacePanels: WorkspacePanel[]
@@ -39,6 +42,8 @@ export interface WorkspacePanelAutosaveInput {
     stopAllTranscriptionActivity: (reason: string) => Promise<unknown>
   }
   vaultWriteCoordinator: { flush: () => Promise<unknown>; failedWriteCount?: () => number; failureSince?: (target: string, since: number) => string | undefined }
+  /** Shows every field error of the object's panel from now on (a refused save, SAVE-VALID). */
+  markObjectSaveAttempted: (objectKey: string) => void
 }
 
 /**
@@ -51,7 +56,7 @@ export function useWorkspacePanelAutosave(input: WorkspacePanelAutosaveInput) {
   const {
     workspacePanels, workspacePanelsRef, stateForWorkspacePanel, saveWorkspacePanelDraft, saveWorkspacePanelDraftRef,
     objectAutosaveTimersRef, objectFieldDraftsRef, localObjectMergeHintsRef, isWorkspaceObjectPersisted,
-    lookups, transcription, vaultWriteCoordinator,
+    lookups, transcription, vaultWriteCoordinator, markObjectSaveAttempted,
   } = input
   /** Per unsaved note: the references it was first seen with (NF4). */
   const openedNoteReferencesRef = useRef(new Map<string, string>())
@@ -181,10 +186,29 @@ export function useWorkspacePanelAutosave(input: WorkspacePanelAutosaveInput) {
     })
   }
 
+  /**
+   * The close question for panels whose edits can't be saved (A5), naming each failing field (SAVE-VALID). As it is
+   * asked, each panel shows every field error it has, so the failing fields are outlined until they pass.
+   */
+  const confirmPanelsCloseWithLostEdits = (panels: readonly WorkspacePanel[]): Promise<boolean> => {
+    for (const panel of panels) {
+      const key = panelFieldStateKey(panel)
+      if (key) markObjectSaveAttempted(key)
+    }
+    return confirmCloseWithLostEdits(panels, (panel) => panelFieldProblems(panel, { draftFieldsByKey: objectFieldDraftsRef.current, ...lookups }))
+  }
+
   const flushUnsavedData = useCallback(async (reason: string, options: FlushUnsavedDataOptions = {}): Promise<UnsavedDataFlush> => {
     if (options.refuseUnsavable) {
       const unsavable = objectDraftController.unsavablePanels()
       if (unsavable.length > 0) return { unsavablePanelIds: unsavable.map((panel) => panel.id), failedWrites: 0 }
+    }
+    if (options.showFieldErrors) {
+      // Only the panels that cannot save mark their own fields shown, so one panel's errors never reach another.
+      for (const panel of objectDraftController.unsavablePanels()) {
+        const key = panelFieldStateKey(panel)
+        if (key) markObjectSaveAttempted(key)
+      }
     }
     const unsavableAtStart = options.reportUnsavable ? unsavableWithEditsRef.current(flushPendingEditorCommits()).map((panel) => panel.id) : []
     const failedBefore = vaultWriteCoordinator.failedWriteCount?.() ?? 0
@@ -195,7 +219,7 @@ export function useWorkspacePanelAutosave(input: WorkspacePanelAutosaveInput) {
     await objectDraftController.saveAllDirty()
     await vaultWriteCoordinator.flush()
     return { unsavablePanelIds: unsavableAtStart, failedWrites: (vaultWriteCoordinator.failedWriteCount?.() ?? 0) - failedBefore }
-  }, [objectDraftController, transcription, vaultWriteCoordinator])
+  }, [markObjectSaveAttempted, objectDraftController, transcription, vaultWriteCoordinator])
 
   // Before a LAN sync, persist dirty drafts + flush pending vault writes so the
   // helper's libgit2 commit captures the latest saved edits. Narrower than
@@ -209,5 +233,5 @@ export function useWorkspacePanelAutosave(input: WorkspacePanelAutosaveInput) {
     return () => registerLanSyncVaultFlush(null)
   }, [objectDraftController, vaultWriteCoordinator])
 
-  return { clearWorkspacePanelAutosaveTimers, saveWorkspacePanelBeforeClose, panelsThatLoseEditsOnClose, flushUnsavedData, saveAllDirty: objectDraftController.saveAllDirty, forceSaveDirtyWorkspacePanelsForTests }
+  return { clearWorkspacePanelAutosaveTimers, saveWorkspacePanelBeforeClose, panelsThatLoseEditsOnClose, confirmPanelsCloseWithLostEdits, flushUnsavedData, saveAllDirty: objectDraftController.saveAllDirty, forceSaveDirtyWorkspacePanelsForTests }
 }

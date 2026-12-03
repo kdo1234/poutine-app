@@ -10,6 +10,7 @@ import { validateConfiguredReadModelRows } from '../readModel/validation'
 import { readModelDb } from '../readModel/vaultScope'
 import { noteRecordFixture, personRecordFixture, projectRecordFixture, sourceRecordFixture, taskRecordFixture } from '../../test/recordFixtures'
 import { openIndexReader } from './indexReader'
+import { slashPath } from '../../domain/vaultPathIdentity'
 import { IndexWriter, vaultKeyForRootFrom } from './indexWriter'
 import { nodeDeviceIndexPlatform } from './nodePlatform'
 import { indexFileName, unpackIndexValue, usageFileName } from './protocol'
@@ -329,7 +330,8 @@ describe('device index writer (shared by both owners)', () => {
     const broken = join(root, 'task', 'task_002.toml')
     writeFileSync(broken, 'format = "poutine.task.v1"\nid = [unterminated')
     const result = writer.rebuild({ vaultId: 'vault_chunks', root, head: 'f'.repeat(40) })
-    expect(result.errors.map((error) => error.path)).toEqual([broken])
+    // Read errors name the walker's `/` paths (PORT-1), not `path.join`'s separators.
+    expect(result.errors.map((error) => error.path)).toEqual([slashPath(broken)])
     expect(result.indexedCommit).toBeNull()
     // Nothing was pruned: task_001 (gone) keeps its row until a complete scan.
     expect(taskIds(writer)).toEqual(['task_000', 'task_001', 'task_002'])
@@ -635,6 +637,16 @@ describe('device index writer: a vault stamped with its durable id', () => {
     expect(writer.openVault('vault_durable', root)).toEqual({ ok: true, vaultId: 'vault_durable', root, indexedCommit: null, retired: [pathId] })
     expect(writer.vaults()).toEqual([{ vaultId: 'vault_durable', root, built: false }])
     expect(rowsByTable(writerConn(writer), pathId)).toEqual({})
+    writer.close()
+  })
+
+  it('treats two Windows spellings of one folder as the same vault, not a copy of itself', () => {
+    const writer = IndexWriter.open(nodeDeviceIndexPlatform, join(folder('poutine-writer-win-root-'), indexFileName(workspaceIndexSchemaVersion)))
+    const backslash = 'C:\\Vaults\\Work'
+    const forward = 'C:/Vaults/Work'
+    expect(writer.openVault('vault_work', backslash)).toMatchObject({ ok: true, root: backslash })
+    expect(writer.openVault('vault_work', forward)).toEqual(expect.objectContaining({ ok: true, vaultId: 'vault_work', root: backslash }))
+    expect(writer.vaults().map((vault) => vault.vaultId)).toEqual(['vault_work'])
     writer.close()
   })
 

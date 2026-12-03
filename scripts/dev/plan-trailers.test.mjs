@@ -3,7 +3,7 @@ import { gitBin } from '../lib/gitBin.mjs'
 import { createHash } from 'node:crypto'
 import { mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { planTrailerProblems } from '../gate.mjs'
 import { planTrailerFix, strayPlanItemLines } from './plan-trailers.mjs'
@@ -142,7 +142,7 @@ describe('Plan-Item lines are git trailers', () => {
     mkdirSync(join(staged, 'src/domain/__snapshots__/x'), { recursive: true })
     writeFileSync(join(staged, snapshot), 'a\n')
     git(staged, 'add', '-A')
-    const msg = join(staged, '..', `${staged.split('/').pop()}-msg.txt`)
+    const msg = join(dirname(staged), `${basename(staged)}-msg.txt`)
     writeFileSync(msg, notTrailer)
     expect(await planTrailerProblems(staged, { POUTINE_COMMIT_MSG: msg })).toEqual([`this commit: ${snapshot} changed without a "Snapshot-Change: <why merge results change>" trailer`])
     writeFileSync(msg, realTrailer)

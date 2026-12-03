@@ -15,6 +15,7 @@ import { readModelSourcesFor } from './mountedVaultRuntime'
 import { createMountedVaultSession, type MountedVaultSession } from './mountedVaultSession'
 import { seededTaskRecord } from '../test/recordFixtures'
 import { at } from '../test/at';
+import { canonicalVaultRoot } from '../domain/vaultEventRouting'
 
 /**
  * Model-based test of the multi-vault session (M1/M2): random mounts, unmounts,
@@ -102,8 +103,11 @@ function tick(model: Model) {
 
 
 function onlyTouched(world: World, slot: VaultSlot, from: number) {
-  const root = at(world.vaults, slot).root
-  return world.api.accessLog.slice(from).every((entry) => entry.path === root || entry.path.startsWith(`${root}/`))
+  const root = canonicalVaultRoot(at(world.vaults, slot).root)
+  return world.api.accessLog.slice(from).every((entry) => {
+    const path = canonicalVaultRoot(entry.path)
+    return path === root || path.startsWith(`${root}/`)
+  })
 }
 
 /** One read of the device index, as the window's read-model client asks it. */

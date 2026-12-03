@@ -1,3 +1,4 @@
+import { sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildSteps, checkLine, defaultDeviceType, evaluatePhase, evaluateReports, launchArgs, loadExpectations, parseIndexProbeArgs, pickRuntime, probePhases, renderSummary } from './ios-index-probe.mjs'
 
@@ -45,8 +46,9 @@ describe('ios-index-probe', () => {
   it('parses flags: --app implies --no-build, an iPad by default, a dated output folder', () => {
     const options = parseIndexProbeArgs(['--app', 'out/App.app', '--keep'], {}, new Date(2026, 9, 17, 9, 5))
     expect(options).toMatchObject({ build: false, keep: true, dryRun: false, deviceType: defaultDeviceType })
-    expect(options.appPath.endsWith('/out/App.app')).toBe(true)
-    expect(options.outDir.endsWith('/test-results/ios-index-probe/2026-10-17_0905')).toBe(true)
+    const slash = (path) => path.split(sep).join('/')
+    expect(slash(options.appPath).endsWith('/out/App.app')).toBe(true)
+    expect(slash(options.outDir).endsWith('/test-results/ios-index-probe/2026-10-17_0905')).toBe(true)
     expect(parseIndexProbeArgs([], {}).build).toBe(true)
     expect(defaultDeviceType).toMatch(/iPad/u)
   })

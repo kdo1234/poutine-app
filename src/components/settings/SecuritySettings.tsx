@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
+import { useDeviceClass } from '../../app/deviceClassContext'
+import { isWindowsDeviceClass } from '../../domain/deviceClass'
 import type { LockTimeout } from '../../app/types'
 import type { BiometricType } from '../../app/useLockState'
 import type { LatestAsync } from '../../app/useLatestAsync'
@@ -44,9 +46,11 @@ export function SecuritySettings({
   securityPostureLoad,
   showLockControls,
 }: SecuritySettingsProps) {
+  const windows = isWindowsDeviceClass(useDeviceClass())
+  const encryptionName = windows ? 'BitLocker' : 'FileVault'
   const unlockMethodLabel = mobileBuild
     ? (biometricType && biometricType !== 'none' ? biometricUnlockLabel[biometricType] : undefined)
-    : 'Touch ID or password'
+    : windows ? 'Windows Hello or a password' : 'Touch ID or password'
   const securityPosture = securityPostureLoad.state.phase === 'ready' && securityPostureLoad.state.value?.ok ? securityPostureLoad.state.value : null
   const [fileVaultSettingsMessage, setFileVaultSettingsMessage] = useState('')
   const openFileVaultSettings = async () => {
@@ -74,16 +78,16 @@ export function SecuritySettings({
             <span className="settings-security-auth-copy">
               <strong>Device encryption</strong>
               {securityPosture.fileVault === 'on' ? (
-                <small>FileVault is on. Vault files are encrypted at rest by macOS.</small>
+                <small>{encryptionName} is on. Vault files are encrypted at rest{windows ? '' : ' by macOS'}.</small>
               ) : securityPosture.fileVault === 'off' ? (
-                <small>FileVault is off. Anyone with this disk can read your vault files. Turning on FileVault is strongly recommended.</small>
+                <small>{encryptionName} is off. Anyone with this disk can read your vault files. Turning on {encryptionName} is strongly recommended.</small>
               ) : (
-                <small>FileVault status could not be determined.</small>
+                <small>{encryptionName} status could not be determined.</small>
               )}
               {securityPosture.vaultVolume.known && securityPosture.vaultVolume.internal === false && securityPosture.vaultVolume.encrypted === false ? (
-                <StatusLine error>This vault is stored on an unencrypted external volume{securityPosture.vaultVolume.volumeName ? ` (${securityPosture.vaultVolume.volumeName})` : ''}. Files there are not protected by FileVault.</StatusLine>
+                <StatusLine error>This vault is stored on an unencrypted external volume{securityPosture.vaultVolume.volumeName ? ` (${securityPosture.vaultVolume.volumeName})` : ''}. Files there are not protected by {encryptionName}.</StatusLine>
               ) : null}
-              {securityPosture.fileVault === 'off' && onOpenFileVaultSettings ? (
+              {securityPosture.fileVault === 'off' && onOpenFileVaultSettings && !windows ? (
                 <TextButton icon={<Lock size={14} />} onClick={() => void openFileVaultSettings()}>
                   Open FileVault Settings
                 </TextButton>

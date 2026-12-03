@@ -203,8 +203,9 @@ export async function startIndexService(options: IndexServiceOptions) {
     const built = result.source === 'rebuild' || result.source === 'catch-up'
     if (built) builtInFile.add(result.vaultId)
     const wasReadable = readable.has(result.vaultId)
-    // A rebuild replaced the vault's rows wholesale: windows refetch everything of it.
-    if (result.changed.length > 0 && wasReadable) {
+    // A rebuild replaced the vault's rows wholesale, even when no row changed: a window whose
+    // read failed (the first-run search check) refetches instead of keeping that error.
+    if ((result.changed.length > 0 || result.source === 'rebuild') && wasReadable) {
       broadcast({
         vaultId: result.vaultId,
         indexVersion: result.indexVersion,

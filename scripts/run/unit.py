@@ -5,7 +5,7 @@
       prints "slice: <plan item>" (or "slice: -" for a side batch) and then the brief's unit section:
       for a plan item, its title; for a part, "your part is X; the other parts are Y" with each part's scope
       (title and description), over the parent item's plan text; for a side batch, its spec tasks/<id>/item.md.
-      claude-brief.sh and plan-slice.py use it, so any declared unit id gets a brief.
+      claude-brief.py and plan-slice.py use it, so any declared unit id gets a brief.
   add <id> --item <item> --depends <ids> --title <text> --description <text> [--done-trailer <t>] [--shape wide|narrow]
       appends a row to plan/units.tsv (done trailer default: the id) after running the units checks on the file
       with the row added; a bad row (an undeclared parent, a duplicate id, an unknown dependency, an empty field)

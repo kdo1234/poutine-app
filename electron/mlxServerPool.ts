@@ -11,8 +11,7 @@
  * to `maxServers` as soon as a request finishes.
  */
 import { createServer, type AddressInfo } from 'node:net'
-
-const mlxNotInstalledMessage = 'MLX chat is not installed on this Mac. Install it in Settings → Components.'
+import { mlxLmNotInstalledMessage } from '../src/domain/modelAvailability'
 
 /** Two models side by side: an eval comparing two MLX models never restarts either server. */
 const defaultMaxMlxServers = 2
@@ -39,7 +38,7 @@ export type MlxRuntimeResolver = {
 /** Whether the owner installed mlx-lm and which catalog models have their weights. Does not start a server. */
 export function probeMlxLm(resolver: MlxRuntimeResolver): { installed: boolean; detail?: string; models: string[] } {
   const installed = resolver.runtimeInstalled()
-  return installed ? { installed, models: resolver.installedModels() } : { installed, detail: mlxNotInstalledMessage, models: [] }
+  return installed ? { installed, models: resolver.installedModels() } : { installed, detail: mlxLmNotInstalledMessage, models: [] }
 }
 
 export type MlxRunner = NonNullable<ReturnType<MlxRuntimeResolver['runner']>>
@@ -180,7 +179,7 @@ export function createMlxServerPool(deps: MlxServerPoolDeps) {
     }
     const runner = resolver.runner(model)
     if (!runner) {
-      return Promise.reject(new Error(resolver.runtimeInstalled() ? `The weights of ${model} are not installed. Install them in Settings → Components.` : mlxNotInstalledMessage))
+      return Promise.reject(new Error(resolver.runtimeInstalled() ? `The weights of ${model} are not installed. Install them in Settings → Components.` : mlxLmNotInstalledMessage))
     }
     trimTo(maxServers - 1)
     const entry: MlxServerEntry = { child: null, started: false, ready: Promise.resolve({ baseUrl: '' }), lastRequested: ++requestCount, leases: 0 }

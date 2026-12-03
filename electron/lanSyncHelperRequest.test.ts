@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { helperRequestRetry, requestWhenHelperRuns, requestWithHelperRetries } from './lanSyncHelperRequest'
+import { emptyLanConflictList, helperRequestRetry, lanConflictList, requestWhenHelperRuns, requestWithHelperRetries } from './lanSyncHelperRequest'
 
 function failingAttempt() {
   return vi.fn(async () => { throw new Error('LAN sync helper did not return paired devices in time.') })
@@ -53,5 +53,23 @@ describe('requestWhenHelperRuns', () => {
 
   it('sends once the helper is configured', async () => {
     await expect(requestWhenHelperRuns({ configured: () => true, hasIdentity: () => false }, answer())).resolves.toBe('conflicts')
+  })
+})
+
+describe('lanConflictList', () => {
+  it('answers the empty list at once when LAN sync is off, without asking the helper', async () => {
+    let asked = false
+    const load = () => {
+      asked = true
+      return new Promise<typeof emptyLanConflictList>(() => undefined)
+    }
+    await expect(lanConflictList(false, load)).resolves.toEqual(emptyLanConflictList)
+    expect(asked).toBe(false)
+  })
+
+  it('asks the helper when LAN sync is on', async () => {
+    const load = vi.fn(async () => emptyLanConflictList)
+    await expect(lanConflictList(true, load)).resolves.toEqual(emptyLanConflictList)
+    expect(load).toHaveBeenCalledOnce()
   })
 })

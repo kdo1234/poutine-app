@@ -23,12 +23,27 @@ export function fileHolds(path: string, text = ''): Promise<void> {
 }
 
 /**
- * undici finishes an aborted request one timer turn later and, on the pinned node, redials the origin if the
- * server is gone by then; the socket guard would blame that dial on whichever test runs next. A test that
- * aborted a request awaits this while its server still listens.
+ * One check phase, then the timer phase after it. undici queues the keep-alive redial with
+ * `setImmediate`, which runs after the poll that reports the aborted socket.
  */
-export function abortedRequestFinished(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0))
+function undiciRedialTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    setImmediate(() => {
+      setTimeout(resolve, 0)
+    })
+  })
+}
+
+/**
+ * undici reports an aborted request's socket on a later poll, then redials from a `setImmediate`.
+ * The socket error and that redial are one check phase apart, so this waits through both. A test
+ * that aborted a request awaits this while its server still listens: the redial is then a connection
+ * to a server the test started. One timer turn returns before the check phase, and the socket guard
+ * blames the redial on whichever test runs next.
+ */
+export async function abortedRequestFinished(): Promise<void> {
+  await undiciRedialTurn()
+  await undiciRedialTurn()
 }
 
 /**

@@ -11,6 +11,7 @@ import type { Options, PermissionResult } from '@anthropic-ai/claude-agent-sdk'
 import type { CopilotClientOptions, PermissionRequest, PermissionRequestResult, SessionConfig } from '@github/copilot-sdk'
 import type { CodexOptions, ThreadOptions } from '@openai/codex-sdk'
 import { chatToolByName } from '../src/domain/chatToolDefinitions'
+import { slashPath } from '../src/domain/vaultPathIdentity'
 import { codingAgentChatToolNames } from '../src/domain/codingAgentToolCatalog'
 import type { CodingAgentRunChoice } from '../src/domain/codingAgentModels'
 import { codingAgentToolCallTimeoutMs } from '../src/domain/chatToolApproval'
@@ -321,10 +322,21 @@ export function codexLaunchConfig(input: {
   }
 }
 
+/**
+ * A Windows vault path uses `\` as a separator. Codex's project key is a quoted
+ * POSIX-shaped path, so those separators fold to `/`. A backslash that is part of
+ * a POSIX path stays, and still refuses the run: it would break out of the quotes.
+ */
+function codexTrustPath(cwd: string): string {
+  if (/^[A-Za-z]:[\\/]/u.test(cwd) || cwd.startsWith('\\\\')) return slashPath(cwd)
+  return cwd
+}
+
 /** A previously trusted vault must not load its project config for this run. */
 export function codexProjectTrustOverride(cwd: string): string {
-  if (!cwd.startsWith('/') || cwd.includes('"') || cwd.includes('\n') || cwd.includes('\\')) {
+  const path = codexTrustPath(cwd)
+  if ((!path.startsWith('/') && !/^[A-Za-z]:\//u.test(path)) || path.includes('"') || path.includes('\n') || path.includes('\\')) {
     throw new Error('This vault path cannot be marked untrusted for Codex, so the run was refused.')
   }
-  return `projects."${cwd}".trust_level="untrusted"`
+  return `projects."${path}".trust_level="untrusted"`
 }

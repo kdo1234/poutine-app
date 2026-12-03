@@ -52,7 +52,8 @@ const forbidden = [
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry)
-    if (ignoredPathParts.some((part) => path.includes(part))) continue
+    // ignoredPathParts are POSIX. join() uses backslashes on Windows, including .build checkouts.
+    if (ignoredPathParts.some((part) => path.replace(/\\/gu, '/').includes(part))) continue
     const stat = statSync(path)
     if (stat.isDirectory()) {
       walk(path, files)
@@ -178,7 +179,7 @@ if (unaudited.length > 0) {
 const violations = []
 for (const root of roots) {
   for (const file of walk(root)) {
-    const normalized = relative(process.cwd(), file)
+    const normalized = relative(process.cwd(), file).replace(/\\/gu, '/')
     const source = stripComments(readFileSync(file, 'utf8'))
     for (const rule of forbidden) {
       rule.pattern.lastIndex = 0

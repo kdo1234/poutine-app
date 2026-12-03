@@ -20,4 +20,5 @@ Signed-off-by: Your Name <you@example.com>
 ## Before you open a change
 
 `AGENTS.md` holds the repo's working rules, and `docs/testing-strategy.md` describes the tests. Install the
-commit hook once in a new clone with `scripts/dev/install-commit-hook.sh`.
+commit hook once in a new clone with `python3 scripts/dev/install_commit_hook.py` (macOS and Linux;
+on Windows run it with `python`).

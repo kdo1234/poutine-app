@@ -12,6 +12,8 @@ import { objectKindForPanel, objectPanelObjectId, type ObjectWorkspacePanel } fr
 import { draftTouched } from '../domain/draftFirst'
 import { openedDraftRecord } from './openedDrafts'
 import { draftFieldValuesEqual } from './objectEditHistory'
+import { kindFieldProblems, kindFormDraft, type FieldProblem } from './objectFormModel'
+import { createBlankObjectRecord } from '../domain/objectCreation'
 
 export interface StateForWorkspacePanelDeps {
   editorStates: EditorStates
@@ -144,6 +146,27 @@ export function baseDraftFieldsForPanel(panel: WorkspacePanel, deps: WorkspacePa
   const lookup = panelBaseRecord.get(panel.type)
   const record = lookup ? lookup(objectId, panel, deps) : objectId ? deps.loadedRecord?.(panel.type, objectId) : undefined
   return baseDraftFieldsFromSaveFields(saveFieldsOfKind(panel.type), record)
+}
+
+/**
+ * The fields that keep a panel's draft from saving (SAVE-VALID), from its record with its draft: what a refused
+ * save names and the panel outlines. Empty for a panel that is not an object's.
+ */
+export function panelFieldProblems(panel: WorkspacePanel, deps: WorkspacePanelAutosaveDeps): FieldProblem[] {
+  const objectId = objectPanelObjectId(panel)
+  if (!isObjectKind(panel.type) || !objectId) return []
+  const lookup = panelBaseRecord.get(panel.type)
+  const loaded = lookup ? lookup(objectId, panel, deps) : deps.loadedRecord?.(panel.type, objectId)
+  const record = { ...createBlankObjectRecord(panel.type, {}), ...loaded, id: objectId }
+  const draft = deps.draftFieldsByKey[objectId] ?? {}
+  const draftField = (_id: string, field: string, fallback: unknown) => (Object.hasOwn(draft, field) ? draft[field] : fallback)
+  return kindFieldProblems(panel.type, record, kindFormDraft(panel.type, record, draftField))
+}
+
+/** The key a panel's touched fields and save attempts are kept under (`<kind>:<id>`), or '' for a panel that is not an object's. */
+export function panelFieldStateKey(panel: WorkspacePanel): string {
+  const objectId = objectPanelObjectId(panel)
+  return isObjectKind(panel.type) && objectId ? `${panel.type}:${objectId}` : ''
 }
 
 export function autosaveModeForWorkspacePanel(panel: WorkspacePanel, deps: WorkspacePanelAutosaveDeps): ObjectAutosaveMode {

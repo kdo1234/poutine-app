@@ -11,7 +11,7 @@ import PoutineSpeechCore
 // renderer never sees a silent "no speech". The same process also serves
 // Apple Foundation Models (`llm*` commands, SpeechHelperController+LLM.swift,
 // E3): one long-lived helper for speech and the on-device LLM. It also reads
-// page images with Apple Vision (`recognizePage`, `correctDocument`,
+// page images with Apple Vision (`prepareRecognition`, `recognizePage`, `correctDocument`,
 // SpeechHelperController+PageRecognition.swift).
 
 /// Availability as reported on the wire (`EngineAvailabilityState` values).
@@ -177,6 +177,8 @@ public actor SpeechHelperController {
       recognizePage(command)
     case .correctDocument:
       correctDocument(command)
+    case .prepareRecognition:
+      prepareRecognition(command)
     }
     return true
   }

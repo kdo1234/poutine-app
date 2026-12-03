@@ -8,6 +8,7 @@ import { saveWorkspaceObject } from './vault'
 import { clearObjectBases } from './vaultObjectBaseRevisions'
 import { patchedObjectFromDisk } from './vaultObjectPatch'
 import { routineRecord } from '../test/recordFixtures'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 afterEach(() => {
   Reflect.deleteProperty(window, 'poutine')
@@ -56,7 +57,7 @@ describe('a routine run and the routine file', () => {
     expect(saved.prompt).toBe('Edited on disk while the run was in flight.')
     expect(saved).toMatchObject({ modelProvider: 'openai', model: 'gpt-schedule', updatedAt: '2026-07-01T15:00:00.000Z' })
     expect(text).toBe(`${serializeWorkspaceObject('routine', routineRecord({ id: 'routine_briefing1', name: 'Daily briefing', cron: '0 5 * * *', enabled: true, actionType: 'prompt', modelProvider: 'openai', model: 'gpt-schedule', runsOnDeviceId: 'device_test', createdAt: '2026-07-01T15:00:00.000Z', updatedAt: '2026-07-01T15:00:00.000Z', pinned: false, archived: false, prompt: 'Edited on disk while the run was in flight.' }), { preserveUnknownFrom: null })}notes = "kept by the user"\n`)
-    expect(vault.listFiles().some((file) => file.path.includes('/report/'))).toBe(true)
+    expect(vault.listFiles().some((file) => slashPath(file.path).includes('/report/'))).toBe(true)
   })
 
   it('patchedObjectFromDisk returns null when the object file is gone', async () => {

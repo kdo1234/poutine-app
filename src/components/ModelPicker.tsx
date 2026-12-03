@@ -179,7 +179,7 @@ export function ModelPicker({ label, value, options, defaultLabel, icon, disable
       ) : null}
       {current && !current.ready ? (
         <small className="model-picker-setup" role="status" title={current.reason}>
-          <span className={variant === 'pill' ? 'sr-only' : undefined}>{current.reason}</span>
+          {current.reason}
           {current.setup && onSetup ? <> <TextButton variant="subtle" onClick={() => onSetup(current.setup!)}>{current.setup.label}</TextButton></> : null}
         </small>
       ) : null}

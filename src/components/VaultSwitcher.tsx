@@ -4,6 +4,7 @@ import { MenuItem } from './FormAtoms'
 import { type VaultRecord } from '../platform/vaultIdentity'
 import { TextButton } from './TextButton'
 import { ActionMenu } from './ActionMenu'
+import { useDeviceClass } from '../app/deviceClassContext'
 import { vaultSwitcherEntries } from './vaultSwitcherEntries'
 
 /** Multi-vault M2: the window's mounted set, driven by the MountedVaultsController. */
@@ -33,7 +34,7 @@ export type VaultSwitcherProps = {
 /**
  * Vault switcher in the desktop sidebar vault row (U2): the row shows the open
  * vault's name and opens a menu of known vaults (most recent first), "Open
- * another vault…" and (desktop) "Reveal in Finder". Switching goes through the
+ * another vault…" and (desktop) "Reveal in Finder" or "Reveal in Explorer". Switching goes through the
  * same app commands as File › Choose Vault (`file.openVaultPath` /
  * `file.chooseVault`). With `mounting` (M2) the name shows "+N" for vaults
  * mounted beside it; picking a mounted vault brings it forward, and the menu
@@ -44,6 +45,7 @@ export function VaultSwitcher({ vaultRegistry, currentVaultId, currentVaultName,
   const [open, setOpen] = useState(false)
   const anchorRef = useRef<HTMLButtonElement>(null)
 
+  const revealLabel = useDeviceClass() === 'windows' ? 'Reveal in Explorer' : 'Reveal in Finder'
   const entries = vaultSwitcherEntries(vaultRegistry, currentVaultId)
   const mountedIds = new Set(mounting?.mountedIds ?? [])
   const mountedEntries = entries.filter((entry) => mountedIds.has(entry.id))
@@ -105,7 +107,7 @@ export function VaultSwitcher({ vaultRegistry, currentVaultId, currentVaultName,
           </MenuItem>
           {onRevealVault ? (
             <MenuItem icon={<FolderSearch size={14} />} onClick={() => { setOpen(false); onRevealVault() }}>
-              Reveal in Finder
+              {revealLabel}
             </MenuItem>
           ) : null}
         </ActionMenu>

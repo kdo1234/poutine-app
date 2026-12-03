@@ -17,6 +17,7 @@ import { loadVaultIndexData, loadVaultIndexPaths, type VaultIndexChange, type Va
 import type { VaultIndexReadError } from './vaultIndexFiles'
 import { sqlInListChunks } from '../readModel/sqlInList'
 import { pushToMapList } from '../../domain/mapList'
+import { canonicalVaultRoot } from '../../domain/vaultEventRouting'
 import { joinVaultPath, slashPath } from '../../domain/vaultPathIdentity'
 import { logRuntimeError } from '../logger'
 import { trimTrailingSlashes } from '../../domain/trailingTrim'
@@ -92,6 +93,12 @@ export function vaultKeyForRootFrom(platform: DeviceIndexPlatform, root: string)
 
 function defaultRootCarriesVault(platform: DeviceIndexPlatform) {
   return (root: string, vaultId: string) => platform.files.isDirectory(root) && vaultKeyForRootFrom(platform, root) === vaultId
+}
+
+/** One folder, whatever spelling the caller used (`C:\Vault` and `C:/Vault`, PORT-1). */
+function oneIndexFolder(left: string, right: string) {
+  const canonical = canonicalVaultRoot(left)
+  return canonical !== '' && canonical === canonicalVaultRoot(right)
 }
 
 function changedObjects(logs: readonly IndexLogEntry[]): IndexChangedObject[] {
@@ -182,11 +189,13 @@ export class IndexWriter {
   openVault(vaultId: string, root: string): OpenVaultResult {
     const target = { conn: this.conn, vaultId }
     const existingRoot = indexedVaultRoot({ conn: this.conn, scope: vaultId })
-    if (existingRoot === null || existingRoot === root) {
+    // The recorded spelling wins: a second spelling of the same folder is not a copy and not a move.
+    const recorded = existingRoot !== null && oneIndexFolder(existingRoot, root) ? existingRoot : null
+    if (existingRoot === null || recorded !== null) {
       const rekeyed = existingRoot === null ? this.rekeySupersededVault(vaultId, root) : null
       if (existingRoot === null && !rekeyed) setIndexedVaultRoot(target, root)
       const retired = [...(rekeyed ? [rekeyed.from] : []), ...this.retireSupersededVaults(vaultId, root)]
-      return { ok: true, vaultId, root, indexedCommit: indexedVaultCommit(this.indexFor(vaultId)), ...(rekeyed ? { rekeyed } : {}), ...(retired.length > 0 ? { retired } : {}) }
+      return { ok: true, vaultId, root: recorded ?? root, indexedCommit: indexedVaultCommit(this.indexFor(vaultId)), ...(rekeyed ? { rekeyed } : {}), ...(retired.length > 0 ? { retired } : {}) }
     }
     if (this.rootCarriesVault(existingRoot, vaultId)) {
       return {
@@ -206,7 +215,7 @@ export class IndexWriter {
   /** Other vault ids indexed from `root` whose folder now carries `vaultId` instead. */
   private supersededVaults(vaultId: string, root: string): string[] {
     return indexedVaultRoots(this.conn)
-      .filter((other) => other.vaultId !== vaultId && other.root === root && !this.rootCarriesVault(root, other.vaultId))
+      .filter((other) => other.vaultId !== vaultId && oneIndexFolder(other.root, root) && !this.rootCarriesVault(root, other.vaultId))
       .map((other) => other.vaultId)
   }
 
@@ -257,8 +266,8 @@ export class IndexWriter {
   forgetVaultRoot(root: string): { root: string; forgotten: string[] } {
     const forgotten: string[] = []
     for (const vault of indexedVaultRoots(this.conn)) {
-      if (vault.root !== root) continue
-      this.dropVault(vault.vaultId, root)
+      if (!oneIndexFolder(vault.root, root)) continue
+      this.dropVault(vault.vaultId, vault.root)
       this.readSinceCommit.delete(vault.vaultId)
       forgotten.push(vault.vaultId)
     }

@@ -14,7 +14,7 @@ import type { SettingsPanelProps } from '../settingsPanelProps'
 import { TextButton } from '../TextButton'
 
 export type ModelManagerSettingsProps = Pick<SettingsPanelProps, 'selectedModel' | 'ollamaBaseUrl' | 'onOllamaBaseUrlChange' | 'ollamaInventoryStatus' | 'ollamaInventory' | 'ollamaInventoryError' | 'onRefreshOllama' | 'onRunCommand' | 'openParallelRequests' | 'activeBackgroundJobCount'> & {
-  platform: Pick<PlatformUiPolicy, 'isMac'>
+  platform: Pick<PlatformUiPolicy, 'isMac' | 'canRestartOllama' | 'capabilities'>
   /** Derived once in the panel; Semantic Search uses the same host. */
   embeddingHost: { host: string; loopback: boolean }
 }
@@ -86,7 +86,7 @@ export function ModelManagerSettings({
           >
             {settingsPanelMeta.sections.model.refreshLabel}
           </TextButton>
-          {platform.isMac ? (
+          {platform.canRestartOllama ? (
             <TextButton icon={<RefreshActionIcon size={14} />} onClick={() => onRunCommand('sync.restartOllama')}>
               Restart Ollama
             </TextButton>
@@ -151,7 +151,7 @@ export function ModelManagerSettings({
       {!embeddingHost.loopback ? (
         <small className="settings-muted">{settingsPanelMeta.sections.modelManager.lanBaseUrlNote(embeddingHost.host)}</small>
       ) : null}
-      <small className="settings-muted">{settingsPanelMeta.sections.modelManager.lanSharing}</small>
+      {platform.capabilities.lanSync ? <small className="settings-muted">{settingsPanelMeta.sections.modelManager.lanSharing}</small> : null}
     </section>
   )
 }

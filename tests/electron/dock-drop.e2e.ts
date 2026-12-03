@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,7 +15,7 @@ import { seedDemoVault } from '../../scripts/lib/demoVault.mjs'
 // dockDropCommands -> quickEntry.open with source dock (electron/dockFileDrop.ts).
 
 test.describe('Dock-icon file drop', () => {
-  test.skip(process.platform !== 'darwin', 'open-file is a macOS event')
+  onlyOnOs(test, ['darwin'], 'open-file is a macOS event')
 
   test('an open-file event opens Quick Entry with the dropped file', async () => {
     const root = mkdtempSync(join(tmpdir(), 'poutine-e2e-'))

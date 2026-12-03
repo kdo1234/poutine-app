@@ -1,7 +1,7 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { expect, test } from './electronTest'
 import { resetWorkspace } from './ux-audit/surfaces'
 import { launchPoutine, openListRow, realProfileWrites, removeTempRoot } from './electronHarness'
@@ -11,7 +11,8 @@ import { seedDemoVault } from '../../scripts/lib/demoVault.mjs'
 // CFG-D1a real-app check: an edit through the one generic save changes only the field the user edited
 // (plus updatedAt), keeps the comment and the unknown key a hand-edited file carries, "Run on Mac now" writes
 // runRequestedAt, and a file of another format is not overwritten but goes to the conflict inbox.
-const goldenRoot = new URL('../fixtures/cfg-golden', import.meta.url).pathname
+// Not `URL.pathname`: on Windows it starts `/D:/` and join makes `D:\D:\...` of it.
+const goldenRoot = fileURLToPath(new URL('../fixtures/cfg-golden', import.meta.url))
 const changedLines = (before: string, after: string) => {
   const was = new Set(before.split('\n'))
   const now = new Set(after.split('\n'))
@@ -287,7 +288,10 @@ test('new records: each kind created from a panel writes the typed field and no 
       expect.soft(empties, `${kind.label} empty optional fields`).toEqual(emptiesNewRecordsHaveToday[kind.label])
     }
   } finally {
-    report.push(`vault files newer than start: ${execFileSync('/usr/bin/find', [vault, '-type', 'f', '-mmin', '-3']).toString().split('\n').slice(0, 20).join(' ')}`)
+    const recent = readdirSync(vault, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))
+      .filter((file) => Date.now() - statSync(file).mtimeMs < 3 * 60_000)
+    report.push(`vault files newer than start: ${recent.slice(0, 20).join(' ')}`)
     writeFileSync(join(root, '..', 'poutine-created-records.txt'), report.join('\n'))
     await app.close()
     expect(realProfileWrites(app)).toEqual([])

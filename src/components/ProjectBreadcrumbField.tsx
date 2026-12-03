@@ -55,6 +55,11 @@ export function ProjectBreadcrumbField({
     const focusHandle = window.requestAnimationFrame(() => {
       const input = editInputRef.current
       if (!input) return
+      // A clear or a typed edit that already moved the caret must keep that selection.
+      // Resetting it to the end races the edit and appends the new text onto the old name.
+      const caretMoved = document.activeElement === input
+        && (input.selectionStart !== input.value.length || input.selectionEnd !== input.value.length)
+      if (caretMoved) return
       input.focus({ preventScroll: true })
       const end = input.value.length
       input.setSelectionRange(end, end)

@@ -6,6 +6,7 @@ import { parseAgentRunCommitSubject, parseAgentRunRevertSubject } from '../src/d
 import { revertAgentRunCommit } from './agentRunGit'
 import { hardenedGitEnv } from './gitCommand'
 import { binaryBefore, claimsAt, git, identity, recordedFor, runGit, setupAgentRunRepo } from '../src/test/agentRunGitFixture'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 const { agentRun, commitAll, runCommit, simulateRun, write } = setupAgentRunRepo()
 
@@ -59,7 +60,7 @@ describe('agent run commits (A2)', () => {
       GIT_DIR: join(root, 'not-a-git-dir'),
       GIT_WORK_TREE: join(root, 'not-a-work-tree'),
     })
-    const run = (args: string[]) => spawnSync('/usr/bin/git', args, { cwd: root, env, encoding: 'utf8' })
+    const run = (args: string[]) => spawnSync(gitBin, args, { cwd: root, env, encoding: 'utf8' })
     write('note/note_isolated.md', 'isolated\n')
     expect(run(['add', 'note/note_isolated.md']).status).toBe(0)
     expect(run(['-c', 'user.name=Isolated', '-c', 'user.email=isolated@poutine.local', 'commit', '-q', '-m', 'isolated']).status).toBe(0)

@@ -8,13 +8,14 @@ import { disposeCopiedGitRepos, freshGitCopy } from '../tests/gitText'
 import { hardenedGitEnv } from './gitCommand'
 import { pendingMergePaths, snapshotCommitPlan } from './pendingMergeHold'
 import { useTempDirs } from '../src/test/tempDirs'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
 
 const env = hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@x.invalid', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@x.invalid' })
 const runGit: GitRunner = async (root, args) => {
-  const result = spawnSync('/usr/bin/git', ['-c', 'commit.gpgsign=false', ...args], { cwd: root, env, encoding: 'utf8' })
+  const result = spawnSync(gitBin, ['-c', 'commit.gpgsign=false', ...args], { cwd: root, env, encoding: 'utf8' })
   return { code: result.status ?? 1, stdout: result.stdout, stderr: result.stderr }
 }
 const git = async (root: string, ...args: string[]) => {

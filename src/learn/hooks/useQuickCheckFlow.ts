@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRecordActions } from '../../app/contexts/RecordActionsContextHooks'
 import type { PackConcept } from '../domain/packTypes.ts'
 import type { QuickCheckAnswer } from '../components/QuickCheckSheet'
@@ -18,6 +18,10 @@ export function useQuickCheckFlow() {
   const [pending, setPending] = useState<QuickCheckPending | null>(null)
   const { cardApplyReview } = useRecordActions()
   const { ensureCardsForConcept, studyMarkDone } = useLearnActions()
+  // Finishing is several vault writes in turn (seconds on a loaded machine). A press while they run must not run
+  // them again: every card would be reviewed twice. The ref stops it before the next render disables the button.
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   const start = useCallback((concept: PackConcept) => setPending({ concept }), [])
 
@@ -25,18 +29,25 @@ export function useQuickCheckFlow() {
 
   const complete = useCallback(
     async (answers: readonly QuickCheckAnswer[]) => {
-      if (!pending) return
-      const { concept } = pending
-      const cards = await ensureCardsForConcept(concept)
-      for (const answer of answers) {
-        const card = cards.find((item) => item.learnRef === answer.learnRef)
-        if (card) await cardApplyReview(card.id, answer.grade)
+      if (!pending || savingRef.current) return
+      savingRef.current = true
+      setSaving(true)
+      try {
+        const { concept } = pending
+        const cards = await ensureCardsForConcept(concept)
+        for (const answer of answers) {
+          const card = cards.find((item) => item.learnRef === answer.learnRef)
+          if (card) await cardApplyReview(card.id, answer.grade)
+        }
+        await studyMarkDone(concept.id)
+        setPending(null)
+      } finally {
+        savingRef.current = false
+        setSaving(false)
       }
-      await studyMarkDone(concept.id)
-      setPending(null)
     },
     [pending, ensureCardsForConcept, cardApplyReview, studyMarkDone],
   )
 
-  return { pending, start, cancel, complete }
+  return { pending, saving, start, cancel, complete }
 }

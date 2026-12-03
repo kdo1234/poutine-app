@@ -17,7 +17,7 @@
  */
 import { constants } from 'node:fs'
 import { lstat, open, realpath, type FileHandle } from 'node:fs/promises'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, parse, relative, resolve, sep } from 'node:path'
 import {
   UntrustedPathError,
   withoutMacOsRootSymlink,
@@ -57,7 +57,7 @@ export function resolveTrustedFilePath(path: unknown, trustedRoots: readonly str
   if (trustedRoots.some((candidate) => candidate && resolve(candidate) === resolved)) {
     throw new UntrustedPathError('A vault folder itself is not a file this app session can read or write.')
   }
-  if (standaloneFiles.has(resolved)) {
+  if ([...standaloneFiles].some((candidate) => resolve(candidate) === resolved)) {
     if (pathHasGitDirectorySegment(resolved)) throw new UntrustedPathError('Files inside a .git directory are not accessible.')
     return resolved
   }
@@ -158,6 +158,20 @@ function sameInode(left: { dev: number | bigint; ino: number | bigint }, right: 
 }
 
 /**
+ * Where the no-follow walk starts, and the segments under that directory.
+ * A Windows drive (`C:\`) or UNC share (`\\server\share\`) is its own root.
+ * Opening `\` and then joining the drive letter opens `D:\C:` when this
+ * process's current directory is on D: (PORT-1). POSIX still starts at `/`.
+ */
+function noFollowWalk(resolved: string): { root: string; parts: string[] } {
+  if (sep === '\\') {
+    const drive = parse(resolved).root
+    if (drive) return { root: drive, parts: resolved.slice(drive.length).split(/[\\/]+/u).filter(Boolean) }
+  }
+  return { root: sep, parts: resolved.split(sep).filter(Boolean) }
+}
+
+/**
  * Open `path` without trusting a symlink swapped in after a realpath check (SEC-1).
  *
  * Each directory is opened with `O_NOFOLLOW` where the OS has it, then its inode
@@ -168,10 +182,10 @@ function sameInode(left: { dev: number | bigint; ino: number | bigint }, right: 
  * first so a path under `/var` or `/tmp` can be opened; any other link is refused.
  */
 export async function openNoFollow(path: string, options: { directory?: boolean } = {}): Promise<FileHandle> {
-  const parts = withoutMacOsRootSymlink(path).split(sep).filter(Boolean)
-  let parent: FileHandle | null = await open(sep, constants.O_RDONLY | directoryFlag)
+  const { root, parts } = noFollowWalk(withoutMacOsRootSymlink(path))
+  let parent: FileHandle | null = await open(root, constants.O_RDONLY | directoryFlag)
   try {
-    let built: string = sep
+    let built = root
     for (let index = 0; index < parts.length; index += 1) {
       const next = join(built, parts[index] ?? '')
       const last = index === parts.length - 1

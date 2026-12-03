@@ -889,6 +889,7 @@ ${codeblock}`, options);
   var providerResponseMaxBytes = limits_default.providerResponseMaxBytes;
   var remoteImageMaxBytes = limits_default.remoteImageMaxBytes;
   var maxVaultObjectBytes = limits_default.maxVaultObjectBytes;
+  var bytesPerMebibyte = 1024 * 1024;
 
   // src/domain/utf8ByteLength.ts
   function utf8ByteLength(text, limit) {

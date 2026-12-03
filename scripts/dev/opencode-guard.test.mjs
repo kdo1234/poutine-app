@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import plugin from '../../.opencode/plugins/poutine-guard.js'
 import { readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { eventForTool, externalDirectoryProblems } from './opencode-guard.mjs'
 
 const script = fileURLToPath(new URL('./opencode-guard.mjs', import.meta.url))
@@ -41,7 +42,8 @@ describe('opencode guard', () => {
     })
     expect(renamed.status).toBe(2)
     expect(renamed.stderr).toMatch(/\.git\/hooks/)
-    const home = process.env.HOME
+    // The guard's own idea of the home folder: Windows sets no HOME.
+    const home = homedir()
     const read = run({
       tool: 'read',
       args: { filePath: `${home}/Library/Application Support/Poutine/vault` },

@@ -6497,7 +6497,7 @@ if (typeof globalThis.crypto === "undefined") { const randomHex = (count) => { c
                 },
                 {
                   key: "missedRun",
-                  label: "If the Mac was asleep",
+                  label: "If the device that runs it was asleep",
                   type: "enum",
                   required: true,
                   enumValues: [
@@ -10184,8 +10184,13 @@ if (typeof globalThis.crypto === "undefined") { const randomHex = (count) => { c
   function stableHash(input) {
     return fnv1a32(input).toString(36);
   }
+  function vaultPathIdentityKey(path) {
+    const slashed = slashPath(path.trim());
+    if (/^[a-zA-Z]:/u.test(slashed)) return `${slashed.charAt(0).toUpperCase()}:${slashed.slice(2)}`;
+    return slashed;
+  }
   function vaultIdForPath(path) {
-    return `vault_${stableHash(path.trim())}`;
+    return `vault_${stableHash(vaultPathIdentityKey(path))}`;
   }
   function slashPath(path) {
     return path.replace(/\\/gu, "/");
@@ -11023,7 +11028,7 @@ if (typeof globalThis.crypto === "undefined") { const randomHex = (count) => { c
   });
 
   // src/domain/limits.ts
-  var bodyMaxBytes, maxMergeTextBytes, diagnosticStackMaxChars, maxSourceBytes, engineOverheadBytes, engineMemoryMarginBytes, providerResponseMaxBytes, remoteImageMaxBytes, maxVaultObjectBytes;
+  var bodyMaxBytes, maxMergeTextBytes, diagnosticStackMaxChars, maxSourceBytes, engineOverheadBytes, engineMemoryMarginBytes, providerResponseMaxBytes, remoteImageMaxBytes, maxVaultObjectBytes, bytesPerMebibyte;
   var init_limits2 = __esm({
     "src/domain/limits.ts"() {
       init_limits();
@@ -11036,6 +11041,7 @@ if (typeof globalThis.crypto === "undefined") { const randomHex = (count) => { c
       providerResponseMaxBytes = limits_default.providerResponseMaxBytes;
       remoteImageMaxBytes = limits_default.remoteImageMaxBytes;
       maxVaultObjectBytes = limits_default.maxVaultObjectBytes;
+      bytesPerMebibyte = 1024 * 1024;
     }
   });
 
@@ -16184,7 +16190,7 @@ if (typeof globalThis.crypto === "undefined") { const randomHex = (count) => { c
   }
   function searchWordsRankSelect() {
     const table = sqlIdentifier(searchWordsTable);
-    return `SELECT ${table}.rowid AS "rid", bm25(${table}, ${searchWordsTitleWeight}.0, 1.0) AS "rank" FROM ${table} WHERE ${table} MATCH ?`;
+    return `SELECT ${table}.rowid AS "rid", round(bm25(${table}, ${searchWordsTitleWeight}.0, 1.0), 9) AS "rank" FROM ${table} WHERE ${table} MATCH ?`;
   }
   function searchWordsRankJoinSql(rankedCte, ownerAlias) {
     const key = sqlIdentifier(searchWordsKeyTable);
@@ -19383,8 +19389,36 @@ actions:
     enableWhen: "record.id != ''"
 `;
 
-  // raw:shared/poutine-rules/rules/platform-capabilities.yaml
-  var platform_capabilities_default = "# One capability table (APP-3). Mac keeps what desktop reports today.\n# Added windows keys stay false: no Windows feature and no new windows branch.\nplatforms:\n  mac:\n    supportsMultiplePanelGroups: true\n    canEditPaperInk: false\n    speechCapture: true\n    paperDrawing: true\n    lanSync: true\n    localInference: true\n    secureKeyStorage: true\n    quickCapture: true\n    sync: true\n    codingAgentSandbox: seatbelt\n    speechEngines: true\n    mlx: true\n    appleFoundationModels: true\n    touchId: true\n    shareExtension: true\n    safariMailClipping: true\n    sleepProxy: true\n    fileVault: true\n    canRunRoutines: true\n    ollamaAppRestart: true\n    safariExtensionInstall: true\n    chromeOpensThroughMacApp: true\n    finderPathShortcut: true\n    protocolClientRegistration: true\n    shareFolderConsumption: true\n    dockOpenEvents: true\n    activationPolicy: true\n  windows:\n    supportsMultiplePanelGroups: true\n    canEditPaperInk: false\n    speechCapture: false\n    paperDrawing: false\n    lanSync: false\n    localInference: false\n    secureKeyStorage: false\n    quickCapture: false\n    sync: false\n    codingAgentSandbox: none\n    speechEngines: false\n    mlx: false\n    appleFoundationModels: false\n    touchId: false\n    shareExtension: false\n    safariMailClipping: false\n    sleepProxy: false\n    fileVault: false\n    canRunRoutines: false\n    ollamaAppRestart: false\n    safariExtensionInstall: false\n    chromeOpensThroughMacApp: false\n    finderPathShortcut: false\n    protocolClientRegistration: false\n    shareFolderConsumption: false\n    dockOpenEvents: false\n    activationPolicy: false\n  ipad:\n    supportsMultiplePanelGroups: true\n    canEditPaperInk: true\n    speechCapture: true\n    paperDrawing: true\n    lanSync: true\n    localInference: true\n    secureKeyStorage: true\n    quickCapture: true\n    sync: true\n    codingAgentSandbox: none\n    speechEngines: true\n    mlx: true\n    appleFoundationModels: true\n    touchId: true\n    shareExtension: true\n    safariMailClipping: true\n    sleepProxy: false\n    fileVault: false\n    canRunRoutines: false\n    ollamaAppRestart: false\n    safariExtensionInstall: false\n    chromeOpensThroughMacApp: false\n    finderPathShortcut: false\n    protocolClientRegistration: false\n    shareFolderConsumption: false\n    dockOpenEvents: false\n    activationPolicy: false\n  iphone:\n    supportsMultiplePanelGroups: false\n    canEditPaperInk: false\n    speechCapture: true\n    paperDrawing: true\n    lanSync: true\n    localInference: true\n    secureKeyStorage: true\n    quickCapture: true\n    sync: true\n    codingAgentSandbox: none\n    speechEngines: true\n    mlx: true\n    appleFoundationModels: true\n    touchId: true\n    shareExtension: true\n    safariMailClipping: true\n    sleepProxy: false\n    fileVault: false\n    canRunRoutines: false\n    ollamaAppRestart: false\n    safariExtensionInstall: false\n    chromeOpensThroughMacApp: false\n    finderPathShortcut: false\n    protocolClientRegistration: false\n    shareFolderConsumption: false\n    dockOpenEvents: false\n    activationPolicy: false\n";
+  // raw:shared/poutine-rules/rules/capabilities/mac.yaml
+  var mac_default = "# Mac capability row (APP-3).\nsupportsMultiplePanelGroups: true\ncanEditPaperInk: false\nspeechCapture: true\npaperDrawing: true\nlanSync: true\nlocalInference: true\nsecureKeyStorage: true\nquickCapture: true\nsync: true\ncodingAgentSandbox: seatbelt\nspeechEngines: true\nmlx: true\nappleFoundationModels: true\ntouchId: true\nshareExtension: true\nsafariMailClipping: true\nsleepProxy: true\nfileVault: true\ncanRunRoutines: true\nollamaAppRestart: true\nsafariExtensionInstall: true\nchromeOpensThroughMacApp: true\nfinderPathShortcut: true\nprotocolClientRegistration: true\nshareFolderConsumption: true\ndockOpenEvents: true\nactivationPolicy: true\ndragOut: true\nnoteExport: true\nbrowserClip: true\ncaptureSelectionToInbox: true\nsetLanOpenAtLogin: true\nrecognizeImageText: true\n";
+
+  // raw:shared/poutine-rules/rules/capabilities/windows.yaml
+  var windows_default = "# Windows capability row. Remote sync, unsandboxed coding agents, Ollama restart, and\n# Send to Inbox (the clipboard at the shortcut) are on.\n# LAN pairing stays off. Drag-out, note export, the clipper, the disk readout and user presence are on.\nsupportsMultiplePanelGroups: true\ncanEditPaperInk: false\nspeechCapture: true\npaperDrawing: false\nlanSync: false\nlocalInference: true\nsecureKeyStorage: true\nquickCapture: false\nsync: true\ncodingAgentSandbox: unsandboxed\nspeechEngines: true\nmlx: false\nappleFoundationModels: false\ntouchId: true\nshareExtension: false\nsafariMailClipping: false\nsleepProxy: false\nfileVault: true\ncanRunRoutines: false\nollamaAppRestart: true\nsafariExtensionInstall: false\nchromeOpensThroughMacApp: false\nfinderPathShortcut: false\nprotocolClientRegistration: true\nshareFolderConsumption: false\ndockOpenEvents: false\nactivationPolicy: false\ndragOut: true\nnoteExport: true\nbrowserClip: true\ncaptureSelectionToInbox: true\nsetLanOpenAtLogin: false\nrecognizeImageText: false\n";
+
+  // raw:shared/poutine-rules/rules/capabilities/ipad.yaml
+  var ipad_default = "# iPad capability row.\nsupportsMultiplePanelGroups: true\ncanEditPaperInk: true\nspeechCapture: true\npaperDrawing: true\nlanSync: true\nlocalInference: true\nsecureKeyStorage: true\nquickCapture: true\nsync: true\ncodingAgentSandbox: none\nspeechEngines: true\nmlx: true\nappleFoundationModels: true\ntouchId: true\nshareExtension: true\nsafariMailClipping: true\nsleepProxy: false\nfileVault: false\ncanRunRoutines: false\nollamaAppRestart: false\nsafariExtensionInstall: false\nchromeOpensThroughMacApp: false\nfinderPathShortcut: false\nprotocolClientRegistration: false\nshareFolderConsumption: false\ndockOpenEvents: false\nactivationPolicy: false\ndragOut: false\nnoteExport: false\nbrowserClip: true\ncaptureSelectionToInbox: true\nsetLanOpenAtLogin: true\nrecognizeImageText: true\n";
+
+  // raw:shared/poutine-rules/rules/capabilities/iphone.yaml
+  var iphone_default = "# iPhone capability row.\nsupportsMultiplePanelGroups: false\ncanEditPaperInk: false\nspeechCapture: true\npaperDrawing: true\nlanSync: true\nlocalInference: true\nsecureKeyStorage: true\nquickCapture: true\nsync: true\ncodingAgentSandbox: none\nspeechEngines: true\nmlx: true\nappleFoundationModels: true\ntouchId: true\nshareExtension: true\nsafariMailClipping: true\nsleepProxy: false\nfileVault: false\ncanRunRoutines: false\nollamaAppRestart: false\nsafariExtensionInstall: false\nchromeOpensThroughMacApp: false\nfinderPathShortcut: false\nprotocolClientRegistration: false\nshareFolderConsumption: false\ndockOpenEvents: false\nactivationPolicy: false\ndragOut: false\nnoteExport: false\nbrowserClip: true\ncaptureSelectionToInbox: true\nsetLanOpenAtLogin: true\nrecognizeImageText: true\n";
+
+  // raw:shared/poutine-rules/rules/capabilities/linux.yaml
+  var linux_default = "# Linux capability row. Remote sync, bubblewrap for Claude, Ollama, and\n# Send to Inbox (the clipboard at the shortcut) are on.\n# LAN pairing stays off. Drag-out, note export, the clipper, the disk readout and user presence are on.\nsupportsMultiplePanelGroups: true\ncanEditPaperInk: false\nspeechCapture: true\npaperDrawing: false\nlanSync: false\nlocalInference: true\nsecureKeyStorage: true\nquickCapture: false\nsync: true\ncodingAgentSandbox: bubblewrap\nspeechEngines: true\nmlx: false\nappleFoundationModels: false\ntouchId: true\nshareExtension: false\nsafariMailClipping: false\nsleepProxy: false\nfileVault: true\ncanRunRoutines: false\nollamaAppRestart: true\nsafariExtensionInstall: false\nchromeOpensThroughMacApp: false\nfinderPathShortcut: false\nprotocolClientRegistration: true\nshareFolderConsumption: false\ndockOpenEvents: false\nactivationPolicy: false\ndragOut: true\nnoteExport: true\nbrowserClip: true\ncaptureSelectionToInbox: true\nsetLanOpenAtLogin: false\nrecognizeImageText: false\n";
+
+  // src/domain/platformCapabilityRows.ts
+  function composePlatformCapabilities(rawByPlatform) {
+    const platforms = {};
+    for (const [name, raw] of Object.entries(rawByPlatform)) {
+      const row = load(raw);
+      if (!row || typeof row !== "object") throw new Error(`capability file for ${name} is empty`);
+      platforms[name] = row;
+    }
+    return { platforms };
+  }
+  function capabilityRow(platforms, name) {
+    const row = platforms[name];
+    if (!row) throw new Error(`no capability row for ${name}`);
+    return row;
+  }
 
   // raw:shared/poutine-rules/rules/navigation-registry.yaml
   var navigation_registry_default = 'objects:\n  calendar:\n    display:\n      label: Calendar\n      icon: calendar-days\n      listSymbol: calendar\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 80\n      listAction: navigate.calendar\n      advancedOnly: false\n      commandOrder: 80\n  search:\n    display:\n      label: Search\n      icon: search\n      listSymbol: magnifyingglass\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 90\n      listAction: navigate.search\n      advancedOnly: false\n      commandOrder: 90\n\nutilities:\n  pairs:\n    display:\n      label: Pairs\n      icon: comparison-diamonds\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 300\n      action: eval.pairs\n      view: pairs\n      advancedOnly: true\n  eval:\n    display:\n      label: Eval\n      icon: eval-question\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 310\n      action: eval.extractor\n      view: eval\n      advancedOnly: true\n  models:\n    display:\n      label: Compare\n      icon: compare-vs\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 320\n      action: eval.models\n      view: model-comparison\n      advancedOnly: true\n  learn:\n    display:\n      label: Learn\n      icon: lightbulb\n      countKey: dueFlashcardCount\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 104\n      action: utility.learn\n      view: learn\n      advancedOnly: false\n  flashcards:\n    display:\n      label: Review\n      icon: repeat\n    navigation:\n      showInSidebar: false\n      sidebarOrder: 105\n      action: utility.flashcards\n      view: flashcards\n      advancedOnly: false\n  modelInfo:\n    display:\n      label: Models\n      icon: brain\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 120\n      action: utility.modelInfo\n      view: model-info\n      advancedOnly: false\n  jobs:\n    display:\n      label: Jobs\n      icon: zap\n      countKey: activeBackgroundJobCount\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 330\n      action: utility.jobs\n      view: jobs\n      advancedOnly: false\n  files:\n    display:\n      label: Files\n      icon: folder-tree\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 340\n      action: utility.files\n      view: files\n      advancedOnly: true\n  integrity:\n    display:\n      label: Integrity\n      icon: shield-check\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 345\n      action: utility.integrity\n      view: integrity\n      advancedOnly: false\n  schema:\n    display:\n      label: Schema\n      icon: table-properties\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 350\n      action: utility.schema\n      view: schema\n      advancedOnly: true\n  sql:\n    display:\n      label: SQL\n      icon: database\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 360\n      action: utility.sql\n      view: sql\n      advancedOnly: true\n  history:\n    display:\n      label: History\n      icon: git-commit-vertical\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 150\n      action: utility.history\n      view: history\n      advancedOnly: false\n  docs:\n    display:\n      label: Guides\n      icon: life-buoy\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 140\n      action: utility.docs\n      view: docs\n      advancedOnly: false\n  lanSync:\n    display:\n      label: Sync\n      icon: wifi\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 131\n      action: utility.lanSync\n      view: lan-sync\n      advancedOnly: false\n  alerts:\n    display:\n      label: Alerts\n      icon: bell\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 110\n      action: toggle.alerts\n      advancedOnly: false\n  settings:\n    display:\n      label: Settings\n      icon: settings\n    navigation:\n      showInSidebar: true\n      sidebarOrder: 100\n      action: utility.settings\n      view: settings\n      advancedOnly: false\n\nsidebarContextMenu:\n  # A row with `action` is a menu-actions.yaml open placement (open.newGroup, open.sameGroup,\n  # open.replace; R26d, P2): its label, mode and platform come from that registry, so the sidebar\n  # shows the same open rows as every other surface. No focused or rightmost choice (P1).\n  objectList:\n    unopened:\n      - action: open.newGroup\n      - action: open.sameGroup\n      - action: open.replace\n    opened:\n      - id: focusOpenTab\n        label: Focus open tab\n        enableWhen: "true"\n        handler: navigation.focusOpenTab\n      - id: openNewInstanceInNewGroup\n        label: Open new instance in new group\n        mode: new-group\n        enableWhen: "true"\n        handler: navigation.openNewListInstanceInNewGroup\n      - id: openNewInstanceInSameGroup\n        label: Open new instance in same group\n        mode: same-group\n        enableWhen: "platform.supportsMultiplePanelGroups"\n        handler: navigation.openNewListInstanceInSameGroup\n  placement:\n    - action: open.newGroup\n    - action: open.sameGroup\n    - action: open.replace\n';
@@ -19394,7 +19428,13 @@ actions:
   var objectActionsYaml = { ...load(object_actions_default), objects: kindActions() };
   var objectPanelsYaml = { objectPanels: kindPanels() };
   var previewMetadataYaml = { preview: kindPreviews() };
-  var platformCapabilitiesYaml = load(platform_capabilities_default);
+  var platformCapabilitiesYaml = composePlatformCapabilities({
+    mac: mac_default,
+    windows: windows_default,
+    linux: linux_default,
+    ipad: ipad_default,
+    iphone: iphone_default
+  });
   var navigationFile = load(navigation_registry_default);
   var navigationRegistryYaml = { ...navigationFile, objects: Object.fromEntries([["chats", kindRecordNavigation("chat")], ...Object.entries(kindNavigation()), ...Object.entries(navigationFile.objects ?? {})]) };
   function makeTaskFilterFn(expr) {
@@ -19509,7 +19549,7 @@ actions:
   ].sort((a, b) => a.sidebarOrder - b.sidebarOrder);
   var generatedSidebarContextMenuRules = navigationRegistryYaml.sidebarContextMenu;
   function generatedPlatformCapabilities(platform) {
-    return platformCapabilitiesYaml.platforms[platform];
+    return capabilityRow(platformCapabilitiesYaml.platforms, platform);
   }
 
   // src/platform/platformApi.ts
@@ -19527,13 +19567,13 @@ actions:
   var _platformApiDecorator = null;
   var _decoratedPlatformApis = /* @__PURE__ */ new WeakMap();
   var readDeviceClass = () => "mac";
-  function capabilityRow() {
+  function capabilityRow2() {
     return generatedPlatformCapabilities(readDeviceClass());
   }
   var memberCapability = {
     "reportLockState": "secureKeyStorage",
-    "browserExtensionStatus": "safariMailClipping",
-    "browserClipPairingCode": "safariMailClipping",
+    "browserExtensionStatus": "browserClip",
+    "browserClipPairingCode": "browserClip",
     "onCloudDeletionQuestion": "sync",
     "answerCloudDeletionQuestion": "sync",
     "dismissCloudDeletionQuestion": "sync",
@@ -19561,7 +19601,7 @@ actions:
     "deleteTrackerCredential": "secureKeyStorage",
     "trackerRequest": "secureKeyStorage",
     "speechHelper": "speechEngines",
-    "recognizePage": "localInference",
+    "recognizePage": "recognizeImageText",
     "correctDocumentImage": "localInference",
     "setListeningKeepAwake": "speechCapture",
     "appleFoundationModels": "appleFoundationModels",
@@ -19587,7 +19627,8 @@ actions:
     "getBluetoothDevicePublicKey": "lanSync",
     "lanSyncCommand": "lanSync",
     "scanPairingCode": "lanSync",
-    "lanSyncConfigure": "lanSync",
+    // Also Remote Sync's: it gives main the window's open vault, which commands that name no vault mean.
+    "lanSyncConfigure": "sync",
     "lanSyncMountRepo": "lanSync",
     "lanSyncUnmountRepo": "lanSync",
     "lanSyncForgetRepo": "lanSync",
@@ -19626,7 +19667,7 @@ actions:
     "lanBackgroundSyncStatus": "lanSync",
     "lanBackgroundSyncSettingsStatus": "lanSync",
     "setLanStayAwakeOnPower": "lanSync",
-    "setLanOpenAtLogin": "lanSync",
+    "setLanOpenAtLogin": "setLanOpenAtLogin",
     "importApnsKey": "lanSync",
     "removeApnsKey": "lanSync",
     "testApnsPush": "lanSync",
@@ -19658,7 +19699,7 @@ actions:
     "componentSourcesStatus": "localInference",
     "componentSourceSave": "localInference",
     "componentSourceTest": "localInference",
-    "browserClip": "safariMailClipping",
+    "browserClip": "browserClip",
     "onBrowserReclipped": "safariMailClipping",
     "listSyncConflicts": "sync",
     "resolveHeldSyncDeletion": "sync",
@@ -19669,16 +19710,16 @@ actions:
     "discardSyncConflictCopy": "sync",
     "onSyncConflictEvent": "sync",
     "systemMemoryBytes": "localInference",
-    "dragObjectFile": "shareExtension",
-    "exportNote": "shareExtension",
+    "dragObjectFile": "dragOut",
+    "exportNote": "noteExport",
     "checkBiometricAvailability": "touchId",
     "authenticateWithBiometrics": "touchId",
-    "openBrowserExtensionInstaller": "safariMailClipping",
-    "openBrowserExtensionTarget": "safariMailClipping",
+    "openBrowserExtensionInstaller": "browserClip",
+    "openBrowserExtensionTarget": "browserClip",
     "macShareExtensionStatus": "shareExtension",
     "openMacShareExtensionInstaller": "shareExtension",
     "openMacShareExtensionTarget": "shareExtension",
-    "captureSelectionToInbox": "shareExtension",
+    "captureSelectionToInbox": "captureSelectionToInbox",
     "acknowledgeShare": "shareExtension",
     "restartOllama": "localInference",
     "mlx": "mlx"
@@ -19689,7 +19730,7 @@ actions:
   }
   function platformMethod(name) {
     const cap = memberCapability[name];
-    if (cap && !capabilityEnabled(cap, capabilityRow())) return null;
+    if (cap && !capabilityEnabled(cap, capabilityRow2())) return null;
     const api = platformApi();
     if (!api) return null;
     const value = api[name];
@@ -21049,6 +21090,11 @@ ${vaultsTableSql}`);
     "vault.io": "The disk reported an error."
   };
 
+  // src/domain/loopbackUrl.ts
+  var loopbackHostName = "localhost";
+  var loopbackNoProxyHosts = [loopbackHostName, "127.0.0.1", "::1"];
+  var loopbackIpv4 = loopbackNoProxyHosts[1] ?? loopbackHostName;
+
   // src/domain/networkReachability.ts
   init_errors();
   var networkUnreachablePattern = /ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION_FAILED|ENOTFOUND|EAI_AGAIN|ERR_CONNECTION_REFUSED|ECONNREFUSED|ERR_CONNECTION_TIMED_OUT|ETIMEDOUT|ERR_TIMED_OUT|ERR_ADDRESS_UNREACHABLE|EHOSTUNREACH|ENETUNREACH|ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|ERR_CONNECTION_RESET|ECONNRESET|ERR_CONNECTION_CLOSED|ERR_PROXY_|ERR_TUNNEL_CONNECTION_FAILED/u;
@@ -22157,10 +22203,10 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
     openaiCompatible: { label: "OpenAI-compatible", locality: "remote", platforms: everywhere, persisted: true, chatOnly: false, dispatch: "direct-provider", capabilities: textOnly },
     azure: { label: "Azure OpenAI", locality: "remote", platforms: everywhere, persisted: true, chatOnly: false, dispatch: "direct-provider", capabilities: nativeImages },
     // Coding agents: the main process drives the official SDKs with the vault as cwd.
-    "claude-code": codingAgent({ label: "Claude Code", shortLabel: "Claude", staticModel: "claude-code", desktopHosts: ["mac"], sandbox: "seatbelt" }),
-    copilot: codingAgent({ label: "GitHub Copilot", shortLabel: "Copilot", staticModel: "copilot", desktopHosts: ["mac"], sandbox: "none" }),
-    // Windows may run only Codex. Claude Code and Copilot stay off until a Windows sandbox exists.
-    codex: codingAgent({ label: "OpenAI Codex", shortLabel: "Codex", staticModel: "codex", desktopHosts: ["mac", "windows"], sandbox: "codex-native" }),
+    "claude-code": codingAgent({ label: "Claude Code", shortLabel: "Claude", staticModel: "claude-code", desktopHosts: ["mac", "windows", "linux"], sandbox: "seatbelt" }),
+    copilot: codingAgent({ label: "GitHub Copilot", shortLabel: "Copilot", staticModel: "copilot", desktopHosts: ["mac", "windows", "linux"], sandbox: "none" }),
+    // Codex keeps its own sandbox on every desktop host.
+    codex: codingAgent({ label: "OpenAI Codex", shortLabel: "Codex", staticModel: "codex", desktopHosts: ["mac", "windows", "linux"], sandbox: "codex-native" }),
     // The system model Apple ships with Apple Intelligence: no download, one model, available only where the OS reports it.
     "apple-fm": { label: "Apple Foundation Models", locality: "local", platforms: everywhere, persisted: true, chatOnly: false, staticModel: "apple-fm", dispatch: "local-runtime", capabilities: textOnly },
     // The sandboxed Python agent: the main process spawns the uv-managed sidecar with a bridge-only workspace surface.
@@ -22359,6 +22405,7 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
   // src/services/vaultObjectBaseRevisions.ts
   init_objectStorage();
   init_trailingTrim();
+  init_vaultPathIdentity();
 
   // src/domain/objectAssetPaths.ts
   init_objectSchemas();
@@ -22520,6 +22567,35 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
     return { objects: collector.objects, chats: collector.chats(), deletedPaths, errors: collector.errors };
   }
 
+  // src/domain/vaultEventRouting.ts
+  init_vaultPathIdentity();
+  var windowsDrivePath = /^[a-zA-Z]:[\\/]/u;
+  function flavorFor(path, flavor) {
+    return flavor ?? (windowsDrivePath.test(path) ? "win32" : "posix");
+  }
+  function canonicalVaultRoot(path, flavor) {
+    const trimmed = path.trim();
+    if (!trimmed) return "";
+    const kind = flavorFor(trimmed, flavor);
+    const unified = kind === "win32" ? slashPath(trimmed) : trimmed;
+    const drive = kind === "win32" && /^[a-zA-Z]:/u.test(unified) ? `${unified.charAt(0).toUpperCase()}:` : "";
+    const rest = drive ? unified.slice(2) : unified;
+    const absolute = rest.startsWith("/");
+    const segments = [];
+    for (const segment of rest.split("/")) {
+      if (!segment || segment === ".") continue;
+      if (segment === ".." && segments.length > 0 && segments[segments.length - 1] !== "..") {
+        segments.pop();
+        continue;
+      }
+      if (segment === ".." && absolute) continue;
+      segments.push(segment);
+    }
+    const body = segments.join("/");
+    if (absolute) return `${drive}/${body}`;
+    return drive ? `${drive}${body}` : body;
+  }
+
   // src/services/deviceIndex/indexWriter.ts
   init_vaultPathIdentity();
   init_trailingTrim();
@@ -22538,6 +22614,10 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
   }
   function defaultRootCarriesVault(platform) {
     return (root, vaultId) => platform.files.isDirectory(root) && vaultKeyForRootFrom(platform, root) === vaultId;
+  }
+  function oneIndexFolder(left, right) {
+    const canonical = canonicalVaultRoot(left);
+    return canonical !== "" && canonical === canonicalVaultRoot(right);
   }
   function changedObjects(logs) {
     const seen = /* @__PURE__ */ new Set();
@@ -22618,11 +22698,12 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
     openVault(vaultId, root) {
       const target = { conn: this.conn, vaultId };
       const existingRoot = indexedVaultRoot({ conn: this.conn, scope: vaultId });
-      if (existingRoot === null || existingRoot === root) {
+      const recorded = existingRoot !== null && oneIndexFolder(existingRoot, root) ? existingRoot : null;
+      if (existingRoot === null || recorded !== null) {
         const rekeyed = existingRoot === null ? this.rekeySupersededVault(vaultId, root) : null;
         if (existingRoot === null && !rekeyed) setIndexedVaultRoot(target, root);
         const retired2 = [...rekeyed ? [rekeyed.from] : [], ...this.retireSupersededVaults(vaultId, root)];
-        return { ok: true, vaultId, root, indexedCommit: indexedVaultCommit(this.indexFor(vaultId)), ...rekeyed ? { rekeyed } : {}, ...retired2.length > 0 ? { retired: retired2 } : {} };
+        return { ok: true, vaultId, root: recorded ?? root, indexedCommit: indexedVaultCommit(this.indexFor(vaultId)), ...rekeyed ? { rekeyed } : {}, ...retired2.length > 0 ? { retired: retired2 } : {} };
       }
       if (this.rootCarriesVault(existingRoot, vaultId)) {
         return {
@@ -22640,7 +22721,7 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
     }
     /** Other vault ids indexed from `root` whose folder now carries `vaultId` instead. */
     supersededVaults(vaultId, root) {
-      return indexedVaultRoots(this.conn).filter((other) => other.vaultId !== vaultId && other.root === root && !this.rootCarriesVault(root, other.vaultId)).map((other) => other.vaultId);
+      return indexedVaultRoots(this.conn).filter((other) => other.vaultId !== vaultId && oneIndexFolder(other.root, root) && !this.rootCarriesVault(root, other.vaultId)).map((other) => other.vaultId);
     }
     /**
      * When `vaultId` holds no rows and its folder was indexed under an id it no longer carries,
@@ -22686,8 +22767,8 @@ ${fence}`) ? { frontmatter: normalized.slice(open, -open), body: "" } : "unclose
     forgetVaultRoot(root) {
       const forgotten = [];
       for (const vault of indexedVaultRoots(this.conn)) {
-        if (vault.root !== root) continue;
-        this.dropVault(vault.vaultId, root);
+        if (!oneIndexFolder(vault.root, root)) continue;
+        this.dropVault(vault.vaultId, vault.root);
         this.readSinceCommit.delete(vault.vaultId);
         forgotten.push(vault.vaultId);
       }

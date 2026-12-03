@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   setCurrentUserDraft: vi.fn(),
 }))
 
+const readModelAnswers = vi.hoisted(() => ({ status: 'success' as 'success' | 'error' | 'loading' }))
+
 vi.mock(import('../../services/vaultIdentityService'), async (importOriginal) => ({ ...(await importOriginal()), saveCurrentUserForVault: mocks.saveCurrentUserForVault }))
 vi.mock(import('../../services/vaultSettingsWrite'), async (importOriginal) => ({ ...(await importOriginal()), saveVaultSettings: mocks.saveVaultSettings }))
 vi.mock('../../app/contexts/SessionContextHooks', () => ({ useSession: () => ({ setCurrentUserDraft: mocks.setCurrentUserDraft }) }))
@@ -30,7 +32,7 @@ vi.mock('../../app/contexts/VaultSettingsContextHooks', () => ({
   }),
 }))
 vi.mock('../../app/readModel/hooks', () => ({
-  useReadModelView: () => ({ state: () => ({ status: 'ready', data: undefined }) }),
+  useReadModelView: () => ({ state: () => ({ status: readModelAnswers.status, data: undefined, error: readModelAnswers.status === 'error' ? new Error('index') : undefined }) }),
 }))
 
 import { initPlatformApi } from '../../platform/platformApi'
@@ -42,11 +44,46 @@ import { DeviceClassContext } from '../../app/deviceClassContext'
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  readModelAnswers.status = 'success'
   resetReinstallKeysPromptForTest()
   initPlatformApi(null as never)
 })
 
+const welcomeDeps = (overrides: Partial<{ onRebuildIndex: () => Promise<void> | void; reindexPhase: string; indexError: string }> = {}) => ({
+  availableModelCount: 1,
+  selectedModelLabel: 'm',
+  onChooseVault: vi.fn(),
+  onRebuildIndex: overrides.onRebuildIndex ?? vi.fn(),
+  onRefreshModels: vi.fn(),
+  reindexPhase: overrides.reindexPhase,
+  indexError: overrides.indexError,
+})
+
 describe('WelcomePanel Add Yourself', () => {
+  it('clears the search index row after Rebuild once the index answers, and shows a failed rebuild error', async () => {
+    initPlatformApi(testPlatformApi({
+      gitPrerequisite: vi.fn(async () => ({ available: true })),
+      gitHistory: vi.fn(async () => ({ ok: true as const, entries: [], hasMore: false })),
+    }))
+    readModelAnswers.status = 'error'
+    const onRebuildIndex = vi.fn(async () => {
+      readModelAnswers.status = 'success'
+    })
+    const { rerender } = render(<WelcomePanel deps={welcomeDeps({ onRebuildIndex })} />)
+    expect(screen.getByText('Rebuild the search index before relying on search and linked-object views.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Rebuild' }))
+    await waitFor(() => expect(onRebuildIndex).toHaveBeenCalledTimes(1))
+    rerender(<WelcomePanel deps={welcomeDeps({ onRebuildIndex })} />)
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'First-Run Setup' })).not.toBeInTheDocument())
+    expect(screen.queryByText('Search index')).not.toBeInTheDocument()
+
+    readModelAnswers.status = 'error'
+    rerender(<WelcomePanel deps={welcomeDeps({ onRebuildIndex, reindexPhase: 'error', indexError: 'the disk is full' })} />)
+    expect(screen.getByText('the disk is full')).toBeInTheDocument()
+    expect(screen.queryByText('Rebuild the search index before relying on search and linked-object views.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rebuild' })).toBeInTheDocument()
+  })
+
   it('saves the person, then the current user device-locally, and never writes the synced settings file', async () => {
     mocks.saveObjectMutation.mockResolvedValue(okObjectMutationReport())
     render(<WelcomePanel deps={{ availableModelCount: 1, selectedModelLabel: 'm', onChooseVault: vi.fn(), onRebuildIndex: vi.fn(), onRefreshModels: vi.fn() }} />)

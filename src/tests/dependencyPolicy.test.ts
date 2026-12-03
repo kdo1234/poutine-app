@@ -52,7 +52,7 @@ describe('dependency-policy targets', () => {
       writeJson(join(root, 'sandbox/package.json'), publicPackage)
       const hidden = runCheck(root)
       expect(hidden.status).not.toBe(0)
-      expect(hidden.output).toMatch(/sandbox\/package\.json/)
+      expect(hidden.output.replace(/\\/gu, '/')).toMatch(/sandbox\/package\.json/)
       expect(hidden.output).not.toMatch(/worktrees/)
       expect(hidden.output).not.toMatch(/left-pad/)
 

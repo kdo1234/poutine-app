@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { PlatformCapabilityRow } from '../domain/poutineRules'
 import type { CorePlatformApi, FileVaultApi, PlatformApi, PlatformApiCapability } from './platformApiTypes'
@@ -33,6 +33,6 @@ describe('PlatformApi', () => {
     // readdirSync('src') is the source-tree walk the TEST-1 heuristic recognises.
     expect(readdirSync('src').length).toBeGreaterThan(0)
     const hits = files.filter((file) => readFileSync(file, 'utf8').includes('platformApi()?.'))
-    expect(hits.map((file) => file.slice(process.cwd().length + 1))).toEqual([])
+    expect(hits.map((file) => file.slice(process.cwd().length + 1).split(sep).join('/'))).toEqual([])
   })
 })

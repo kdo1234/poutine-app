@@ -26,7 +26,7 @@ const routineOnTimeWindowMs = 2 * 60_000
 /** A catch-up is skipped when the next run is at most this far away (periods of 2 hours or more). */
 const routineCatchUpSkipWithinMs = 60 * 60_000
 const routineSkippedNextRunSoonReason = 'next run soon'
-/** The skipped record's reason when the routine's "If the Mac was asleep" is Skip (K2). */
+/** The skipped record's reason when the routine's "If the device that runs it was asleep" is Skip (K2). */
 const routineSkippedByPolicyReason = 'set to skip missed runs'
 
 /**

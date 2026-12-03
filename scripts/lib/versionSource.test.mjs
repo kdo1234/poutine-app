@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   buildNumberFromCount,
@@ -22,7 +23,7 @@ describe('version source', () => {
       write: (path, body) => writes.push([path, body]),
     })
     expect(text).toBe(versionXcconfigText({ version: '0.1.0', buildNumber: '42' }))
-    expect(writes).toEqual([['/repo/ios/App/Version.xcconfig', text]])
+    expect(writes).toEqual([[join('/repo', 'ios/App/Version.xcconfig'), text]])
   })
 
   it('stamps a plist copy and keeps $(MARKETING_VERSION) out of the literal count', () => {

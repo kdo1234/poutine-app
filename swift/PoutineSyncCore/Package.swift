@@ -1,10 +1,50 @@
 // swift-tools-version: 6.3
 
+import Foundation
 import PackageDescription
 
+/// The macOS-only test files (config/swift-test-platforms.json), which Linux and Windows do not compile.
+func darwinOnlyTests(_ target: String) -> [String] {
+  let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../config/swift-test-platforms.json").standardizedFileURL
+  let parsed: Any
+  do { parsed = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) } catch { fatalError("cannot read \(url.path): \(error)") }
+  guard let table = parsed as? [String: Any],
+    let entry = table[target] as? [String: Any], let files = entry["darwinOnly"] as? [String: String]
+  else { fatalError("cannot read \(url.path) for \(target)") }
+  return files.keys.sorted()
+}
+
 #if os(Windows)
-let appleProducts: [Product] = []
-let appleTargets: [Target] = []
+// Win32 file calls for VaultPathContainment. The edge links this library;
+// the first containment call runs poutine_install_vault_path_files.
+let appleProducts: [Product] = [
+  .library(name: "PoutineVaultPathWindows", targets: ["PoutineVaultPathWindows"]),
+  .library(name: "PoutineSyncTestSupport", targets: ["PoutineSyncTestSupport"]),
+]
+let appleTargets: [Target] = [
+  .target(name: "PoutineVaultPathWindows", dependencies: ["PoutineSyncCore"]),
+  .target(name: "PoutineSyncTestSupport", dependencies: ["PoutineSyncCore", "PoutineJSHost", .product(name: "Crypto", package: "swift-crypto")], path: "Tests/PoutineSyncTestSupport"),
+  .testTarget(
+    name: "PoutineSyncCoreTests",
+    dependencies: ["PoutineSyncCore", "PoutineJSHost", "PoutineVaultPathWindows", "PoutineSyncTestSupport"],
+    exclude: darwinOnlyTests("PoutineSyncCoreTests")
+  ),
+]
+#elseif os(Linux)
+// POSIX file calls for VaultPathContainment. The edge calls VaultPathPosix.install().
+let appleProducts: [Product] = [
+  .library(name: "PoutineVaultPathPosix", targets: ["PoutineVaultPathPosix"]),
+  .library(name: "PoutineSyncTestSupport", targets: ["PoutineSyncTestSupport"]),
+]
+let appleTargets: [Target] = [
+  .target(name: "PoutineVaultPathPosix", dependencies: ["PoutineSyncCore"]),
+  .target(name: "PoutineSyncTestSupport", dependencies: ["PoutineSyncCore", "PoutineJSHost", .product(name: "Crypto", package: "swift-crypto")], path: "Tests/PoutineSyncTestSupport"),
+  .testTarget(
+    name: "PoutineSyncCoreTests",
+    dependencies: ["PoutineSyncCore", "PoutineJSHost", "PoutineVaultPathPosix", "PoutineSyncTestSupport"],
+    exclude: darwinOnlyTests("PoutineSyncCoreTests")
+  ),
+]
 #else
 let appleProducts: [Product] = [
   .library(name: "PoutineJSHostJSC", targets: ["PoutineJSHostJSC"]),
@@ -12,7 +52,7 @@ let appleProducts: [Product] = [
   .library(name: "PoutineKeychainApple", targets: ["PoutineKeychainApple"]),
   .library(name: "PoutinePairingQRApple", targets: ["PoutinePairingQRApple"]),
   .library(name: "PoutineLoggingOSLog", targets: ["PoutineLoggingOSLog"]),
-  .library(name: "PoutineVaultPathApple", targets: ["PoutineVaultPathApple"]),
+  .library(name: "PoutineVaultPathPosix", targets: ["PoutineVaultPathPosix"]),
   .library(name: "PoutineShareStagingApple", targets: ["PoutineShareStagingApple"]),
   // Test support shared with PoutineMobileCore's tests (the pull-lock writer). No app target links it.
   .library(name: "PoutineSyncTestSupport", targets: ["PoutineSyncTestSupport"]),
@@ -36,11 +76,11 @@ let appleTargets: [Target] = [
   ),
   .target(name: "PoutinePairingQRApple", dependencies: ["PoutineSyncCore"]),
   .target(name: "PoutineLoggingOSLog", dependencies: ["PoutineLogging"]),
-  // POSIX file calls for VaultPathContainment. The edge calls DarwinVaultPathPosix.install().
-  .target(name: "PoutineVaultPathApple", dependencies: ["PoutineSyncCore"]),
+  // POSIX file calls for VaultPathContainment. The edge calls VaultPathPosix.install().
+  .target(name: "PoutineVaultPathPosix", dependencies: ["PoutineSyncCore"]),
   // The Share extensions' staging of shared files (iOS and Mac, SM3): NSItemProvider, no sync code.
   .target(name: "PoutineShareStagingApple"),
-  .target(name: "PoutineSyncTestSupport", dependencies: ["PoutineSyncCore", .product(name: "Crypto", package: "swift-crypto")], path: "Tests/PoutineSyncTestSupport"),
+  .target(name: "PoutineSyncTestSupport", dependencies: ["PoutineSyncCore", "PoutineJSHost", .product(name: "Crypto", package: "swift-crypto")], path: "Tests/PoutineSyncTestSupport"),
   .testTarget(
     name: "PoutineSyncCoreTests",
     dependencies: [
@@ -50,7 +90,7 @@ let appleTargets: [Target] = [
       "PoutineLanApple",
       "PoutineKeychainApple",
       "PoutinePairingQRApple",
-      "PoutineVaultPathApple",
+      "PoutineVaultPathPosix",
       "PoutineShareStagingApple",
       "PoutineSyncTestSupport",
     ]

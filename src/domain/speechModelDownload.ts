@@ -1,7 +1,7 @@
 import type { DeviceClass } from './deviceClass'
 import { speechAvailabilityReasonCodes, type SpeechAvailabilityReasonCode } from '../platform/nativeContracts.generated'
 
-/** Where the user allows the system speech download. Mac only names On-device models. */
+/** Where the user allows the system speech download. Desktop names On-device models. */
 export type SpeechDownloadSurface = 'mac' | 'phone' | 'pad'
 
 /**
@@ -13,7 +13,7 @@ export function speechSystemDownloadMessage(surface: SpeechDownloadSurface, reco
   switch (surface) {
     case 'mac': {
       const base = 'This model is downloaded by the system. Allow the download in Settings → On-device models first.'
-      return recordingKept ? `${base} The recording stays on this Mac so it can be retried.` : base
+      return recordingKept ? `${base} The recording stays on this device so it can be retried.` : base
     }
     case 'phone':
       return recordingKept
@@ -32,6 +32,7 @@ export function speechDownloadSurfaceFor(device: DeviceClass): SpeechDownloadSur
     case 'ipad': return 'pad'
     case 'mac':
     case 'windows':
+    case 'linux':
       return 'mac'
   }
 }

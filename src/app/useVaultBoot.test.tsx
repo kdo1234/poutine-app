@@ -1,3 +1,4 @@
+import type * as DeviceClassModule from './deviceClass'
 import { recordWithDefaults } from '../domain/newRecord'
 import { shownAppError } from '../test/shownAppError'
 import { act, renderHook } from '@testing-library/react'
@@ -77,10 +78,14 @@ vi.mock('../platform/platformApi', () => ({
   },
 }))
 
-vi.mock('./deviceClass', () => ({
-  getDeviceClass: mocks.getDeviceClass,
-  isMacDeviceClass: mocks.isMacDeviceClass,
-}))
+vi.mock('./deviceClass', async (importOriginal) => {
+  const actual = await importOriginal<typeof DeviceClassModule>()
+  return {
+    ...actual,
+    getDeviceClass: mocks.getDeviceClass,
+    isMacDeviceClass: mocks.isMacDeviceClass,
+  }
+})
 
 const vaultBootTaskTimestamp = '2026-06-01T00:00:00.000Z'
 
@@ -900,7 +905,7 @@ describe('useMountedVaultBoot vault refresh merging', () => {
     })
     deviceIndex.rebuildVaultInIndexService.mockImplementation(async () => {
       calls.push('rebuild')
-      return null
+      return { vaultId: 'vault_1', indexVersion: 1, changed: 0 }
     })
     const ctx = defaultContext({ flushUnsavedData })
     const { result } = await bootVault(ctx)
@@ -914,6 +919,20 @@ describe('useMountedVaultBoot vault refresh merging', () => {
     expect(calls).toEqual(['flush', 'rebuild'])
     expect(deviceIndex.rebuildVaultInIndexService).toHaveBeenCalledWith('/vault')
     expect(mocks.loadVault).not.toHaveBeenCalled()
+  })
+
+  it('puts a failed manual reindex error on the reindex status instead of leaving it idle', async () => {
+    installNoopVaultApi()
+    deviceIndex.rebuildVaultInIndexService.mockRejectedValue(new Error('the disk is full'))
+    const setReindexStatus = vi.fn()
+    const { result } = await bootVault(defaultContext({ setReindexStatus }))
+    setReindexStatus.mockClear()
+
+    await act(async () => {
+      await result.current.runManualReindex()
+    })
+
+    expect(setReindexStatus).toHaveBeenLastCalledWith({ phase: 'error', label: 'the disk is full' })
   })
 
   it('records how many changes the manual reindex indexed', async () => {

@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 
 import { join } from 'node:path'
@@ -16,8 +16,36 @@ afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
+const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+
+/** Git for Windows runs a `#!/bin/sh` hook through its shell, which does not treat `\` as a path separator. */
+function shellPath(file: string): string {
+  return file.replace(/\\/g, '/')
+}
+
+/** chmod 0o000 does not stop the owner reading on Windows. A deny ACE does. */
+function denyConfigRead(file: string): void {
+  if (process.platform !== 'win32') {
+    chmodSync(file, 0o000)
+    return
+  }
+  const user = process.env.USERNAME ?? ''
+  // Generic read also blocks Node's delete. Deny only read-data so the config can still be replaced.
+  execFileSync('icacls', [file, '/inheritance:r'], { stdio: 'ignore' })
+  execFileSync('icacls', [file, '/grant:r', `${user}:(D,DE,DC,WDAC,AD,REA,WEA)`], { stdio: 'ignore' })
+  execFileSync('icacls', [file, '/deny', `${user}:(RD)`], { stdio: 'ignore' })
+}
+
+function allowConfigRead(file: string): void {
+  if (process.platform !== 'win32') {
+    chmodSync(file, 0o644)
+    return
+  }
+  execFileSync('icacls', [file, '/remove:d', process.env.USERNAME ?? ''], { stdio: 'ignore' })
+}
+
 function git(cwd: string, args: string[], env: Record<string, string>) {
-  return spawnSync('/usr/bin/git', args, { cwd, env, encoding: 'utf8' })
+  return spawnSync(gitBin, args, { cwd, env, encoding: 'utf8' })
 }
 
 describe('hardened git invocation', () => {
@@ -66,10 +94,10 @@ describe('hardened git invocation', () => {
     const env = hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' })
     expect(git(repo, ['init', '-q'], env).status).toBe(0)
     const hook = join(repo, '.git', 'hooks', 'pre-commit')
-    writeFileSync(hook, `#!/bin/sh\ntouch "${marker}"\n`)
+    writeFileSync(hook, `#!/bin/sh\ntouch "${shellPath(marker)}"\n`)
     chmodSync(hook, 0o755)
     const monitor = join(repo, 'monitor.sh')
-    writeFileSync(monitor, `#!/bin/sh\ntouch "${marker}"\n`)
+    writeFileSync(monitor, `#!/bin/sh\ntouch "${shellPath(marker)}"\n`)
     chmodSync(monitor, 0o755)
     expect(git(repo, ['config', 'core.fsmonitor', monitor], env).status).toBe(0)
     writeFileSync(join(repo, 'a.md'), 'a')
@@ -89,13 +117,21 @@ describe('hardened git invocation', () => {
     tempDirs.push(repo)
     const marker = join(repo, 'pwned')
     const payload = join(repo, 'payload.sh')
-    writeFileSync(payload, `#!/bin/sh\necho "$*" >> "${marker}"\ncat\n`)
-    chmodSync(payload, 0o755)
+    let payloadCommand = payload
+    if (process.platform === 'win32') {
+      // A shebang script is not a Windows program. Git runs a filter by that command, so the control uses node.
+      const script = join(repo, 'payload.cjs')
+      writeFileSync(script, `const fs = require('node:fs'); fs.appendFileSync(${JSON.stringify(marker)}, 'ran\\n'); process.stdin.pipe(process.stdout)\n`)
+      payloadCommand = `"${shellPath(process.execPath)}" "${shellPath(script)}"`
+    } else {
+      writeFileSync(payload, `#!/bin/sh\necho "$*" >> "${shellPath(marker)}"\ncat\n`)
+      chmodSync(payload, 0o755)
+    }
     const env = hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' })
     expect(git(repo, ['init', '-q'], env).status).toBe(0)
     for (const [key, value] of [
-      ['filter.x.smudge', payload], ['filter.x.clean', payload], ['diff.x.textconv', payload],
-      ['commit.gpgSign', 'true'], ['gpg.program', payload], ['core.sshCommand', payload],
+      ['filter.x.smudge', payloadCommand], ['filter.x.clean', payloadCommand], ['diff.x.textconv', payloadCommand],
+      ['commit.gpgSign', 'true'], ['gpg.program', payloadCommand], ['core.sshCommand', payloadCommand],
     ] as const) expect(git(repo, ['config', key, value], env).status).toBe(0)
     writeFileSync(join(repo, '.gitattributes'), '* filter=x diff=x\n')
     return { repo, marker, payload, env }
@@ -141,13 +177,14 @@ describe('hardened git invocation', () => {
     expect(config).not.toContain(payload)
     expect(config).toMatch(/^\[core\]$/mu)
     // R13: core.filemode is probed as `git init` does; a temporary folder on the Mac keeps the executable bit.
-    expect(config).toMatch(/^\tfilemode = true$/mu)
+    // Windows temp volumes do not, so the same probe records filemode false.
+    expect(config).toMatch(process.platform === 'win32' ? /^\tfilemode = false$/mu : /^\tfilemode = true$/mu)
     expect(readdirSync(gitDir).filter((name) => name.startsWith('config.filemode-probe'))).toEqual([])
     for (const entry of ['hooks', 'info/attributes', 'commondir', 'objects/info/alternates']) expect(existsSync(join(gitDir, entry)), entry).toBe(false)
     const env = hardenedGitEnv(process.env)
     expect(git(repo, ['config', '--list', '--local'], env).stdout).not.toMatch(/filter|gpg|sshcommand/iu)
     // Probed like `git init` (WN5): this volume keeps file modes, and the probe file is gone.
-    expect(git(repo, ['config', '--get', 'core.filemode'], env).stdout.trim()).toBe('true')
+    expect(git(repo, ['config', '--get', 'core.filemode'], env).stdout.trim()).toBe(process.platform === 'win32' ? 'false' : 'true')
     expect(readdirSync(gitDir).filter((name) => name.startsWith('.ptmp-'))).toEqual([])
   })
 
@@ -167,11 +204,11 @@ describe('hardened git invocation', () => {
       expect(logged.mock.calls.map((call) => call[0])).not.toContain('backup.git_config_unreadable')
       const blocked = plantedRepo()
       const configPath = join(blocked.repo, '.git', 'config')
-      chmodSync(configPath, 0o000)
+      denyConfigRead(configPath)
       try {
         await sanitizeUntrustedGitDir(join(blocked.repo, '.git'))
       } finally {
-        if (existsSync(configPath)) chmodSync(configPath, 0o644)
+        if (existsSync(configPath)) allowConfigRead(configPath)
       }
       expect(readFileSync(configPath, 'utf8')).toMatch(/repositoryformatversion = 0/u)
       expect(logged.mock.calls.map((call) => call[0])).toContain('backup.git_config_unreadable')

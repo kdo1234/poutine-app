@@ -24,7 +24,11 @@ function paperRow(overrides: Partial<PaperInkRow> = {}): PaperInkRow {
 describe('paperInkViewOnlyText', () => {
   it('uses device-specific view-only copy', () => {
     expect(paperInkViewOnlyText('iphone')).toBe('Drawings are view only on iPhone.')
-    expect(paperInkViewOnlyText('mac')).toBe('Drawings are view only on Mac. Pan or zoom the drawing to inspect it.')
+    const desktop = 'Drawings are view only on this device. Pan or zoom the drawing to inspect it.'
+    expect(paperInkViewOnlyText('mac')).toBe(desktop)
+    expect(paperInkViewOnlyText('windows')).toBe(desktop)
+    expect(paperInkViewOnlyText('linux')).toBe(desktop)
+    expect(paperInkViewOnlyText('ipad')).toBe(desktop)
   })
 })
 

@@ -9,6 +9,7 @@ import type { VaultRecord } from '../platform/vaultIdentity'
 import { AppAction } from './appActions'
 import { vaultActionSpies } from '../test/vaultActions.testkit'
 import { objectActionSpies } from '../test/objectActions.testkit'
+import { canonicalVaultRoot } from '../domain/vaultEventRouting'
 
 async function seededVault(vaultId: string, name: string) {
   const vault = createTestVault({ objects: [{ kind: 'task' as const, object: seededTask({ id: `task_${name.toLowerCase()}01`, name: `${name} plan`, projectId: undefined }) }] })
@@ -79,7 +80,7 @@ describe('useMountedVaultsController (M2)', () => {
     await waitFor(() => expect(saveWindowMountedVaults).toHaveBeenLastCalledWith({
       sessionId: 'window_1',
       vaultIds: ['vault_alpha', 'vault_beta'],
-      vaults: [{ id: 'vault_beta', name: 'Beta', path: b.root }],
+      vaults: [{ id: 'vault_beta', name: 'Beta', path: canonicalVaultRoot(b.root) }],
     }))
   })
 
@@ -120,7 +121,7 @@ describe('useMountedVaultsController (M2)', () => {
 
     await act(async () => { hook.result.current.openInVault('vault_beta', { kind: 'task', id: 'task_beta01', mode: 'new-group' }) })
     // Straight to the durable id Beta is mounted under, never through its folder's path id.
-    expect(openVaultPath).toHaveBeenCalledWith(b.root, { knownVaultId: 'vault_beta' })
+    expect(openVaultPath).toHaveBeenCalledWith(canonicalVaultRoot(b.root), { knownVaultId: 'vault_beta' })
     // Mid-switch the target stays mounted and the set still names both vaults (nothing to persist).
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(session?.runtime('vault_beta')).not.toBeNull()
@@ -154,7 +155,7 @@ describe('useMountedVaultsController (M2)', () => {
     initialRunAppAction.mockClear()
 
     await act(async () => { hook.result.current.createInVault('vault_beta', newTask) })
-    expect(openVaultPath).toHaveBeenCalledWith(b.root, { knownVaultId: 'vault_beta' })
+    expect(openVaultPath).toHaveBeenCalledWith(canonicalVaultRoot(b.root), { knownVaultId: 'vault_beta' })
     expect(initialRunAppAction).not.toHaveBeenCalled()
     // The shell renders with Beta's deps once Beta is the primary: the pending create runs
     // through that render's runner, never the one from before the switch (Alpha's ids,

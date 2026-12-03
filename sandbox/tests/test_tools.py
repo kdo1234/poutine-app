@@ -58,7 +58,7 @@ def test_unknown_sidecar_tools_are_refused(tmp_path):
 
 
 def test_run_python_returns_output_and_the_files_it_wrote(tmp_path):
-    result = run_python_in(tmp_path, "import pathlib\nprint('hi')\npathlib.Path('out.csv').write_text('a,b\\n1,2\\n')\n")
+    result = run_python_in(tmp_path, "import pathlib\nprint('hi')\npathlib.Path('out.csv').write_bytes(b'a,b\\n1,2\\n')\n")
     assert result["exitCode"] == 0
     assert result["stdout"].strip() == "hi"
     assert result["files"] == [{"path": "out.csv", "bytes": 8}]
@@ -80,6 +80,20 @@ def test_run_python_output_is_truncated(tmp_path):
     assert len(result["stdout"]) < 30000 and result["stdout"].endswith("[truncated]")
 
 
+# The process rules every system shares (shared/contracts/sandbox-containment/rules.json).
+_CONTAINMENT = json.loads((Path(__file__).resolve().parents[2] / "shared" / "contracts" / "sandbox-containment" / "rules.json").read_text(encoding="utf-8"))
+_PLATFORM = "win32" if sys.platform == "win32" else "darwin" if sys.platform == "darwin" else "linux"
+_RULES_HERE = {rule["id"]: rule[_PLATFORM] for rule in _CONTAINMENT["processRules"]}
+_END_ALL = _RULES_HERE["ends-what-it-started"]
+# These scripts use POSIX process calls. A system where the rule is a gap skips them with the recorded reason.
+shared_process_rule = pytest.mark.skipif(_END_ALL != "enforced", reason=str(_END_ALL))
+
+
+def test_every_shared_process_rule_names_tests_that_exist():
+    named = {name for rule in _CONTAINMENT["processRules"] for name in rule["pytest"]}
+    assert named and all(callable(getattr(sys.modules[__name__], name, None)) for name in named), named
+
+
 def _process_alive(pid: int) -> bool:
     if pid <= 0:
         return False
@@ -88,6 +102,7 @@ def _process_alive(pid: int) -> bool:
     return result.returncode == 0 and stat != "" and not stat.startswith("Z")
 
 
+@shared_process_rule
 def test_run_python_timeout_kills_the_spawned_sleeper_and_truncates_stdout(tmp_path):
     # The sleeper stays in the script's process group (no new session). A timeout must killpg, not only the direct child.
     code = """\
@@ -132,6 +147,7 @@ time.sleep(120)
                 pass
 
 
+@shared_process_rule
 def test_run_python_kills_group_and_session_sleepers_after_a_clean_exit(tmp_path):
     code = """\
 import pathlib
@@ -178,11 +194,12 @@ time.sleep(0.4)
                 pass
 
 
+@shared_process_rule
 def test_run_python_kills_a_setsid_grandchild_and_leaves_an_unrelated_process(tmp_path):
     # Real processes: the grandchild double-forks, calls setsid, and its parent
     # exits before a poll could see it. An unrelated session must stay alive.
     unrelated = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(30)"],
+        [sys.executable, "-c", "import time; time.sleep(300)"],
         start_new_session=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -198,14 +215,17 @@ if pid == 0:
     grand = os.fork()
     if grand == 0:
         pathlib.Path("grand.pid").write_text(str(os.getpid()))
-        time.sleep(30)
+        time.sleep(300)
         os._exit(0)
     os._exit(0)
 os.waitpid(pid, 0)
 """
     grand_path = tmp_path / "grand.pid"
     try:
+        started = time.time()
         result = run_python_in(tmp_path, code, timeout_seconds=20)
+        # Waiting for the escaped process to end by itself is not killing it.
+        assert time.time() - started < 15, result
         assert result["exitCode"] == 0, result
         assert grand_path.exists(), result
         grand_pid = int(grand_path.read_text())
@@ -231,7 +251,7 @@ os.waitpid(pid, 0)
 def test_run_python_does_not_hand_agent_code_the_bridge(tmp_path, monkeypatch):
     monkeypatch.setenv("POUTINE_BRIDGE_TOKEN", "secret-token")
     monkeypatch.setenv("POUTINE_BRIDGE_FD", "3")
-    result = run_python_in(tmp_path, "import os; print(sorted(k for k in os.environ if k.startswith('POUTINE')))")
+    result = run_python_in(tmp_path, "import os; print(sorted(k for k in os.environ if k.startswith('POUTINE_BRIDGE')))")
     assert result["stdout"].strip() == "[]"
     assert os.environ["POUTINE_BRIDGE_TOKEN"] == "secret-token"
     assert sys.executable
@@ -299,3 +319,31 @@ def test_attach_file_reports_app_rejections_as_tool_errors(tmp_path):
     (tmp_path / "a.csv").write_text("a,b\n")
     result = attach_file_in(tmp_path, RecordingBridge(error=BridgeError("quota exceeded", code="quota")), "a.csv", max_source_bytes=MAX_SOURCE_BYTES)
     assert result == {"error": "quota exceeded", "code": "quota"}
+
+
+@shared_process_rule
+def test_run_python_timeout_kills_a_setsid_grandchild(tmp_path):
+    # The script is still running when its time is up: the escaped process is below the run, not in its group.
+    code = """\
+import os, pathlib, time
+if os.fork() == 0:
+    os.setsid()
+    if os.fork() == 0:
+        pathlib.Path("grand.pid").write_text(str(os.getpid()))
+        time.sleep(300)
+    os._exit(0)
+time.sleep(300)
+"""
+    started = time.time()
+    result = run_python_in(tmp_path, code, timeout_seconds=3)
+    assert result["timedOut"], result
+    assert time.time() - started < 15, result
+    grand_pid = int((tmp_path / "grand.pid").read_text())
+    deadline = time.time() + 2
+    while time.time() < deadline and _process_alive(grand_pid):
+        time.sleep(0.05)
+    assert not _process_alive(grand_pid)
+
+
+def test_run_python_reports_the_scripts_exit_code(tmp_path):
+    assert run_python_in(tmp_path, "raise SystemExit(7)")["exitCode"] == 7

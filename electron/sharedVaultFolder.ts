@@ -1,5 +1,5 @@
-import { join } from 'node:path'
 import { trimTrailingUrlSlash } from '../src/domain/baseUrl'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 
 /** `value` without its query or fragment: from the first `?` or `#` after the last line break, as `/[?#].*$/u` matched. */
 function withoutQueryOrFragment(value: string): string {
@@ -21,7 +21,7 @@ export function sharedVaultFolderName(remoteUrl: string): string {
 /** The first of `name`, `name 2`, `name 3`… under `parent` that doesn't exist yet. */
 export function freeSharedVaultTarget(parent: string, name: string, exists: (path: string) => boolean): string {
   for (let index = 1; index < 1000; index += 1) {
-    const candidate = join(parent, index === 1 ? name : `${name} ${index}`)
+    const candidate = joinUnderPath(parent, index === 1 ? name : `${name} ${index}`)
     if (!exists(candidate)) return candidate
   }
   throw new Error(`There are too many folders named ${name} in ${parent}. Choose another folder for the shared vault.`)

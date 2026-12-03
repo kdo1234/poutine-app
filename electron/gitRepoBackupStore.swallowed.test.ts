@@ -24,7 +24,23 @@ describe('backup and vault reads surface their errors', () => {
       const listed = await createElectronGitRepoBackupStore(makeDeps(root).deps).listVaultGitRepoArchives(root)
       expect(listed.archives.map((archive) => archive.name)).not.toContain('loop.tgz')
       expect(listed.extracts.map((extract) => extract.name)).not.toContain('old.unpacked')
-      expect(loggedEvents(logged)).toEqual(expect.arrayContaining(['backup.list_entry_unreadable', 'backup.unpacked_sanitize_failed']))
+      // A link named like an archive is not followed, so there is no stat error to log.
+      expect(loggedEvents(logged)).not.toContain('backup.list_entry_unreadable')
+      expect(loggedEvents(logged)).toContain('backup.unpacked_sanitize_failed')
+    } finally {
+      logged.mockRestore()
+    }
+  })
+
+  it('does not follow a non-backup name in the backup folder', async () => {
+    const { parent, root } = await makeVault()
+    await loopAt(join(parent, 'My Music'))
+    await writeFile(join(parent, 'Vault-git-repo-1.tgz'), 'archive')
+    const logged = vi.spyOn(poutineElectronLogger, 'exception').mockImplementation(() => undefined)
+    try {
+      const listed = await createElectronGitRepoBackupStore(makeDeps(root).deps).listVaultGitRepoArchives(root)
+      expect(listed.archives.map((archive) => archive.name)).toEqual(['Vault-git-repo-1.tgz'])
+      expect(loggedEvents(logged)).not.toContain('backup.list_entry_unreadable')
     } finally {
       logged.mockRestore()
     }

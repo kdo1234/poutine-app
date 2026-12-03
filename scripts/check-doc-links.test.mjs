@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('check-doc-links', () => {
   it('accepts links and backticked paths that exist', () => {
-    const result = check('See [other](other.md#x), `src/real.ts` and `src/real.ts:12`, https://x.test/[a](https://x.test).\n')
+    const result = check('See [other](other.md#x), `src/real.ts`, `src/real.ts:12` and `src/real.ts:36-37,61`, https://x.test/[a](https://x.test).\n')
     expect(result.status).toBe(0)
   })
 

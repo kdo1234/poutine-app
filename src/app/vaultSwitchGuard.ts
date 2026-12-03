@@ -19,6 +19,8 @@ export type FlushUnsavedDataOptions = {
   refuseUnsavable?: boolean
   /** Save everything that can be saved, then report the panels whose draft cannot be (a quit asks about them). */
   reportUnsavable?: boolean
+  /** An explicit Save (Cmd+S): each panel whose draft cannot be saved shows its field errors, with no dialog. */
+  showFieldErrors?: boolean
 }
 
 export class VaultSwitchRefusedError extends Error {

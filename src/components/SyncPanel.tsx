@@ -123,9 +123,11 @@ export type SyncPanelProps = {
   /** The vaults whose conflict inboxes are shown (the window's mounted vaults, primary
    *  first). Default: the open vault at `vaultPath` only. */
   conflictVaults?: SyncConflictVault[]
+  /** Pairing, devices, and the LAN auto-sync policy. Remote-only sync hides them. */
+  showLanPairing?: boolean
 }
 
-export function SyncPanel({ syncEvents, persistedLastSeen, pairedDeviceList, refreshPairedDevices, schedulePairedDevicesRefresh, pairedDevicesStatus = SYNC_PAIRED_DEVICES_IDLE, syncPairingCode, setSyncPairingCode, pairingInvitation, syncDeviceIdentity, setSyncDeviceIdentity, updateSyncDeviceIdentity, syncError, setSyncError, syncStatus, autoSyncEnabled, setAutoSyncEnabled, autoSyncLastRunByDevice, vaultPath, sendSyncCommand, meta = lanSyncPanelMeta, remoteSyncSection, conflictVaults }: SyncPanelProps) {
+export function SyncPanel({ syncEvents, persistedLastSeen, pairedDeviceList, refreshPairedDevices, schedulePairedDevicesRefresh, pairedDevicesStatus = SYNC_PAIRED_DEVICES_IDLE, syncPairingCode, setSyncPairingCode, pairingInvitation, syncDeviceIdentity, setSyncDeviceIdentity, updateSyncDeviceIdentity, syncError, setSyncError, syncStatus, autoSyncEnabled, setAutoSyncEnabled, autoSyncLastRunByDevice, vaultPath, sendSyncCommand, meta = lanSyncPanelMeta, remoteSyncSection, conflictVaults, showLanPairing = true }: SyncPanelProps) {
   const [activePairingSession, setActivePairingSession] = useState<SyncPairingSession | null>(null)
   // The last discovery/advertise action the user started, so we can re-issue it when the
   // app returns to the foreground (recovers the case where Local Network was denied at the
@@ -654,6 +656,8 @@ export function SyncPanel({ syncEvents, persistedLastSeen, pairedDeviceList, ref
   return (
     <section className="settings-panel sync-panel">
       <div className="settings-content">
+        {showLanPairing ? (
+        <>
         <section className="settings-section sync-identity-section">
           <div className="sync-identity-row">
             <div className="sync-identity-pair">
@@ -682,7 +686,11 @@ export function SyncPanel({ syncEvents, persistedLastSeen, pairedDeviceList, ref
             {lastSyncedRelativeLabel(autoSyncLastRunByDevice)}
           </small>
         </section>
+        </>
+        ) : null}
         {remoteSyncSection}
+        {showLanPairing ? (
+        <>
         <section className="settings-section sync-pairing-section">
           <h2>Pair a device</h2>
           <HeightCollapse open={Boolean(latestPairedMessage)} className="sync-pair-status-collapse">
@@ -890,6 +898,8 @@ export function SyncPanel({ syncEvents, persistedLastSeen, pairedDeviceList, ref
         </section>
         {syncError ? <NoticeCard title={meta.errorTitle} message={syncError} onDismiss={() => setSyncError('')} /> : null}
         {pairedDevicesStatus.kind === 'error' ? <NoticeCard title={meta.errorTitle} message={pairedDevicesStatus.message} dismissLabel="Retry" onDismiss={() => void refreshPairedDevices()} /> : null}
+        </>
+        ) : null}
         <section className="settings-section">
           <h2>Conflict Inbox{groupedConflicts.length > 0 ? <span className="sync-conflict-count" aria-label={`${groupedConflicts.length} conflicts need attention`}>{groupedConflicts.length}</span> : null}</h2>
           {syncConflictError ? <NoticeCard title="Sync Conflicts" message={syncConflictError} onDismiss={() => setSyncConflictError('')} /> : null}

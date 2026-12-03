@@ -30,6 +30,8 @@ private struct GitItem {
 
 /// `isSymbolicLink` is the item itself. A link is not opened and not descended.
 private func gitItem(_ url: URL) -> GitItem {
+  // Asked first: a Windows link to a missing target must not read as absent.
+  if VaultPathContainment.isWindowsLink(url) { return GitItem(exists: true, symlink: true, directory: false) }
   guard let values = SurfacedSyncFailure.optional("git.untrusted_git_dir.stat_32", absentIfMissing: true, { try url.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey]) })else {
     return GitItem(exists: false, symlink: false, directory: false)
   }
@@ -48,10 +50,8 @@ private func rejectSymlinks(in gitDir: URL, fileManager: FileManager) throws {
     } else if !item.exists || !item.directory {
       continue
     }
-    pending.append(contentsOf: try fileManager.contentsOfDirectory(
-      at: current,
-      includingPropertiesForKeys: [.isSymbolicLinkKey, .isDirectoryKey],
-    ))
+    // By name: on Windows the URL listing throws on a link whose target is missing.
+    pending.append(contentsOf: try fileManager.contentsOfDirectory(atPath: current.path).map { current.appendingPathComponent($0) })
   }
 }
 

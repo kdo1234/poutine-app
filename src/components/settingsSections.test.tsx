@@ -23,6 +23,7 @@ function context(overrides: Partial<SettingsSectionContext> = {}): SettingsSecti
     workspaceReady: true,
     hasMountedVaults: true,
     lanSync: false,
+    recognizeImageText: true,
     securityShown: true,
     components: bodies(componentSectionIds),
     shellBindings: {},
@@ -36,7 +37,7 @@ function idsOf(group: SettingsGroupId, value: SettingsSectionContext = context()
 
 const desktopIds = {
   vault: ['vault', 'mountedVaults', 'backups'],
-  ai: ['model', 'modelManager', 'ollamaShare', 'semanticSearch', 'onDeviceModels', 'codingAgents', 'textRecognition'],
+  ai: ['model', 'modelManager', 'semanticSearch', 'onDeviceModels', 'codingAgents', 'textRecognition'],
   integrations: [
     'browserHistoryTool', 'runMcpServers', 'browserClipperPairing', 'peopleDirectory', 'backgroundSync',
     'apiKeys', 'agentRuntime', 'components', 'agentRunLog', 'trackerMirror',
@@ -92,6 +93,12 @@ describe('settings sections', () => {
   it('mobile context lists exactly', () => {
     const value = context({ mobileBuild: true, lanSync: true })
     for (const group of settingsGroupIds) expect(idsOf(group, value)).toEqual(mobileIds[group])
+  })
+
+  it('shows Ollama sharing only while LAN sync is on, and text recognition only while this device reads pages', () => {
+    expect(idsOf('ai')).not.toContain('ollamaShare')
+    expect(idsOf('ai', context({ lanSync: true }))).toContain('ollamaShare')
+    expect(idsOf('ai', context({ recognizeImageText: false }))).not.toContain('textRecognition')
   })
 
   it('a table section is placed by its order among the custom ones', () => {

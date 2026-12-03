@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { DeviceClassContext } from '../app/deviceClassContext'
 import { VaultSwitcher } from './VaultSwitcher'
 import { vaultSwitcherEntries } from './vaultSwitcherEntries'
 
@@ -52,6 +53,17 @@ describe('VaultSwitcher', () => {
     rerender(<VaultSwitcher vaultRegistry={registry} currentVaultId="v1" currentVaultName="Work" onOpenVault={vi.fn()} onChooseVault={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: /Switch vault/ }))
     expect(screen.queryByRole('menuitem', { name: /Reveal in Finder/ })).toBeNull()
+  })
+
+  it('names Explorer on Windows', () => {
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <VaultSwitcher vaultRegistry={registry} currentVaultId="v1" currentVaultName="Work" onOpenVault={vi.fn()} onChooseVault={vi.fn()} onRevealVault={vi.fn()} />
+      </DeviceClassContext.Provider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Switch vault/ }))
+    expect(screen.getByRole('menuitem', { name: 'Reveal in Explorer' }).textContent).toBe('Reveal in Explorer')
+    expect(screen.queryByRole('menuitem', { name: /Finder/ })).toBeNull()
   })
 
   it('closes on Escape', () => {

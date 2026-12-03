@@ -12,6 +12,7 @@
     "llmGenerate": { "doc": "Generate with Apple Foundation Models for request `id` (`prompt`, optional `instructions`, `temperature`, `maxTokens`): `token` events, then exactly one of `done`, `error` (fatal) or `ended` (after `llmCancel`)." },
     "llmCancel": { "doc": "Abort generation `id`; it answers `ended` (also for an unknown or finished id)." },
     "recognizePage": { "doc": "Read one page image (`data`: base64 image bytes, any ImageIO format) with Apple Vision for request `id`: one `done` event whose `text` is the recognized lines (empty when the image has none), `markdown` keeps paragraphs, lists and tables where Vision saw them, and `blocks` are the positioned lines (boxes 0..1, top-left origin); or a fatal `error`." },
+    "prepareRecognition": { "doc": "Prepare Apple Vision text recognition for request `id` by reading a small page the helper draws itself: macOS compiles Vision's models for each new helper binary on first use (35-55 s measured), and this pays that once per helper process before the first `recognizePage`. One `done` event, or a fatal `error`." },
     "correctDocument": { "doc": "Find the page rectangle in a photo (`data`: base64 image bytes) and straighten it for request `id`: one `done` event whose `data` is the corrected JPEG in base64 (quality 0.85, longest edge at most 4096, no metadata), absent when no page rectangle was found; or a fatal `error`." }
   },
   "events": {
@@ -25,7 +26,7 @@
     "progress": { "doc": "Asset download progress for `prepare` request `id` (`fraction` 0…1, -1 unknown)." },
     "prepared": { "doc": "`prepare` request `id` finished." },
     "token": { "doc": "Next text delta (`text`) of generation `id`." },
-    "done": { "doc": "Generation `id` finished; `text` is the full response (authoritative over the deltas). Also the answer to `recognizePage` request `id` (`text`, `markdown`, `blocks`) and `correctDocument` request `id` (`data`)." }
+    "done": { "doc": "Generation `id` finished; `text` is the full response (authoritative over the deltas). Also the answer to `recognizePage` request `id` (`text`, `markdown`, `blocks`) and `correctDocument` request `id` (`data`), and the empty answer to `prepareRecognition` request `id`." }
   },
   "commandFields": {
     "id": { "swift": "String", "ts": "string", "sample": "session-1", "doc": "Session id (start/pcm/stop/cancel) or request id." },

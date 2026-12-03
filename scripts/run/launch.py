@@ -41,7 +41,7 @@ def lock_is_stale(worktree):
     """True when node_modules is missing or was not installed from the current package-lock.json."""
     cache = os.path.join(worktree, 'node_modules', '.cache', 'poutine-lock-hash')
     try:
-        with open(cache) as f: return f.read().strip() != lock_hash(worktree)
+        with open(cache, encoding='utf-8') as f: return f.read().strip() != lock_hash(worktree)
     except OSError: return True
 
 
@@ -60,12 +60,12 @@ def prepare(worktree, install=None):
     if rc != 0:
         print(f'prepare: install failed (exit {rc}); log {log}', file=sys.stderr); return 1
     os.makedirs(cache, exist_ok=True)                # npm ci replaces node_modules, so the cache dir is new
-    with open(stamp, 'w') as f: f.write(digest + '\n')
+    with open(stamp, 'w', encoding='utf-8') as f: f.write(digest + '\n')
     print('prepare: reinstalled'); return 0
 
 
 def default_install(worktree, log):
-    with open(os.path.join(worktree, '.poutine-install.log'), 'w') as out:   # npm ci deletes node_modules/.cache
+    with open(os.path.join(worktree, '.poutine-install.log'), 'w', encoding='utf-8') as out:   # npm ci deletes node_modules/.cache
         rc = subprocess.call(['scripts/heavy-run.sh', 'sh', '-c', INSTALL], cwd=worktree, stdout=out, stderr=subprocess.STDOUT)
     os.makedirs(os.path.dirname(log), exist_ok=True)
     os.replace(os.path.join(worktree, '.poutine-install.log'), log)

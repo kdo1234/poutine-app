@@ -262,7 +262,8 @@ test('multi-object reference input uses bounded natural width and a borderless a
 
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^Projects$/i }).click()
-  await page.getByRole('treeitem', { name: /^Playwright Project\b/ }).click()
+  // The row's title, not its middle: with wider fonts a person chip sits there and opens the person.
+  await page.getByRole('treeitem', { name: /^Playwright Project\b/ }).getByText('Playwright Project', { exact: true }).first().click()
   const projectPanel = page.locator('.workspace-tab-panel', { hasText: 'Seeded project for browser layout tests.' })
   const projectControl = projectPanel.locator('.object-reference-set-input').first()
   await expect(projectControl).toBeVisible()
@@ -416,7 +417,8 @@ test('advanced utility panels and popovers stay inside the viewport', async ({ p
     { button: /^SQL$/i, text: 'SQL' },
     { button: /^Settings$/i, text: 'Settings' },
     { button: /^Guides$/i, text: 'User Guide' },
-    { button: /^Sync$/i, text: 'Pair a Device' },
+    // The page takes its device class from the browser's platform: only the Mac offers LAN pairing.
+    { button: /^Sync$/i, text: process.platform === 'darwin' ? 'Pair a Device' : 'Conflict Inbox' },
     { button: /^Pairs$/i, text: 'Pairs TOML' },
     { button: /^Eval$/i, text: 'Eval' },
     { button: /^Compare$/i, text: 'Model Comparison TOML' },

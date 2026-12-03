@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { objectSchemas } from '../domain/objectSchemas'
 import type { ObjectKind } from '../domain/types'
-import { kindFormDraft, kindFormErrors } from './objectFormModel'
+import { kindFieldProblems, kindFormDraft, kindFormErrors } from './objectFormModel'
 
 const restore: Array<() => void> = []
 afterEach(() => { while (restore.length) restore.pop()?.() })
@@ -66,6 +66,15 @@ describe('kindFormErrors', () => {
     expect(kindFormErrors('task', record, { name: 'Fine' }, shown).name).toBe('')
   })
 
+  it('every kind: each field a refused close names (kindFieldProblems) has an error the panel can outline (SAVE-VALID-2)', () => {
+    for (const kind of Object.keys(objectSchemas) as ObjectKind[]) {
+      const record = { id: `${kind}_1` }
+      for (const problem of kindFieldProblems(kind, record, {})) {
+        expect(kindFormErrors(kind, record, {}, (_key, message) => message)[problem.field], `${kind}.${problem.field}`).toBe(problem.message)
+      }
+    }
+  })
+
   it('unpicked reference text is not a format error', () => {
     showError('task', 'projectId')
     expect(kindFormErrors('task', { id: 'task_1' }, { name: 'T', projectId: 'Launch' }, shown).projectId).toBe('')
@@ -85,5 +94,24 @@ describe('F2 forms', () => {
     expect(Object.keys(kindFormErrors('report', { id: 'report_1' }, { title: '' }, shown))).toEqual(['title'])
     expect(kindFormErrors('report', { id: 'report_1' }, { title: 'Run' }, shown).title).toBe('')
     expect(kindFormErrors('report', { id: 'report_1' }, { title: 'x'.repeat(2000) }, (_key, message) => `shown:${message}`).title).toMatch(/^shown:/u)
+  })
+})
+
+describe('kindFieldProblems (SAVE-VALID)', () => {
+  const task = { id: 'task_1', createdAt: '2026-06-01T00:00:00.000Z', updatedAt: '2026-06-01T00:00:00.000Z', status: 'new' }
+
+  it('an empty task name is one problem with its field, label and message; a letter clears it', () => {
+    expect(kindFieldProblems('task', task, { name: '' })).toEqual([{ field: 'name', label: 'Name', message: 'Name must not be empty.' }])
+    expect(kindFieldProblems('task', task, { name: 'A' })).toEqual([])
+  })
+
+  it('agrees with the form\'s own error for the field', () => {
+    expect(kindFormErrors('task', task, { name: '' }, shown).name).toBe('Name must not be empty.')
+  })
+
+  it('a reference holding typed text nobody picked says to pick one, and a hidden field is never named', () => {
+    const problems = kindFieldProblems('task', task, { name: 'A', projectId: 'Apollo' })
+    expect(problems).toEqual([{ field: 'projectId', label: expect.any(String), message: 'Pick a project from the list for "Apollo".' }])
+    expect(kindFieldProblems('task', { id: 'task_1' }, { name: 'A' }).map((problem) => problem.field)).not.toContain('createdAt')
   })
 })

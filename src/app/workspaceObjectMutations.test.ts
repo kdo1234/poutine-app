@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { recordWithDefaults } from '../domain/newRecord'
 import { act, renderHook } from '@testing-library/react'
@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { resetAppNoticesForTest, showAppError as showStoreAppError, useAppNotices } from './appNoticeStore'
 import { installRenameForTests } from '../../electron/atomicWrite'
 import { writeVaultFileDurably } from '../../electron/vaultDurableWrite'
-import { itUnlessMissing } from '../test/skipPolicy'
+import { itOnOs } from '../test/skipPolicy'
 import { useTempDirs } from '../test/tempDirs'
 import type { ProjectRecord, WorkspaceObject } from '../domain/types'
 import type { ProjectListRow } from '../services/readModel'
@@ -533,9 +533,9 @@ describe('workspace object mutations — save bookkeeping', () => {
     expect(showAppError).not.toHaveBeenCalled()
   })
 
-  // chflags uchg is a real lock on the temp file this test creates. The rename seam is installed as well.
-  // The flag is cleared before the test returns so the temp folder can be removed.
-  itUnlessMissing(process.platform === 'darwin' ? false : 'chflags uchg locks a file on macOS')('keeps the previous bytes, shows the permission error, and leaves the draft dirty when the file is locked', async () => {
+  // A real lock on the temp file this test creates: chflags uchg on macOS, a read-only mode on Linux (chattr +i needs
+  // an administrator). The rename seam is installed as well. The lock is cleared before the test returns.
+  itOnOs(['darwin', 'linux'], 'locks the file with chflags or a read-only mode')('keeps the previous bytes, shows the permission error, and leaves the draft dirty when the file is locked', async () => {
     const file = join(temp.make(), 'project_one.toml')
     writeFileSync(file, 'old\n')
     const renames: string[] = []
@@ -559,19 +559,23 @@ describe('workspace object mutations — save bookkeeping', () => {
       vaultWriteCoordinator: coordinator(saveObjectMutation),
     })
     try {
-      const flagged = spawnSync('/usr/bin/chflags', ['uchg', file], { encoding: 'utf8' })
-      expect(flagged.status, flagged.stderr).toBe(0)
-      await expect(mutations.persistWorkspaceObject('project', { ...project('project_one'), name: 'edited' })).rejects.toMatchObject({ code: 'EPERM' })
+      if (process.platform === 'darwin') {
+        const flagged = spawnSync('/usr/bin/chflags', ['uchg', file], { encoding: 'utf8' })
+        expect(flagged.status, flagged.stderr).toBe(0)
+      } else chmodSync(file, 0o444)
+      const code = process.platform === 'darwin' ? 'EPERM' : 'EACCES'
+      await expect(mutations.persistWorkspaceObject('project', { ...project('project_one'), name: 'edited' })).rejects.toMatchObject({ code })
       expect(readFileSync(file, 'utf8')).toBe('old\n')
       expect(showAppError).toHaveBeenCalledWith(shownAppError({
         path: 'project/project_one.toml',
-        message: 'Poutine is not allowed to write this file, so this change was not saved. The file on disk was not changed. Check the permissions of the file and its folder (Finder → Get Info → Sharing & Permissions), then make the change again. (EPERM)',
+        message: `Poutine is not allowed to write this file, so this change was not saved. The file on disk was not changed. Check the permissions of the file and its folder (in the file manager: Get Info on a Mac, Properties on Windows), then make the change again. (${code})`,
       }), { supersedes: 'save' })
       expect(draftFields.value).toEqual({ project_one: { name: 'edited' } })
       expect(renames).toEqual([])
     } finally {
       installRenameForTests(null)
-      spawnSync('/usr/bin/chflags', ['nouchg', file], { encoding: 'utf8' })
+      if (process.platform === 'darwin') spawnSync('/usr/bin/chflags', ['nouchg', file], { encoding: 'utf8' })
+      else chmodSync(file, 0o644)
     }
   })
 })

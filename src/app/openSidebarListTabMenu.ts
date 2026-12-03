@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import type { ActionRegistry } from './actions/actionRegistry'
 import { runPanelAction } from './panelLifecycle'
 import { shellCallbacks } from './actions/shellActions'
-import { getDeviceClass } from './deviceClass'
+import { getDeviceClass, isMobileDeviceClass } from './deviceClass'
 import { sidebarListMenuOptions } from './sidebarRegistry'
 import type { SidebarWorkspaceSectionMeta } from './sidebarRegistry'
 import type { OpenPanelMenuState, WorkspaceOpenMode, WorkspacePanel, WorkspaceSection } from './types'
@@ -60,7 +60,7 @@ export function openSidebarListTabMenu(
   if (section === 'sources' && importSourceFile) menuOptions.push({ label: 'Import file…', disabled: false, action: () => importSourceFile() })
   if (section === 'sources' && captureSourceFromCamera) {
     menuOptions.push({ label: 'From Camera…', disabled: false, action: () => captureSourceFromCamera('photo') })
-    if (getDeviceClass() !== 'mac') menuOptions.push({ label: 'Scan Document…', disabled: false, action: () => captureSourceFromCamera('document') })
+    if (isMobileDeviceClass(getDeviceClass())) menuOptions.push({ label: 'Scan Document…', disabled: false, action: () => captureSourceFromCamera('document') })
   }
   setOpenPanelMenu({
     x: event.clientX,

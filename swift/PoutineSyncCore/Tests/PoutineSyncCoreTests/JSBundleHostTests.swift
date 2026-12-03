@@ -1,12 +1,11 @@
 import Foundation
 import PoutineJSHost
-import PoutineJSHostJSC
 import Testing
 
 /// The JavaScriptCore `JSBundleRuntime` (SYNC-5) through the framework-free interface only.
 @Suite struct JSBundleHostSuite {
   private func runtime(_ name: String, _ source: String, _ hostObjects: [JSBundleHostObject] = []) -> any JSBundleRuntime {
-    JSCBundleRuntime.factory(JSBundleSpec(name: name, source: source, globalName: "Engine", hostObjects: hostObjects))
+    testBundleRuntimeFactory(JSBundleSpec(name: name, source: source, globalName: "Engine", hostObjects: hostObjects))
   }
 
   @Test func callsTheBundleGlobalWithJsonInAndOut() {

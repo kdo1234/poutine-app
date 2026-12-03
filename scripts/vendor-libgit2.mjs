@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The vendored libgit2 and zlib of PoutineGitCore (swift/PoutineGitCore/Sources/Clibgit2, SEC-6).
- * Both are official releases, unmodified: no backports and no local patches.
+ * Both are official releases: no backports. Two Linux build edits are pinned with the
+ * files (src/util/fs_path.c, src/util/hash/rfc6234/sha.h). Re-apply them after a vendor run.
  *
  *   node scripts/vendor-libgit2.mjs --libgit2 <tag> --zlib <version> [--keep <dir>]
  *       (npm run libgit2:vendor) downloads the libgit2 release tarball from GitHub and the zlib
@@ -27,6 +28,9 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
+import { shBin, tarBin } from './lib/systemBins.mjs'
+import { gitBin } from './lib/gitBin.mjs'
+import { hostPlatform } from '../electron/platform/host.ts'
 import { writeIfChanged } from './lib/writeIfChanged.mjs'
 import os from 'node:os'
 import path from 'node:path'
@@ -106,7 +110,7 @@ function tool(command, args, options = {}) {
 /** The one folder a release tarball unpacks into, under a fresh directory. */
 function unpack(tarball, into) {
   ensureDir(into)
-  tool('tar', ['-xzf', tarball, '-C', into])
+  tool(tarBin, ['-xzf', tarball, '-C', into])
   const top = fs.readdirSync(into)
   if (top.length !== 1) throw new Error(`${tarball}: expected one top-level folder, found ${top.join(', ')}`)
   return path.join(into, top[0])
@@ -114,7 +118,11 @@ function unpack(tarball, into) {
 
 /** The commit id a `git archive` tarball (GitHub's release archives) records in its pax header. */
 export function tarCommitId(tarball) {
-  return tool('sh', ['-c', 'gunzip -c "$1" | git get-tar-commit-id', 'sh', tarball])
+  const env = { ...process.env }
+  if (hostPlatform() === 'win32') {
+    env.PATH = `${path.dirname(shBin)}${path.delimiter}${env.PATH ?? ''}`
+  }
+  return tool(shBin, ['-c', 'gzip -dc "$1" | git get-tar-commit-id', 'sh', tarball], { env })
 }
 
 /**
@@ -126,12 +134,12 @@ export function gitTreeHash(dir) {
   try {
     const { GIT_DIR: _dir, GIT_WORK_TREE: _tree, GIT_INDEX_FILE: _index, ...inherited } = process.env
     const base = { ...inherited, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }
-    tool('git', ['init', '-q', '--bare', gitDir], { env: base })
+    tool(gitBin, ['init', '-q', '--bare', gitDir], { env: base })
     const env = { ...base, GIT_DIR: gitDir, GIT_WORK_TREE: dir }
     writeOutput(path.join(gitDir, 'info/attributes'), '* -text -filter -ident\n')
     const config = ['-c', 'core.bare=false', '-c', 'core.autocrlf=false', '-c', 'core.filemode=true', '-c', 'core.symlinks=true']
-    tool('git', [...config, 'add', '-A', '-f', '.'], { env, cwd: dir })
-    return tool('git', ['write-tree'], { env, cwd: dir })
+    tool(gitBin, [...config, 'add', '-A', '-f', '.'], { env, cwd: dir })
+    return tool(gitBin, ['write-tree'], { env, cwd: dir })
   } finally {
     removePath(gitDir)
   }
@@ -188,7 +196,7 @@ export function installSources({ dir = clibgit2Dir, libgit2Root, zlibRoot, libgi
   }
   const pin = {
     $comment:
-      'The pin of the vendored libgit2 and zlib (README.md here): official releases, unmodified. Written by scripts/vendor-libgit2.mjs; npm run libgit2:check compares every file with it.',
+      'The pin of the vendored libgit2 and zlib (README.md here): official releases, no backports. Two Linux build edits are pinned with the files: src/util/fs_path.c initializes the iconv converter, and src/util/hash/rfc6234/sha.h prefixes the SHA enumerators so they do not collide with OpenSSL. Written by scripts/vendor-libgit2.mjs; npm run libgit2:check compares every file with it. Re-apply those two edits after a vendor run, then put their new hashes here.',
     libgit2: libgit2Pin,
     zlib: zlibPin,
     files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))),

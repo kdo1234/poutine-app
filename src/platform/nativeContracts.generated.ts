@@ -1174,7 +1174,7 @@ export type SyncHelperEventWire = {
 
 // ---- Mac speech helper stdio protocol (shared/contracts/native/speech-helper.json)
 
-export const speechHelperCommandNames = ['start', 'pcm', 'stop', 'cancel', 'availability', 'prepare', 'shutdown', 'llmAvailability', 'llmGenerate', 'llmCancel', 'recognizePage', 'correctDocument'] as const
+export const speechHelperCommandNames = ['start', 'pcm', 'stop', 'cancel', 'availability', 'prepare', 'shutdown', 'llmAvailability', 'llmGenerate', 'llmCancel', 'recognizePage', 'prepareRecognition', 'correctDocument'] as const
 export type SpeechHelperCommandName = typeof speechHelperCommandNames[number]
 export const speechHelperEventKinds = ['ready', 'started', 'volatile', 'final', 'error', 'ended', 'availability', 'progress', 'prepared', 'token', 'done'] as const
 export type SpeechHelperEventKind = typeof speechHelperEventKinds[number]

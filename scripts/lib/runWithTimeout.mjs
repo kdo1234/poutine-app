@@ -13,7 +13,10 @@ import { splitLines } from './splitLines.mjs'
 // it. Run as a script (`node scripts/lib/runWithTimeout.mjs <command> [args...]`, heavy-run.sh's
 // runner) it has no deadline and also ends the run when its own parent goes away.
 import { execFileSync, spawn } from 'node:child_process'
+import { hostPlatform } from '../../electron/platform/host.ts'
+import { taskkillTree } from '../../electron/taskkillTree.ts'
 import { psBin } from './systemBins.mjs'
+import { commandsForPids, listDescendantsWithGroups } from './processListing.mjs'
 import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
@@ -55,11 +58,19 @@ export function formatDuration(ms) {
   return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)} min`
 }
 
-/** `ps` rows for one process group (pid, ppid, elapsed, %cpu, command), or '' when none remain. */
+/**
+ * What is still running in one process group, a line each, or '' when none remain: `ps` rows (pid,
+ * ppid, elapsed, %cpu, command), and where `ps` cannot list a group (Windows), the pid and command
+ * line of the leader and of each descendant.
+ */
 export function processGroupSummary(pgid) {
+  const rows = psGroupRows(pgid) || commandsForPids([pgid, ...listDescendantsWithGroups(pgid).pids])
+  return splitLines(rows).filter(Boolean).map((line) => `    ${line.trim().slice(0, 220)}`).join('\n')
+}
+
+function psGroupRows(pgid) {
   try {
-    return splitLines(execFileSync(psBin, ['-o', 'pid=,ppid=,etime=,%cpu=,command=', '-g', String(pgid)], { encoding: 'utf8' })
-      ).filter(Boolean).map((line) => `    ${line.trim().slice(0, 220)}`).join('\n')
+    return execFileSync(psBin, ['-o', 'pid=,ppid=,etime=,%cpu=,command=', '-g', String(pgid)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   } catch {
     // best-effort: a process group that cannot be listed has no summary
     return ''
@@ -68,6 +79,26 @@ export function processGroupSummary(pgid) {
 
 /** Sends `signal` to process group `pgid` (0 only probes it); false when no process of the group is there. */
 export function signalProcessGroup(pgid, signal) {
+  // Windows has no kill of a negative pid. taskkill /T /F is the tree kill killNow uses; signal 0 only probes.
+  if (hostPlatform() === 'win32') {
+    if (!Number.isInteger(pgid) || pgid <= 0) return false
+    if (signal === 0) {
+      try {
+        process.kill(pgid, 0)
+        return true
+      } catch {
+        // best-effort: a group that cannot be probed is gone
+        return false
+      }
+    }
+    try {
+      taskkillTree(pgid)
+      return true
+    } catch {
+      // best-effort: a tree that cannot be ended is already gone
+      return false
+    }
+  }
   try {
     process.kill(-pgid, signal)
     return true
@@ -136,15 +167,18 @@ export function onInterrupt(handler) {
  * group under groupLeader.mjs, off the terminal) with a hard wall-clock timeout (`timeoutMs:
  * Infinity` sets none). `endWithParent` also stops the run once this process's parent is gone.
  * Resolves `{ status, signal, timedOut, durationMs, pgid }`; never rejects for a non-zero exit.
+ * `captureStdout` collects stdout instead and adds it as `stdout`.
  */
-export function runWithTimeout(command, args, { timeoutMs, label, cwd, env, stdio = ['ignore', 'inherit', 'inherit'], graceMs = 10_000, log = console.error, endWithParent = false } = {}) {
+export function runWithTimeout(command, args, { timeoutMs, label, cwd, env, stdio = ['ignore', 'inherit', 'inherit'], graceMs = 10_000, log = console.error, endWithParent = false, captureStdout = false } = {}) {
   const limitMs = scaledTimeoutMs(timeoutMs ?? 30 * minute, env ?? process.env)
   const commandLine = [command, ...args].join(' ')
   const name = label ?? commandLine
   const startedAt = Date.now()
   const [, stdout, stderr] = typeof stdio === 'string' ? [stdio, stdio, stdio] : stdio
   return new Promise((resolveRun) => {
-    const child = spawn(process.execPath, [groupLeader, command, ...args], { cwd, env: env ?? process.env, stdio: ['pipe', stdout, stderr], detached: true, shell: false })
+    const child = spawn(process.execPath, [groupLeader, command, ...args], { cwd, env: env ?? process.env, stdio: ['pipe', captureStdout ? 'pipe' : stdout, stderr], detached: true, shell: false })
+    const captured = []
+    if (captureStdout) child.stdout.on('data', (chunk) => captured.push(chunk))
     child.stdin.on('error', () => {})
     let timedOut = false
     let cancelKill = () => {}
@@ -166,7 +200,7 @@ export function runWithTimeout(command, args, { timeoutMs, label, cwd, env, stdi
       log([
         `[hang] ${name} exceeded ${formatDuration(limitMs)} — killing its process tree (pgid ${child.pid}).`,
         `  command: ${commandLine}`,
-        tree ? `  still running (pid ppid elapsed %cpu command):\n${tree}` : '  (no processes left in the group)',
+        tree ? `  still running:\n${tree}` : '  (no processes left in the group)',
       ].join('\n'))
       cancelKill = stopProcessGroup(child.pid, graceMs)
     }, limitMs) : null
@@ -178,13 +212,15 @@ export function runWithTimeout(command, args, { timeoutMs, label, cwd, env, stdi
       killProcessGroup(child.pid)
       child.stdin.destroy()
       removeInterrupt()
-      resolveRun({ status, signal, timedOut, durationMs: Date.now() - startedAt, pgid: child.pid })
+      // The chunks are decoded together: a character split across two reads stays whole.
+      resolveRun({ status, signal, timedOut, durationMs: Date.now() - startedAt, pgid: child.pid, ...(captureStdout ? { stdout: Buffer.concat(captured).toString('utf8') } : {}) })
     }
     child.once('error', (error) => {
       log(`[hang] ${name} could not start: ${error.message}`)
       finish(127, null)
     })
-    child.once('exit', (status, signal) => finish(status, signal))
+    // Captured output is complete only once the pipe has closed, which can be after the exit.
+    child.once(captureStdout ? 'close' : 'exit', (status, signal) => finish(status, signal))
   })
 }
 

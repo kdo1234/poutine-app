@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { rendererCspPlugin } from './electron/rendererCsp'
 import { devJsonImportAttributePlugin } from './tests/support/devJsonImportAttributePlugin'
+import { devOptimizeEntries, unservedWatchGlobs } from './scripts/lib/viteDevServer'
 import { deviceIndexHarnessPlugin } from './tests/support/deviceIndexHarnessPlugin'
 
 const repoRoot = dirname(fileURLToPath(import.meta.url))
@@ -33,6 +34,8 @@ export default defineConfig({
   define: {
     __PLATFORM__: JSON.stringify('mobile'),
   },
+  server: { watch: { ignored: unservedWatchGlobs } },
+  optimizeDeps: { entries: devOptimizeEntries },
   build: {
     outDir: 'dist/mobile',
     rollupOptions: {

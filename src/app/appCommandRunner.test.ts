@@ -148,7 +148,7 @@ describe('app command runner', () => {
     await wired('navigate.closeTab')
 
     expect(ctx.flushUnsavedData).toHaveBeenCalledTimes(2)
-    expect(ctx.flushUnsavedData).toHaveBeenCalledWith('save')
+    expect(ctx.flushUnsavedData).toHaveBeenCalledWith('save', { showFieldErrors: true })
     expect(shellCalls(ctx).mock.calls).toEqual([['panel.close-many', { ids: ['task:one'] }], ['panel.close-many', { ids: ['task:one'] }]])
   })
 

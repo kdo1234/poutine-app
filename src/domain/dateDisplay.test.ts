@@ -22,7 +22,7 @@ describe('formatLocalDate', () => {
   })
 
   it('formats all visible date variants through one helper', () => {
-    const date = new Date('2026-05-20T15:45:00.000Z')
+    const date = new Date(2026, 4, 20, 11, 45)
     const now = new Date('2026-05-01T12:00:00')
 
     expect(formatLocalDate(date, 'time')).toBe(new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date))

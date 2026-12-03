@@ -139,12 +139,31 @@ describe('note export (NF13)', () => {
     expect(existsSync(join(real, 'Note.md'))).toBe(false)
   })
 
+  it('prints, saves a PDF and writes Markdown on Windows, and leaves share off', async () => {
+    const share = vi.fn()
+    const print = vi.fn((_options: { printBackground: boolean }, callback: (success: boolean, failureReason: string) => void) => {
+      callback(true, '')
+    })
+    const writeFile = vi.fn(async (_file: string, _data: string | Buffer) => undefined)
+    const printToPDF = vi.fn(async () => Buffer.from('%PDF-note'))
+    const saveDialog = vi.fn(async () => ({ canceled: false, filePath: '/docs/chosen.bin' }))
+    const windows = host({ platform: 'win32', share, saveExport: writeFile, saveDialog, sender: sender({ print, printToPDF }) })
+    expect(await runNoteExport({ action: 'print', text: 'Hello', fileName: 'Note' }, windows)).toEqual({ ok: true })
+    expect(print).toHaveBeenCalledWith({ printBackground: true }, expect.any(Function))
+    expect(await runNoteExport({ action: 'pdf', text: 'Hello', fileName: 'Note' }, windows)).toEqual({ ok: true })
+    expect(printToPDF).toHaveBeenCalledWith({ printBackground: true, pageSize: 'Letter' })
+    expect(await runNoteExport({ action: 'markdown', text: '# Hi\n', fileName: 'Note' }, windows)).toEqual({ ok: true })
+    expect(writeFile).toHaveBeenCalledWith('/docs/chosen.bin', '# Hi\n')
+    await expect(runNoteExport({ action: 'share', text: 'Hello', fileName: 'Note' }, windows)).rejects.toThrow(noteExportFailedText)
+    expect(share).not.toHaveBeenCalled()
+  })
+
   it('does nothing off the Mac, and refuses a bad or huge payload', async () => {
     const share = vi.fn()
     const writeFile = vi.fn()
     await expect(runNoteExport(
       { action: 'share', text: 'Hello', fileName: 'Note' },
-      host({ platform: 'win32', share, saveExport: writeFile }),
+      host({ platform: 'linux', share, saveExport: writeFile }),
     )).rejects.toThrow(noteExportFailedText)
     await expect(runNoteExport({ action: 'nope', text: 'Hello', fileName: 'Note' }, host({ saveExport: writeFile }))).rejects.toThrow(noteExportFailedText)
     await expect(runNoteExport(

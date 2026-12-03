@@ -259,7 +259,7 @@ export function LearnPanel({ onOpenReview: _onOpenReview }: { onOpenReview: () =
   const studyBody = view === 'review'
     ? reviewSurface
     : view === 'cards'
-      ? <LearnCardsTab />
+      ? <LearnCardsTab workspaceReady={workspaceReady} />
       : view === 'stats'
         ? <LearnStatsPanel />
         : null
@@ -339,6 +339,7 @@ export function LearnPanel({ onOpenReview: _onOpenReview }: { onOpenReview: () =
           <QuickCheckSheet
             concept={quickCheck.pending.concept}
             pack={pack}
+            saving={quickCheck.saving}
             onFinish={(answers) => void quickCheck.complete(answers)}
             onCancel={quickCheck.cancel}
             onSaveMistake={(draft) => saveMistake(quickCheck.pending!.concept.id, draft)}

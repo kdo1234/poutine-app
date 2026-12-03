@@ -124,9 +124,12 @@ describe('component owner: staging, swap and remove', () => {
   it('removes abandoned staging folders at launch and nothing else', async () => {
     const root = freshRoot()
     await swapInComponent(root, 'tool', 'v1', await stage(root, 'tool', 'one'))
-    await stage(root, 'tool', 'abandoned')
+    // What an earlier run left: a staging folder this process did not make.
+    mkdirSync(join(root, '.staging-tool-0badc0de', 'downloads'), { recursive: true })
+    // An install the user started before the launch cleanup ran.
+    const installing = createStaging(root, 'tool')
     await removeStaleStaging(root)
-    expect(readdirSync(root).sort()).toEqual(['installed.json', 'tool'])
+    expect(readdirSync(root).sort()).toEqual([installing.slice(root.length + 1), 'installed.json', 'tool'].sort())
     await expect(removeStaleStaging(join(base, 'never-created'))).resolves.toBeUndefined()
   })
 })

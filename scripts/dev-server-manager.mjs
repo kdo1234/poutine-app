@@ -232,7 +232,13 @@ function pruneStaleElectronChildren(parentPid) {
   return stale.map((child) => child.pid)
 }
 
+/** The pruner reads a ps listing of Electron.app. That listing is Darwin and Linux. */
+export function devElectronPrunerRuns(platform = hostPlatform()) {
+  return platform === 'darwin' || platform === 'linux'
+}
+
 function spawnElectronPruner(parentPid, out = 'ignore') {
+  if (!devElectronPrunerRuns()) return null
   const child = spawn(process.execPath, [prunerPath, String(parentPid)], {
     cwd: root,
     detached: true,
@@ -248,6 +254,7 @@ function spawnElectronPruner(parentPid, out = 'ignore') {
 }
 
 function ensureElectronPruner(registry) {
+  if (!devElectronPrunerRuns()) return registry
   if (!registry?.managed || !registry.pid || !isPidAlive(registry.pid)) return registry
   if (registry.prunerPid && isPidAlive(registry.prunerPid)) return registry
   const prunerPid = spawnElectronPruner(registry.pid)
@@ -393,6 +400,7 @@ async function start() {
   const child = spawn(command, args, {
     cwd: root,
     detached: true,
+    windowsHide: true,
     stdio: ['ignore', out, out],
     env: {
       ...process.env,

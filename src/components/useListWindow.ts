@@ -68,6 +68,8 @@ export type ListWindowOptions = {
   /** The space between rows (a grid or flex gap), counted in each row's offset. */
   gap?: number
   unmeasured: UnmeasuredRows
+  /** A list with a footer: while the view is at the scroller's end it stays there as rows mount and are measured. */
+  holdEnd?: boolean
   onScroll?: (element: HTMLElement) => void
   onViewportChange?: (viewport: ListViewport, element: HTMLElement) => void
   onRowHeightChange?: (change: ListRowHeightChange) => void
@@ -76,6 +78,11 @@ export type ListWindowOptions = {
 function scrollsVertically(element: HTMLElement) {
   const overflow = getComputedStyle(element).overflowY
   return (overflow === 'auto' || overflow === 'scroll') && element.scrollHeight > element.clientHeight + 1
+}
+
+/** Within two pixels of the end: fractional row heights leave a remainder. */
+function isAtScrollEnd(element: HTMLElement) {
+  return element.scrollHeight > element.clientHeight && element.scrollHeight - element.scrollTop - element.clientHeight <= 2
 }
 
 function scrollingAncestor(list: HTMLElement): HTMLElement | null {
@@ -184,6 +191,8 @@ export function useListWindow(options: ListWindowOptions) {
     const handleScroll = (event: Event) => {
       const element = knownScroller ?? (event.target instanceof HTMLElement ? event.target : scrollerRef.current)
       if (!knownScroller && element !== scrollerRef.current && !(element instanceof HTMLElement && list && element.contains(list))) return
+      // Where the user (or a scroll into view) left it, before the rows there mount and are measured.
+      if (element) atEndRef.current = isAtScrollEnd(element)
       if (element) latestRef.current.onScroll?.(element)
       schedule()
     }
@@ -208,6 +217,17 @@ export function useListWindow(options: ListWindowOptions) {
     const element = scrollerRef.current
     if (element) element.scrollTop = Math.max(0, element.scrollTop + delta)
   }, [heights])
+
+  // The footer under a pointer must not move between a press and its release: rows mounting and
+  // being measured at the end change the height above it for several frames, and a click whose
+  // release lands on another element is lost. At the end, the end is what stays still.
+  const atEndRef = useRef(false)
+  useLayoutEffect(() => {
+    const element = scrollerRef.current
+    if (!latestRef.current.holdEnd || !atEndRef.current || !element) return
+    pendingScrollDeltaRef.current = 0
+    element.scrollTop = Math.max(0, element.scrollHeight - element.clientHeight)
+  }, [heights, range.end, range.start])
 
   const keyByElementRef = useRef(new WeakMap<Element, string>())
   const rowObserverRef = useRef<ResizeObserver | null>(null)

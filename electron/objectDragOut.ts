@@ -12,6 +12,9 @@ import { logElectronError } from './logger'
 import { pathHasGitDirectorySegment } from './vaultPathTrust'
 import { pathIsStrictlyInsideRoot } from './security'
 import { vaultMountKey } from './vaultMountRegistry'
+import { featureOwner } from './platform/owner'
+import { windowsObjectDragOut } from './platform/win32/dragOut'
+import { linuxObjectDragOut } from './platform/linux/dragOut'
 import type { IpcRegistrar } from '../src/platform/ipcChannels'
 
 /** A 1×1 PNG. macOS drops `startDrag` when the icon is empty. */
@@ -128,12 +131,17 @@ export function resolveObjectDragOutFile(payload: unknown, mountedRoots: readonl
 /** True when the native file drag started. Never throws: a refusal leaves the in-app drag. */
 export function objectDragOutReply(payload: unknown, host: ObjectDragOutHost): boolean {
   try {
-    if (host.platform !== 'darwin') return false
-    if (host.icon.isEmpty()) return false
+    if (host.platform === 'darwin') {
+      if (host.icon.isEmpty()) return false
+      const file = resolveObjectDragOutFile(payload, host.mountedRoots)
+      if (!file) return false
+      host.startDrag({ file, icon: host.icon })
+      return true
+    }
+    const drag = featureOwner(host.platform as NodeJS.Platform, { win32: windowsObjectDragOut, linux: linuxObjectDragOut })
+    if (!drag || host.icon.isEmpty()) return false
     const file = resolveObjectDragOutFile(payload, host.mountedRoots)
-    if (!file) return false
-    host.startDrag({ file, icon: host.icon })
-    return true
+    return drag({ file, icon: host.icon, startDrag: host.startDrag })
   } catch {
     // best-effort: a native drag that fails leaves the in-app drag
     return false

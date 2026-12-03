@@ -5,8 +5,8 @@
  * this module, and every launcher checks its final argument list with
  * `assertCredentialsNotInArgv` before it spawns.
  */
-import { join } from 'node:path'
 import { compareCodePoints } from '../src/domain/compareCodePoints'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 import { writeFileAtomicSync } from './atomicWrite'
 import { userCodingAgentCliEnv } from './codingAgentEnv'
 
@@ -23,7 +23,7 @@ export function writeOwnerOnlyFile(path: string, body: string): void {
 export function secretEnvFileArgs(scratchDir: string, env: Readonly<Record<string, string>>): string[] {
   const keys = Object.keys(env).sort(compareCodePoints)
   if (keys.length === 0) return []
-  const path = join(scratchDir, 'secret-env.json')
+  const path = joinUnderPath(scratchDir, 'secret-env.json')
   writeOwnerOnlyFile(path, JSON.stringify(Object.fromEntries(keys.map((key) => [key, env[key] ?? '']))))
   return ['--env-file', path]
 }

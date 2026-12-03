@@ -2,6 +2,13 @@
 
 import PackageDescription
 
+// The OSLog sink is Apple's; WatchConnectivity code is compiled where that framework exists.
+#if os(Windows) || os(Linux)
+let appleLogging: [Target.Dependency] = []
+#else
+let appleLogging: [Target.Dependency] = [.product(name: "PoutineLoggingOSLog", package: "PoutineSyncCore")]
+#endif
+
 // Apple Watch quick capture (Q2). Free of heavy dependencies so it builds for watchOS
 // (PoutineMobileCore pulls in MLX, which does not); it uses only the dependency-free
 // PoutineLogging target of PoutineSyncCore. Holds the Watch's durable
@@ -27,10 +34,9 @@ let package = Package(
   targets: [
     .target(name: "PoutineWatchCore", dependencies: [
       .product(name: "PoutineLogging", package: "PoutineSyncCore"),
-      .product(name: "PoutineLoggingOSLog", package: "PoutineSyncCore"),
       .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),
       .product(name: "PoutinePermissionWords", package: "PoutinePermissionWords"),
-    ]),
+    ] + appleLogging),
     .testTarget(name: "PoutineWatchCoreTests", dependencies: ["PoutineWatchCore"]),
   ]
 )

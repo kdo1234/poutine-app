@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { expect, test } from './electronTest'
 import { builtSpeechHelper, launchPoutine, realProfileWrites, removeTempRoot } from './electronHarness'
 
@@ -30,6 +31,7 @@ test('Settings shows the On-device models screen with sizes, RAM, licences and a
 // helper; its (echo) system model reports ready, so the row is usable.
 test('Apple Foundation Models shows as ready on the Mac when the helper reports the system model available', async () => {
   const helperBinary = builtSpeechHelper()
+  onlyOnOs(test, ['darwin'], 'PoutineSpeechHelper is a macOS program')
   test.skip(!helperBinary, 'PoutineSpeechHelper is not built (macOS only; built by the e2e globalSetup)')
   const app = await launchPoutine({ vault: 'seeded', env: { POUTINE_SPEECH_HELPER: helperBinary ?? '', POUTINE_SPEECH_HELPER_ENGINE: 'echo' } })
   try {

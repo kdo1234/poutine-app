@@ -21,32 +21,22 @@
  * also walks each process's mapped regions and silently skips a process when any of that walk
  * fails, which reads a live holder as "nobody". A process whose fds this user can't read is
  * skipped, as `lsof` skips it, and any other error makes the answer unknown. Linux reads
- * `/proc`. win32 (and any other platform, or a darwin without koffi) answers null: unknown,
- * never "nobody", so the sweep keeps the lock unless it has other evidence.
+ * `/proc`. win32 asks Restart Manager and Toolhelp (electron/platform/win32/fileScan.ts).
+ * Any other platform, or a darwin without koffi, answers null: unknown, never "nobody",
+ * so the sweep keeps the lock unless it has other evidence.
  */
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
+import { resolvedPath } from './atomicWrite.ts'
 import { darwinLibproc, pidAlive, processStartSeconds, type Libproc } from './processStartTime.ts'
 import { hostPlatform } from './platform/host.ts'
+import { win32ScanOpenFiles } from './platform/win32/fileScan.ts'
 
-/** A live git process that may be working in the repository: the sweep keeps every lock it may have written. */
-export type RepoGit = { pid: number; startSeconds: number | null }
-
-/** What one walk found: for each path asked about, the pids that have it open; and the repository's live gits. */
-export type OpenFileScan = { holders: Record<string, number[]>; repoGits: RepoGit[] }
-
-/** What the scan reads of a git process: a path that resolves to its working directory, and its
- *  arguments and environment; null where this user can't read them (another user's git). */
-export type GitProcessFacts = { cwd: string | null; commandLine: Buffer | null }
-
-/** A folder the scan compares by its path as given (for command lines) and its inode. */
-type RepoRoot = { path: string; dev: bigint; ino: bigint }
-
-/** The repository as the scan compares it: its folder first, then each linked worktree's. */
-export type RepoIdentity = { roots: RepoRoot[] }
+import type { GitProcessFacts, OpenFileScan, RepoGit, RepoIdentity, RepoRoot } from './openFileScanTypes.ts'
+export type { GitProcessFacts, OpenFileScan, RepoGit, RepoIdentity }
 
 /** git itself or one of its helpers (`git-remote-https`, `git-upload-pack`, …). */
 function isGitExecutable(name: string) {
@@ -58,11 +48,19 @@ const maxDirectoryDepth = 256
 
 /**
  * Whether the directory at `path` is one of the repository's roots or lies inside one, by device
- * and inode up its parents (`<path>/..`), so no spelling matters (`/private/var` for `/var`, a
- * symlinked folder, letter case, `/proc/<pid>/cwd`). Null when a step can't be read.
+ * and inode up the parents of the resolved path, so no spelling matters (`/private/var` for
+ * `/var`, a symlinked folder, letter case, `/proc/<pid>/cwd`). Null when a step can't be read.
+ * The parent is `dirname` of the resolved path: appending `/..` is the kernel's parent on Linux
+ * and the link's own parent on Windows, which would step out of a cwd symlink.
  */
 function insideByInode(path: string, repo: RepoIdentity): boolean | null {
-  let current = path
+  let current: string
+  try {
+    current = resolvedPath(path)
+  } catch {
+    // best-effort: a process entry that disappears mid-scan is skipped
+    return null
+  }
   let previous = ''
   for (let depth = 0; depth < maxDirectoryDepth; depth += 1) {
     let info
@@ -74,9 +72,11 @@ function insideByInode(path: string, repo: RepoIdentity): boolean | null {
     }
     if (repo.roots.some((root) => info.dev === root.dev && info.ino === root.ino)) return true
     const key = `${info.dev}:${info.ino}`
-    if (key === previous) return false // `/..` is `/`: the top
+    if (key === previous) return false // the filesystem root: its parent is itself
     previous = key
-    current = `${current}/..`
+    const parent = dirname(current)
+    if (parent === current) return false
+    current = parent
   }
   return null
 }
@@ -90,7 +90,7 @@ const gitPathAssignment = /^(?:--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE|GIT_C
 function gitPathArguments(tokens: string[], cwd: string): string[] {
   const paths: string[] = []
   let base = cwd
-  const at = (value: string) => (value.startsWith('/') ? value : `${base}/${value}`)
+  const at = (value: string) => (isAbsolute(value) ? value : `${base}/${value}`)
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index] ?? ''
     if (gitPathOptions.has(token) && index + 1 < tokens.length) {
@@ -162,7 +162,7 @@ export function repoIdentity(repo: string): RepoIdentity | null {
   for (const name of readOrNull(() => readdirSync(worktrees)) ?? []) {
     const gitFile = readOrNull(() => readFileSync(join(worktrees, name, 'gitdir'), 'utf8').trim())
     // git writes the path absolute, or relative to this folder with worktree.useRelativePaths.
-    const worktree = gitFile ? repoRoot(dirname(gitFile.startsWith('/') ? gitFile : join(worktrees, name, gitFile))) : null
+    const worktree = gitFile ? repoRoot(dirname(isAbsolute(gitFile) ? gitFile : join(worktrees, name, gitFile))) : null
     if (worktree) roots.push(worktree)
   }
   return { roots }
@@ -504,11 +504,13 @@ export async function procScan(paths: string[], repo: string, procRoot = '/proc'
 /**
  * Who has each of `paths` open, and which live gits may be working in the repository at
  * `repo`, from one walk of every process; null when this platform can't tell. Never spawns a
- * process: darwin walks on a worker thread, Linux reads `/proc` asynchronously.
+ * process: darwin walks on a worker thread, Linux reads `/proc` asynchronously, and Windows
+ * asks Restart Manager and Toolhelp.
  */
 export function scanOpenFiles(paths: string[], repo: string): Promise<OpenFileScan | null> {
   if (hostPlatform() === 'darwin') return darwinScanOffThread(paths, repo)
   if (hostPlatform() === 'linux') return procScan(paths, repo)
+  if (hostPlatform() === 'win32') return Promise.resolve(win32ScanOpenFiles(paths, repo, repoIdentity, repoGitOf))
   return Promise.resolve(null)
 }
 

@@ -20,6 +20,10 @@ a caller that finds a landing in progress just waits for its result:
     imports is unchanged, so a rebase that touches a test's closure makes it run again;
   - on a failure the stack is bisected: the first half is landed when it passes, the rest is restacked on the new tip and checked,
     and a lone failing branch is dropped ([7]; read it with gate-why) while the others land.
+Before the fast-forward, scripts/platform-verify.mjs must show that macOS, Linux and Windows have each passed the tree about to
+land ([12], PORT-2; Markdown-only changes are exempt). A line in <run>/state/land-platforms (e.g. `darwin`) narrows that to the
+systems it names, on the maintainer's word; the others' owed suites are still printed. Rebase onto fix/review-findings first, run
+`node scripts/platform-verify.mjs record` on each system, import the records, then land.
 Moving the main checkout is a fast-forward merge in POUTINE_REPO, which must be on fix/review-findings ([11]), the way the old
 batch landing moved it: no other worktree's checkout is touched. <run>/tools moves to the tip, detached ([8]; refused before
 anything moves when it has uncommitted edits to files the landing changes), running npm ci when package-lock.json changed.
@@ -27,7 +31,7 @@ Stacked work lands the same way: a branch holding an earlier unit's commits land
 landed first the rebase finds them already on the tip and drops nothing of the new branch's own.
 It never pushes: the coordinator does the one allowed push. Run state: POUTINE_RUN_DIR and POUTINE_REPO (runlib)."""
 import datetime
-import fcntl
+import itertools
 import json
 import os
 import re
@@ -35,7 +39,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import heavy_run  # noqa: E402
 import runlib  # noqa: E402
 
 LANDABLE = re.compile(r'^(side|item)/.+')
@@ -143,18 +149,24 @@ def check_stack(check, items):
     return check(items[-1].wt, files)
 
 
-def settle(run, repo, items, check, note_now, install):
+def settle(run, repo, items, check, note_now, install, verify):
     """land the stacked items: one re-check over the stack, then a fast-forward through all of it; on a failure bisect: land the first
     half when it passes, restack the rest on the new tip and go on; a lone failing item is dropped with exit 7"""
     while items:
         rc, why = check_stack(check, items)
-        if not rc: return advance(run, repo, items, note_now, install)
+        if not rc:
+            tip, base = items[-1].tip(), git(repo, 'rev-parse', '--verify', runlib.BASE + '^{commit}')[1]
+            owed, what = verify(items[-1].wt, tip, base) if tip != base else (0, '')
+            if not owed: return advance(run, repo, items, note_now, install)
+            # Nothing is bisected: a part of the stack is another tree, which no system has run either.
+            for it in items: it.result = (12, f'{tip[:12]} has not passed on every system, so nothing landed:\n{what}')
+            return
         if len(items) == 1:
             it = items[0]
             it.result = (7, f'the re-check (gate:quick) of {it.branch} on {runlib.BASE} failed: node scripts/dev/gate-why.mjs {it.wt}\n{why}')
             return
         half = len(items) // 2
-        settle(run, repo, items[:half], check, note_now, install)
+        settle(run, repo, items[:half], check, note_now, install, verify)
         items = restack(items[half:], git(repo, 'rev-parse', '--verify', runlib.BASE + '^{commit}')[1])
 
 
@@ -195,9 +207,13 @@ def queue_dir(run): return run.p('state', 'land-queue')
 def result_path(run, rid): return run.p('state', 'land-results', rid + '.json')
 
 
+_request_numbers = itertools.count()
+
+
 def enqueue(run, wt, branch, note):
     """append this branch's request to the queue (a file per request, named by time so the order is the arrival order)"""
-    rid = f'{time.time_ns():020d}-{os.getpid()}'
+    # Windows' clock steps about every 16 ms, so two requests of one process can read the same time: the count keeps them apart.
+    rid = f'{time.time_ns():020d}-{os.getpid()}-{next(_request_numbers):06d}'
     runlib.write_atomic(os.path.join(queue_dir(run), rid + '.json'), json.dumps({'id': rid, 'pid': os.getpid(), 'wt': wt, 'branch': branch, 'note': note}))
     return rid
 
@@ -210,15 +226,17 @@ def pending(run):
         path = os.path.join(queue_dir(run), name)
         try:
             with open(path, encoding='utf-8') as f: req = json.load(f)
-            os.kill(req['pid'], 0)
+            running = heavy_run.alive(req['pid'])          # never os.kill(pid, 0): on Windows that is not a question
         except (OSError, ValueError, KeyError):
+            running = False
+        if not running:
             if os.path.exists(path): os.unlink(path)
             continue
         reqs.append(req)
     return reqs
 
 
-def serve(run, repo, now, install, check):
+def serve(run, repo, now, install, check, verify):
     """under the lock: take every queued request as one batch, stack and land it; repeat until the queue is empty"""
     while True:
         reqs = pending(run)
@@ -234,7 +252,7 @@ def serve(run, repo, now, install, check):
             items.append(it)
         try:
             tip = git(repo, 'rev-parse', '--verify', runlib.BASE + '^{commit}')[1]
-            settle(run, repo, restack([it for it in items if it.result is None], tip), check, now, install)
+            settle(run, repo, restack([it for it in items if it.result is None], tip), check, now, install, verify)
         except Refused as e:
             for it in items:
                 if it.result is None: it.result = (e.code, str(e))
@@ -245,20 +263,29 @@ def serve(run, repo, now, install, check):
             os.unlink(os.path.join(queue_dir(run), it.id + '.json'))
 
 
-def try_lock(path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    f = open(path, 'a')
-    try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
-    except OSError: f.close(); return None
-
-
 def read_result(run, rid):
     try:
         with open(result_path(run, rid), encoding='utf-8') as f: return json.load(f)
     except (OSError, ValueError): return None
 
 
-def land(run, repo, wt, note='', now=None, install=npm_ci, check=gate_quick, lock_wait=LOCK_WAIT, sleep=time.sleep):
+def land_platforms(run):
+    """the systems a landing asks for: state/land-platforms (one line, e.g. `darwin`, a maintainer ruling), else all of them"""
+    try: text = open(run.p('state', 'land-platforms'), encoding='utf-8').read().strip()
+    except OSError: return None
+    return [p for p in re.split(r'[,\s]+', text) if p] or None
+
+
+def platforms_verified(wt, tip, base):
+    """macOS, Linux and Windows (or the systems state/land-platforms names) have each passed the tree about to land
+    (PORT-2, scripts/platform-verify.mjs): (code, what is owed)"""
+    platforms = land_platforms(runlib.Run(runlib.run_dir()))
+    argv = ['node', 'scripts/platform-verify.mjs', 'check', tip, '--base', base] + (['--platforms', ','.join(platforms)] if platforms else [])
+    r = subprocess.run(argv, cwd=wt, capture_output=True, text=True)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def land(run, repo, wt, note='', now=None, install=npm_ci, check=gate_quick, lock_wait=LOCK_WAIT, sleep=time.sleep, verify=platforms_verified):
     """queue this branch, then wait: the caller that takes the landing lock serves the whole queue (its own request among it)"""
     branch = preconditions(wt)
     if not own_commits(wt, branch): raise Refused(5, f'{branch} has no commit that {runlib.BASE} lacks: nothing to land')
@@ -266,11 +293,11 @@ def land(run, repo, wt, note='', now=None, install=npm_ci, check=gate_quick, loc
     deadline = time.monotonic() + lock_wait
     while True:
         res = read_result(run, rid)
-        lock = None if res else try_lock(run.p('state', 'land.lock'))
+        lock = None if res else runlib.try_lock(run.p('state', 'land.lock'))
         if lock:
             try:
                 res = read_result(run, rid)
-                if not res: serve(run, repo, now, install, check); res = read_result(run, rid)
+                if not res: serve(run, repo, now, install, check, verify); res = read_result(run, rid)
             finally: lock.close()
         if res: break
         if time.monotonic() >= deadline:
@@ -282,13 +309,13 @@ def land(run, repo, wt, note='', now=None, install=npm_ci, check=gate_quick, loc
     return res['branch'], res['tip'], res['lock_changed']
 
 
-def main(argv=None, now=None, install=npm_ci, check=gate_quick, cwd=None):
+def main(argv=None, now=None, install=npm_ci, check=gate_quick, cwd=None, verify=platforms_verified):
     ap = runlib.parser('land.py', __doc__)
     ap.add_argument('--note', default=''); ap.add_argument('--lock-wait', type=int, default=LOCK_WAIT)
     a = ap.parse_args(argv)
     try:
         run = runlib.check_layout(runlib.run_dir(), tools=False)
-        branch, tip, lock_changed = land(run, runlib.repo_dir(), cwd or os.getcwd(), a.note, now, install, check, a.lock_wait)
+        branch, tip, lock_changed = land(run, runlib.repo_dir(), cwd or os.getcwd(), a.note, now, install, check, a.lock_wait, verify=verify)
     except (runlib.CheckFailed, Refused) as e:
         print(f'land: {e}', file=sys.stderr); return e.code
     print(f'land: {branch} at {tip[:12]}: {runlib.BASE}, the main checkout and tools moved'

@@ -73,6 +73,26 @@ private func recognize(_ data: String?, id: String, command: SpeechHelperCommand
   #expect(done.blocks?.isEmpty == true)
 }
 
+@Test func prepareRecognitionAnswersOneEmptyDoneEvent() async throws {
+  let (event, all) = await recognize(nil, id: "prepare-1", command: .prepareRecognition)
+  let done = try #require(event)
+  #expect(done.kind == .done)
+  #expect(done.text == nil && done.blocks == nil)
+  #expect(all.filter { $0.id == "prepare-1" }.count == 1)
+}
+
+/// A blank page compiles only Vision's text detector; the prepared page must carry text Vision reads.
+@Test func thePreparationPageCarriesTextVisionReads() async throws {
+  let image = try #require(SpeechHelperController.preparationPage())
+  let output = NSMutableData()
+  let destination = try #require(CGImageDestinationCreateWithData(output, UTType.png.identifier as CFString, 1, nil))
+  CGImageDestinationAddImage(destination, image, nil)
+  #expect(CGImageDestinationFinalize(destination))
+  let (event, _) = await recognize((output as Data).base64EncodedString(), id: "prepare-page")
+  let done = try #require(event)
+  #expect((done.text ?? "").lowercased().contains("poutine"))
+}
+
 @Test(arguments: [SpeechHelperCommandName.recognizePage, .correctDocument], [nil, "", Data("not an image".utf8).base64EncodedString()])
 func pageCommandsReportMissingOrUndecodableBytesAsAFatalError(command: SpeechHelperCommandName, data: String?) async throws {
   let (event, _) = await recognize(data, id: "ocr-bad", command: command)

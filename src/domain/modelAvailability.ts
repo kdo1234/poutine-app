@@ -23,7 +23,7 @@ export type ModelAvailabilityResolver = (model: ModelConfig) => ModelAvailabilit
 export const mlxUnavailableOnDeviceMessage = 'On-device MLX is not available on this device or simulator.'
 
 export const mlxCatalogLoadingMessage = 'On-device models are still loading.'
-const mlxLmNotInstalledMessage = 'MLX chat is not installed on this Mac. Install it in Settings → Components.'
+export const mlxLmNotInstalledMessage = 'MLX chat is not installed on this device. Install it in Settings → Components.'
 
 /**
  * Desktop catalog rows are not runnable until `mlx-lm` imports. The sandbox
@@ -187,7 +187,7 @@ export function remoteModelReadinessError(model: ModelConfig, input: RemoteModel
   if (model.provider === 'agent') {
     return input.codingAgentsAvailable
       ? ''
-      : 'Poutine Agent (Python) is only available in the Mac desktop app. Pick another model in the model picker.'
+      : 'Poutine Agent (Python) is not available on this device. Pick another model in the model picker.'
   }
   if (isCodingAgentId(model.provider)) {
     const host = input.codingAgentHost ?? (input.codingAgentsAvailable ? 'mac' : 'other')

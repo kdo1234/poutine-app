@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { PlatformApi } from '../platform/platformApiTypes'
 import { describe, expect, it, vi } from 'vitest'
 import { setupAppTestLifecycle, renderBootedApp, clickLastEnabledButton, findChatComposer, findLatestWorkspaceGroup, findPanelAction, installWorkspaceApi, openTabContextMenu, pickReferenceOption, dockRowOf } from '../test/appTestUtils'
 import { saveCurrentObject, seedVaultFiles } from './objectWorkflowTestHelpers'
@@ -170,7 +171,7 @@ describe('Poutine object workflows', () => {
       const style = getComputedStyle(control)
       expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
     }
-    expect(screen.queryByText('Name is required.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Name must not be empty.')).not.toBeInTheDocument()
     expect(vaultTextWriteSpy(api)).not.toHaveBeenCalledWith(
       expect.stringMatching(/^\/vault\/task\/task_[a-z0-9]{8}.toml$/),
       expect.not.stringContaining('Untitled task'),
@@ -256,24 +257,78 @@ describe('Poutine object workflows', () => {
     const answers: boolean[] = []
     const confirmDestructive = vi.fn(async () => ({ confirmed: answers.shift() ?? false }))
     Object.assign(api, { confirmDestructive })
-    const invalidThenClose = async (open: () => Promise<HTMLElement>, label: RegExp, persisted: string) => {
+    // SAVE-VALID: the question names the failing field, and the field stays marked invalid after Keep editing.
+    const invalidThenClose = async (open: () => Promise<HTMLElement>, label: RegExp, persisted: string, line: string) => {
       let group = await open()
       const input = () => within(group).getByLabelText(label, { selector: 'input' })
       fireEvent.change(input(), { target: { value: '' } })
       answers.push(false)
       await closeLatestTab()
-      expect(confirmDestructive).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Close without saving?', cancelTitle: 'Keep editing' }))
+      expect(confirmDestructive).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Close without saving?', cancelTitle: 'Keep editing', message: expect.stringContaining(`\n${line}\n`) }))
       expect(input()).toHaveValue('')
+      expect(input()).toHaveAttribute('aria-invalid', 'true')
       answers.push(true)
       await closeLatestTab()
       group = await open()
       expect(input()).toHaveValue(persisted)
       await closeLatestTab()
     }
-    await invalidThenClose(() => openRow(/^tasks$/i, /^Tasks$/i, /Persisted task/i), /^name$/i, 'Persisted task')
-    await invalidThenClose(() => openRow(/^people$/i, /^People$/i, /Alex Example/i), /^first$/i, 'Alex')
-    await invalidThenClose(() => openRow(/^projects$/i, /^Projects$/i, /Apollo/i, 'treeitem'), /^name$/i, 'Apollo')
+    await invalidThenClose(() => openRow(/^tasks$/i, /^Tasks$/i, /Persisted task/i), /^name$/i, 'Persisted task', 'Name must not be empty.')
+    await invalidThenClose(() => openRow(/^people$/i, /^People$/i, /Alex Example/i), /^first$/i, 'Alex', 'First name must not be empty.')
+    await invalidThenClose(() => openRow(/^projects$/i, /^Projects$/i, /Apollo/i, 'treeitem'), /^name$/i, 'Apollo', 'Name must not be empty.')
     expect(confirmDestructive).toHaveBeenCalledTimes(6)
+  })
+  it('a refused close names the empty name of a new task and outlines it until a letter is typed (SAVE-VALID)', async () => {
+    const user = userEvent.setup()
+    const api = installWorkspaceApi()
+    const confirmDestructive = vi.fn(async () => ({ confirmed: false }))
+    Object.assign(api, { confirmDestructive })
+    await renderBootedApp()
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /^tasks$/i })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: /^tasks$/i }))
+    await clickLastEnabledButton(user, /^new task$/i)
+    const group = await findLatestWorkspaceGroup()
+    const name = () => within(group).getByLabelText(/^name$/i, { selector: 'input' })
+    // Only another field is edited: the empty name was never touched, so nothing marks it yet.
+    await user.click(within(group).getByLabelText(/^urgent$/i))
+    expect(name()).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(within(group).getAllByRole('button', { name: /^Close tab /i }).at(-1) as HTMLElement)
+    await waitFor(() => expect(confirmDestructive).toHaveBeenCalledTimes(1))
+    expect(confirmDestructive).toHaveBeenLastCalledWith(expect.objectContaining({ message: expect.stringContaining('\nName must not be empty.\n') }))
+    await waitFor(() => expect(name()).toHaveAttribute('aria-invalid', 'true'))
+    expect(within(group).getByText('Name must not be empty.')).toBeInTheDocument()
+    await user.type(name(), 'A')
+    await waitFor(() => expect(name()).not.toHaveAttribute('aria-invalid', 'true'))
+    expect(within(group).queryByText('Name must not be empty.')).not.toBeInTheDocument()
+  })
+  it('Save on a new task with an empty name outlines the name with its message and asks nothing, until a letter is typed (SAVE-VALID-2)', async () => {
+    const user = userEvent.setup()
+    const api = installWorkspaceApi()
+    let appCommand: Parameters<NonNullable<PlatformApi['onAppCommand']>>[0] | undefined
+    api.onAppCommand.mockImplementation((callback) => {
+      appCommand = callback
+      return () => undefined
+    })
+    const confirmDestructive = vi.fn(async () => ({ confirmed: false }))
+    Object.assign(api, { confirmDestructive })
+    await renderBootedApp()
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /^tasks$/i })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: /^tasks$/i }))
+    await clickLastEnabledButton(user, /^new task$/i)
+    const group = await findLatestWorkspaceGroup()
+    const name = () => within(group).getByLabelText(/^name$/i, { selector: 'input' })
+    await user.click(within(group).getByLabelText(/^urgent$/i))
+    expect(name()).not.toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => expect(appCommand).toBeDefined())
+    await act(async () => { appCommand?.({ id: 'file.save' }) })
+    await waitFor(() => expect(name()).toHaveAttribute('aria-invalid', 'true'))
+    expect(within(group).getByText('Name must not be empty.')).toBeInTheDocument()
+    expect(confirmDestructive).not.toHaveBeenCalled()
+    await user.type(name(), 'A')
+    await waitFor(() => expect(name()).not.toHaveAttribute('aria-invalid', 'true'))
+    expect(within(group).queryByText('Name must not be empty.')).not.toBeInTheDocument()
   })
   it('opens a prefilled subtask from a task detail', async () => {
     const user = userEvent.setup()

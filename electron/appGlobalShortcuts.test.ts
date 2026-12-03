@@ -22,9 +22,23 @@ describe('global shortcuts (APP-3, PORT-1)', () => {
     expect(mac.quickEntry).not.toHaveBeenCalled()
   })
 
-  it('elsewhere only Quick Entry is global', () => {
-    expect(wiring('win32').registered).toEqual(['quickEntry.open'])
-    expect(wiring('linux').registered).toEqual(['quickEntry.open'])
+  it('on Windows, Send to Inbox is global and uses the same callback', () => {
+    const windows = wiring('win32')
+    const sendKeys = poutineCommandDefinitions.find((command) => command.id === 'inbox.captureSelection')?.accelerator
+    expect(windows.registered).toEqual(['quickEntry.open', 'inbox.captureSelection'])
+    const sendCallback = windows.register.mock.calls.find(([keys]) => keys === sendKeys)?.[1]
+    sendCallback?.()
+    expect(windows.sendToInbox).toHaveBeenCalledTimes(1)
+    expect(windows.quickEntry).not.toHaveBeenCalled()
+  })
+
+  it('on Linux, Send to Inbox is global and uses the same callback', () => {
+    const linux = wiring('linux')
+    expect(linux.registered).toEqual(['quickEntry.open', 'inbox.captureSelection'])
+    const sendKeys = poutineCommandDefinitions.find((command) => command.id === 'inbox.captureSelection')?.accelerator
+    const sendCallback = linux.register.mock.calls.find(([keys]) => keys === sendKeys)?.[1]
+    sendCallback?.()
+    expect(linux.sendToInbox).toHaveBeenCalledTimes(1)
   })
 
   it('a shortcut another app holds is logged, not fatal', () => {

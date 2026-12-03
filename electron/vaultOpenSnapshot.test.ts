@@ -5,7 +5,7 @@ import { serializeWorkspaceObject } from '../src/domain/objectYaml'
 import { taskRecordFixture } from '../src/test/recordFixtures'
 import { runGit } from './commandRunner'
 import { createIndexServiceHost } from './indexServiceHost'
-import { inProcessUtilityProcess, makeVault, removeFolder, tempFolder, windowPort, writeVaultObject } from './testFixtures/indexServiceFixtures'
+import { inProcessUtilityProcess, makeVault, removeFolder, stopInProcessIndexServices, tempFolder, windowPort, writeVaultObject } from './testFixtures/indexServiceFixtures'
 import { vaultChangesSince, vaultCommitChanges } from './vaultGitCatchUp'
 import { vaultKeyForRoot } from './vaultIdentityOnDisk'
 import { createVaultWriteQueue, type VaultWriteQueue } from './vaultWriteQueue'
@@ -27,7 +27,8 @@ function folder(prefix: string) {
   return path
 }
 
-afterEach(() => {
+afterEach(async () => {
+  await stopInProcessIndexServices()
   for (const path of folders.splice(0)) removeFolder(path)
 })
 

@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 import Testing
 @testable import PoutineSpeechCore
 
@@ -179,12 +179,12 @@ private final class OnceSignal: Sendable {
     var fired = false
   }
 
-  // isolation: CheckedContinuation is not Sendable; resume runs after `state` is released.
-  private let state = OSAllocatedUnfairLock(uncheckedState: State())
+  // `resume` runs after `state` is released.
+  private let state = Mutex(State())
 
   func wait() async {
     await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-      let resumeNow = state.withLockUnchecked { fields -> Bool in
+      let resumeNow = state.withLock { fields -> Bool in
         if fields.fired { return true }
         fields.continuation = cont
         return false
@@ -194,7 +194,7 @@ private final class OnceSignal: Sendable {
   }
 
   func fire() {
-    let continuation = state.withLockUnchecked { fields -> CheckedContinuation<Void, Never>? in
+    let continuation = state.withLock { fields -> CheckedContinuation<Void, Never>? in
       fields.fired = true
       let continuation = fields.continuation
       fields.continuation = nil

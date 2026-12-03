@@ -1,3 +1,4 @@
+import type * as DeviceClassModule from '../app/deviceClass'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,16 +9,16 @@ import App from '../App'
 import { at } from '../test/at';
 import { vaultTextWriteCalls, vaultTextWriteOrders, vaultTextWriteSpy } from '../test/vaultTextWrites'
 
-vi.mock('../app/deviceClass', () => ({
-  getDeviceClass: () => 'iphone',
-  setDeviceClass: vi.fn(),
-  knownDeviceClass: () => Promise.resolve('iphone'),
-  isMobileBuild: () => true,
-  isMacDeviceClass: (deviceClass: string) => deviceClass === 'mac',
-  isPhoneDeviceClass: (deviceClass: string) => deviceClass === 'iphone',
-  isIPadDeviceClass: (deviceClass: string) => deviceClass === 'ipad',
-  isMobileDeviceClass: (deviceClass: string) => deviceClass !== 'mac',
-}))
+vi.mock('../app/deviceClass', async (importOriginal) => {
+  const actual = await importOriginal<typeof DeviceClassModule>()
+  return {
+    ...actual,
+    getDeviceClass: () => 'iphone' as const,
+    setDeviceClass: vi.fn(),
+    knownDeviceClass: () => Promise.resolve('iphone' as const),
+    isMobileBuild: () => true,
+  }
+})
 
 vi.mock('../platform/iosNativeChrome', () => ({
   isNativeIPhone: () => false,

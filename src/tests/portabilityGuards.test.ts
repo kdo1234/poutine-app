@@ -217,6 +217,8 @@ const platformCheck = /\bprocess\.platform\b|\bhostPlatform\s*\(\s*\)|\bplatform
 function macOnlyToolCalls(files: SourceFile[]) {
   const calls: Array<{ key: string; file: SourceFile; block: string }> = []
   for (const file of files) {
+    // Linux and Windows platform owners name their own tool paths. They are not shared code.
+    if (file.relativePath.startsWith('electron/platform/linux/') || file.relativePath.startsWith('electron/platform/win32/')) continue
     for (const { line, number } of codeLines(file.text)) {
       const tools = new Set([...[...line.matchAll(commandCall)].map((match) => at(match, 1).split('/').pop()!).filter((tool) => macOnlyTools.has(tool)), ...[...line.matchAll(absoluteTool)].map((match) => match[1])])
       for (const tool of tools) {
@@ -246,7 +248,7 @@ const macOnlyToolAllowlist: Record<string, string> = {
   'electron/main.ts#restartOllamaApp#brew': 'platform: restarts the Ollama Mac app',
   'electron/main.ts#openSafariExtensionInstallFlow#xcrun': 'platform: Safari extension build',
   'electron/main.ts#openBrowserExtensionTarget#open': 'platform: the Chrome branch checks darwin; the Safari branch (Safari is Mac-only) fails soft with allowFailure',
-  'electron/main.ts#runOsascript#osascript': 'soft: a spawn error or a timeout rejects; runAppleScript and runJxa have callers that answer ok: false, and captureSelectionToInbox checks darwin first',
+  'electron/main.ts#runOsascript#osascript': 'soft: a spawn error or a timeout rejects; runAppleScript and runJxa have callers that answer ok: false, and the Mac Send to Inbox owner checks darwin before capture',
   'electron/appIpc.ts#registerAppIpc#open': 'platform: FileVault settings (the handler checks darwin first)',
   'electron/appIpc.ts#registerAppIpc#scutil': 'soft: a failed scutil falls back to the host name',
   'electron/processSupervisor.ts#armExitWatchdog#sh': 'platform: POSIX only; win32 answers false before the spawn',
@@ -254,7 +256,7 @@ const macOnlyToolAllowlist: Record<string, string> = {
   'electron/securityPosture.ts#createSecurityPostureProbe#diskutil': 'platform: deps.platform must be darwin',
   'electron/sleepProxyStatus.ts#systemCommandRunner#pmset': 'soft: a spawn error answers "" (no sleep proxy); the Mac LAN helper\'s background sync',
   'electron/sleepProxyStatus.ts#systemCommandRunner#dns-sd': 'soft: a spawn error answers "" (no sleep proxy); the Mac LAN helper\'s background sync',
-  'electron/components/pythonRuntime.ts#installPythonRuntime#tar': 'soft: a spawn error fails the install with a ComponentError; the sandbox itself is the macOS PoutineSandboxHelper',
+  'electron/components/pythonRuntime.ts#macPythonArchiveExtract#tar': 'soft: a spawn error fails the install with a ComponentError; macPythonArchiveExtract is the Mac archive owner and other platforms extract with their own tool',
   'electron/downloadQuarantine.ts#quarantineDownload#xattr': 'platform: options.platform (hostPlatform() by default) must be darwin',
   'electron/processSupervisor.ts#readProcessTable#ps': 'soft: a failed ps answers null; the kill deadline uses the kernel table first and falls back to this, signalling only a running child\'s own group when both are unreadable, and the monitor poll keeps waiting',
 }

@@ -58,13 +58,20 @@ describe('createDefaultKernelWorker', () => {
 
   it('does not start Pyodide on the desktop when the helper bridge is missing', async () => {
     const { message, WorkerSpy } = await missingHelperMessage('desktop')
-    expect(message).toBe(desktopLearnRuntimeMissingMessage)
+    expect(message).toBe(desktopLearnRuntimeMissingMessage())
     expect(WorkerSpy).not.toHaveBeenCalled()
   })
 
   it('refuses Worker on a non-mobile build when learnKernel is absent', async () => {
     const { message, WorkerSpy } = await missingHelperMessage(undefined)
-    expect(message).toBe(desktopLearnRuntimeMissingMessage)
+    expect(message).toBe(desktopLearnRuntimeMissingMessage())
     expect(WorkerSpy).not.toHaveBeenCalled()
+  })
+
+  it('tells Windows and Linux to install the Python runtime, and keeps the Mac sandbox sentence on a Mac', () => {
+    expect(desktopLearnRuntimeMissingMessage('windows')).toBe('Install the Python runtime in Settings → Components.')
+    expect(desktopLearnRuntimeMissingMessage('linux')).toBe('Install the Python runtime in Settings → Components.')
+    expect(desktopLearnRuntimeMissingMessage('windows')).not.toMatch(/this Mac/)
+    expect(desktopLearnRuntimeMissingMessage('mac')).toMatch(/sandbox helper/)
   })
 })

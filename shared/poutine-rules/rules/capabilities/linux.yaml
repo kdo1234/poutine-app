@@ -1,0 +1,36 @@
+# Linux capability row. Remote sync, bubblewrap for Claude, Ollama, and
+# Send to Inbox (the clipboard at the shortcut) are on.
+# LAN pairing stays off. Drag-out, note export, the clipper, the disk readout and user presence are on.
+supportsMultiplePanelGroups: true
+canEditPaperInk: false
+speechCapture: true
+paperDrawing: false
+lanSync: false
+localInference: true
+secureKeyStorage: true
+quickCapture: false
+sync: true
+codingAgentSandbox: bubblewrap
+speechEngines: true
+mlx: false
+appleFoundationModels: false
+touchId: true
+shareExtension: false
+safariMailClipping: false
+sleepProxy: false
+fileVault: true
+canRunRoutines: false
+ollamaAppRestart: true
+safariExtensionInstall: false
+chromeOpensThroughMacApp: false
+finderPathShortcut: false
+protocolClientRegistration: true
+shareFolderConsumption: false
+dockOpenEvents: false
+activationPolicy: false
+dragOut: true
+noteExport: true
+browserClip: true
+captureSelectionToInbox: true
+setLanOpenAtLogin: false
+recognizeImageText: false

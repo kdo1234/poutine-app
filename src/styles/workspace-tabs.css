@@ -257,7 +257,6 @@
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  min-width: 112px;
   max-width: 240px;
   min-height: 34px;
   border: 1px solid var(--border-soft);
@@ -378,7 +377,6 @@
 }
 
 .workspace-tab.active {
-  min-width: 156px;
   background: var(--panel);
   color: var(--type-color-primary);
 }
@@ -399,9 +397,9 @@
   max-width: none;
 }
 
+/* Few tabs fill the strip; the close button stays at each tab's right end. No tab has a minimum width. */
 .workspace-tab-scroll-host[data-fit-tabs='true'] .workspace-tab {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
   max-width: none;
 }
 

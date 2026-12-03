@@ -31,6 +31,7 @@ export const appIpcChannels = {
   // app
   'app:flush-unsaved-data-complete': message<void>()(v.string, v.boolean),
   'app:system-locale': message<SystemLocale>()(),
+  'app:system-memory': message<number>()(),
   'app:chooseSourceFile': invoke<{ path: string; fileName: string; byteSize?: number } | null>()(),
   'app:chooseEvalConfigFile': invoke<string | null>()(v.oneOf('test-gen', 'eval')),
   'app:chooseEvalConfigSaveFile': invoke<string | null>()(v.oneOf('test-gen', 'eval'), v.optional(v.string)),
@@ -94,7 +95,7 @@ export const appIpcChannels = {
       }))),
       projectId: v.optional(v.string),
       suggestedKind: v.optional(suggestedCaptureKind),
-      source: v.optional(v.literals<NonNullable<NonNullable<{ kind: NotificationKind; title?: string; body?: string; command?: PoutineAppCommand }['command']>['source']>>()({ share: true, dock: true, manual: true, 'mac-selection': true, 'mac-clipboard': true, 'smart-add': true })),
+      source: v.optional(v.literals<NonNullable<NonNullable<{ kind: NotificationKind; title?: string; body?: string; command?: PoutineAppCommand }['command']>['source']>>()({ share: true, dock: true, manual: true, 'mac-selection': true, 'mac-clipboard': true, 'windows-clipboard': true, 'linux-clipboard': true, 'smart-add': true })),
       shareId: v.optional(v.string),
       location: v.optional(v.literals<NonNullable<NonNullable<{ kind: NotificationKind; title?: string; body?: string; command?: PoutineAppCommand }['command']>['location']>>()({ default: true, choose: true })),
       browserPanelId: v.optional(v.string),

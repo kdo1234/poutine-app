@@ -1,4 +1,5 @@
 import { requestModelPicker } from './modelPickerRequests'
+import type { FlushUnsavedDataOptions } from './vaultSwitchGuard'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { logRuntimeError } from '../services/logger'
 import { errorMessageOr } from '../domain/errors'
@@ -55,7 +56,7 @@ export interface AppCommandRunnerContext {
   navigateTab: (direction: 'back' | 'forward') => void
   reopenClosedTab: () => void
   /** Flushes pending editor commits and saves dirty panels. No confirmation dialog. */
-  flushUnsavedData: (reason: string) => Promise<unknown> | void
+  flushUnsavedData: (reason: string, options?: FlushUnsavedDataOptions) => Promise<unknown> | void
 }
 
 export const appCommandRunnerHandledCommandIds = [
@@ -209,7 +210,7 @@ export function makeRunAppCommand(ctx: AppCommandRunnerContext) {
       case 'inbox.captureSelection':
         {
           await window.poutine?.captureSelectionToInbox?.().catch((error: unknown) => {
-            ctx.setRecoveryMessage(errorMessageOr(error, 'Unable to capture the Mac selection. Check Accessibility permission and try again.'))
+            ctx.setRecoveryMessage(errorMessageOr(error, 'Unable to capture the selection. Try again.'))
           })
         }
         return
@@ -283,7 +284,7 @@ export function makeRunAppCommand(ctx: AppCommandRunnerContext) {
         return
       }
       case 'file.save':
-        await ctx.flushUnsavedData('save')
+        await ctx.flushUnsavedData('save', { showFieldErrors: true })
         return
       case 'navigate.closeTab': {
         const id = ctx.focusedWorkspacePanelIdRef.current || ctx.activeWorkspaceTabIdRef.current
@@ -359,7 +360,7 @@ export function makeRunAppCommand(ctx: AppCommandRunnerContext) {
       case 'sync.restartOllama': {
         try {
           const result = await window.poutine?.restartOllama?.()
-          ctx.setRecoveryMessage(result?.ok ? 'Ollama restart requested.' : result ? 'Automatic Ollama restart is only available on macOS.' : 'Unable to restart Ollama.')
+          ctx.setRecoveryMessage(result?.ok ? 'Ollama restart requested.' : result ? 'Automatic Ollama restart is not available on this device.' : 'Unable to restart Ollama.')
         } catch (error) {
           ctx.setRecoveryMessage(errorMessageOr(error, 'Unable to restart Ollama.'))
         }

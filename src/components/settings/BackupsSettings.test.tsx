@@ -8,7 +8,7 @@ describe('BackupsSettings', () => {
     render(<BackupsSettings
       workspaceReady
       vaultPath="fixtures/poutine"
-      platform={{ isMobile: false }}
+      platform={{ isMobile: false, isWindows: false }}
       onCreateGitArchive={onCreateGitArchive}
       onListGitArchives={vi.fn(() => Promise.resolve({ ok: true as const, archives: [], extracts: [] }))}
       onExtractGitArchive={vi.fn(() => Promise.resolve({ ok: true as const, path: 'fixtures/poutine-260602-123456.unpacked' }))}

@@ -52,6 +52,7 @@ function nodeHost() {
   return {
     sqlOpen(path: string, readOnly: boolean, busyTimeoutMs: number, autoCheckpoint: boolean) {
       const conn = new DatabaseSync(path, readOnly ? { readOnly: true } : {})
+      openDatabases.push(conn)
       conn.exec(`PRAGMA busy_timeout = ${busyTimeoutMs}`)
       if (!readOnly && path !== ':memory:') {
         conn.exec('PRAGMA journal_mode = WAL')
@@ -101,6 +102,7 @@ function withoutTimings(value: unknown) {
 }
 
 const folders: string[] = []
+const openDatabases: DatabaseSync[] = []
 function folder(prefix: string) {
   const path = tempFolder(prefix)
   folders.push(path)
@@ -108,6 +110,9 @@ function folder(prefix: string) {
 }
 
 afterEach(() => {
+  for (const conn of openDatabases.splice(0)) {
+    try { conn.close() } catch { /* sqlClose already closed it */ }
+  }
   for (const path of folders.splice(0)) removeFolder(path)
 })
 
@@ -182,5 +187,10 @@ describe('device index bundle for JavaScriptCore', () => {
     }
     const unknown = JSON.parse(reader.read('noSuchOp', '{}', '"vault_bundle"')) as IndexReadOutcome
     expect(unknown).toMatchObject({ ok: false, reason: 'unknown-op' })
+    // Windows cannot remove the folder while these connections still hold the index file.
+    nodeWriter({ jobId: 9, command: { type: 'close' } })
+    nodeReader({ type: 'close', jobId: 9 })
+    writer.write(JSON.stringify({ jobId: 9, command: { type: 'close' } }))
+    reader.reader(JSON.stringify({ type: 'close', jobId: 9 }))
   })
 })

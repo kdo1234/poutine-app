@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { shBin } from '../lib/systemBins.mjs'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { hookAnswer } from './wait-loop-guard.mjs'
 import { pinnedNodeVersion } from '../lib/nodePin.mjs'
@@ -150,35 +150,60 @@ describe('the guard as a process', () => {
 })
 
 describe('the .claude/settings.json hook entry', () => {
+  const repo = resolve(import.meta.dirname, '../..')
   const settings = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../.claude/settings.json'), 'utf8'))
   const [entry] = settings.hooks.PreToolUse
+  const pythonExe = spawnSync(process.platform === 'win32' ? 'python3.exe' : 'python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' })
+  const pythonDir = dirname((pythonExe.stdout || '').trim())
   const run = (projectDir, command) => spawnSync(shBin, ['-c', entry.hooks[0].command], {
+    cwd: repo,
     input: JSON.stringify({ tool_input: { command } }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
   })
 
   it('is the one PreToolUse hook, for the shell and the file tools', () => {
     expect(settings.hooks.PreToolUse).toHaveLength(1)
+    expect(entry.hooks[0].command).toBe('python3 scripts/dev/wait-loop-guard.py')
     expect(entry.matcher.split('|')).toEqual(expect.arrayContaining(['Bash', 'Edit', 'Write']))
   })
 
   it('refuses through the entry, and fails closed when the guard cannot run', () => {
-    const repo = resolve(import.meta.dirname, '../..')
     expect(run(repo, 'ls').status).toBe(0)
     expect(run(repo, 'pkill node').status).toBe(2)
     expect(run('/nonexistent', 'ls').status).toBe(2)
   })
 
-  it('runs the guard on the pinned node first (scripts/dev/node-pin.sh --path), with no node on PATH', () => {
+  it('runs the guard on the pinned node first, with no node on PATH', () => {
     const home = temp.make('guard-node-home-')
     const bin = join(home, pinnedNodeVersion(), 'bin')
+    const ran = join(home, 'ran.txt')
     mkdirSync(bin, { recursive: true })
-    writeFileSync(join(bin, 'node'), `#!/bin/sh\n[ "$1" = -v ] && { echo v${pinnedNodeVersion()}; exit 0; }\necho ran > '${join(home, 'ran.txt')}'\nexec '${process.execPath}' "$@"\n`)
-    chmodSync(join(bin, 'node'), 0o755)
+    if (process.platform === 'win32') {
+      writeFileSync(join(bin, 'node'), [
+        'import subprocess, sys',
+        `ran = ${JSON.stringify(ran)}`,
+        `node = ${JSON.stringify(process.execPath)}`,
+        "if len(sys.argv) > 1 and sys.argv[1] == '-v':",
+        `    print('v${pinnedNodeVersion()}')`,
+        '    raise SystemExit(0)',
+        "open(ran, 'w', encoding='utf-8').write('ran\\n')",
+        'raise SystemExit(subprocess.run([node, *sys.argv[1:]]).returncode)',
+        '',
+      ].join('\n'))
+    } else {
+      writeFileSync(join(bin, 'node'), `#!/bin/sh\n[ "$1" = -v ] && { echo v${pinnedNodeVersion()}; exit 0; }\necho ran > '${ran}'\nexec '${process.execPath}' "$@"\n`)
+      chmodSync(join(bin, 'node'), 0o755)
+    }
     const result = spawnSync(shBin, ['-c', entry.hooks[0].command], {
+      cwd: repo,
       input: JSON.stringify({ tool_input: { command: 'pkill node' } }), encoding: 'utf8',
-      env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', POUTINE_NODE_HOME: home, CLAUDE_PROJECT_DIR: resolve(import.meta.dirname, '../..') },
+      env: {
+        HOME: process.env.HOME,
+        PATH: `${pythonDir}${delimiter}/usr/bin:/bin`,
+        POUTINE_NODE_HOME: home,
+        CLAUDE_PROJECT_DIR: repo,
+      },
     })
     expect(result.status).toBe(2)
-    expect(existsSync(join(home, 'ran.txt'))).toBe(true)
+    expect(existsSync(ran)).toBe(true)
   })
 })

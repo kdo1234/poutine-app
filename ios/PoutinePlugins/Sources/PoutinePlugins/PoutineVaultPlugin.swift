@@ -173,9 +173,13 @@ public class PoutineVaultPlugin: CAPPlugin, CAPBridgedPlugin, @unchecked Sendabl
     }
     // The device index's change broadcasts (READ-6): this web view's read-model client
     // invalidates by them, whichever scene or sync caused the change (APP-5).
+    // Retained: the owner often finishes a build before this web view's listener exists.
+    // A dropped broadcast leaves the page with no seen version, so a delete waits out the
+    // catch-up and stays blocked (READ-2) while reads already work. One retained event is
+    // the phone's one vault; the page also asks for each open vault's current version.
     indexChangeSubscription = PoutineDeviceIndex.owner?.events.subscribe { [weak self] event in
       guard let data = SurfacedMobileFailure.flattened("plugin.poutine_vault_plugin.decode_174", { try JSONSerialization.jsonObject(with: Data(event.json.utf8)) as? [String: Any] })else { return }
-      self?.notifyListeners(VaultPluginEvents.indexChanged, data: data) // "indexChanged"
+      self?.notifyListeners(VaultPluginEvents.indexChanged, data: data, retainUntilConsumed: true) // "indexChanged"
     }
     // A file a sync made unreadable (or readable again) shows in every window as it happens (SE4).
     readErrorSubscription = PoutineDeviceIndex.owner?.readErrorEvents.subscribe { [weak self] event in

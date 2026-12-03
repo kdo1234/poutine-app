@@ -12,12 +12,17 @@ import { menuItemLabel, menuRegistryYaml } from '../menu/menuRegistryYaml.testki
 
 const deviceClassMock = vi.hoisted(() => ({ current: 'iphone' }))
 const resizeObserverCallbacks: Array<() => void> = []
+const resizeObserverTargets: Array<{ callback: () => void; target: Element }> = []
 
 vi.mock('../app/deviceClass', () => ({
   getDeviceClass: () => deviceClassMock.current,
+  isDesktopDeviceClass: (deviceClass: string) => deviceClass === 'mac' || deviceClass === 'windows' || deviceClass === 'linux',
   isIPadDeviceClass: (deviceClass: string) => deviceClass === 'ipad',
   isPhoneDeviceClass: (deviceClass: string) => deviceClass === 'iphone',
   isMacDeviceClass: (deviceClass: string) => deviceClass === 'mac',
+  isWindowsDeviceClass: (deviceClass: string) => deviceClass === 'windows',
+  isLinuxDeviceClass: (deviceClass: string) => deviceClass === 'linux',
+  isMobileDeviceClass: (deviceClass: string) => deviceClass === 'ipad' || deviceClass === 'iphone',
 }))
 
 vi.mock('../platform/iosNativeChrome', () => ({
@@ -41,8 +46,15 @@ class ResizeObserverMock {
     resizeObserverCallbacks.push(callback)
   }
 
-  observe() {}
-  disconnect() {}
+  observe(target: Element) {
+    resizeObserverTargets.push({ callback: this.callback, target })
+  }
+
+  disconnect() {
+    for (let index = resizeObserverTargets.length - 1; index >= 0; index--) {
+      if (resizeObserverTargets[index]?.callback === this.callback) resizeObserverTargets.splice(index, 1)
+    }
+  }
 }
 
 function setElementSize(element: HTMLElement, sizes: { clientWidth?: number; scrollWidth?: number; scrollLeft?: number }) {
@@ -304,6 +316,17 @@ describe('WorkspaceTabs desktop tab activation', () => {
     expect(closeMany).toHaveBeenLastCalledWith(['list:tasks'])
     fireEvent.keyDown(screen.getByRole('tab', { name: 'People' }), { key: 'Delete' })
     expect(closeMany).toHaveBeenLastCalledWith(['list:people'])
+  })
+
+  it('moves a tab\'s close button when only that tab resizes (its title changed), without a strip resize or re-render', () => {
+    renderDefaultWorkspaceTabs({ rightWorkspaceTabGroups: [['list:people']], activeRightWorkspaceTabIds: ['list:people'] })
+    const tasks = workspaceTab('Tasks')
+    const close = screen.getByRole('button', { name: 'Close tab Tasks' })
+    mockRect(tasks, 0, 0, 90, 34)
+    const watchers = resizeObserverTargets.filter((entry) => entry.target === tasks)
+    expect(watchers.length).toBeGreaterThan(0)
+    act(() => { for (const watcher of watchers) watcher.callback() })
+    expect(close.style.left).toContain('90px')
   })
 
   it('renders the registry tab surface: registered actions in registry order, each with its one registry label (M1)', async () => {

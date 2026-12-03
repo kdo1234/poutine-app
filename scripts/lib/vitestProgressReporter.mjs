@@ -16,7 +16,7 @@
 // that follows with only "Worker exited unexpectedly", so the cause never reaches the log. This
 // reporter records every worker thread's `error` event (`worker-error`, and a stderr line) first.
 import { createWriteStream, existsSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { stallDiagnosticsDir } from './vitestWatch.mjs'
 
@@ -92,7 +92,7 @@ export default class VitestProgressReporter {
   }
 
   file(moduleId) {
-    return relative(this.root, moduleId)
+    return relative(this.root, moduleId).split(sep).join('/')
   }
 
   onTestRunStart(specifications) {

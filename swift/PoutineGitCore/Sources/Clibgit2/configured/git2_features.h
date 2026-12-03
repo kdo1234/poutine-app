@@ -6,7 +6,7 @@
  * what CMake writes for -DUSE_HTTPS=SecureTransport -DUSE_SSH=OFF
  * -DUSE_SHA1=CollisionDetection -DUSE_SHA256=builtin -DREGEX_BACKEND=regcomp_l
  * -DUSE_BUNDLED_ZLIB=ON -DUSE_HTTP_PARSER=builtin -DUSE_NTLMCLIENT=OFF
- * -DUSE_GSSAPI=OFF. HTTPS only: SecureTransport on Apple, WinHTTP on Windows.
+ * -DUSE_GSSAPI=OFF. HTTPS only: SecureTransport on Apple, WinHTTP on Windows, OpenSSL on Linux.
  * No SSH, NTLM or GSS. SHA1 is the bundled collision-detection code and SHA256
  * the bundled RFC 6234 code on every platform. */
 
@@ -28,6 +28,17 @@
 #define GIT_REGEX_BUILTIN 1
 #define GIT_QSORT_MSC
 #define GIT_IO_WSAPOLL 1
+#elif defined(__linux__)
+#define GIT_OPENSSL 1
+#define GIT_USE_ICONV 1
+#define GIT_USE_NSEC 1
+#define GIT_USE_STAT_MTIM 1
+#define GIT_USE_FUTIMENS 1
+#define GIT_QSORT_GNU 1
+#define GIT_RAND_GETLOADAVG 1
+#define GIT_IO_POLL 1
+#define GIT_IO_SELECT 1
+#define GIT_REGEX_REGCOMP
 #else
 #define GIT_SECURE_TRANSPORT 1
 #define GIT_USE_ICONV 1

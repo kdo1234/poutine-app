@@ -1,7 +1,8 @@
 import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { itOnOs } from '../src/test/skipPolicy'
 import { appSettingsRecoveryNotice, appSettingsRecoveryNoticeKey } from '../src/domain/appSettingsRecovery'
 import { appSettingsEntriesChangeFrom } from '../src/platform/appSettingsChange'
 import { createAppSettingsPatchTracker } from '../src/services/appSettingsPatch'
@@ -102,7 +103,7 @@ describe('app settings files (STORE-4)', () => {
     expect(store.recovery()).toEqual(recovery)
   })
 
-  it('S28: fails closed when a settings file without the format key cannot be kept aside: nothing is written over it', async () => {
+  itOnOs(['darwin', 'linux'], 'chmod does not make a directory unwritable on Windows')('S28: fails closed when a settings file without the format key cannot be kept aside: nothing is written over it', async () => {
     const text = '{"theme":"dark"}\n'
     const { dir, store, logs } = setup({ 'settings.json': text })
     chmodSync(dir, 0o500)
@@ -154,7 +155,7 @@ describe('app settings files (STORE-4)', () => {
       .toEqual({ state: 'started_empty', file: 'session-state.json', keptAs: 'session-state.json.unreadable-2026-10-18T09-00-00-000Z' })
   })
 
-  it('fails closed when the unreadable bytes cannot be kept: nothing is written over them', async () => {
+  itOnOs(['darwin', 'linux'], 'chmod does not make a directory unwritable on Windows')('fails closed when the unreadable bytes cannot be kept: nothing is written over them', async () => {
     const { dir, store, logs } = setup({ 'settings.json': 'not json' })
     chmodSync(dir, 0o500)
     expect(await store.read()).toEqual({})
@@ -264,7 +265,7 @@ describe('app settings files (STORE-4)', () => {
     const { store } = setup({ 'settings.json': v1({ customBackupFolderPath: '/backups', vaults, lastActiveVaultId: 'vault_a' }) })
     // What the handler did: it returned the settings without the key, and a patch that lacks the key keeps the old value.
     await store.update((settings) => { const rest = { ...settings }; delete rest.customBackupFolderPath; return rest })
-    expect(customBackupFolderPathFromSettings(await store.read())).toBe('/backups')
+    expect(customBackupFolderPathFromSettings(await store.read())).toBe(resolve('/backups'))
     await store.update(() => settingRemovalPatch('customBackupFolderPath', 'main'))
     const after = await store.read()
     expect(customBackupFolderPathFromSettings(after)).toBe('')

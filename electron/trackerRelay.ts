@@ -20,6 +20,7 @@
  * reachable, retried; `tls` = certificate not trusted).
  */
 import { urlOriginAndPath } from '../src/domain/baseUrl'
+import { hostPlatform } from './platform/host'
 import type { SecretStore } from './secretStore'
 import { assertSafeSecretKey } from './security'
 import { credentialTransportAllowed } from '../src/domain/loopbackUrl'
@@ -130,6 +131,13 @@ function trackerHost(siteUrl: string): string {
   }
 }
 
+/** How a TLS failure tells the user to trust a company root. The Mac names Keychain; every other desktop names this device. */
+export function trackerTlsTrustHint(platform: NodeJS.Platform = hostPlatform()): string {
+  return platform === 'darwin'
+    ? 'add its root certificate to the macOS keychain and trust it'
+    : 'trust its root certificate on this device'
+}
+
 /** A failed tracker fetch as a typed, readable relay result. */
 export function trackerFetchFailure(error: unknown, siteUrl: string, timedOut: boolean): Extract<TrackerRelayResult, { ok: false }> {
   const host = trackerHost(siteUrl)
@@ -139,7 +147,7 @@ export function trackerFetchFailure(error: unknown, siteUrl: string, timedOut: b
     return { ok: false, code: 'invalid', error: `${host} answered with a redirect, which Poutine does not follow with your token. Check the tracker address (https://, and the full path when the tracker is not at the root of the host).` }
   }
   if (tlsFailure.test(detail)) {
-    return { ok: false, code: 'tls', error: `The certificate of ${host} is not trusted (${detail}). If your company uses its own certificate authority, add its root certificate to the macOS keychain and trust it, then try again.` }
+    return { ok: false, code: 'tls', error: `The certificate of ${host} is not trusted (${detail}). If your company uses its own certificate authority, ${trackerTlsTrustHint()}, then try again.` }
   }
   if (networkUnreachablePattern.test(detail)) return { ok: false, code: 'network', error: `Cannot reach ${host} (${detail}). Check the network or VPN connection.` }
   return { ok: false, code: 'network', error: detail }

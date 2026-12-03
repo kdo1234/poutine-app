@@ -18,6 +18,12 @@ def split_lines(text):
     """The one line split for scripts/run. JS scripts call scripts/lib/splitLines.mjs."""
     return text.split('\n')
 
+# The run scripts print dashes, middle dots and arrows (--help text, the status page). Windows starts
+# Python with a cp1252 stdout that cannot encode them, so every script that imports runlib writes UTF-8.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, 'reconfigure'):
+        _stream.reconfigure(encoding='utf-8', errors='replace')
+
 
 _D3_OURS = '<<<<<<< '
 _D3_BASE = '||||||| '
@@ -136,13 +142,96 @@ def git(repo, *args):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def posix_rel(path, start):
+    """`path` relative to `start`, with forward slashes. Messages and git paths use this on every OS."""
+    return os.path.relpath(os.path.normpath(path), os.path.normpath(start)).replace('\\', '/')
+
+
+def try_lock(path):
+    """Exclusive non-blocking lock. Returns an open file while this process holds it, or None when another
+    holder has it. Closing the file, or the process ending, releases it. Unix takes flock; Windows locks one
+    byte through msvcrt. The two do not contend with each other, so every holder uses this function."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    f = os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT, 0o644), 'r+b')
+    try:
+        _lock_open_file(f)
+        return f
+    except OSError:
+        f.close()
+        return None
+
+
+def _lock_open_file(f):
+    f.seek(0)
+    if os.name == 'nt':
+        import msvcrt
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+_NODE_VERSION = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+')
+_NODE_PIN_INSTALL = (
+    'install it with scripts/dev/node_pin.py' if os.name == 'nt'
+    else 'install it with scripts/dev/node-pin.sh'
+)
+
+
+def _pin_failure(args, message):
+    return subprocess.CompletedProcess(args, 69, '', message if message.endswith('\n') else message + '\n')
+
+
+def _pinned_node_version(node):
+    """What `node -v` prints, or None when `node` is missing or will not run."""
+    if not os.path.isfile(node): return None
+    if os.name != 'nt' and not os.access(node, os.X_OK): return None
+    try: r = subprocess.run([node, '-v'], capture_output=True, text=True)
+    except OSError: return None
+    if r.returncode != 0: return None
+    return r.stdout.strip()
+
+
+def _node_candidates(dest):
+    """The official tarball puts node at bin/node. The official Windows zip puts node.exe in the directory."""
+    if os.name == 'nt':
+        return [os.path.join(dest, 'node.exe'), os.path.join(dest, 'bin', 'node.exe'), os.path.join(dest, 'bin', 'node')]
+    return [os.path.join(dest, 'bin', 'node')]
+
+
+def node_pin_path(checkout, env=None):
+    """The --path check of scripts/dev/node-pin.sh, without the shell script. stdout is the node path on success.
+    A missing or wrong node exits 69 and names the install command. The shell script remains the Mac installer."""
+    env = os.environ if env is None else env
+    version_path = os.path.join(checkout, '.node-version')
+    try:
+        with open(version_path, encoding='utf-8') as f: version = f.read()
+    except OSError: return _pin_failure(['node-pin'], f'node-pin: no .node-version in {checkout}')
+    version = version.strip(' \t\r\n')
+    if not _NODE_VERSION.fullmatch(version):
+        return _pin_failure(['node-pin'], f'node-pin: .node-version holds "{version}", not an exact version like 24.22.0')
+    home = env.get('POUTINE_NODE_HOME') or os.path.join(os.path.expanduser('~'), '.local', 'share', 'poutine-node')
+    dest = os.path.join(home, version)
+    want = f'v{version}'
+    for node in _node_candidates(dest):
+        if _pinned_node_version(node) == want:
+            return subprocess.CompletedProcess([node], 0, node + '\n', '')
+    return _pin_failure([dest], f'node-pin: node {version} is not installed at {dest}; {_NODE_PIN_INSTALL}')
+
+
 def npm(checkout, *args):
-    """runs npm in `checkout` on its pinned node (NODE-PIN: <checkout>/scripts/dev/node-pin.sh --path), never on the
-    node PATH happens to hold; a missing pinned node is a failed run whose stderr names the install command"""
-    pin = subprocess.run([os.path.join(checkout, 'scripts/dev/node-pin.sh'), '--path'], capture_output=True, text=True)
+    """runs npm in `checkout` on its pinned node (NODE-PIN), never on the node PATH happens to hold. The path is
+    node_pin_path (the same place as scripts/dev/node-pin.sh --path). A missing pinned node is a failed run whose
+    stderr names the install command. On Windows, npm.cmd beside node.exe is run through cmd.exe."""
+    pin = node_pin_path(checkout)
     if pin.returncode: return pin
-    bindir = os.path.dirname(pin.stdout.strip())
+    node = pin.stdout.strip()
+    bindir = os.path.dirname(node)
     env = {**os.environ, 'PATH': bindir + os.pathsep + os.environ.get('PATH', '')}
+    npm_cmd = os.path.join(bindir, 'npm.cmd')
+    if os.name == 'nt' and os.path.isfile(npm_cmd):
+        comspec = env.get('COMSPEC') or 'cmd.exe'
+        return subprocess.run([comspec, '/d', '/c', npm_cmd, *args], cwd=checkout, env=env, capture_output=True, text=True)
     return subprocess.run([os.path.join(bindir, 'npm'), *args], cwd=checkout, env=env, capture_output=True, text=True)
 
 
@@ -477,7 +566,7 @@ def read_claude(path):
             log.final = hb   # a later assistant turn (an agent resumed after its handback) clears an earlier handback
     meta = re.sub(r'\.(jsonl|output)$', '.meta.json', real)
     try:
-        with open(meta) as f: log.effort = (json.load(f) or {}).get('effort') or ''
+        with open(meta, encoding='utf-8') as f: log.effort = (json.load(f) or {}).get('effort') or ''
     except (OSError, ValueError): pass  # best-effort: a missing or unreadable meta file leaves the effort blank
     if not log.effort:
         with open(real, encoding='utf-8', errors='replace') as fh:

@@ -70,7 +70,7 @@ for row in runlib.read_registry(RUN.active_agents):
     if tips: nudges.append(f"NUDGE {item} {aid}: " + '; '.join(tips)); nudge_keys.append((aid, {k: c[k] for k in ('rgsym', 'rgswift', 'rawgate', 'swiftdirect', 'scratch', 'badwait', 'big', 'ctx200')}))
 # Nudge only on new slips since the last nudge for that agent (state in state/nudge-state.json).
 state_path = RUN.nudge_state
-try: state = json.load(open(state_path))
+try: state = json.load(open(state_path, encoding='utf-8'))
 except Exception: state = {}
 fresh = []
 for n, key in zip(nudges, nudge_keys):
@@ -79,7 +79,7 @@ for n, key in zip(nudges, nudge_keys):
     if any(counts[k] > old.get(k, 0) for k in counts if k in ('rgsym', 'rgswift', 'rawgate', 'swiftdirect', 'scratch', 'badwait', 'big', 'ctx200')) or 'single searches in 10 min' in n:
         fresh.append(n); state[aid] = counts
 os.makedirs(os.path.dirname(state_path), exist_ok=True)
-with open(state_path, 'w') as fh: json.dump(state, fh)
+with open(state_path, 'w', encoding='utf-8') as fh: json.dump(state, fh)
 print(' || '.join(out) if out else 'no active agents')
 ended = runlib.read_registry(RUN.agents_history, runlib.HISTORY_COLUMNS)[-5:]
 if ended: print('finished: ' + ', '.join(f"{r['unit']} {r['id']} {r['status']} {r['ended']}" for r in reversed(ended)))

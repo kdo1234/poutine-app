@@ -25,6 +25,7 @@ const swiftFileWriterAllowlist = new Map<string, { count: number; reason: string
   ['ios/PoutineMobileCore/Sources/PoutineCapture/CaptureAudioSpool.swift', { count: 2, reason: 'recorded audio' }],
   ['ios/PoutineSpeechCore/Sources/PoutineSpeechCore/SpeechTranscriptJournal.swift', { count: 1, reason: 'the transcript journal (user content kept for recovery), not a diagnostic log' }],
   ['ios/PoutineWatchCore/Sources/PoutineWatchCore/CAFRecovery.swift', { count: 1, reason: 'a recorded audio file repaired in place' }],
+  ['swift/PoutineFileProtection/Sources/PoutineFileProtection/VaultFileAccess.swift', { count: 1, reason: 'fsync of a vault file the protection owner just wrote, not a diagnostic log' }],
 ])
 // A diagnostics file (`.poutine/diagnostics/…`) is a log: only the native log writer writes one.
 const swiftDiagnosticsFilePattern = /appendingPathComponent\(\s*"(?:\.poutine\/)?diagnostics/u

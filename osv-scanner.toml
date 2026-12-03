@@ -39,3 +39,11 @@ ecosystem = "npm"
 vulnerability.ignore = true
 effectiveUntil = 2027-01-31
 reason = "Dev-only build tools (filelist for jake, glob 8 for unified-engine): patterns come from repo config, never from a user. No 5.x fix exists."
+
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-01-31
+reason = "Dev-only build tools that declare tar ^7: node-gyp (via @electron/rebuild and app-builder-lib) extracts Node's own headers from nodejs.org, and @capacitor/cli extracts its own templates; neither ships in the app or reads a user's archive. node-gyp breaks on tar 8 (extract needs input or file). The app's own tar is 8.0.2 (electron/gitRepoTar.ts). Maintainer ruling 2026-12-02."

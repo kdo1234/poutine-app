@@ -19,6 +19,7 @@ import { currentVaultFormat } from '../src/domain/vaultFormat'
 import { markCurrentFormat, plaintextDirOf, plaintextIn, setupGit, tarStandIn, gitRepoBackupFixtures } from '../src/test/gitRepoBackupFixture'
 import type { IpcEventChannel } from '../src/platform/ipcEvents'
 import { at } from '../src/test/at';
+import { itOnOs } from '../src/test/skipPolicy'
 
 const { makeVault, makeDeps, committedVault } = gitRepoBackupFixtures()
 
@@ -729,7 +730,8 @@ describe('interrupted restore recovery (SYNC-3, SYNC-4)', () => {
     expect(setupGit(root, ['status', '--porcelain']).trim()).toBe('')
   }, 30000)
 
-  it('fails and keeps the marker when a file only the old commit holds cannot be removed, then settles once it can', async () => {
+  // Windows lets the owner delete a directory left at mode 0555, so this lock does not stick there.
+  itOnOs(['darwin', 'linux'], 'Windows lets the owner delete a directory left at mode 0555, so this lock does not stick there.')('fails and keeps the marker when a file only the old commit holds cannot be removed, then settles once it can', async () => {
     const locked = (root: string) => join(root, 'old')
     const { root, store } = await freshRestoreStoppedAfterSwap(async (vault) => {
       await mkdir(locked(vault))

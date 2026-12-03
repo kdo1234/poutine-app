@@ -1,5 +1,12 @@
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 import { WindowVaultAccess } from './windowVaultAccess'
+
+/** The spelling WindowVaultAccess stores: resolve, then one slash form. */
+function vaultRoot(path: string) {
+  return canonicalVaultRoot(resolve(path))
+}
 
 describe('WindowVaultAccess (SEC-1)', () => {
   it('keeps a vault open for a window until its last watch is let go, whatever the order', () => {
@@ -25,7 +32,7 @@ describe('WindowVaultAccess (SEC-1)', () => {
     access.mount('/vaults/A', 1)
     access.mount('/vaults/A', 2)
     access.mount('/vaults/B', 1)
-    expect(access.rootsForSubscriber(1).sort()).toEqual(['/vaults/A', '/vaults/B'])
+    expect(access.rootsForSubscriber(1).sort()).toEqual([vaultRoot('/vaults/A'), vaultRoot('/vaults/B')].sort())
     access.unmountSubscriber(1)
     expect(access.subscriberIds('/vaults/A')).toEqual([2])
     expect(access.subscriberIds('/vaults/B')).toEqual([])
@@ -40,13 +47,13 @@ describe('WindowVaultAccess (SEC-1)', () => {
       return new Set(roots.map((root) => `id:${root}`))
     }
     access.mount('/vaults/Work', 1)
-    expect((await access.openedVaultIds(1, load)).has('id:/vaults/Work')).toBe(true)
+    expect((await access.openedVaultIds(1, load)).has(`id:${vaultRoot('/vaults/Work')}`)).toBe(true)
     await access.openedVaultIds(1, load)
     await access.openedVaultIds(2, load)
     expect(loads.length).toBe(2)
 
     access.mount('/vaults/Home', 1)
-    expect((await access.openedVaultIds(1, load)).has('id:/vaults/Home')).toBe(true)
+    expect((await access.openedVaultIds(1, load)).has(`id:${vaultRoot('/vaults/Home')}`)).toBe(true)
     expect(loads.length).toBe(3)
     access.unmount('/vaults/Home', 1)
     await access.openedVaultIds(1, load)

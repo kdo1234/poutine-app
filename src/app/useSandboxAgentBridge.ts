@@ -1,4 +1,5 @@
 import { storeCapturedImage } from './captureSourceActions'
+import { sameVaultRoot } from '../domain/vaultEventRouting'
 import { useInsertionEffect, useEffect, useRef } from 'react'
 import { logRuntimeError } from '../services/logger'
 import { pageTextReader } from './chatAttachmentResolver'
@@ -30,7 +31,6 @@ import { joinVaultPath } from '../domain/vaultPathIdentity'
 import { runRoutineNow } from './routineRunNow'
 import { routineLocalDeviceId } from './routineDevices'
 import { routineRunNowMessage } from './routinePanelModel'
-import { trimTrailingSlashes } from '../domain/trailingTrim'
 
 export interface UseSandboxAgentBridgeDeps {
   enabled: boolean
@@ -245,9 +245,9 @@ export function useSandboxAgentBridge(deps: UseSandboxAgentBridgeDeps) {
         const signal = codingAgentSignal(request.requestId)
         try {
           if (signal.aborted) throw new Error('The tool was cancelled.')
-          const boundRoot = typeof request.vaultRoot === 'string' ? trimTrailingSlashes(request.vaultRoot) : ''
-          const liveRoot = trimTrailingSlashes(depsRef.current.vaultPath)
-          if (boundRoot && boundRoot !== liveRoot) throw new Error('This coding-agent run is bound to a different vault.')
+          const boundRoot = typeof request.vaultRoot === 'string' ? request.vaultRoot : ''
+          // By folder, not spelling: Windows writes one vault as C:\\Vault and C:/Vault.
+          if (boundRoot && !sameVaultRoot(boundRoot, depsRef.current.vaultPath)) throw new Error('This coding-agent run is bound to a different vault.')
           const output = await runCodingAgentChatTool(depsRef.current.queryTools as CodingAgentQueryTools, request.name, request.input, request.approvalId, signal)
           if (signal.aborted) throw new Error('The tool was cancelled.')
           await api.codingAgentToolResult?.({ requestId: request.requestId, callId: request.callId, ok: true, output })

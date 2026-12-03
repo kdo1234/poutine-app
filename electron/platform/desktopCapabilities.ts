@@ -1,29 +1,55 @@
 /**
  * Named desktop capabilities that main used to decide inline with `hostPlatform() === 'darwin'`
  * (PORT-1). Each takes the platform as an argument so a test can pin every platform's answer;
- * main passes `hostPlatform()`. Windows support is not shipped: the other-platform answer is the
- * one main already gave off the Mac.
+ * main passes `hostPlatform()`.
  */
 
 import { generatedPlatformCapabilities, type PlatformCapabilityRow } from '../../src/domain/poutineRules'
 
-/** This host's row of platform-capabilities.yaml: mac for darwin, windows for any other desktop host. */
+/** This host's capability row. Darwin is mac, win32 is windows, linux is linux. A desktop with no row throws; another OS's row is never used. */
 function hostRow(platform: NodeJS.Platform): PlatformCapabilityRow {
-  return generatedPlatformCapabilities(platform === 'darwin' ? 'mac' : 'windows')
+  if (platform === 'darwin') return generatedPlatformCapabilities('mac')
+  if (platform === 'win32') return generatedPlatformCapabilities('windows')
+  if (platform === 'linux') return generatedPlatformCapabilities('linux')
+  throw new Error(`no capability row for ${platform}`)
 }
 
 /**
  * The Mac Share extension (a PlugIns appex, listed and enabled through pluginkit): the
- * `shareExtension` row of platform-capabilities.yaml for this host's row (mac for darwin,
- * windows for any other desktop host).
+ * `shareExtension` row of this host's capability file (mac for darwin, windows for win32).
  */
 export function macShareExtensionSupported(platform: NodeJS.Platform): boolean {
   return hostRow(platform).shareExtension
 }
 
-/** Restarting the Ollama Mac app (osascript quit, open -a, brew services) is macOS-only. */
+/**
+ * How a directly launched sandbox sidecar reaches the app. Windows has no inherited socket for it;
+ * Linux keeps fd 3, so its sandbox has no network.
+ */
+export function sandboxDirectBridge(platform: NodeJS.Platform): 'fd' | 'tcp' {
+  return platform === 'win32' ? 'tcp' : 'fd'
+}
+
+/** The capability row says whether this host restarts its Ollama app. */
 export function ollamaAppRestartSupported(platform: NodeJS.Platform): boolean {
   return hostRow(platform).ollamaAppRestart
+}
+
+/**
+ * Global "Send to Inbox" where the capability row allows it.
+ */
+export function sendToInboxShortcut(platform: NodeJS.Platform): boolean {
+  if (platform !== 'darwin' && platform !== 'win32' && platform !== 'linux') return false
+  return hostRow(platform).captureSelectionToInbox
+}
+
+/** Browsers whose extension install row this host shows. Safari only when that install exists. */
+export function browserExtensionBrowsers(platform: NodeJS.Platform): Array<'chrome' | 'safari'> {
+  const row = hostRow(platform)
+  const browsers: Array<'chrome' | 'safari'> = []
+  if (row.browserClip) browsers.push('chrome')
+  if (row.safariExtensionInstall) browsers.push('safari')
+  return browsers
 }
 
 /** Building and opening the Safari web extension needs macOS (Safari and Xcode). */
@@ -50,7 +76,8 @@ export function registersProtocolClientAtLaunch(options: { platform: NodeJS.Plat
 
 /** Share-folder consumption runs on the Mac, and in a temporary profile so a test run can drive it. */
 export function macShareConsumptionEnabled(options: { platform: NodeJS.Platform; isTemporary: boolean }): boolean {
-  return hostRow(options.platform).shareFolderConsumption || options.isTemporary
+  if (options.isTemporary) return true
+  return hostRow(options.platform).shareFolderConsumption
 }
 
 /** Dock open-url, open-file and drop events exist only on macOS. */
@@ -66,4 +93,9 @@ export function activationPolicySupported(platform: NodeJS.Platform): boolean {
 /** Claude Code runs only inside the macOS sandbox helper. */
 export function claudeSandboxSupported(platform: NodeJS.Platform): boolean {
   return hostRow(platform).codingAgentSandbox === 'seatbelt'
+}
+
+/** This host's LAN sync helper (the conflict list and pairing). Off where the capability row says so. */
+export function lanSyncSupported(platform: NodeJS.Platform): boolean {
+  return hostRow(platform).lanSync
 }

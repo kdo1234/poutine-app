@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { getDeviceClass, setDeviceClass } from './deviceClass'
 import { openSidebarListTabMenu, type OpenSidebarListTabMenuDeps } from './openSidebarListTabMenu'
 import { panelActionSpies } from './panelActions.testkit'
 import type { OpenPanelMenuState, WorkspacePanel } from './types'
@@ -56,5 +57,26 @@ describe('openSidebarListTabMenu', () => {
     expect(camera).toBeTruthy()
     if (camera && 'action' in camera) camera.action?.()
     expect(captureSourceFromCamera).toHaveBeenCalledWith('photo')
+  })
+
+  it('does not offer Scan Document… on Windows, which has a pointer and no touch camera flow', () => {
+    const previous = getDeviceClass()
+    const labelsFor = (device: 'windows' | 'ipad') => {
+      setDeviceClass(device)
+      const setOpenPanelMenu = vi.fn<(next: OpenPanelMenuState) => void>()
+      const { navActions } = panelActionSpies()
+      openSidebarListTabMenu({ clientX: 1, clientY: 2, preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as MouseEvent<HTMLElement>, 'sources', {
+        workspaceReady: true, clearOpenPanelMenuTimer: vi.fn(), setObjectContextMenu: vi.fn(), setWorkspaceTabContextMenu: vi.fn(),
+        workspaceSectionMeta: { sources: { title: 'Sources' } } as unknown as OpenSidebarListTabMenuDeps['workspaceSectionMeta'],
+        workspacePanels: [], setOpenPanelMenu, setActiveWorkspaceSection: vi.fn(), navActions, captureSourceFromCamera: vi.fn(),
+      })
+      return (setOpenPanelMenu.mock.calls[0]?.[0]?.options ?? []).map((option) => option.label)
+    }
+    try {
+      expect(labelsFor('windows')).not.toContain('Scan Document…')
+      expect(labelsFor('ipad')).toContain('Scan Document…')
+    } finally {
+      setDeviceClass(previous)
+    }
   })
 })

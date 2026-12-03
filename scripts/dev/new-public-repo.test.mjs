@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { bashBin } from '../lib/systemBins.mjs'
+import { bashBin, unixToolEnv } from '../lib/systemBins.mjs'
 import { gitBin } from '../lib/gitBin.mjs'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useTempDirs } from '../../src/test/tempDirs'
 
@@ -15,7 +15,7 @@ const repoRoot = resolve(import.meta.dirname, '../..')
 /** The caller's env without the GIT_* a commit hook sets, which would aim git at the real repo. */
 function cleanEnv(extra = {}) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
-  return { ...env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', ...extra }
+  return unixToolEnv({ ...env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', ...extra })
 }
 const git = (cwd, ...args) => spawnSync(gitBin, ['-c', 'user.name=Old Author', '-c', 'user.email=old@example.com', ...args], { cwd, encoding: 'utf8', env: cleanEnv() })
 
@@ -45,7 +45,10 @@ describe('new-public-repo.sh', () => {
     mkdirSync(join(source, 'scripts/lib'), { recursive: true })
     mkdirSync(join(source, 'config'), { recursive: true })
     mkdirSync(join(source, 'ios/App'), { recursive: true })
-    for (const file of ['scripts/dev/public-export-prune.mjs', 'scripts/check-public-export.mjs', 'scripts/lib/splitLines.mjs', 'scripts/lib/gitBin.mjs', 'scripts/lib/textTails.mjs', 'scripts/lib/signingTeam.mjs']) copyFileSync(join(repoRoot, file), join(source, file))
+    for (const file of ['scripts/dev/public-export-prune.mjs', 'scripts/check-public-export.mjs', 'scripts/lib/splitLines.mjs', 'scripts/lib/gitBin.mjs', 'scripts/lib/windowsEnv.mjs', 'scripts/lib/textTails.mjs', 'scripts/lib/signingTeam.mjs', 'electron/platform/host.ts']) {
+      mkdirSync(join(source, file, '..'), { recursive: true })
+      copyFileSync(join(repoRoot, file), join(source, file))
+    }
     writeFileSync(join(source, 'config/public-export.json'), JSON.stringify({ excludes: ['tasks', 'docs/audits'], pending: [] }))
     writeFileSync(join(source, 'ios/App/project.pbxproj'), 'a = 1;\nb = 2;\n')
     writeFileSync(join(source, 'kept.txt'), 'first\n')
@@ -78,7 +81,7 @@ describe('new-public-repo.sh', () => {
     expect(readFileSync(join(target, 'ios/App/project.pbxproj'), 'utf8')).toBe('a = 1;\nb = 2;\n')
     expect(res.stdout).toMatch(/tasks \(1 files\)/u)
     expect(res.stdout).toMatch(/docs\/audits \(1 files\)/u)
-    expect(res.stdout).toMatch(/install-commit-hook\.sh/u)
+    expect(res.stdout).toMatch(/python3 scripts\/dev\/install_commit_hook\.py/u)
     expect(res.stdout).toMatch(/git remote add origin/u)
     expect(state()).toEqual(before)
   })
@@ -133,9 +136,10 @@ describe('new-public-repo.sh', () => {
   })
 
   it('warns about personal text it finds', () => {
-    writeFileSync(join(source, 'kept.txt'), `see ${root}/home/Documents and Quillon\n`)
+    const home = join(root, 'home')
+    writeFileSync(join(source, 'kept.txt'), `see ${home}${sep}Documents and Quillon\n`)
     git(source, 'commit', '-q', '-a', '-m', 'personal')
-    const res = run(good(join(root, 'public')), { HOME: join(root, 'home') })
+    const res = run(good(join(root, 'public')), { HOME: home, USERPROFILE: home })
     expect(res.status).toBe(0)
     expect(res.stdout).toMatch(/WARNING: personal text[\s\S]*kept\.txt:1/u)
     expect(run(good(join(root, 'second')), { HOME: join(root, 'other'), POUTINE_PERSONAL_TEXT: 'Quillon' }).stdout).toMatch(/kept\.txt:1/u)

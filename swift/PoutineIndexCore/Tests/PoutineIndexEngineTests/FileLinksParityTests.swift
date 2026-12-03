@@ -1,6 +1,5 @@
 import Foundation
 @testable import PoutineIndexEngine
-import PoutineJSHostJSC
 import PoutineSQLite
 import Testing
 
@@ -51,7 +50,7 @@ import Testing
     defer { TestFolders.remove(folder) }
     let root = folder.appendingPathComponent("vault").path
     try TestFolders.write(Dictionary(uniqueKeysWithValues: notes.map { ("note/\($0.key).md", Self.note($0.key, body: $0.value)) }), into: URL(fileURLWithPath: root))
-    let writer = IndexEngineContext(role: .writer(rebuildChunkSize: 50), name: "file-links writer", runtime: JSCBundleRuntime.factory)
+    let writer = IndexEngineContext(role: .writer(rebuildChunkSize: 50), name: "file-links writer", runtime: testIndexRuntime)
     let version = try writer.schemaVersion().get()
     let indexFile = folder.appendingPathComponent("index/index-v\(version).sqlite").path
     try FileManager.default.createDirectory(atPath: folder.appendingPathComponent("index").path, withIntermediateDirectories: true)
@@ -79,7 +78,7 @@ import Testing
     let source = try String(contentsOf: url.appendingPathComponent("src/services/sqliteIndex.ts"), encoding: .utf8)
     let match = try #require(source.range(of: "export const workspaceIndexSchemaVersion = [0-9]+", options: .regularExpression))
     let desktop = try #require(Int(source[match].split(separator: " ").last ?? ""))
-    let context = IndexEngineContext(role: .reader, name: "file-links version", runtime: JSCBundleRuntime.factory)
+    let context = IndexEngineContext(role: .reader, name: "file-links version", runtime: testIndexRuntime)
     #expect(try context.schemaVersion().get() == desktop)
     #expect(desktop >= 36)
   }

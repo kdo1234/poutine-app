@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 
 /**
  * `xcrun`'s environment for Apple's full-Xcode tools (the Safari web extension converter).
@@ -10,7 +10,7 @@ import { join } from 'node:path'
  * one the user dragged into ~/Applications. No Xcode found: empty (xcrun's own choice).
  */
 export function xcodeDeveloperEnv(exists: (path: string) => boolean = existsSync, home = homedir()): Record<string, string> {
-  const candidates = ['/Applications/Xcode.app', join(home, 'Applications/Xcode.app')].map((app) => join(app, 'Contents/Developer'))
-  const found = candidates.find((dir) => exists(join(dir, 'usr/bin/xcodebuild')))
+  const candidates = ['/Applications/Xcode.app', joinUnderPath(home, 'Applications/Xcode.app')].map((app) => joinUnderPath(app, 'Contents/Developer'))
+  const found = candidates.find((dir) => exists(joinUnderPath(dir, 'usr/bin/xcodebuild')))
   return found ? { DEVELOPER_DIR: found } : {}
 }

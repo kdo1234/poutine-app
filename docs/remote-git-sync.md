@@ -11,7 +11,9 @@ cases with the same code (docs/shared-vaults-design.md):
   nobody pairs with anybody else.
 
 Merging stays on the devices: every device fetches `main`, merges it through the same passive
-import a LAN sync uses, and pushes `main` back.
+import a LAN sync uses, and pushes `main` back. On Windows that round is `PoutineGitRemote`
+(it links `PoutineGitCore`). Electron answers the merge calls in its own JavaScript engine.
+The Mac helper and iOS keep JavaScriptCore.
 
 ## What the remote looks like
 

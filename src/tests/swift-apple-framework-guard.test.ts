@@ -43,11 +43,14 @@ export const adapterTargets: Record<string, string[]> = {
   PoutineChaosTestSupport: ['Darwin'],
   // open/openat with O_NOFOLLOW. InPlaceGitRestore stays in PoutineGitCore and takes the walk.
   PoutineGitRestoreApple: ['Darwin'],
-  // realpath, open, and write for VaultPathContainment. The edge calls DarwinVaultPathPosix.install().
-  PoutineVaultPathApple: ['Darwin'],
+  // realpath, open, and write for VaultPathContainment. The edge calls VaultPathPosix.install().
+  PoutineVaultPathPosix: ['Darwin'],
   // NSItemProvider staging for the iOS and Mac Share extensions (SM3). Only the extensions' edge links it.
   PoutineShareStagingApple: ['UniformTypeIdentifiers'],
 }
+
+/** The one product target that is itself a platform edge, and the adapters it may link: the Linux remote-git executable installs the vault path files. */
+const edgeExecutables: Record<string, string[]> = { PoutineGitRemote: ['PoutineVaultPathPosix'] }
 
 /** No pre-rule Apple imports remain in the shared targets (SYNC-5). */
 export const legacyTargets = new Set<string>()
@@ -84,13 +87,36 @@ export function sharedTargetImports(root = process.cwd()): TargetImports[] {
   })
 }
 
+/** The call that starts at `start`, through its matching close paren. A later `#else` branch is not this declaration. */
+function targetDeclaration(manifest: string, start: number): string {
+  const open = manifest.indexOf('(', start)
+  if (open < 0) return manifest.slice(start)
+  let depth = 0
+  let quote = ''
+  for (let i = open; i < manifest.length; i++) {
+    const ch = manifest[i]
+    if (quote) {
+      if (ch === '\\') { i += 1; continue }
+      if (ch === quote) quote = ''
+      continue
+    }
+    if (ch === '"' || ch === '\'') { quote = ch; continue }
+    if (ch === '(') depth += 1
+    else if (ch === ')') {
+      depth -= 1
+      if (depth === 0) return manifest.slice(start, i + 1)
+    }
+  }
+  return manifest.slice(start)
+}
+
 /** The non-test targets of a Package.swift and the text of each declaration (its dependencies). */
 export function packageTargets(manifest: string): Array<{ name: string; kind: string; body: string }> {
   const starts = [...manifest.matchAll(/\.(target|testTarget|executableTarget)\(\s*name:\s*"([^"]+)"/gu)]
-  return starts.map((match, index) => ({
+  return starts.map((match) => ({
     kind: at(match, 1),
     name: at(match, 2),
-    body: manifest.slice(match.index, index + 1 < starts.length ? at(starts, index + 1).index : manifest.length),
+    body: targetDeclaration(manifest, match.index ?? 0),
   }))
 }
 
@@ -118,7 +144,11 @@ describe('SYNC-5 Apple frameworks behind a protocol in the shared Swift packages
 
   it('finds the targets of every shared package (the scan is not empty)', () => {
     const names = sharedTargetImports().map((target) => target.target)
-    for (const expected of ['PoutineSyncCore', 'PoutineJSHost', 'PoutineJSHostJSC', 'PoutineGitCore', 'PoutineIndexEngine', 'PoutineSQLite', 'PoutineVaultPathApple']) expect(names).toContain(expected)
+    for (const expected of ['PoutineSyncCore', 'PoutineJSHost', 'PoutineJSHostJSC', 'PoutineGitCore', 'PoutineIndexEngine', 'PoutineSQLite', 'PoutineVaultPathPosix']) expect(names).toContain(expected)
+    // The import scan and the manifest parse must find real content, or the empty results below prove nothing.
+    expect(sharedTargetImports().find((target) => target.target === 'PoutineVaultPathPosix')?.imports.map(({ module }) => module)).toContain('Darwin')
+    const declared = sharedSwiftPackages.flatMap((packagePath) => packageTargets(readFileSync(join(packagePath, 'Package.swift'), 'utf8'))).map(({ name }) => name)
+    for (const expected of ['PoutineSyncCore', 'PoutineGitRemote', 'PoutineVaultPathPosix']) expect(declared).toContain(expected)
   })
 
   it('imports Apple frameworks only in adapter targets and the Known gap targets', () => {
@@ -133,11 +163,28 @@ describe('SYNC-5 Apple frameworks behind a protocol in the shared Swift packages
     expect(problems).toEqual([])
   })
 
+  it('reads a target declaration only, so the next platform branch is not a dependency', () => {
+    const manifest = `#if os(Linux)
+.target(name: "PoutineVaultPathPosix", dependencies: ["PoutineSyncCore"]),
+#else
+.library(name: "PoutineLanApple", targets: ["PoutineLanApple"]),
+.testTarget(
+  name: "PoutineSyncCoreTests",
+  dependencies: ["PoutineLanApple"]
+),
+#endif
+`
+    const found = packageTargets(manifest)
+    expect(found.map((target) => target.kind + ' ' + target.name)).toEqual(['target PoutineVaultPathPosix', 'testTarget PoutineSyncCoreTests'])
+    expect(found[0]?.body).not.toContain('PoutineLanApple')
+    expect(found[1]?.body).toContain('"PoutineLanApple"')
+  })
+
   it('injects adapters at the platform edge: no shared target but a test target depends on one', () => {
     const problems = sharedSwiftPackages.flatMap((packagePath) =>
       packageTargets(readFileSync(join(packagePath, 'Package.swift'), 'utf8'))
         .filter(({ kind, name }) => kind !== 'testTarget' && !(name in adapterTargets))
-        .flatMap(({ name, body }) => Object.keys(adapterTargets).filter((adapter) => body.includes(`"${adapter}"`))
+        .flatMap(({ name, body }) => Object.keys(adapterTargets).filter((adapter) => body.includes(`"${adapter}"`) && !edgeExecutables[name]?.includes(adapter))
           .map((adapter) => `${packagePath}/Package.swift: ${name} depends on the adapter ${adapter}; take the protocol (PoutineJSHost) and let the platform edge inject the implementation (SYNC-5).`)))
     expect(problems).toEqual([])
   })

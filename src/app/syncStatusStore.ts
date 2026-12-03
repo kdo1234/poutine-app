@@ -12,6 +12,7 @@ import { isRemoteRelaySyncEvent } from './syncEventOrigin'
 import { nowDate, nowMs } from '../domain/dateKeys'
 import { lanTrustStoreClearedErrorCode } from '../domain/appNotices'
 import { loadVaultSettings, vaultSettingsKeyFor } from '../services/vaultSettings'
+import { isVaultWatchReady, subscribeVaultWatchReady } from './vaultWatchReady'
 import { logRuntimeError } from '../services/logger'
 
 /**
@@ -192,6 +193,8 @@ function showStoredStatus(root: string, key: string) {
  * stamped on its first open, a vaultId adopted through LAN sync) takes its status along.
  */
 async function resolveVaultKey(root: string) {
+  // settings.yaml is a vault file. Main refuses it until this window's watch has mounted the folder (SEC-1).
+  if (!isVaultWatchReady(root)) return
   let key: string
   try {
     key = vaultSettingsKeyFor(await loadVaultSettings(root), root)
@@ -269,7 +272,10 @@ export function useVaultSyncStatus(vaultPath: string): VaultSyncStatus {
       activeVault = vault
       notify()
     }
-    if (vault) void resolveVaultKey(vault)
+    if (!vault) return undefined
+    const read = () => { if (isVaultWatchReady(vault)) void resolveVaultKey(vault) }
+    read()
+    return subscribeVaultWatchReady(read)
   }, [vault])
   return useSyncExternalStore(subscribe, () => (vault ? byVault[vault] ?? emptyStatus : emptyStatus))
 }
@@ -285,8 +291,11 @@ export function useMountedVaultSyncStatus(vaultPath: string): VaultSyncStatus {
     start()
     if (!vault) return undefined
     trackedVaults.set(vault, (trackedVaults.get(vault) ?? 0) + 1)
-    void resolveVaultKey(vault)
+    const read = () => { if (isVaultWatchReady(vault)) void resolveVaultKey(vault) }
+    read()
+    const unsubscribe = subscribeVaultWatchReady(read)
     return () => {
+      unsubscribe()
       const count = (trackedVaults.get(vault) ?? 1) - 1
       if (count > 0) trackedVaults.set(vault, count)
       else trackedVaults.delete(vault)

@@ -15,8 +15,9 @@ import { decodeJsonOrThrow, isShape, isString } from '../../src/domain/jsonDecod
 import { isStrictLoopbackUrl } from '../../src/domain/loopbackUrl'
 import { errorMessage, isAbortError } from '../../src/domain/errors'
 import { ComponentError } from './componentErrors'
-import type { ComponentFetch } from './componentInstaller'
 import type { SourceAuth } from './componentSources'
+
+type ComponentFetch = (url: string, init?: RequestInit) => Promise<Response>
 
 type BearerChallenge = { realm: string; service?: string; scope?: string }
 

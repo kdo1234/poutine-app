@@ -34,7 +34,8 @@ import { xcrunBin } from './lib/systemBins.mjs'
 import { gitBin } from './lib/gitBin.mjs'
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { loadavg as osLoadavg } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity.ts'
 import { fileURLToPath } from 'node:url'
 import { derivedDataPath } from './mobile-simulator-ui-test.mjs'
 import { formatDuration, runWithTimeout, stepTimeoutsMs } from './lib/runWithTimeout.mjs'
@@ -52,7 +53,7 @@ export const phoneAppPath = `${derivedDataPath}/Build/Products/Debug-iphonesimul
  */
 export const nightlyGates = [
   // READ-6/APP-5: first launch, two iPad windows, background sync, vendored SQLite, perf caps.
-  { id: 'ios-index-probe', title: 'iPad device index probe (fresh iPad simulator)', timeoutMs: 45 * minute, needsBuild: true, args: (outDir) => ['scripts/ios-index-probe.mjs', '--app', phoneAppPath, '--out', join(outDir, 'ios-index-probe')] },
+  { id: 'ios-index-probe', title: 'iPad device index probe (fresh iPad simulator)', timeoutMs: 45 * minute, needsBuild: true, args: (outDir) => ['scripts/ios-index-probe.mjs', '--app', phoneAppPath, '--out', joinUnderPath(outDir, 'ios-index-probe')] },
   // The GitLab tracker connector against a real GitLab in a throwaway container (docs/tracker-mirror.md "GitLab").
   { id: 'tracker-gitlab-live', title: 'GitLab tracker connector live gate (throwaway GitLab container)', timeoutMs: 40 * minute, optIn: true, args: () => ['scripts/gitlab-live-test.mjs'] },
 ]
@@ -227,9 +228,9 @@ export function nightlyPlan({ phone, watch, pad }, { build = true, only = [], te
       steps.push({ id: 'launch-phone-app', kind: 'setup', title: 'Launch Poutine on the paired iPhone', ...simctl(['launch', '--terminate-running-process', phone.udid, phoneBundleId]) })
       steps.push({ id: 'phone-app-settle', kind: 'wait', title: 'Let the iPhone app boot and activate WatchConnectivity', ms: 15_000 })
     }
-    const resultBundlePath = join(outDir, 'xcresults', `${suite.id}.xcresult`)
+    const resultBundlePath = joinUnderPath(outDir, `xcresults/${suite.id}.xcresult`)
     const testEnv = { ...suite.testEnv }
-    if (suite.screenshots) testEnv.POUTINE_UI_TEST_SCREENSHOT_DIR = join(outDir, 'screenshots', suite.id)
+    if (suite.screenshots) testEnv.POUTINE_UI_TEST_SCREENSHOT_DIR = joinUnderPath(outDir, `screenshots/${suite.id}`)
     if (suite.paired) Object.assign(testEnv, { POUTINE_WATCH_PAIRED: '1', POUTINE_WATCH_PAIRED_TEXT: pairedText })
     const args = ['--udid', udidOf(suite), '--scheme', suite.scheme, '--without-building', ...(suite.device === 'watch' ? [] : ['--fresh-device']), '--only-testing', suite.onlyTesting, '--result-bundle', resultBundlePath]
     for (const [key, value] of Object.entries(testEnv)) args.push('--test-env', `${key}=${value}`)
@@ -376,7 +377,7 @@ export function findTextInContainers(roots, text, { maxFiles = 40_000, maxBytes 
       } else if (entry.isFile()) {
         seen += 1
         try {
-          if (statSync(path).size <= maxBytes && readFileSync(path).includes(text)) hits.push(`${root.label}/${relative(root.path, path)}`)
+          if (statSync(path).size <= maxBytes && readFileSync(path).includes(text)) hits.push(`${root.label}/${relative(root.path, path).split(sep).join('/')}`)
         } catch {
           // best-effort: an unreadable file is skipped
         }

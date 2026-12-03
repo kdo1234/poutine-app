@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { BrowserExtensionFailureReason } from '../platform/hostIntegrationTypes'
+import type { BrowserExtensionFailureReason, MacShareExtensionStatus } from '../platform/hostIntegrationTypes'
 import { appErrorEntry, type ShowAppError, appErrorDetailEntry } from '../services/vaultFileErrorMessage'
 
 /** The sentence for a closed browser or share-extension installer failure (UI-4). */
@@ -11,6 +11,12 @@ function browserExtensionFailureMessage(reason: BrowserExtensionFailureReason | 
     case 'safari-manifest-missing': return `Safari extension source manifest was not found at ${extensionPath ?? 'the extension folder'}.`
     default: return 'Unable to open the extension installer.'
   }
+}
+
+/** The sidebar's Mac Share button. Absent when this host has no share extension, or when it is already enabled. */
+export function macShareSidebarAction(status: MacShareExtensionStatus | null, shareExtension: boolean): MacShareExtensionStatus | null {
+  if (!shareExtension || !status || status.enabled) return null
+  return status
 }
 
 export type BrowserExtensionNotice = {

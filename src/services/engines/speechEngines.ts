@@ -10,6 +10,7 @@
 import type { PlatformApi } from '../../platform/platformApiTypes'
 import { speechAvailabilityReasonCopy, speechDownloadSurfaceFor } from '../../domain/speechModelDownload'
 import { getDeviceClass } from '../../app/deviceClass'
+import type { DeviceClass } from '../../domain/deviceClass'
 import { registerSpeechEngine, speechEngine } from './engineRegistry'
 import type {
   EngineAvailability,
@@ -115,9 +116,45 @@ export function appleSpeechAnalyzerEngine(api: PlatformApi): SpeechEngine {
   }
 }
 
+/** whisper.cpp on Linux. The binary is the Linux tool path (`whisper-cli`), not SpeechHelperHost. */
+export function whisperCppSpeechEngine(executable: string | null): SpeechEngine {
+  return {
+    id: 'whisper-cpp',
+    label: 'whisper.cpp',
+    local: true,
+    executable,
+    availability() {
+      return Promise.resolve(executable
+        ? { state: 'ready' as const }
+        : { state: 'unavailable' as const, reason: 'Install whisper-cli on the Linux tool path.' })
+    },
+    prepare() {
+      if (!executable) return Promise.reject(new Error('Install whisper-cli on the Linux tool path.'))
+      return Promise.resolve()
+    },
+    startStream() {
+      return Promise.reject(new Error('whisper.cpp transcribes a recording with whisper-cli. It does not stream through SpeechHelperHost.'))
+    },
+    async unload() {},
+    estimateMemory() {
+      return null
+    },
+  }
+}
+
+export type SpeechEnginesForPlatformOptions = {
+  device?: DeviceClass
+  /** Installed `whisper-cli`, from `linuxSpeechEngine`. Null when it is not installed. */
+  whisperExecutable?: string | null
+}
+
 /** Speech engines this platform can run, default first. */
-export function speechEnginesForPlatform(api: PlatformApi | null): SpeechEngine[] {
-  return hasNativeSpeechEngine(api) ? [appleSpeechAnalyzerEngine(api)] : []
+export function speechEnginesForPlatform(api: PlatformApi | null, options: SpeechEnginesForPlatformOptions = {}): SpeechEngine[] {
+  const device = options.device ?? getDeviceClass()
+  const engines: SpeechEngine[] = []
+  if (device === 'linux' && options.whisperExecutable) engines.push(whisperCppSpeechEngine(options.whisperExecutable))
+  if (hasNativeSpeechEngine(api)) engines.push(appleSpeechAnalyzerEngine(api))
+  return engines
 }
 
 /** Registers this platform's speech engines (E1 registry → On-device models screen). */

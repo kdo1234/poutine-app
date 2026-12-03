@@ -368,3 +368,48 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* TextLinkLayer (src/components/TextLinkLayer.tsx): a plain text field's web addresses as links while
+   the field is not edited. The layer draws the field's text over the field (the component copies the
+   field's box, text metrics and scroll), so the field's own glyphs are hidden with text-fill-color,
+   which keeps its colour readable for the copy. Only the links take the pointer: a click elsewhere
+   lands on the field. While the field has focus the layer is transparent and takes no pointer. */
+.field-control:has(> .text-link-layer:not(.is-editing)) > :is(input, textarea) {
+  -webkit-text-fill-color: transparent;
+}
+
+.text-link-layer {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: pre;
+}
+
+.text-link-layer.is-multiline {
+  display: block;
+}
+
+.text-link-layer.is-editing {
+  opacity: 0;
+}
+
+.text-link-layer.is-editing .text-link {
+  pointer-events: none;
+}
+
+.text-link-layer-content {
+  min-width: 0;
+}
+
+/* The Markdown renderer's link look (.markdown-body-content a). */
+.text-link {
+  color: var(--markdown-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--markdown-link) 72%, transparent);
+  text-underline-offset: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+}

@@ -25,6 +25,7 @@ function input(panels: WorkspacePanel[], overrides: Partial<WorkspacePanelAutosa
     lookups: { panelPersonName: () => '', panelProjectName: () => '' },
     transcription: { recordingStartedTranscriptIds: new Set(), stopAllTranscriptionActivity: vi.fn(async () => undefined) },
     vaultWriteCoordinator: { flush: vi.fn(async () => undefined) },
+    markObjectSaveAttempted: vi.fn(),
     ...overrides,
   }
 }

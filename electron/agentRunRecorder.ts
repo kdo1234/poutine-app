@@ -29,6 +29,7 @@
  *   can be reverted), appends the log entry, and notifies when an unattended
  *   (scheduled) run failed. It is idempotent.
  */
+import { sameVaultRoot } from '../src/domain/vaultEventRouting'
 import { agentRunCommitMessage, type AgentRunClaim, type AgentRunTrigger, type AgentRunWrites } from '../src/domain/agentRunCommit'
 import {
   agentRunLogMaxToolCalls,
@@ -236,7 +237,7 @@ export function createAgentRunRecorder(deps: AgentRunRecorderDeps) {
   ) {
     const run = agentRunId ? runs.get(agentRunId) : undefined
     const path = normalizeAgentRunPath(relativePath)
-    if (!run || !path || run.vaultRoot !== root || run.finished || run.origin === undefined || run.origin !== origin) return
+    if (!run || !path || !sameVaultRoot(run.vaultRoot ?? '', root) || run.finished || run.origin === undefined || run.origin !== origin) return
     if (![...run.paths.keys()].some((claimed) => path === claimed || path.startsWith(`${claimed}/`))) return
     run.written.set(path, Promise.resolve(blobNow()).catch((error: unknown) => {
       logElectronError('agent_run.written_blob_failed', error, { path })
@@ -259,7 +260,7 @@ export function createAgentRunRecorder(deps: AgentRunRecorderDeps) {
   /** The vault's hold = its runs that claimed files and have not committed yet. */
   async function publishHold(root: string) {
     const held = [...runs.values()]
-      .filter((run) => run.vaultRoot === root && run.hold && !run.released)
+      .filter((run) => sameVaultRoot(run.vaultRoot ?? '', root) && run.hold && !run.released)
       .map((run) => holdEntry(run, run.hold?.expiresAt ?? ''))
     await deps.setHold?.(root, held).catch((error) => logElectronError('agent_run.hold_publish_failed', error))
   }
@@ -298,7 +299,7 @@ export function createAgentRunRecorder(deps: AgentRunRecorderDeps) {
     // Held until the run's commit is done (finalize), so an autocommit
     // triggered while finishing cannot take the run's files.
     for (const run of runs.values()) {
-      if (run.vaultRoot !== root) continue
+      if (!sameVaultRoot(run.vaultRoot ?? '', root)) continue
       for (const held of run.paths.keys()) {
         if (path === held || path.startsWith(`${held}/`)) return true
       }

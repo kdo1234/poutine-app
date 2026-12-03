@@ -1,6 +1,9 @@
 // Process listings that never ask `ps` for every process's command line.
 // A pid/ppid (and stat) table is bounded. `command=` is read with `-p` for the pids we already chose.
 import { execFileSync } from 'node:child_process'
+import { hostPlatform } from '../../electron/platform/host.ts'
+import { win32CommandLine } from '../../electron/platform/win32/fileScan.ts'
+import { win32DescendantPids } from '../../electron/taskkillTree.ts'
 import { psBin } from './systemBins.mjs'
 
 const commandBatchSize = 32
@@ -10,6 +13,9 @@ function lines(text) {
 }
 
 function ps(args) {
+  // Git for Windows ships a ps that rejects the BSD flags these listings use (`-axo`, `-g`).
+  // A Windows stall still gets the Node report; `sample` is macOS-only (PORT-1).
+  if (hostPlatform() === 'win32') return ''
   return execFileSync(psBin, args, { encoding: 'utf8' })
 }
 
@@ -36,6 +42,12 @@ export function processGroupPids(pgid) {
 
 /** `command=` for `pids`, in small batches, so one long argv cannot overflow the whole query. */
 export function commandsForPids(pids) {
+  if (hostPlatform() === 'win32') {
+    return pids.flatMap((pid) => {
+      const command = win32CommandLine(Number(pid))
+      return command ? [`${pid} ${command}`] : []
+    }).join('\n')
+  }
   const chunks = []
   for (let index = 0; index < pids.length; index += commandBatchSize) {
     const batch = pids.slice(index, index + commandBatchSize)
@@ -119,5 +131,7 @@ export function descendantsWithGroups(rootPid, listing) {
 
 /** The live descendants of `rootPid` and their process groups (swift test puts xctest workers in groups of their own). */
 export function listDescendantsWithGroups(rootPid) {
+  // Windows has no process groups. The tree kill stops these pids through taskkill /T on the root.
+  if (hostPlatform() === 'win32') return { pids: win32DescendantPids(rootPid), groups: [] }
   return descendantsWithGroups(rootPid, ps(['-axo', 'pid=,ppid=,pgid=']))
 }

@@ -6,7 +6,7 @@
 // (`src/test/tempDirs.ts`) stays the first line; this is the net under it.
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 
 // Built from parts: the fixture-name audit flags a literal home-folder path.
 const SHARED_FOLDER = ['', 'Users', 'Shared'].join('/')
@@ -19,9 +19,15 @@ export const RUN_TEMP_PREFIX = 'pt-'
  * and a unix socket path must stay under 104 bytes, so macOS runs use the shared folder, whose path is short
  * and names no user. Elsewhere the OS temp folder is used.
  */
-export function runTempParent() {
+export function runTempParent(base = tmpdir()) {
   const name = `pt-runs-${process.getuid?.() ?? 'user'}`
-  return existsSync(SHARED_FOLDER) ? join(SHARED_FOLDER, name) : join(tmpdir(), name)
+  if (existsSync(SHARED_FOLDER)) return join(SHARED_FOLDER, name)
+  // A run started inside a run (each Vitest project's global setup, a gate's vitest under another) sees TMPDIR
+  // already inside a run folder. Its folder goes beside that one, under the outermost parent, never inside it:
+  // three nested runs made a 116-byte socket path, over Linux's 108-byte limit.
+  const parts = base.split(sep)
+  const outer = parts.indexOf(name)
+  return outer >= 0 ? parts.slice(0, outer + 1).join(sep) : join(base, name)
 }
 
 /**

@@ -11,10 +11,17 @@ import {
   stateMessageLines,
   devAppleEventsUsageDescription,
   updateDevElectronInfoPlist,
+  devElectronPrunerRuns,
 } from './dev-server-manager.mjs'
 import { childCommandListing } from './lib/processListing.mjs'
 
 describe('dev-server-manager helpers', () => {
+  it('does not start the Electron.app pruner on Windows', () => {
+    expect(devElectronPrunerRuns('darwin')).toBe(true)
+    expect(devElectronPrunerRuns('linux')).toBe(true)
+    expect(devElectronPrunerRuns('win32')).toBe(false)
+  })
+
   it('parses assigned port records and rejects unusable content', () => {
     expect(parseAssignedPortRecord('{"port":5181}')).toBe(5181)
     expect(parseAssignedPortRecord({ port: '5182' })).toBe(5182)

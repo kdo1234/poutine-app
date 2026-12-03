@@ -15,6 +15,7 @@ import { createWorkspaceIndex } from './nodeSqliteIndex'
 import { closeTestDeviceIndex, idleTestDeviceIndex, testDeviceIndex } from './deviceIndexTestService'
 import { loadFullVaultForReindex } from '../services/vault'
 import { hardenedGitEnv } from '../../electron/gitCommand'
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 import { runGit, runGitBytes } from '../../electron/commandRunner'
 import type { IndexServiceHost } from '../../electron/indexServiceHost'
 import { knownVaultRootForMount, readVaultSettingsYamlSync } from '../../electron/knownVaultTrust'
@@ -718,7 +719,7 @@ export function createTestVault(options: TestVaultOptions = {}): TestVault {
       vault.git(['config', 'user.name', 'Poutine Tests'])
     },
     git(args) {
-      return execFileSync('/usr/bin/git', args, { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) }).trim()
+      return execFileSync(gitBin, args, { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) }).trim()
     },
     gitStatus() {
       return vault.git(['status', '--short'])
@@ -740,7 +741,10 @@ export function createTestVault(options: TestVaultOptions = {}): TestVault {
       const realPath = resolve(path)
       if (!rootAlias) return realPath
       const resolvedRoot = resolve(root)
-      return realPath === resolvedRoot ? rootAlias : realPath.startsWith(`${resolvedRoot}${sep}`) ? `${rootAlias}${realPath.slice(resolvedRoot.length)}` : path
+      if (realPath === resolvedRoot) return rootAlias
+      const prefix = `${resolvedRoot}${sep}`
+      if (!realPath.startsWith(prefix)) return path
+      return `${rootAlias}${realPath.slice(resolvedRoot.length).split(sep).join('/')}`
     },
   } satisfies TestVault
 

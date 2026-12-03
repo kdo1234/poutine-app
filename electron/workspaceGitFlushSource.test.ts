@@ -113,7 +113,7 @@ describe('workspace git flush source contract', () => {
     expect(electronMainSource).toMatch(/cancelLabel: contents \? 'Keep Window Open' : 'Keep Open'/)
     expect(electronMainSource).toMatch(/buttons: \[question\.confirmLabel, question\.cancelLabel \?\? 'Cancel'\]/)
     const quit = electronMainSource.slice(shutdownAt, electronMainSource.indexOf("app.on('before-quit'", shutdownAt))
-    expect(quit).toMatch(/killLanSyncHelper\(\)\s*codingAgentRuns\.killAll\(\)\s*sandboxAgentHost\.abortAll\(sandboxAgentAppQuitReason\)\s*learnKernelHost\.stopAll\(\)\s*speechHelperHost\.shutdown\(\)\s*if \(canUseManagedDevRestart\(\)\)/)
+    expect(quit).toMatch(/killLanSyncHelper\(\)\s*codingAgentRuns\.killAll\(\)\s*sandboxAgentHost\.abortAll\(sandboxAgentAppQuitReason\)\s*learnKernelHost\.stopAll\(\)\s*speechHelperHost\?\.shutdown\(\)\s*if \(canUseManagedDevRestart\(\)\)/)
     // The handoff is the step above, under the repo write lock; nothing writes the hold unlocked.
     expect(electronMainSource.match(/handOffRunsOnQuit\(/g)).toHaveLength(1)
     const stopProcesses = electronMainSource.slice(electronMainSource.indexOf('stopProcesses: (id) => {'))

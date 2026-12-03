@@ -1,6 +1,8 @@
 import Foundation
 import PoutineSyncTestSupport
+#if canImport(Network)
 @testable import PoutineLanApple
+#endif
 import Testing
 @testable import PoutineSyncCore
 

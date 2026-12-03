@@ -16,37 +16,43 @@ import PackageDescription
 // helper's `recognizePage` command (page images, chat attachments), with the
 // `DocumentRectifier` and `PageImageEncoder` of the camera capture work (D4). Kept
 // separate from PoutineMobileCore so its tests build without MLX.
+// `PoutineSpeechCore` is portable and also builds on Windows and Linux. The other three targets wrap Apple's
+// Speech, Foundation Models and Vision frameworks, so only Apple platforms declare them.
+var products: [Product] = [
+  .library(name: "PoutineSpeechCore", targets: ["PoutineSpeechCore"]),
+]
+var targets: [Target] = [
+  .target(name: "PoutineSpeechCore", dependencies: [
+    .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),
+    .product(name: "PoutinePermissionWords", package: "PoutinePermissionWords"),
+  ]),
+  .testTarget(name: "PoutineSpeechCoreTests", dependencies: ["PoutineSpeechCore"]),
+]
+#if !os(Windows) && !os(Linux)
+products += [
+  .library(name: "PoutineSpeechAnalyzer", targets: ["PoutineSpeechAnalyzer"]),
+  .library(name: "PoutineFoundationModels", targets: ["PoutineFoundationModels"]),
+  .library(name: "PoutineTextRecognition", targets: ["PoutineTextRecognition"]),
+]
+targets += [
+  .target(name: "PoutineSpeechAnalyzer", dependencies: ["PoutineSpeechCore"]),
+  .target(name: "PoutineFoundationModels"),
+  .target(name: "PoutineTextRecognition"),
+  .testTarget(name: "PoutineSpeechAnalyzerTests", dependencies: ["PoutineSpeechAnalyzer", "PoutineSpeechCore"]),
+  .testTarget(name: "PoutineFoundationModelsTests", dependencies: ["PoutineFoundationModels"]),
+  .testTarget(name: "PoutineTextRecognitionTests", dependencies: ["PoutineTextRecognition"]),
+]
+#endif
 let package = Package(
   name: "PoutineSpeechCore",
   platforms: [
     .iOS("26.5"),
     .macOS(.v15),
   ],
-  products: [
-    .library(name: "PoutineSpeechCore", targets: ["PoutineSpeechCore"]),
-    .library(name: "PoutineSpeechAnalyzer", targets: ["PoutineSpeechAnalyzer"]),
-    .library(name: "PoutineFoundationModels", targets: ["PoutineFoundationModels"]),
-    .library(name: "PoutineTextRecognition", targets: ["PoutineTextRecognition"]),
-  ],
+  products: products,
   dependencies: [
     .package(path: "../../swift/PoutineFileProtection"),
     .package(path: "../../swift/PoutinePermissionWords"),
   ],
-  targets: [
-    .target(name: "PoutineSpeechCore", dependencies: [
-      .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),
-      .product(name: "PoutinePermissionWords", package: "PoutinePermissionWords"),
-    ]),
-    .target(name: "PoutineSpeechAnalyzer", dependencies: ["PoutineSpeechCore"]),
-    .target(name: "PoutineFoundationModels"),
-    .target(name: "PoutineTextRecognition"),
-    .testTarget(
-      name: "PoutineSpeechCoreTests",
-      dependencies: ["PoutineSpeechCore"],
-      // journal-cases.json is a symlink to shared/contracts/speech-journal, the file the TypeScript side reads too.
-      resources: [.copy("Resources/journal-cases.json")]),
-    .testTarget(name: "PoutineSpeechAnalyzerTests", dependencies: ["PoutineSpeechAnalyzer", "PoutineSpeechCore"]),
-    .testTarget(name: "PoutineFoundationModelsTests", dependencies: ["PoutineFoundationModels"]),
-    .testTarget(name: "PoutineTextRecognitionTests", dependencies: ["PoutineTextRecognition"]),
-  ]
+  targets: targets
 )

@@ -79,8 +79,19 @@ public final class MountedVaultRegistry<Context: Sendable>: Sendable {
   }
 
   private static func canonicalPath(_ path: String) -> String? {
-    guard path.hasPrefix("/") else { return nil }
+    guard isAbsolutePath(path) else { return nil }
     return canonicalPath(URL(fileURLWithPath: path))
+  }
+
+  private static func isAbsolutePath(_ path: String) -> Bool {
+    #if os(Windows)
+    // A drive path, `C:\...` or `C:/...`.
+    let start = Array(path.utf8.prefix(3))
+    return start.count == 3 && Character(UnicodeScalar(start[0])).isLetter && start[1] == UInt8(ascii: ":")
+      && (start[2] == UInt8(ascii: "/") || start[2] == UInt8(ascii: "\\"))
+    #else
+    return path.hasPrefix("/")
+    #endif
   }
 
   private static func isInside(_ path: String, _ container: String) -> Bool {

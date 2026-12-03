@@ -12,7 +12,7 @@ import { splitLines } from './lib/splitLines.mjs'
 // failure: they are the owner's to patch by hand (the commit hook says runs never edit it).
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { committedTeamIdHits, readAppleTeam, teamIdFix } from './lib/signingTeam.mjs'
 import { gitBin } from './lib/gitBin.mjs'
@@ -40,7 +40,7 @@ function* walk(root, dir = root) {
     if (entry.name === '.git' || entry.name === 'node_modules') continue
     const path = join(dir, entry.name)
     if (entry.isDirectory()) yield* walk(root, path)
-    else yield relative(root, path)
+    else yield relative(root, path).split(sep).join('/')
   }
 }
 

@@ -9,6 +9,13 @@
   -webkit-app-region: drag;
 }
 
+/* Only the Mac has traffic lights over the sidebar (Windows' caption buttons sit on the right, Linux keeps the
+   native title bar). Elsewhere their inset would be empty space above the brand. */
+.app-shell[data-device-class="linux"],
+.app-shell[data-device-class="windows"] {
+  --sidebar-top-inset: var(--space-3);
+}
+
 .window-branch-badge {
   min-width: 0;
   max-width: min(180px, calc(var(--scaled-sidebar-width, var(--sidebar-width, 160px)) - 104px));
@@ -33,7 +40,7 @@
 .sidebar-collapse-button {
   position: absolute;
   z-index: 30;
-  top: 62px;
+  top: calc(var(--sidebar-top-inset, 58px) + 4px);
   inset-inline-start: calc(var(--scaled-sidebar-width, var(--sidebar-width, 160px)) - 45px);
   box-shadow: none;
   filter: none;

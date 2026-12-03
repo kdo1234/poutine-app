@@ -1,3 +1,5 @@
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -30,6 +32,11 @@ async function indexPathCounts(socket: string, root: string, path: string) {
     commitReads: vaultId ? stats.commitReadPaths[vaultId]?.[path] ?? 0 : 0,
     rebuilds: stats.rebuilds,
   }
+}
+
+/** Waits for the vault-open snapshot: git on Windows takes long enough that HEAD is not there at launch. */
+async function firstCommit(vault: string) {
+  await expect.poll(() => spawnSync(gitBin, ['rev-parse', '--verify', '-q', 'HEAD'], { cwd: vault }).status, { timeout: 30_000 }).toBe(0)
 }
 
 // A LAN sync the Mac helper (a separate process) applied while no Poutine window was open
@@ -104,6 +111,7 @@ test('an edit another app made while the app was closed is committed at vault op
   }
 
   const relativePath = 'task/task_demo_order_seeds.toml'
+  await firstCommit(vault)
   const headBefore = git(vault, 'rev-parse', 'HEAD')
   const seedsPath = join(vault, relativePath)
   writeFileSync(seedsPath, readFileSync(seedsPath, 'utf8').replace(/^name = ".*"$/mu, 'name = "Order seeds edited in another app"'))
@@ -136,19 +144,25 @@ test('an edit another app made while the app runs is listed after the next snaps
     await app.page.getByRole('button', { name: 'Tasks', exact: true }).click()
     const rows = app.page.locator('.dock-row')
     await expect(rows.filter({ hasText: 'Order tomato seeds' })).toBeVisible()
-    await expect.poll(() => indexedCommit(app), { timeout: 20_000 }).toBe(git(vault, 'rev-parse', 'HEAD'))
+    await firstCommit(vault)
+    // HEAD is read on every try: a second commit can follow the first snapshot.
+    await expect.poll(async () => await indexedCommit(app) === git(vault, 'rev-parse', 'HEAD'), { timeout: 20_000 }).toBe(true)
     await testControl(socket, 'index-service.idle')
     const relativePath = 'task/task_demo_order_seeds.toml'
     const before = await indexPathCounts(socket, vault, relativePath)
     expect(before.vaultId).not.toBe('')
 
+    const headBefore = git(vault, 'rev-parse', 'HEAD')
     const seedsPath = join(vault, relativePath)
     writeFileSync(seedsPath, readFileSync(seedsPath, 'utf8').replace(/^name = ".*"$/mu, 'name = "Order seeds edited while Poutine runs"'))
     expect(git(vault, 'status', '--porcelain', '--', relativePath)).not.toBe('')
 
-    await expect(testControl<boolean[]>(socket, 'vault.snapshot')).resolves.toContain(true)
+    // A window focus can submit its own snapshot first, so this one may find nothing left to commit.
+    // It runs after any earlier one in the write queue: once it answers, the edit must be committed.
+    await testControl(socket, 'vault.snapshot')
     await expect(rows.filter({ hasText: 'Order seeds edited while Poutine runs' })).toBeVisible({ timeout: 20_000 })
     // Committed as Poutine's own snapshot, and recorded as indexed only with the edit read.
+    expect(git(vault, 'log', '--format=%H', `${headBefore}..HEAD`, '--', relativePath)).toMatch(/^[0-9a-f]{40}/u)
     expect(git(vault, 'status', '--porcelain', '--', relativePath)).toBe('')
     expect(indexedCommit(app)).toBe(git(vault, 'rev-parse', 'HEAD'))
     const after = await indexPathCounts(socket, vault, relativePath)
@@ -172,10 +186,13 @@ test('a file a batch already read is not re-read on commit', async () => {
   try {
     await app.page.getByRole('button', { name: 'Tasks', exact: true }).click()
     await expect(app.page.locator('.dock-row').filter({ hasText: 'Order tomato seeds' })).toBeVisible()
-    await expect.poll(() => indexedCommit(app), { timeout: 20_000 }).toBe(git(vault, 'rev-parse', 'HEAD'))
+    await firstCommit(vault)
+    // HEAD is read on every try: a second commit can follow the first snapshot.
+    await expect.poll(async () => await indexedCommit(app) === git(vault, 'rev-parse', 'HEAD'), { timeout: 20_000 }).toBe(true)
     await testControl(socket, 'index-service.idle')
     const before = await indexPathCounts(socket, vault, relativePath)
     expect(before.vaultId).not.toBe('')
+    await firstCommit(vault)
     const headBefore = git(vault, 'rev-parse', 'HEAD')
 
     await clickListRowTitle(app.page.locator('.dock-row').filter({ hasText: 'Order tomato seeds' }))

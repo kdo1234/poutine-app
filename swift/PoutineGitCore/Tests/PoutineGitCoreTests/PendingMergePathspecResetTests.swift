@@ -108,6 +108,8 @@ final class PendingMergePathspecResetTests: XCTestCase {
     XCTAssertEqual(keepText, expectedKeep)
   }
 
+  // Not on Windows: no Windows file can be named `*`.
+  #if !os(Windows)
   func testStarBlobInPendingMergeDoesNotResetOtherIndexPaths() async throws {
     // `keep.md` is an exact pending path that main already has: the resolution must
     // put that index entry back to main. `*` must not take `notes/child.md` with it.
@@ -118,6 +120,7 @@ final class PendingMergePathspecResetTests: XCTestCase {
     let starText = try await text(resolved.repo, resolved.commit, star)
     XCTAssertNil(starText, "the exact pending path * goes back to main, which has no such blob")
   }
+  #endif
 
   func testNotesPendingPathDoesNotResetNotesChild() async throws {
     let resolved = try await resolve(pendingPaths: ["notes"], stageStar: false)

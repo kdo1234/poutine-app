@@ -2,6 +2,7 @@ import { join, relative, sep } from 'node:path'
 import { cloudVaultProviderMatch, icloudPlaceholderPath as cloudVaultPlaceholderPath } from './cloudVaultRule.generated.ts'
 import { logElectronError } from './logger'
 import { uniqueSorted } from '../src/domain/uniqueSorted.ts'
+import { joinUnderPath } from '../src/domain/vaultPathIdentity'
 
 /**
  * Vaults inside a cloud provider's folder (SD2, sweep 14 decision 1a): iCloud Drive
@@ -41,11 +42,12 @@ export function cloudVaultProvider(root: string, home: string, icloudHomeFolders
  * matches.
  */
 export async function icloudSyncedHomeFolders(home: string, resolve: (path: string) => Promise<string>): Promise<string[]> {
-  const drive = await resolve(join(home, ...icloudDriveFolder))
+  const drive = await resolve(icloudDriveFolder.reduce((base, part) => joinUnderPath(base, part), home))
+  const separator = drive.includes('\\') ? '\\' : '/'
   const synced: string[] = []
   for (const name of ['Desktop', 'Documents']) {
-    const folder = await resolve(join(home, name))
-    if (await resolve(join(drive, name)) === folder || folder.startsWith(`${drive}${sep}`)) synced.push(name)
+    const folder = await resolve(joinUnderPath(home, name))
+    if (await resolve(joinUnderPath(drive, name)) === folder || folder.startsWith(`${drive}${separator}`)) synced.push(name)
   }
   return synced
 }

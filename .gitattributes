@@ -1,0 +1,8 @@
+# One line ending in the repository and in every checkout, on all three systems (PORT-2). Windows Git
+# would otherwise write CRLF, and a CRLF commit turns a one-line change into a whole-file diff.
+* text=auto eol=lf
+# Windows command files need CRLF in a checkout.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# The deferred Android tree is not touched (AGENTS.md).
+android/** -text

@@ -95,6 +95,7 @@
 }
 
 .app-shell[data-device-class="windows"] .page-ink-viewer-read-only .page-ink-viewer-canvas-shell,
+.app-shell[data-device-class="linux"] .page-ink-viewer-read-only .page-ink-viewer-canvas-shell,
 .app-shell[data-device-class="mac"] .page-ink-viewer-read-only .page-ink-viewer-canvas-shell {
   height: min(58vh, 620px);
   max-height: calc(100vh - 220px);

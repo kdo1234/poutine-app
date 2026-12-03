@@ -275,8 +275,9 @@ final class RemoteRelayConvergenceTests: XCTestCase {
       branch: "main"
     )
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-    process.arguments = ["-C", scratchRoot.path, "push", "--quiet", foreign.path, "main:refs/heads/main"]
+    let processProgram = testProgram("git", ["-C", scratchRoot.path, "push", "--quiet", foreign.path, "main:refs/heads/main"])
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     try process.run()
     process.waitUntilExit()
     XCTAssertEqual(process.terminationStatus, 0, "test setup: CLI push to foreign bare repo failed")
@@ -481,8 +482,9 @@ final class RemoteRelayConvergenceTests: XCTestCase {
     let remoteRefs = try await driver.listRefs(repoPath: relay, prefix: "refs/heads/")
     let main = try XCTUnwrap(remoteRefs[RemoteSyncRefPolicy.mainRef])
     let log = Process()
-    log.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-    log.arguments = ["-C", relay.path, "log", "--all", "--format=%H", "--", "note/secret.md"]
+    let logProgram = testProgram("git", ["-C", relay.path, "log", "--all", "--format=%H", "--", "note/secret.md"])
+    log.executableURL = logProgram.url
+    log.arguments = logProgram.arguments
     let pipe = Pipe()
     log.standardOutput = pipe
     try log.run()
@@ -522,8 +524,9 @@ final class RemoteRelayConvergenceTests: XCTestCase {
     // The first erase's tag is replaced, not left: it would keep the second note reachable.
     for note in ["note/secret-one.md", "note/secret-two.md"] {
       let log = Process()
-      log.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-      log.arguments = ["-C", relay.path, "log", "--all", "--format=%H", "--", note]
+      let logProgram = testProgram("git", ["-C", relay.path, "log", "--all", "--format=%H", "--", note])
+      log.executableURL = logProgram.url
+      log.arguments = logProgram.arguments
       let pipe = Pipe()
       log.standardOutput = pipe
       try log.run()

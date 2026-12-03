@@ -6,7 +6,9 @@ import { useTempDirs } from '../src/test/tempDirs.ts'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { missingCiTools } from './ci-provide.mjs'
+import { hostPlatform } from '../electron/platform/host.ts'
 import { ciSteps, parseCiArgs, runStep, selectCiSteps } from './ci.mjs'
+import { depsRebuildPackages } from './deps-rebuild.mjs'
 
 const tempDirs = useTempDirs('poutine-')
 
@@ -79,11 +81,12 @@ describe('local CI (npm run ci)', () => {
     const packageJson = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'))
     // DL10: electron-builder's rebuild step would run native builds outside the allowlist.
     expect(packageJson.build.npmRebuild).toBe(false)
-    const rebuild = packageJson.scripts['deps:rebuild']
-    const rebuilt = /npm rebuild --ignore-scripts=false ([\w@/ .-]+?) &&/u.exec(rebuild)?.[1].split(' ') ?? []
+    expect(packageJson.scripts['deps:rebuild']).toBe('node scripts/deps-rebuild.mjs')
     const allowlist = JSON.parse(readFileSync(join(repoRoot, 'config', 'concern-owner-allowlist.json'), 'utf8')).checks['install-scripts-allowlist'].allowed
+    const rebuilt = depsRebuildPackages('darwin')
     expect(rebuilt.length).toBeGreaterThan(0)
     for (const name of rebuilt) expect(allowlist).toContain(name)
+    expect(readFileSync(join(repoRoot, 'scripts', 'deps-rebuild.mjs'), 'utf8')).toContain("'rebuild', '--ignore-scripts=false'")
   })
 
   it('runs the workflow with a read-only GITHUB_TOKEN', () => {
@@ -107,9 +110,20 @@ describe('local CI (npm run ci)', () => {
 
   it('takes down whatever a step left running when the step ends', async () => {
     // A step whose command starts a background process (like a dev server) and exits.
+    // On Windows, `sh` is not on PATH and Git bash `$!` is not a Windows pid, so the
+    // leftover is a detached Node process whose pid the step records.
     const dir = tempDirs.make('ci-step-')
     const pidFile = join(dir, 'pid')
-    const step = { id: 'leaky', title: 'leaky', commands: [['sh', ['-c', `sleep 30 & echo $! > ${pidFile}`]]] }
+    const commands = hostPlatform() === 'win32'
+      ? [[process.execPath, ['-e', [
+        'import { spawn } from "node:child_process"',
+        'import { writeFileSync } from "node:fs"',
+        'const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore", detached: true })',
+        'writeFileSync(process.argv[1], String(child.pid))',
+        'child.unref()',
+      ].join('\n'), pidFile]]]
+      : [['sh', ['-c', `sleep 30 & echo $! > ${pidFile}`]]]
+    const step = { id: 'leaky', title: 'leaky', commands }
     const result = await runStep(step)
     expect(result.ok).toBe(true)
     const pid = Number(readFileSync(pidFile, 'utf8'))

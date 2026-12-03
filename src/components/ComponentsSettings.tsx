@@ -17,6 +17,10 @@ import { useComponentsPane } from '../app/useComponentsPane'
 import { cx } from '../app/uiText'
 import { formatLocalMessageTimestamp } from '../domain/dateDisplay'
 import { useVaultSyncStatus } from '../app/syncStatusStore'
+import { isIPadDeviceClass, isMacDeviceClass, isPhoneDeviceClass } from '../app/deviceClass'
+import { useDeviceClass } from '../app/deviceClassContext'
+import { isWindowsDeviceClass, type DeviceClass } from '../domain/deviceClass'
+import { generatedPlatformCapabilities } from '../domain/poutineRules'
 import { ollamaRunningState, rowRunningState, syncRunningState, type ComponentStatus } from '../domain/componentStatus'
 import { formatByteSize } from '../domain/onDeviceModels'
 import type { ComponentGroup, ComponentRow } from '../platform/componentPlatformTypes'
@@ -24,6 +28,18 @@ import type { OllamaModelInventory } from '../services/ai'
 import { ComponentSourcesSettings } from './ComponentSourcesSettings'
 import { CheckboxInput, StatusLine } from './FormAtoms'
 import { TextButton } from './TextButton'
+
+function appleDevice(deviceClass: DeviceClass) {
+  return isMacDeviceClass(deviceClass) || isIPadDeviceClass(deviceClass) || isPhoneDeviceClass(deviceClass)
+}
+
+/** MLX rows stay hidden where mlx is off. Apple Speech is an Apple system row. */
+function componentRowShown(row: ComponentRow, deviceClass: DeviceClass, mlx: boolean) {
+  if (row.state.state === 'unavailable-on-this-mac') return false
+  if (!mlx && row.id.startsWith('mlx')) return false
+  if (!appleDevice(deviceClass) && row.id === 'apple-speech') return false
+  return true
+}
 
 const groupTitles: Record<ComponentGroup, string> = {
   runtimes: 'Runtimes Poutine installs',
@@ -35,6 +51,7 @@ const groupTitles: Record<ComponentGroup, string> = {
 const formatTime = (iso: string) => formatLocalMessageTimestamp(new Date(iso))
 
 function RowActions({ row, pane }: { row: ComponentRow; pane: ReturnType<typeof useComponentsPane> }) {
+  const revealLabel = isWindowsDeviceClass(useDeviceClass()) ? 'Show in Explorer' : 'Show in Finder'
   const reinstall = row.verified?.ok === false
   return (
     <div className="settings-action-list components-row-actions">
@@ -45,7 +62,7 @@ function RowActions({ row, pane }: { row: ComponentRow; pane: ReturnType<typeof 
       {row.actions.cancel ? <TextButton variant="subtle" icon={<X size={14} aria-hidden="true" />} onClick={() => pane.cancel(row.id)}>Cancel</TextButton> : null}
       {row.actions.verify ? <TextButton variant="subtle" icon={<ShieldCheck size={14} aria-hidden="true" />} onClick={() => void pane.verify(row.id)}>Verify</TextButton> : null}
       {row.actions.checkAgain ? <TextButton variant="subtle" icon={<RefreshActionIcon size={14} aria-hidden="true" />} onClick={pane.checkAgain}>Check again</TextButton> : null}
-      {row.actions.showInFinder ? <TextButton variant="subtle" icon={<FolderOpen size={14} aria-hidden="true" />} onClick={() => void pane.showInFinder(row.id)}>Show in Finder</TextButton> : null}
+      {row.actions.showInFinder ? <TextButton variant="subtle" icon={<FolderOpen size={14} aria-hidden="true" />} onClick={() => void pane.showInFinder(row.id)}>{revealLabel}</TextButton> : null}
       {row.actions.remove ? <TextButton variant="subtle" icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => void pane.remove(row)}>Remove</TextButton> : null}
     </div>
   )
@@ -94,6 +111,9 @@ function ComponentStatusTable({ statuses }: { statuses: readonly ComponentStatus
  */
 export function ComponentsSettings({ ollamaInventory, vaultPath }: { ollamaInventory: OllamaModelInventory | null; vaultPath: string }) {
   const pane = useComponentsPane()
+  const deviceClass = useDeviceClass()
+  const windows = isWindowsDeviceClass(deviceClass)
+  const mlx = generatedPlatformCapabilities(deviceClass).mlx
   const { status, focusId, clearFocus } = pane
   const syncStatus = useVaultSyncStatus(vaultPath)
 
@@ -113,8 +133,8 @@ export function ComponentsSettings({ ollamaInventory, vaultPath }: { ollamaInven
   const sync = syncRunningState(syncStatus)
   const statuses = paneComponentStatuses(status, { ...(ollama ? { ollama } : {}), ...(sync ? { sync } : {}) })
 
-  const visible = status.rows.filter((row) => row.state.state !== 'unavailable-on-this-mac')
-  const hidden = status.rows.length - visible.length
+  const visible = status.rows.filter((row) => componentRowShown(row, deviceClass, mlx))
+  const hidden = mlx ? status.rows.filter((row) => row.state.state === 'unavailable-on-this-mac').length : 0
   const installable = new Set(installableComponentIds(status))
   const selectedBytes = selectedDownloadBytes(status, pane.selected)
   const busy = Boolean(status.queue.running || status.queue.waiting.length)
@@ -137,7 +157,7 @@ export function ComponentsSettings({ ollamaInventory, vaultPath }: { ollamaInven
       </div>
       <small className="settings-muted">
         Optional parts Poutine downloads at pinned versions, checks against their checksums and keeps in its own folder.
-        {status.freeBytes !== undefined ? ` ${formatByteSize(status.freeBytes)} free on this Mac.` : ''}
+        {status.freeBytes !== undefined ? ` ${formatByteSize(status.freeBytes)} free on this device.` : ''}
         {hidden ? ` ${hidden} MLX components need a Mac with Apple silicon and are not shown.` : ''}
       </small>
       <div className="sr-only" aria-live="polite">{progress}</div>
@@ -163,7 +183,7 @@ export function ComponentsSettings({ ollamaInventory, vaultPath }: { ollamaInven
         {groups.map(({ group, rows }) => (
           <tbody key={group}>
             <tr className="components-group-row">
-              <th scope="colgroup" colSpan={6}>{groupTitles[group]}</th>
+              <th scope="colgroup" colSpan={6}>{group === 'system' && windows ? 'Built in' : groupTitles[group]}</th>
             </tr>
             {rows.map((row) => {
               const running = rowRunningState(statuses, row.id)

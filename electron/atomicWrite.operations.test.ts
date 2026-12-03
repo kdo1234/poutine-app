@@ -3,8 +3,8 @@
  * one writes, moves, removes or refuses, on a real temp folder. The fs-owner mutation module
  * (scripts/mutation/modules.mjs) measures these.
  */
-import { chmodSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, readSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { accessSync, chmodSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, readSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve, sep } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { useTempDirs } from '../src/test/tempDirs'
 import {
@@ -46,12 +46,29 @@ import {
   writeFileAtomic,
   writeFileAtomicSync,
 } from './atomicWrite'
+import { hostPlatform } from './platform/host'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-owner-ops-')
 
 const errno = (code: string) => Object.assign(new Error(`${code}: failed`), { code })
 const mode = (path: string) => statSync(path).mode & 0o777
+/** Windows keeps only the read-only attribute, so a writable file reports 0666 and a read-only file reports 0444. */
+const modesStick = hostPlatform() !== 'win32'
+function expectMode(path: string, unixMode: number) {
+  const actual = mode(path)
+  expect(actual).toBe(modesStick ? unixMode : ((unixMode & 0o222) !== 0 ? 0o666 : 0o444))
+}
+/** Unix directory modes deny write. On Windows they do not, so a chmod cannot stage that failure. */
+function directoryWriteDenied(dir: string): boolean {
+  try {
+    accessSync(dir, constants.W_OK)
+    return false
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    return code === 'EACCES' || code === 'EPERM'
+  }
+}
 const tempFiles = (dir: string) => readdirSync(dir).filter((name) => name.startsWith('.ptmp-'))
 
 afterEach(() => {
@@ -72,10 +89,23 @@ function watchFsyncs() {
 /** An existing file in a folder that cannot be written, with a writable staging folder beside it. */
 function unwritableParent(root: string) {
   mkdirSync(join(root, 'ro'))
-  const target = join(root, 'ro/a.md')
+  const dir = join(root, 'ro')
+  const target = join(dir, 'a.md')
   writeFileSync(target, 'old\n')
-  chmodSync(join(root, 'ro'), 0o500)
-  return { target, staging: { root, relativePath: 'stage' }, unlock: () => chmodSync(join(root, 'ro'), 0o700) }
+  chmodSync(dir, 0o500)
+  if (!directoryWriteDenied(dir)) {
+    installAccessForTests((checked, bits) => {
+      if (checked === dir && ((bits ?? 0) & constants.W_OK) !== 0) throw errno('EACCES')
+    })
+  }
+  return {
+    target,
+    staging: { root, relativePath: 'stage' },
+    unlock: () => {
+      chmodSync(dir, 0o700)
+      installAccessForTests(null)
+    },
+  }
 }
 
 // Both writers share their options, so each case runs against both.
@@ -91,8 +121,8 @@ describe.each(writers)('%s options', (_name, write) => {
     await write(join(root, 'b.md'), Buffer.from('bytes\n'), { mode: 0o640 })
     expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('text\n')
     expect(readFileSync(join(root, 'b.md'), 'utf8')).toBe('bytes\n')
-    expect(mode(join(root, 'a.md'))).toBe(0o600)
-    expect(mode(join(root, 'b.md'))).toBe(0o640)
+    expectMode(join(root, 'a.md'), 0o600)
+    expectMode(join(root, 'b.md'), 0o640)
     expect(tempFiles(root)).toEqual([])
   })
 
@@ -110,11 +140,11 @@ describe.each(writers)('%s options', (_name, write) => {
     writeFileSync(target, 'old\n')
     chmodSync(target, 0o640)
     await write(target, 'new\n', { preserveMode: true, mode: 0o600 })
-    expect(mode(target)).toBe(0o640)
+    expectMode(target, 0o640)
     await write(join(root, 'fresh.md'), 'new\n', { preserveMode: true, mode: 0o644 })
-    expect(mode(join(root, 'fresh.md'))).toBe(0o644)
+    expectMode(join(root, 'fresh.md'), 0o644)
     await write(target, 'again\n', { mode: 0o600 })
-    expect(mode(target)).toBe(0o600)
+    expectMode(target, 0o600)
   })
 
   it('refuses a directory at the destination and a symlink at the destination', async () => {
@@ -142,7 +172,7 @@ describe.each(writers)('%s options', (_name, write) => {
     const target = join(root, 'a.md')
     writeFileSync(target, 'old\n')
     chmodSync(target, 0o400)
-    await expect(write(target, 'x', { requireWritableTarget: true })).rejects.toMatchObject({ code: 'EACCES', kind: 'permission' })
+    await expect(write(target, 'x', { requireWritableTarget: true })).rejects.toMatchObject({ code: modesStick ? 'EACCES' : 'EPERM', kind: 'permission' })
     chmodSync(target, 0o600)
     await write(target, 'new\n', { requireWritableTarget: true })
     expect(readFileSync(target, 'utf8')).toBe('new\n')
@@ -178,7 +208,7 @@ describe.each(writers)('%s options', (_name, write) => {
     expect(seen[0]?.startsWith(resolve(root, '.poutine/tmp'))).toBe(true)
     expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('staged\n')
     await write(join(root, 'b.md'), 'sibling\n', { tempDirectory: { root, relativePath: '../outside' }, beforeRename })
-    expect(seen[1]?.startsWith(`${resolve(root)}/.ptmp-`)).toBe(true)
+    expect(seen[1]?.startsWith(`${resolve(root)}${sep}.ptmp-`)).toBe(true)
     expect(readFileSync(join(root, 'b.md'), 'utf8')).toBe('sibling\n')
   })
 
@@ -198,7 +228,7 @@ describe.each(writers)('%s options', (_name, write) => {
     await write(join(root, 'a.md'), 'moved\n', { tempDirectory: { root, relativePath: '.poutine/tmp' } })
     expect(seen).toHaveLength(2)
     expect(seen[0]?.startsWith(resolve(root, '.poutine/tmp'))).toBe(true)
-    expect(seen[1]?.startsWith(`${resolve(root)}/.ptmp-`)).toBe(true)
+    expect(seen[1]?.startsWith(`${resolve(root)}${sep}.ptmp-`)).toBe(true)
     expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('moved\n')
     expect(tempFiles(root)).toEqual([])
     expect(readdirSync(join(root, '.poutine/tmp'))).toEqual([])
@@ -261,9 +291,9 @@ describe.each(writers)('%s durability and races', (_name, write) => {
     writeFileSync(target, 'old\n')
     chmodSync(target, 0o666)
     await write(target, 'new\n', { preserveMode: true })
-    expect(mode(target)).toBe(0o666)
+    expectMode(target, 0o666)
     await write(join(root, 'b.md'), 'x', { mode: 0o666 })
-    expect(mode(join(root, 'b.md'))).toBe(0o666 & ~process.umask())
+    expectMode(join(root, 'b.md'), 0o666 & ~process.umask())
   })
 
   it('only EXDEV retries beside the destination, and the retry keeps the options', async () => {
@@ -285,7 +315,7 @@ describe.each(writers)('%s durability and races', (_name, write) => {
       publishExistingSync(from, to)
     })
     await write(join(root, 'b.md'), 'x', { tempDirectory: staging, mode: 0o640 })
-    expect(mode(join(root, 'b.md'))).toBe(0o640)
+    expectMode(join(root, 'b.md'), 0o640)
   })
 
   it('a read-only target is replaced unless requireWritableTarget says otherwise', async () => {
@@ -504,9 +534,10 @@ describe('entry operations', () => {
     mkdirSync(join(root, 'locked/sub'), { recursive: true })
     chmodSync(join(root, 'locked'), 0o500)
     try {
+      if (!directoryWriteDenied(join(root, 'locked'))) return
       expect(() => removeTreeSync(join(root, 'locked'))).toThrow(FsError)
     } finally {
-      chmodSync(join(root, 'locked'), 0o700)
+      if (existsSync(join(root, 'locked'))) chmodSync(join(root, 'locked'), 0o700)
     }
   })
 
@@ -559,7 +590,7 @@ describe('atomicTempWriterPid', () => {
   it('reads the pid of a temp file a real write stages', () => {
     const root = temp.make()
     let pid: number | null = null
-    writeFileAtomicSync(join(root, 'a.md'), 'x', { beforeRename: (path) => { pid = atomicTempWriterPid(path.slice(path.lastIndexOf('/') + 1)) } })
+    writeFileAtomicSync(join(root, 'a.md'), 'x', { beforeRename: (path) => { pid = atomicTempWriterPid(basename(path)) } })
     expect(pid).toBe(process.pid)
   })
 })
@@ -606,9 +637,9 @@ describe('appendLineSync and appendBytesSync', () => {
     appendLineSync(path, 'one\n', 0o640)
     appendLineSync(path, 'two\n')
     expect(readFileSync(path, 'utf8')).toBe('one\ntwo\n')
-    expect(mode(path)).toBe(0o640)
+    expectMode(path, 0o640)
     appendLineSync(join(root, 'default.jsonl'), 'x\n')
-    expect(mode(join(root, 'default.jsonl'))).toBe(0o644)
+    expectMode(join(root, 'default.jsonl'), 0o644)
   })
 
   it('a file torn mid-line gets a newline first; an empty one and a whole one do not', () => {
@@ -628,7 +659,7 @@ describe('appendLineSync and appendBytesSync', () => {
     appendBytesSync(path, 'a')
     appendBytesSync(path, Buffer.from('b'))
     expect(readFileSync(path, 'utf8')).toBe('ab')
-    expect(mode(path)).toBe(0o644)
+    expectMode(path, 0o644)
   })
 
   it('refuses a symlink, final or above, and reports a failed open as the raw error', () => {
@@ -712,9 +743,10 @@ describe('removePathSync, removeTreeSync and removeEmptyDirectoriesSync', () => 
     mkdirSync(join(root, 'locked/sub'), { recursive: true })
     chmodSync(join(root, 'locked'), 0o000)
     try {
+      if (!directoryWriteDenied(join(root, 'locked'))) return
       expect(() => removeEmptyDirectoriesSync(join(root, 'locked'))).toThrow(expect.objectContaining({ kind: 'permission', code: 'EACCES' }))
     } finally {
-      chmodSync(join(root, 'locked'), 0o700)
+      if (existsSync(join(root, 'locked'))) chmodSync(join(root, 'locked'), 0o700)
     }
   })
 
@@ -727,6 +759,7 @@ describe('removePathSync, removeTreeSync and removeEmptyDirectoriesSync', () => 
     mkdirSync(dir, { recursive: true })
     chmodSync(parent, 0o500)
     try {
+      if (!directoryWriteDenied(parent)) return
       expect(() => removeEmptyDirectoriesSync(dir)).toThrow(expect.objectContaining({ kind: 'permission', code: 'EACCES' }))
       expect(existsSync(dir)).toBe(true)
     } finally {
@@ -777,12 +810,12 @@ describe('owner file copies, modes, handles and in-place replace', () => {
     const root = temp.make()
     writeFileSync(join(root, 'file'), 'x')
     setPathModeSync(join(root, 'file'), 0o640)
-    expect(mode(join(root, 'file'))).toBe(0o640)
+    expectMode(join(root, 'file'), 0o640)
     await setPathMode(join(root, 'file'), 0o600)
-    expect(mode(join(root, 'file'))).toBe(0o600)
+    expectMode(join(root, 'file'), 0o600)
     symlinkSync(join(root, 'file'), join(root, 'link'))
     expect(() => setPathModeSync(join(root, 'link'), 0o700)).toThrow(UntrustedPathError)
-    expect(mode(join(root, 'file'))).toBe(0o600)
+    expectMode(join(root, 'file'), 0o600)
   })
 
   it('openAtomicWriteHandle publishes the new bytes only on commit', async () => {
@@ -799,7 +832,7 @@ describe('owner file copies, modes, handles and in-place replace', () => {
     const handle = await openAtomicWriteHandle(created, 0o640)
     await handle.handle.writeFile('n')
     await handle.commit()
-    expect(mode(created)).toBe(0o640)
+    expectMode(created, 0o640)
   })
 
   it('openAtomicWriteHandle keeps the old bytes when the publish rename fails', async () => {
@@ -846,6 +879,7 @@ describe('vault folder availability', () => {
     expect(vaultFolderMissing(join(root, 'none'))).toBe(true)
     for (const bits of [0o300, 0o500, 0o600]) {
       chmodSync(join(root, 'locked'), bits)
+      if (!directoryWriteDenied(join(root, 'locked'))) continue
       expect(vaultFolderAvailability(join(root, 'locked'))).toBe('permission')
     }
     chmodSync(join(root, 'locked'), 0o700)
@@ -896,20 +930,23 @@ describe('ensureDirectoryInsideVault', () => {
     mkdirSync(join(root, 'ro'))
     chmodSync(join(root, 'ro'), 0o500)
     try {
-      expect(() => ensureDirectoryInsideVault(root, 'ro/x')).toThrow(expect.objectContaining({ code: 'EACCES', kind: 'permission' }))
+      if (directoryWriteDenied(join(root, 'ro'))) {
+        expect(() => ensureDirectoryInsideVault(root, 'ro/x')).toThrow(expect.objectContaining({ code: 'EACCES', kind: 'permission' }))
+      }
     } finally {
       chmodSync(join(root, 'ro'), 0o700)
     }
   })
 })
 
-it('directoryKeepsFileModes is true on a volume that keeps them, removes its probe and flips only the probe', () => {
+it('directoryKeepsFileModes reports whether the volume keeps an exec bit, removes its probe and leaves the other file', () => {
   const root = temp.make()
   writeFileSync(join(root, 'kept'), 'x')
   chmodSync(join(root, 'kept'), 0o600)
-  expect(directoryKeepsFileModes(root)).toBe(true)
+  const keptMode = mode(join(root, 'kept'))
+  expect(directoryKeepsFileModes(root)).toBe(keptMode === 0o600)
   expect(readdirSync(root)).toEqual(['kept'])
-  expect(mode(join(root, 'kept'))).toBe(0o600)
+  expect(mode(join(root, 'kept'))).toBe(keptMode)
 })
 
 describe('movePathNoReplaceSync', () => {

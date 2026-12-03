@@ -11,11 +11,27 @@ describe('knownDeviceClass', () => {
     vi.unstubAllGlobals()
   })
 
-  it('resolves immediately with mac off mobile', async () => {
+  it('resolves immediately with mac off mobile when the navigator is not Win or Linux', async () => {
     vi.stubGlobal('__PLATFORM__', 'desktop')
+    vi.stubGlobal('navigator', { platform: 'MacIntel' })
     const { knownDeviceClass } = await freshDeviceClassModule()
 
     await expect(knownDeviceClass()).resolves.toBe('mac')
+  })
+
+  it('reads the navigator string: Win is windows, Linux is linux, any other desktop string and no window are mac', async () => {
+    const { desktopDeviceClass } = await freshDeviceClassModule()
+    expect(desktopDeviceClass('Win32', true)).toBe('windows')
+    expect(desktopDeviceClass('Linux x86_64', true)).toBe('linux')
+    expect(desktopDeviceClass('MacIntel', true)).toBe('mac')
+    expect(desktopDeviceClass('FreeBSD', true)).toBe('mac')
+    expect(desktopDeviceClass('Win32', false)).toBe('mac')
+    expect(desktopDeviceClass('Linux x86_64', false)).toBe('mac')
+
+    vi.stubGlobal('__PLATFORM__', 'desktop')
+    vi.stubGlobal('navigator', { platform: 'Linux x86_64' })
+    const live = await freshDeviceClassModule()
+    expect(live.getDeviceClass()).toBe('linux')
   })
 
   it('is windows on a Windows desktop host, which is a desktop class and not a mobile one', async () => {

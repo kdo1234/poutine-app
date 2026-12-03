@@ -581,17 +581,24 @@ export function useMountedVaultBoot(vaultRef: MountedVaultRef, ctx: VaultBootCon
     // The device index owner reads every file of the vault again.
     try {
       const rebuilt = await deviceIndexPlatform()?.rebuildVaultInIndexService?.(vaultPath)
-      const { persistedIds, config } = await deviceIndexBootData(vaultPath, readModelRef.current, primaryCopyRef.current)
-      clearDeviceIndexErrorUnlessReported(config.errors)
-      applyLoadedVault({ root: vaultPath, sessions: [], objects: [], errors: config.errors }, config.settings, config.extractorConfig, { preserveObjects: true, persistedObjectIds: persistedIds })
+      if (!rebuilt) throw new Error('The search index could not be rebuilt.')
+      // Ask the owner again. A stale "this folder is a copy" (two spellings of one Windows path) must not skip that.
+      const booted = await deviceIndexBootData(vaultPath, readModelRef.current)
+      notePrimaryCopy(vaultPath, booted.copy)
+      if (booted.copy) throw booted.copy
+      const indexProblem = booted.config.errors.find((entry) => entry.path === deviceIndexErrorPath)
+      if (indexProblem) throw new Error(indexProblem.message)
+      adoptCanonicalVaultId(vaultPath, booted.config.settings)
+      clearDeviceIndexErrorUnlessReported(booted.config.errors)
+      applyLoadedVault({ root: vaultPath, sessions: [], objects: [], errors: booted.config.errors }, booted.config.settings, booted.config.extractorConfig, { preserveObjects: true, persistedObjectIds: booted.persistedIds })
       const lastRunAt = nowDate().toISOString()
-      setReindexStatus({ phase: 'idle', label: indexedStatusLabel(lastRunAt), lastRunAt, deltaCount: rebuilt?.changed })
+      setReindexStatus({ phase: 'idle', label: indexedStatusLabel(lastRunAt), lastRunAt, deltaCount: rebuilt.changed })
       setWorkspaceReady(true)
     } catch (error) {
-      setReindexStatus({ phase: 'error', label: 'Index failed' })
+      setReindexStatus({ phase: 'error', label: errorMessageOr(error, 'The search index could not be rebuilt.') })
       showAppError(appErrorEntry(deviceIndexErrorPath, error, 'reindex-failed'), { supersedes: 'reindex' })
     }
-  }, [applyLoadedVault, clearDeviceIndexErrorUnlessReported, flushUnsavedData, reindexStatusPhase, setReindexStatus, showAppError, setWorkspaceReady, vaultPath])
+  }, [adoptCanonicalVaultId, applyLoadedVault, clearDeviceIndexErrorUnlessReported, flushUnsavedData, notePrimaryCopy, reindexStatusPhase, setReindexStatus, showAppError, setWorkspaceReady, vaultPath])
 
   // Vault-load + file-watch effect, relocated from App.tsx body (Phase K6).
   useEffect(() => {

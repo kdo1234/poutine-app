@@ -27,6 +27,8 @@ public enum SpeechHelperCommandName: String, Codable, Sendable, CaseIterable {
   case llmCancel
   /// Read one page image (`data`: base64 image bytes, any ImageIO format) with Apple Vision for request `id`: one `done` event whose `text` is the recognized lines (empty when the image has none), `markdown` keeps paragraphs, lists and tables where Vision saw them, and `blocks` are the positioned lines (boxes 0..1, top-left origin); or a fatal `error`.
   case recognizePage
+  /// Prepare Apple Vision text recognition for request `id` by reading a small page the helper draws itself: macOS compiles Vision's models for each new helper binary on first use (35-55 s measured), and this pays that once per helper process before the first `recognizePage`. One `done` event, or a fatal `error`.
+  case prepareRecognition
   /// Find the page rectangle in a photo (`data`: base64 image bytes) and straighten it for request `id`: one `done` event whose `data` is the corrected JPEG in base64 (quality 0.85, longest edge at most 4096, no metadata), absent when no page rectangle was found; or a fatal `error`.
   case correctDocument
 }
@@ -53,7 +55,7 @@ public enum SpeechHelperEventKind: String, Codable, Sendable, CaseIterable {
   case prepared
   /// Next text delta (`text`) of generation `id`.
   case token
-  /// Generation `id` finished; `text` is the full response (authoritative over the deltas). Also the answer to `recognizePage` request `id` (`text`, `markdown`, `blocks`) and `correctDocument` request `id` (`data`).
+  /// Generation `id` finished; `text` is the full response (authoritative over the deltas). Also the answer to `recognizePage` request `id` (`text`, `markdown`, `blocks`) and `correctDocument` request `id` (`data`), and the empty answer to `prepareRecognition` request `id`.
   case done
 }
 

@@ -59,7 +59,7 @@ export function ChatAttachButton({ disabled, attachmentCount, onFiles, onCapture
   onImageSource: (source: SourceRecord) => void
   onRemoveAll: () => void
 }) {
-  const touch = useDeviceClass() !== 'mac'
+  const touch = isMobileDeviceClass(useDeviceClass())
   const anchorRef = useRef<HTMLButtonElement | null>(null)
   const filesInputRef = useRef<HTMLInputElement | null>(null)
   const photoInputRef = useRef<HTMLInputElement | null>(null)

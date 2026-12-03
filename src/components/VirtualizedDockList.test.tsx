@@ -142,4 +142,41 @@ describe('VirtualizedDockList', () => {
     })
     expect(scroller.scrollTop).toBe(scrolledTo + 100)
   })
+
+  // A footer ("Load more") under a pointer must not move between press and release: on a slowed machine rows at the
+  // end were still being measured, the release landed on a row, and the click was lost.
+  it.each([
+    ['at the end of a list with a footer, the end stays in view as rows are measured taller', true, 'end'],
+    ['in the middle of the list nothing is pinned', true, 'middle'],
+    ['a list without a footer is not pinned to its end', false, 'end'],
+  ] as const)('%s', async (_name, withFooter, where) => {
+    vi.stubGlobal('ResizeObserver', StubResizeObserver)
+    const scroller = panelScroller()
+    let scrollHeight = rowHeight * 300
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => scrollHeight })
+    const items = rows(300)
+    render(
+      <VirtualizedDockList className="dock-list" items={items} itemKey={(item) => item} estimateRowHeight={rowHeight} empty={null} {...(withFooter ? { footer: <button type="button">Load more</button> } : {})}>
+        {(item) => <button type="button">{item}</button>}
+      </VirtualizedDockList>,
+      { container: scroller },
+    )
+    await flushFrames()
+    const end = scrollHeight - 600
+    scroller.scrollTop = where === 'end' ? end : rowHeight * 100
+    fireEvent.scroll(scroller)
+    await flushFrames()
+    const before = scroller.scrollTop
+
+    // A row on screen (not above the view, which the scroll anchor handles) measures 300 px taller.
+    const lastRows = Array.from(scroller.querySelectorAll<HTMLElement>('.virtualized-dock-row'))
+    const row = at(lastRows, where === 'end' ? lastRows.length - 1 : Math.floor(lastRows.length / 2))
+    const observer = StubResizeObserver.instances.find((candidate) => candidate.targets.has(row))
+    scrollHeight += 300
+    await act(async () => {
+      observer?.callback([{ target: row, borderBoxSize: [{ blockSize: rowHeight + 300, inlineSize: 300 }] } as unknown as ResizeObserverEntry], observer as unknown as ResizeObserver)
+    })
+
+    expect(scroller.scrollTop).toBe(withFooter && where === 'end' ? scrollHeight - 600 : before)
+  })
 })

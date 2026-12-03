@@ -11,7 +11,7 @@ export default defineConfig(withSocketGuard({
   // Capped: parallel browsers hold WindowServer surfaces (tests/support/worktreePort.ts).
   workers: browserWorkers(),
   // Stops the run before WindowServer runs out of window surfaces (tests/support/surfaceGuard.ts).
-  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/runTempRootGlobalSetup.mjs'],
+  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/playwrightChromiumGlobalSetup.mjs', './scripts/lib/runTempRootGlobalSetup.mjs'],
   // A hang fails the run instead of stalling it.
   globalTimeout: 20 * 60_000,
   expect: {
@@ -30,7 +30,9 @@ export default defineConfig(withSocketGuard({
     // Same prerequisites as `npm run dev`/`build`: the Learn kernel needs the vendored,
     // gitignored Pyodide set (public/pyodide, fetched once and sha256-checked by learn:vendor)
     // and the built Learn pack the kernel worker loads (learn:pack:build).
-    command: `npm run -s learn:vendor && npm run -s learn:pack:build && POUTINE_DEVICE_INDEX_HARNESS=1 npx vite --host 127.0.0.1 --port ${port}`,
+    command: `npm run -s learn:vendor && npm run -s learn:pack:build && npx vite --host 127.0.0.1 --port ${port}`,
+    // Not a `VAR=1 command` prefix: Windows starts this through cmd.exe, which has none.
+    env: { POUTINE_DEVICE_INDEX_HARNESS: '1' },
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: reuseDevServer(),
     timeout: 300_000,

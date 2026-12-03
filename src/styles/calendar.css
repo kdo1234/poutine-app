@@ -39,6 +39,7 @@
 }
 
 .app-shell[data-device-class="windows"] .calendar-grid,
+.app-shell[data-device-class="linux"] .calendar-grid,
 .app-shell[data-device-class="mac"] .calendar-grid {
   --calendar-grid-start-gap: 0px;
 }
@@ -174,7 +175,7 @@
 }
 
 /* Touch devices: the day number is the tap target that opens that date (40 pt on iPad). */
-.app-shell:not([data-device-class="mac"]):not([data-device-class="windows"]) .task-calendar-day-number {
+.app-shell:not([data-device-class="mac"]):not([data-device-class="windows"]):not([data-device-class="linux"]) .task-calendar-day-number {
   min-width: var(--density-touch-target);
   min-height: var(--density-touch-target);
 }

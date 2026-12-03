@@ -477,6 +477,28 @@ describe('vault write queue', () => {
     expect(commitRetryDelayMs(attempt)).toBe(delay)
   })
 
+  it('retries a deferred snapshot as a snapshot, with nothing pending to carry its outside edits (R10)', async () => {
+    const timers = manualScheduler()
+    const vault = plainVault()
+    let lockHeld = true
+    const asked: string[] = []
+    const queue = createVaultWriteQueue({
+      ...vault.effects,
+      commit: (request, job) => {
+        asked.push(request.kind)
+        return lockHeld ? Promise.resolve({ committed: false, deferred: true }) : vault.effects.commit(request, job)
+      },
+    }, { scheduler: timers.scheduler })
+    // The vault-open snapshot meets the lock: another app's edits are on disk and nothing is pending.
+    await queue.snapshot()
+    await quiesce()
+    lockHeld = false
+    expect(timers.fire()).toBe(1)
+    await quiesce()
+    expect(asked).toEqual(['snapshot', 'snapshot'])
+    expect(timers.live()).toHaveLength(0)
+  })
+
   it('defers an auto commit while a sync holds the repo lock, keeps its paths pending and retries later (R10)', async () => {
     const timers = manualScheduler()
     const vault = plainVault()
@@ -653,6 +675,14 @@ describe('vault write queue', () => {
     expect(registry.for('/vaults/a/')).toBe(registry.for('/vaults/a'))
     expect(registry.for('/vaults/a')).not.toBe(registry.for('/vaults/b'))
     expect(registry.roots()).toEqual(['/vaults/a', '/vaults/b'])
+  })
+
+  it('gives a Windows vault one queue for both separator spellings (PORT-1)', () => {
+    const registry = createVaultWriteQueueRegistry(() => createVaultWriteQueue(plainVault().effects))
+    const queue = registry.for('C:\\Vaults\\a')
+    expect(registry.for('C:/Vaults/a')).toBe(queue)
+    expect(registry.existing('c:/Vaults/a/')).toBe(queue)
+    expect(registry.roots()).toEqual(['C:\\Vaults\\a'])
   })
 
   it('accepts only a revision or create-only as the condition of a renderer text write (SEC-1)', () => {

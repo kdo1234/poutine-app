@@ -3,7 +3,7 @@ import { startMockTrackerServer, type MockTrackerServer } from '../src/test/mock
 import { memorySecretStore } from './testFixtures/memorySecretStore'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { createTrackerRelay, registerTrackerRelayIpc, trackerCredentialSecretName, trackerFetchFailure, trackerRelayChannels, trackerSiteUrlAllowed } from './trackerRelay'
+import { createTrackerRelay, registerTrackerRelayIpc, trackerCredentialSecretName, trackerFetchFailure, trackerRelayChannels, trackerSiteUrlAllowed, trackerTlsTrustHint } from './trackerRelay'
 import { at } from '../src/test/at';
 
 
@@ -154,7 +154,10 @@ describe('tracker relay requests', () => {
   it('names TLS and unreachable-host failures from both network stacks', () => {
     const site = 'https://gitlab.corp.example'
     // Chromium (net.fetch) puts the net error in the message…
-    expect(trackerFetchFailure(new Error('net::ERR_CERT_AUTHORITY_INVALID'), site, false)).toMatchObject({ code: 'tls', error: expect.stringMatching(/certificate of gitlab\.corp\.example is not trusted.*keychain/u) as unknown })
+    expect(trackerFetchFailure(new Error('net::ERR_CERT_AUTHORITY_INVALID'), site, false)).toMatchObject({ code: 'tls', error: expect.stringContaining(trackerTlsTrustHint()) as unknown })
+    expect(trackerTlsTrustHint('win32')).toBe('trust its root certificate on this device')
+    expect(trackerTlsTrustHint('linux')).toBe('trust its root certificate on this device')
+    expect(trackerTlsTrustHint('darwin')).toBe('add its root certificate to the macOS keychain and trust it')
     expect(trackerFetchFailure(new Error('net::ERR_NAME_NOT_RESOLVED'), site, false)).toMatchObject({ code: 'network', error: expect.stringMatching(/Cannot reach gitlab\.corp\.example.*VPN/u) as unknown })
     // …Node's fetch in its cause.
     const nodeTls = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('self-signed certificate in certificate chain'), { code: 'SELF_SIGNED_CERT_IN_CHAIN' }) })

@@ -5,16 +5,17 @@
  * available (see testFixtures/sandboxTestRuntime.ts).
  */
 import { expect, it } from 'vitest'
-import { describeUnlessMissing } from '../src/test/skipPolicy'
+import { describeUnlessMissing, describeOnOs } from '../src/test/skipPolicy'
 import { SANDBOX_PROTOCOL_VERSION } from '../src/services/sandboxAgentProtocol'
 import { maxSourceBytes } from '../src/domain/limits'
 import { sandboxAgentTools } from '../src/services/sandboxAgentTools'
-import { sandboxedLaunchSpec, startSandboxRun, type SandboxLauncher, type SandboxRunEvent } from './sandboxBroker'
-import { sandboxTestEnvironment } from './testFixtures/sandboxTestRuntime'
+import { startSandboxRun, type SandboxLauncher, type SandboxRunEvent } from './sandboxBroker'
+import { sandboxTestEnvironment, sandboxTestLaunch } from './testFixtures/sandboxTestRuntime'
 import { at } from '../src/test/at';
 
 const environment = await sandboxTestEnvironment()
-const suite = describeUnlessMissing(environment.skip, { mustRunInFullGate: true })
+const sandboxSystem = process.platform === 'darwin' || process.platform === 'linux'
+const suite = sandboxSystem ? describeUnlessMissing(environment.skip, { mustRunInFullGate: true }) : describeOnOs(['darwin', 'linux'], 'sandboxed agents run on macOS and Linux')
 
 type BridgeCall = { method: string; params: Record<string, unknown> }
 
@@ -27,7 +28,7 @@ async function runSidecar(
   const calls: BridgeCall[] = []
   const handle = startSandboxRun({
     taskSpec: { protocolVersion: SANDBOX_PROTOCOL_VERSION, maxSourceBytes, tools: sandboxAgentTools, ...taskSpec } as never,
-    launch: ({ scratchDir, token }) => sandboxedLaunchSpec(launcher, { scratchDir, token }),
+    launch: ({ scratchDir, token, runId }) => sandboxTestLaunch(launcher, { scratchDir, token, runId }),
     onEvent: (event) => events.push(event),
     handleBridgeRequest: async (method, params) => {
       const call = { method, params }
@@ -73,8 +74,11 @@ suite('real Python sidecar in the sandbox', () => {
       'df.plot().get_figure().savefig("chart.png")',
       'import os',
       'try:',
-      '    os.listdir(os.path.expanduser("~/.."))',
-      '    print("escaped")',
+      '    home = os.path.expanduser("~")',
+      '    seen = os.listdir(os.path.dirname(home))',
+      // The Mac profile refuses the listing. Linux's sandbox has only the folders it was given, so
+      // the parent of its scratch folder holds that folder and nothing else of the host's.
+      '    print("confined" if seen == [os.path.basename(home)] else "escaped")',
       'except PermissionError:',
       '    print("confined")',
     ].join('\n')

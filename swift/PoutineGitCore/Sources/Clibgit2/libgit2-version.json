@@ -1,5 +1,5 @@
 {
-  "$comment": "The pin of the vendored libgit2 and zlib (README.md here): official releases, unmodified. Written by scripts/vendor-libgit2.mjs; npm run libgit2:check compares every file with it.",
+  "$comment": "The pin of the vendored libgit2 and zlib (README.md here): official releases, no backports. Two Linux build edits are pinned with the files: src/util/fs_path.c initializes the iconv converter, and src/util/hash/rfc6234/sha.h prefixes the SHA enumerators so they do not collide with OpenSSL. Written by scripts/vendor-libgit2.mjs; npm run libgit2:check compares every file with it. Re-apply those two edits after a vendor run, then put their new hashes here.",
   "libgit2": {
     "tag": "v1.9.7",
     "url": "https://github.com/libgit2/libgit2/archive/refs/tags/v1.9.7.tar.gz",
@@ -415,7 +415,7 @@
     "src/libgit2/transports/ssh_exec.h": "2774dca45f7267272d4b5e354cee69f464ea323c580dd638313a55ef96718dbb",
     "src/libgit2/transports/ssh_libssh2.c": "fa77aadf380997ee9c1a2155d9f89d361cc1082488865c97018aedad7827722a",
     "src/libgit2/transports/ssh_libssh2.h": "cb3202d3ae34a06b380f1778e13c32b40fb86a3113c11ac40f43229fbd304b97",
-    "src/libgit2/transports/winhttp.c": "6410ba0a7dfe430e58505b643ab017a29a002ce2d886262a340103599b130e88",
+    "src/libgit2/transports/winhttp.c": "e90c195f7afdf4cd4c8f6bc5260a863144368036da224d10b7e151f91b6ad00a",
     "src/libgit2/tree-cache.c": "c99ea22ab8fc2bfc85b762c1792f9a377da757a292ea245d74e444da189d7cde",
     "src/libgit2/tree-cache.h": "81ee821b7d1a95b6beb1dbb2e2f51ad7339ecdb97ad99abe4fd35b9be0f7e54e",
     "src/libgit2/tree.c": "0754361f28e01c019ab604c82f5b01ed20560d0efbdb01ef8b71ad729ad5fa5d",
@@ -444,7 +444,7 @@
     "src/util/errors.h": "ccf61cde1b16ecdc843d9b5a0eba2e18deb15bab5d0877f1d9103b95cbc08216",
     "src/util/filebuf.c": "5ee4b7e2adae5ccf2b751851af8cde8762c473154dda4203fba2bf8080fbcfde",
     "src/util/filebuf.h": "f98eada1c23529ddf9a942c252abd5310a8e1e965c72b21d082a2a58cd552786",
-    "src/util/fs_path.c": "a83d88cf4be0177e0f7bc2ddf992efae1b65a4776f465dbdb91fc66d4abf83c3",
+    "src/util/fs_path.c": "4b6a129a1bda84c8247cfcd27b1662ceb1f629192ebaee3c7ee0d2f7e6e7bab1",
     "src/util/fs_path.h": "b6b6e60b94c3327de03fb4b19460d83b681bd442adf3d3777bc81e03f37ae340",
     "src/util/futils.c": "c8d225d2f335745fb9d4236b8c29055fbe0249fe23ef5c3d313162bb397a744b",
     "src/util/futils.h": "c0fdd402e7c6a19b190bfc736fa28da040f46ef6de971ff86dd1f416af14da7e",
@@ -461,7 +461,7 @@
     "src/util/hash/mbedtls.h": "42dc9f2db495d9440f0ec5dcca33b28395be7bce55d2560c33cc3a4c474623cc",
     "src/util/hash/openssl.c": "0f8c361b0d46c7d1d36488cee323bcc18d2bcf1d38fccec199f1b0c9a205a6d6",
     "src/util/hash/openssl.h": "d20fe2ff5a8ea2023ce1e6db742743b17aea02e5bd83eddb241d71242603c5b3",
-    "src/util/hash/rfc6234/sha.h": "137fbf064d7168c033551d8302bce635721cceb9423b8d4bd5182afbaec12af7",
+    "src/util/hash/rfc6234/sha.h": "8a444ec9c2e94cf3eee6274b10b7d81512813fca5de0e0317569b6de3db9019e",
     "src/util/hash/rfc6234/sha224-256.c": "737751645f71f5289fdbed4e0b387aa7ee3a1c66820da42e5c88515b4331ea51",
     "src/util/hash/sha.h": "11683cd719ff7185a248d06c7caddb2e6fceb1d49f4f03f349215bf13d0c3963",
     "src/util/hash/sha1dc/sha1.c": "fa40cc0830d58d340eb8942499181de72fd4cb4ad4c1d1216755b0367499661a",

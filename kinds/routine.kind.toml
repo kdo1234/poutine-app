@@ -191,19 +191,19 @@ doc = "queue holds this routine's unattended writes until 08:00. allow pre-grant
 showInList = false
 row = false
 
-# K2: what a Mac that was asleep at the routine's time does. run: one catch-up run of the latest missed slot. skip: none.
+# K2: what the device that runs a routine does when it was asleep at the routine's time. run: one catch-up run of the latest missed slot. skip: none.
 [[fields]]
 key = "missedRun"
 slot = "after"
 optionLabels = { run = "Run once when it wakes", skip = "Skip the missed run" }
 whenEmpty = "keep"
 type = "select"
-label = "If the Mac was asleep"
+label = "If the device that runs it was asleep"
 options = ["run", "skip"]
 required = true
 default = "run"
 order = 71
-doc = "run makes one catch-up run of the latest missed slot when the Mac wakes. skip records the missed slot and runs nothing."
+doc = "run makes one catch-up run of the latest missed slot when the device that runs it wakes. skip records the missed slot and runs nothing."
 showInList = false
 row = false
 

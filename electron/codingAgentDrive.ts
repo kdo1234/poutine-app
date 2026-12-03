@@ -39,6 +39,7 @@ import {
   claudeSandboxMessage,
   codingAgentLabel,
   codingAgentSandboxRefusal,
+  type CodingAgentHost,
   codingAgentSignedOutMessage,
 } from '../src/domain/codingAgentHarness'
 import {
@@ -87,6 +88,8 @@ export type CodingAgentDriveInput = {
   mcpToken: string
   signal: AbortSignal
   onLine: (line: string) => void
+  /** Mac requires Claude Code's Seatbelt handle. Windows spawns the CLI directly. */
+  host?: CodingAgentHost
   claudeSandbox?: CodingAgentSandbox
   spawn?: CodingAgentSpawn
   /** "MCP servers for Poutine runs" from app settings: every run gets exactly these, each at Poutine's MCP server. */
@@ -119,13 +122,13 @@ const codingAgentDrives: Record<CodingAgentProvider, (input: CodingAgentDriveInp
 
 export async function driveCodingAgent(input: CodingAgentDriveInput, ports?: CodingAgentSdkPorts): Promise<void> {
   if (input.signal.aborted) return
-  const sandboxReason = codingAgentSandboxRefusal(input.provider, Boolean(input.claudeSandbox))
+  const sandboxReason = codingAgentSandboxRefusal(input.provider, Boolean(input.claudeSandbox), input.host ?? 'mac')
   if (sandboxReason) throw new Error(sandboxReason)
   return codingAgentDrives[input.provider](input, ports)
 }
 
 async function driveClaude(input: CodingAgentDriveInput, ports?: CodingAgentSdkPorts): Promise<void> {
-  const sandboxReason = codingAgentSandboxRefusal('claude-code', Boolean(input.claudeSandbox))
+  const sandboxReason = codingAgentSandboxRefusal('claude-code', Boolean(input.claudeSandbox), input.host ?? 'mac')
   if (sandboxReason) throw new Error(sandboxReason)
   const query = ports?.claudeQuery ?? (await import('@anthropic-ai/claude-agent-sdk')).query
   const abortController = new AbortController()
@@ -169,7 +172,12 @@ function claudeSpawn(input: CodingAgentDriveInput): NonNullable<Options['spawnCl
   const start = input.spawn ?? defaultSpawn
   const sandbox = input.claudeSandbox
   return (options) => {
-    if (!sandbox) throw new Error(claudeSandboxMessage)
+    if (!sandbox) {
+      if ((input.host ?? 'mac') === 'mac') throw new Error(claudeSandboxMessage)
+      assertPromptNotInArgv(options.args, input.prompt)
+      assertCredentialsNotInArgv(options.args, [input.mcpToken])
+      return start(options.command, options.args, { cwd: options.cwd ?? input.cwd, env: stringEnv(options.env), signal: options.signal })
+    }
     assertPromptNotInArgv(options.args, input.prompt)
     const wrapped = sandbox.wrap(options.command, options.args, options.cwd ?? input.cwd, stringEnv(options.env), input.mcpUrl)
     assertPromptNotInArgv(wrapped.args, input.prompt)

@@ -1,43 +1,26 @@
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { afterAll, expect, it } from 'vitest'
+import { builtSpeechHelper } from '../scripts/lib/speechHelperPreparation.mjs'
 import { sourcePagePaths } from '../src/domain/sourcePages'
 import { memorySourcePageVault } from '../src/test/memorySourcePageVault'
 import { allowLongLivedChild } from '../src/test/childProcessLeakGuard'
 import { renderTextPng } from '../src/test/renderTextPng'
-import { describeUnlessMissing } from '../src/test/skipPolicy'
+import { describeUnlessMissing, describeOnOs } from '../src/test/skipPolicy'
 import { SpeechHelperHost } from './speechHelperHost'
 import { createSourceTextExtractionQueue } from './sourceTextExtractionQueue'
 
 /**
  * Real Apple Vision on a rendered page, through the built speech helper's `recognizePage` and the
  * extraction queue (CAM-5). It runs on a Mac where the helper is built (`npm run mac:speech-helper:build`,
- * or POUTINE_SPEECH_HELPER names one) and says why it skips elsewhere.
+ * or POUTINE_SPEECH_HELPER names one) and says why it skips elsewhere. The `native-vision` project's
+ * globalSetup (scripts/lib/speechHelperGlobalSetup.mjs) prepares that helper before the run, outside
+ * these timeouts: the tests cover reading a page, not the one-time compile of Vision's models, which
+ * the host's own preparation and its deadline cover (speechHelperHost.test.ts).
  */
-const helperPath = process.env.POUTINE_SPEECH_HELPER
-  || [join(process.cwd(), 'mac/BluetoothSyncHelper/.build/release/PoutineSpeechHelper'), join(process.cwd(), 'mac/BluetoothSyncHelper/.build/debug/PoutineSpeechHelper')].find((path) => existsSync(path))
-/** The newest modification time under `dir` (0 when it does not exist). */
-function newestMtimeMs(dir: string): number {
-  if (!existsSync(dir)) return 0
-  let newest = 0
-  for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (entry.isFile()) newest = Math.max(newest, statSync(join(entry.parentPath, entry.name)).mtimeMs)
-  }
-  return newest
-}
+const { path: helperPath, skipReason } = builtSpeechHelper()
 
-// A helper built before its commands changed answers nothing to recognizePage and the test would
-// time out, so a helper older than the Swift it is built from (the helper package and the shared
-// recognizer) skips with a reason instead. POUTINE_SPEECH_HELPER is trusted as given.
-const helperSources = ['mac/BluetoothSyncHelper/Sources', 'ios/PoutineSpeechCore/Sources'].map((dir) => join(process.cwd(), dir))
-const helperIsStale = Boolean(helperPath && !process.env.POUTINE_SPEECH_HELPER
-  && statSync(helperPath).mtimeMs < Math.max(...helperSources.map(newestMtimeMs)))
-
-const skipReason = process.platform !== 'darwin'
-  ? 'Apple Vision runs on macOS only'
-  : !helperPath ? 'the speech helper is not built (npm run mac:speech-helper:build)'
-    : helperIsStale ? 'the built speech helper is older than its Swift sources (npm run mac:speech-helper:build)' : ''
+const describeRealVision = process.platform === 'darwin' ? describeUnlessMissing(skipReason) : describeOnOs(['darwin'], 'Apple Vision runs on macOS only')
 
 const lines = ['INVOICE 42', 'PURPLE FOX JUMPS', 'TOTAL DUE 58']
 const words = ['invoice', '42', 'purple', 'fox', 'jumps', 'total', 'due', '58']
@@ -54,7 +37,7 @@ afterAll(() => host.shutdown())
 
 const lowerWords = (text: string) => text.toLowerCase()
 
-describeUnlessMissing(skipReason)('real Vision OCR of a rendered page', () => {
+describeRealVision('real Vision OCR of a rendered page', () => {
   it('the helper reads every line of the page', async () => {
     const page = await host.recognizePage(renderTextPng(lines))
     expect(page.engine).toBe('apple-vision')

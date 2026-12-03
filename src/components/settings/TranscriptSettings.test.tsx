@@ -12,7 +12,7 @@ describe('TranscriptSettings', () => {
       transcriptOnDeviceOnly={false}
       onTranscriptOnDeviceOnlyChange={vi.fn()}
       mobileBuild={false}
-      platform={{ isMobile: false }}
+      platform={{ isMobile: false, deviceClass: 'mac' }}
     />)
     expect(screen.getByRole('heading', { name: 'Speech to Text Backend', level: 2 })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Apple Speech' })).toBeChecked()

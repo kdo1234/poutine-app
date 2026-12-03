@@ -209,14 +209,14 @@ describe('useMlxModels', () => {
   })
 
   it('stays up when the probe reports that MLX chat is not installed', async () => {
-    const probe = vi.fn(async () => ({ installed: false, detail: 'MLX chat is not installed on this Mac. Install it in Settings → Components.' }))
+    const probe = vi.fn(async () => ({ installed: false, detail: 'MLX chat is not installed on this device. Install it in Settings → Components.' }))
     const { result } = renderDesktopMlxCatalog(probe)
 
     await waitFor(() => expect(probe).toHaveBeenCalled())
     await act(async () => { await Promise.resolve() })
     expect(result.current.mlxModels.every((model) => model.state !== 'installed')).toBe(true)
     const first = at(result.current.mlxModels, 0)
-    expect(modelAvailabilityError({ provider: 'mlx', model: first.id }, result.current.mlxModels, vi.fn())).toMatch(/MLX chat is not installed on this Mac/)
+    expect(modelAvailabilityError({ provider: 'mlx', model: first.id }, result.current.mlxModels, vi.fn())).toMatch(/MLX chat is not installed on this device/)
   })
 
   it('keeps a paired Mac Ollama selection when the native model list loads', async () => {

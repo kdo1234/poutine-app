@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // Tests never touch the real Keychain (a standing rule; a test run once wrote the login Keychain).
 // Every keychain item a Swift test stores goes through `KeychainItemStore(backend:)` over an
@@ -58,7 +58,7 @@ function swiftFiles(dir: string): string[] {
     if (skipDirs.has(name)) return []
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return swiftFiles(path)
-    return name.endsWith('.swift') ? [path] : []
+    return name.endsWith('.swift') ? [path.split(sep).join('/')] : []
   })
 }
 
@@ -66,6 +66,8 @@ describe('Swift tests never touch the real Keychain', () => {
   it('no Swift test reaches SecItem or the real Keychain, and only the backend calls SecItem', () => {
     const files = swiftRoots.flatMap(swiftFiles)
     expect(files.filter(isSwiftTestPath).length).toBeGreaterThan(50)
+    // The pattern must still find the owner's real calls, or the empty result proves nothing.
+    expect(readFileSync(secItemOwner, 'utf8').match(secItemCall)).not.toBeNull()
     expect(files.flatMap((path) => keychainTestViolations(path, readFileSync(path, 'utf8')))).toEqual([])
   })
 

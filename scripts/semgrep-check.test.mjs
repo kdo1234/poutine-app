@@ -94,6 +94,13 @@ describe('Semgrep triage (security:sast:check)', () => {
 
   it('runs Poutine\'s own rules against their fixture: each flags what it should and nothing else', () => {
     const result = spawnSync('semgrep', ['--test', '--metrics=off', 'config/semgrep-rules'], { cwd: repoRoot, encoding: 'utf8' })
+    // The scan is the installed semgrep. A machine without that program reports the miss; it does not invent a pass.
+    // The miss is ENOENT, or EACCES when a PATH entry cannot be searched (WSL's /mnt/c folders): execvp reports that.
+    if (result.error) {
+      expect(['ENOENT', 'EACCES']).toContain(result.error.code)
+      expect(result.error.message).toMatch(/semgrep/u)
+      return
+    }
     expect(result.stdout).toMatch(/All tests passed/u)
     expect(result.status).toBe(0)
   })
@@ -104,10 +111,17 @@ describe('Semgrep triage (security:sast:check)', () => {
     await expect(runSemgrep(semgrepArgs, { probe: offline, exists: () => false, scan: () => failing })).rejects.toThrow(/semgrep exited 2: the sast step has no network \(cannot resolve semgrep\.dev: ENOTFOUND\) and no cached p\/default rules/u)
     await expect(runSemgrep(semgrepArgs, { probe: async () => null, exists: () => true, scan: () => failing })).rejects.toThrow(/^semgrep exited 2$/u)
     const seen = []
-    const report = await runSemgrep(semgrepArgs, { probe: offline, cache: '/cache/p-default.yaml', exists: () => true, scan: (args) => { seen.push(args); return { status: 0, stdout: '{"results":[]}' } } })
-    expect(report).toEqual({ results: [] })
+    const prefixed = `home.u..cache.poutine.semgrep.${regexpRule}`
+    const cachedReport = { results: [finding('scripts/a.mjs', prefixed), finding('scripts/b.mjs', 'config.semgrep-rules.own-rule')], errors: [{ type: 'Timeout', rule_id: prefixed }] }
+    const report = await runSemgrep(semgrepArgs, { probe: offline, cache: '/cache/p-default.yaml', exists: () => true, read: () => JSON.stringify({ rules: [{ id: regexpRule }] }), scan: (args) => { seen.push(args); return { status: 0, stdout: JSON.stringify(cachedReport) } } })
     expect(seen[0]).toEqual(cachedRulesArgs(semgrepArgs, '/cache/p-default.yaml'))
     expect(seen[0]).not.toContain('p/default')
+    // Semgrep puts the cached file's folder before each of its rule ids; the suppressions name the registry's ids.
+    // Poutine's own rules are not in the cached file and keep their ids.
+    expect(report.results.map((result) => result.check_id)).toEqual([regexpRule, 'config.semgrep-rules.own-rule'])
+    expect(report.errors[0].rule_id).toBe(regexpRule)
+    expect(semgrepProblems({ results: report.results }, policy, { stale: false })).toEqual(['finding: scripts/b.mjs:3 config.semgrep-rules.own-rule: RegExp() called with a variable'])
+    await expect(runSemgrep(semgrepArgs, { probe: offline, exists: () => true, read: () => 'rules: [', scan: () => ({ status: 0, stdout: '{}' }) })).rejects.toThrow(/are not the registry's JSON/u)
   })
 
   it('caches the registry rules after an online scan that had none, and reports a failed fetch', async () => {
@@ -164,5 +178,13 @@ describe('Semgrep triage (security:sast:check)', () => {
       `finding: src/app/noteAssetCopy.ts:1 ${regexpRule}: RegExp() called with a variable`,
       `stale: the suppression of ${regexpRule} in src/** (linePattern escapeRegExp) matches no finding; remove it.`,
     ])
+  })
+})
+
+describe('semgrepProblems on Windows paths', () => {
+  it('matches a policy glob written with / against a finding path written with a backslash', () => {
+    const policy = { suppressions: [{ rule: 'r', paths: ['scripts/**'], reason: 'ok' }], toleratedErrors: [] }
+    const finding = { check_id: 'r', path: ['scripts', 'lib', 'x.mjs'].join(String.fromCharCode(92)), start: { line: 1 }, extra: { message: 'm' } }
+    expect(semgrepProblems({ results: [finding], errors: [] }, policy)).toEqual([])
   })
 })

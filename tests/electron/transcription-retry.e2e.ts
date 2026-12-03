@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from './electronTest'
@@ -17,11 +17,11 @@ test('Retry transcription re-runs a failed chunk, appends its text and deletes t
   writeFileSync(join(retryDir, `${retryId}.wav.json`), JSON.stringify({
     retryId, ownerId: 'transcript_demo_kickoff', extension: '.wav', createdAt: new Date().toISOString(), backend: 'whisper-cpp', language: 'en',
   }))
-  const command = join(root, 'fake-whisper.sh')
-  writeFileSync(command, '#!/bin/sh\necho "Riley will also buy compost for the new beds."\n')
-  chmodSync(command, 0o755)
+  // A Node script: a shell script does not run on Windows.
+  const script = join(root, 'fake-whisper.cjs')
+  writeFileSync(script, 'process.stdout.write("Riley will also buy compost for the new beds.\\n")\n')
 
-  const app = await launchPoutine({ vault: 'seeded', root, env: { TMPDIR: appTemp, POUTINE_TRANSCRIBE_COMMAND: JSON.stringify([command]) } })
+  const app = await launchPoutine({ vault: 'seeded', root, env: { TMPDIR: appTemp, TEMP: appTemp, TMP: appTemp, POUTINE_TRANSCRIBE_COMMAND: JSON.stringify([process.execPath, script]) } })
   try {
     await app.page.getByRole('button', { name: 'Transcripts', exact: true }).click()
     await openListRow(app.page, 'Garden kickoff call')

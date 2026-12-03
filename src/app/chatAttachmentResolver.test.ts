@@ -171,8 +171,8 @@ describe('modelImageInput (capabilities.input)', () => {
   })
 
   it('words the composer note for a text-only model', () => {
-    expect(imageInputNote('qwen3', { image: 'text', known: true })).toBe('qwen3 can\'t see images. It gets the text Apple Vision reads from them.')
-    expect(imageInputNote('local', { image: 'text', known: false })).toBe('local doesn\'t say it can see images, so it gets the text Apple Vision reads from them.')
+    expect(imageInputNote('qwen3', { image: 'text', known: true })).toBe('qwen3 can\'t see images. It gets the text recognized in them.')
+    expect(imageInputNote('local', { image: 'text', known: false })).toBe('local doesn\'t say it can see images, so it gets the text recognized in them.')
     expect(imageInputNote('claude', { image: 'native', known: true })).toBe('')
   })
 })

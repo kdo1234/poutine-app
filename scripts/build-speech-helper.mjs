@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { signHelper } from './lib/helperSigning.mjs'
+import { prepareSpeechHelper } from './lib/speechHelperPreparation.mjs'
 import { SWIFT_HELPER_IDENTIFIERS } from './mac-sign.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,3 +29,11 @@ if (release && !authority) {
   process.exit(1)
 }
 console.log(authority ? `[speech-helper] signed — Authority=${authority}` : '[speech-helper] left ad-hoc signed')
+
+// macOS compiles Vision's text models for the helper's signing on its first page: 35-55 s measured
+// on a loaded Mac, against about 0.3 s once compiled. A local build pays it here, so the app starts
+// from a prepared helper (the real-Vision test prepares again before its run, as the compiled models
+// do not always last; scripts/lib/speechHelperPreparation.mjs). A release build skips it: the build
+// machine's cache does not travel, and the app's host prepares a new binary itself
+// (SpeechHelperHost.prepareRecognition). A failed preparation only warns: the host prepares again.
+if (!release) await prepareSpeechHelper(binary)

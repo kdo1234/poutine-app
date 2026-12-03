@@ -153,8 +153,9 @@ const requiredCapabilityForUtilityView: Partial<Record<string, PlatformCapabilit
   'lan-sync': 'lanSync',
 }
 
-export function sidebarUtilityRows(options: { advancedMode: boolean; activeBackgroundJobCount: number; dueFlashcardCount?: number | null | DueCardCountAnswer; capabilities?: PlatformCapabilities }) {
+export function sidebarUtilityRows(options: { advancedMode: boolean; activeBackgroundJobCount: number; dueFlashcardCount?: number | null | DueCardCountAnswer; capabilities?: PlatformCapabilities; remoteSync?: boolean }) {
   const capabilities = options.capabilities ?? platformCapabilities()
+  const remoteSync = options.remoteSync ?? false
   const dueCount = dueFlashcardBadgeCount(options.dueFlashcardCount)
   const items = generatedSidebarItems
     .filter((item): item is SidebarRawUtilityItem => item.kind === 'utility' || item.kind === 'eval')
@@ -162,6 +163,7 @@ export function sidebarUtilityRows(options: { advancedMode: boolean; activeBackg
     .filter((item) => options.advancedMode || !item.advancedOnly)
     .filter((item) => item.id !== 'settings')
     .filter((item) => {
+      if (String(item.view) === 'lan-sync') return Boolean(capabilities.lanSync) || remoteSync
       const required = requiredCapabilityForUtilityView[String(item.view)]
       return required === undefined || capabilities[required]
     })

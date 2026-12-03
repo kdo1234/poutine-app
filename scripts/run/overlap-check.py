@@ -35,10 +35,10 @@ for l in runlib.read_lines(RUN.gate_commits):
 def expected(i):
     text = ''
     f = RUN.task(i, 'item.md')
-    if os.path.exists(f): text += open(f).read()
+    if os.path.exists(f): text += open(f, encoding='utf-8').read()
     f = RUN.task(i, 'codemap.md')
     if os.path.exists(f):  # only the map's file guesses: its "Concern owners" list is the same for every unit
-        text += ''.join(m.group(1) for m in re.finditer(r'^## Likely (?:files|tests)\n(.*?)(?=(?:^## )|\Z)', open(f).read(), re.M | re.S))
+        text += ''.join(m.group(1) for m in re.finditer(r'^## Likely (?:files|tests)\n(.*?)(?=(?:^## )|\Z)', open(f, encoding='utf-8').read(), re.M | re.S))
     plan = '\n'.join(runlib.read_lines(RUN.plan_compact))
     m = re.search(rf'^  {re.escape(i)}\. .*$', plan, re.M)
     if m: text += m.group(0)
@@ -66,7 +66,7 @@ def branches():
 
 def wide_files(i):
     f = RUN.task(i, 'item.md')
-    m = re.search(r'^## Files\s*\n(.*?)(?=(?:^## )|\Z)', open(f).read(), re.M | re.S) if os.path.exists(f) else None
+    m = re.search(r'^## Files\s*\n(.*?)(?=(?:^## )|\Z)', open(f, encoding='utf-8').read(), re.M | re.S) if os.path.exists(f) else None
     got = {p.rstrip('.,:;)') for p in _wide_paths(m.group(1))} if m else set()
     return got or expected(i)
 

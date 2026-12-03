@@ -1,7 +1,6 @@
 import Foundation
 import Synchronization
 @testable import PoutineIndexEngine
-import PoutineJSHostJSC
 import PoutineSQLite
 import Testing
 
@@ -76,7 +75,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     let folder = TestFolders.make("service")
     defer { TestFolders.remove(folder) }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_alpha", tasks: [("task_a", "Harbor plan"), ("task_b", "Plain task")])
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory, rebuildChunkSize: 1))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime, rebuildChunkSize: 1))
     let events = EventLog()
     service.onChanged { events.append($0) }
     #expect(service.file.hasSuffix("/index/index-v\(service.schemaVersion).sqlite"))
@@ -127,12 +126,12 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     try TestFolders.write(["settings/settings.yaml": VaultFixture.settings("vault_beta")], into: URL(fileURLWithPath: copy))
     let indexFolder = folder.appendingPathComponent("index")
     do {
-      let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: JSCBundleRuntime.factory))
+      let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: testIndexRuntime))
       _ = try await service.openVault(vaultId: "vault_beta", root: root)
       _ = try await service.rebuild(vaultId: "vault_beta", root: root, head: nil)
       await service.shutdown()
     }
-    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: testIndexRuntime))
     // Built in the file: readable before anything is opened again.
     #expect(await listTasks(service, "vault_beta").rowIds == ["task_x"])
     guard case .rootConflict(_, _, let existingRoot, _) = try await service.openVault(vaultId: "vault_beta", root: copy) else {
@@ -148,7 +147,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     defer { TestFolders.remove(folder) }
     // `vault_firstkey` stands for the folder's path id: the stamp below makes the folder carry another.
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_firstkey", tasks: [("task_k", "Keyed harbor task")])
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime))
     let events = EventLog()
     service.onChanged { events.append($0) }
     _ = try await service.openVault(vaultId: "vault_firstkey", root: root)
@@ -169,7 +168,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     let folder = TestFolders.make("supersede")
     defer { TestFolders.remove(folder) }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_gamma", tasks: (0..<40).map { ("task_\($0)", "Task \($0)") })
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory, readerCount: 1))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime, readerCount: 1))
     _ = try await service.openVault(vaultId: "vault_gamma", root: root)
     _ = try await service.rebuild(vaultId: "vault_gamma", root: root, head: nil)
     let results = await withTaskGroup(of: (Int, ReadAnswer).self) { group in
@@ -204,7 +203,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     try TestFolders.write(["task_secret.toml": VaultFixture.task("task_secret", name: "Outside the vault")], into: outside)
     try FileManager.default.createSymbolicLink(atPath: root + "/task/task_secret.toml", withDestinationPath: outside.appendingPathComponent("task_secret.toml").path)
     try FileManager.default.createSymbolicLink(atPath: root + "/task/task_alias.toml", withDestinationPath: root + "/task/task_inside.toml")
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime))
     _ = try await service.openVault(vaultId: "vault_contained", root: root)
     _ = try await service.rebuild(vaultId: "vault_contained", root: root, head: nil)
     // The attacks: a link out of the vault, and a reported path that climbs out of it.
@@ -225,7 +224,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     let folder = TestFolders.make("missing-required")
     defer { TestFolders.remove(folder) }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_required", tasks: [("task_kept", "Kept"), ("task_good", "Good")])
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime))
     _ = try await service.openVault(vaultId: "vault_required", root: root)
     let built = try await service.rebuild(vaultId: "vault_required", root: root, head: nil)
     #expect(built.errors.isEmpty)
@@ -245,7 +244,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
   @Test func throwsASQLiteErrorIntoTheBundleWithItsCodeAsNodeSqliteDoes() throws {
     // FTS5's integrity check over an index that misses its content row: SQLITE_CORRUPT_VTAB (267),
     // the code src/services/readModel/validation.ts reads on desktop and here alike.
-    let engine = IndexEngineContext(role: .reader, name: "sqlite error", runtime: JSCBundleRuntime.factory, source: """
+    let engine = IndexEngineContext(role: .reader, name: "sqlite error", runtime: testIndexRuntime, source: """
     globalThis.PoutineIndexEngine = {
       startReader() {},
       vaultKeyForRoot() {
@@ -263,7 +262,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     let folder = TestFolders.make("runaway")
     defer { TestFolders.remove(folder) }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_runaway", tasks: [("task_1", "One")])
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory, readerCount: 1, readBudget: 0.3))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime, readerCount: 1, readBudget: 0.3))
     _ = try await service.openVault(vaultId: "vault_runaway", root: root)
     _ = try await service.rebuild(vaultId: "vault_runaway", root: root, head: nil)
     // A recursive CTE that never ends: the progress handler interrupts it at the budget.
@@ -288,7 +287,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     defer { TestFolders.remove(folder) }
     let root = try VaultFixture.vault(in: folder, vaultId: "vault_load", tasks: [])
     let indexFolder = folder.appendingPathComponent("index")
-    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: JSCBundleRuntime.factory, walFrameLimit: 1_000))
+    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: testIndexRuntime, walFrameLimit: 1_000))
     _ = try await service.openVault(vaultId: "vault_load", root: root)
     _ = try await service.rebuild(vaultId: "vault_load", root: root, head: nil)
     let writing = Flag()
@@ -345,7 +344,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     let indexFolder = folder.appendingPathComponent("index")
     var version = 0
     do {
-      let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: JSCBundleRuntime.factory))
+      let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: testIndexRuntime))
       version = service.schemaVersion
       _ = try await service.openVault(vaultId: "vault_old", root: root)
       _ = try await service.rebuild(vaultId: "vault_old", root: root, head: nil)
@@ -357,7 +356,7 @@ func listTasks(_ service: DeviceIndexService, _ vaultId: String, client: String 
     for suffix in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: current + suffix) {
       try FileManager.default.moveItem(atPath: current + suffix, toPath: older + suffix)
     }
-    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: JSCBundleRuntime.factory))
+    let service = try DeviceIndexService(options: .init(folder: indexFolder, runtime: testIndexRuntime))
     let events = EventLog()
     service.onChanged { events.append($0) }
     #expect(service.currentReadFile == older)

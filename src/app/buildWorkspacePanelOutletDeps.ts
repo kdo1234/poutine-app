@@ -90,6 +90,7 @@ export interface WorkspacePanelOutletFlatDeps extends Omit<
   workspacePanelTitle: UtilityBodyDeps['workspacePanelTitle']
   workspacePanelIcon: UtilityBodyDeps['workspacePanelIcon']
   reindexStatusPhase: WorkspacePanelOutletDeps['welcome']['reindexPhase']
+  reindexStatusLabel: string
   calendarEntriesForDate: WorkspacePanelOutletDeps['date']['calendarEntriesForDate']
   calendarFilters: WorkspacePanelOutletDeps['date']['calendarFilters']
   updateCalendarFilter: WorkspacePanelOutletDeps['date']['updateCalendarFilter']
@@ -178,6 +179,7 @@ export function buildWorkspacePanelOutletDepsFromFlat(f: WorkspacePanelOutletFla
       availableModelCount: f.availableModels.length,
       selectedModelLabel: f.modelOptionLabel(f.selectedModel),
       reindexPhase: f.reindexStatusPhase,
+      indexError: f.reindexStatusPhase === 'error' ? f.reindexStatusLabel : undefined,
       onChooseVault: () => shell.runAppCommand('file.chooseVault'),
       onRebuildIndex: () => reindexVaultAction(f.navActions),
       onRefreshModels: () => refreshOllamaAction(f.navActions),

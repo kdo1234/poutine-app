@@ -6235,7 +6235,7 @@
      },
      {
       "key": "missedRun",
-      "label": "If the Mac was asleep",
+      "label": "If the device that runs it was asleep",
       "type": "enum",
       "required": true,
       "enumValues": [

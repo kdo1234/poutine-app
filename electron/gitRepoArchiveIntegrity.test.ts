@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
 
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -18,6 +19,7 @@ import {
 import { poutineElectronLogger } from './logger'
 import { useTempDirs } from '../src/test/tempDirs'
 import { at } from '../src/test/at';
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -30,18 +32,18 @@ function tempDir() {
   return dir
 }
 const git = (cwd: string, args: string[]) => {
-  const result = spawnSync('/usr/bin/git', ['-C', cwd, ...args], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 't@example.test', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 't@example.test' } })
+  const result = spawnSync(gitBin, ['-C', cwd, ...args], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 't@example.test', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 't@example.test' } })
   return { code: result.status ?? 1, stdout: result.stdout, stderr: result.stderr }
 }
 const runGit = async (root: string, args: string[]) => git(root, args)
 function repoWithTwoCommits() {
   const root = tempDir()
   git(root, ['init', '-q', '--initial-branch=main'])
-  spawnSync('/bin/sh', ['-c', `printf 'first\\n' > "${root}/a.md"`])
+  writeFileSync(join(root, 'a.md'), 'first\n')
   git(root, ['add', '-A'])
   git(root, ['commit', '-q', '-m', 'first'])
   const firstBlob = git(root, ['rev-parse', 'HEAD:a.md']).stdout.trim()
-  spawnSync('/bin/sh', ['-c', `printf 'second\\n' > "${root}/a.md"`])
+  writeFileSync(join(root, 'a.md'), 'second\n')
   git(root, ['commit', '-q', '-am', 'second'])
   return { root, firstBlob }
 }
@@ -101,7 +103,7 @@ describe('archive integrity before "verified" (SY8)', () => {
     const { root, firstBlob } = repoWithTwoCommits()
     await expect(verifyExtractedGitHistory(runGit, root)).resolves.toBeUndefined()
     const objectPath = join(root, '.git', 'objects', firstBlob.slice(0, 2), firstBlob.slice(2))
-    spawnSync('/bin/chmod', ['u+w', objectPath])
+    await chmod(objectPath, 0o644)
     await mkdir(join(root, '.git', 'objects', firstBlob.slice(0, 2)), { recursive: true })
     await writeFile(objectPath, 'not a zlib object')
     expect(git(root, ['checkout', '-q', 'main']).code).toBe(0)

@@ -1,5 +1,5 @@
 import { createDecipheriv, pbkdf2Sync } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { type Page } from '@playwright/test'
 import { expect, test } from './electronTest'
@@ -60,13 +60,24 @@ test('saving an API key in Settings encrypts it into the profile and survives a 
 
     await expect.poll(() => secretFiles(app.profileDir)).toEqual([anthropicKeySecret])
     const stored = readFileSync(join(app.profileDir, 'userData', anthropicKeySecret), 'utf8')
-    expect(stored).not.toContain(testKey)
-    expect(Buffer.from(stored.trim(), 'base64').toString('latin1')).not.toContain(testKey)
-    // Decrypts with the mock keychain's password: the real login Keychain was never used.
-    expect(decryptWithMockKeychain(stored)).toBe(testKey)
+    if (process.platform === 'linux' && stored.startsWith('POUTINE-MODE-0600')) {
+      // No keyring on this Linux session (docs/desktop-linux-windows.md): the documented fallback is a file only its owner can read.
+      expect(statSync(join(app.profileDir, 'userData', anthropicKeySecret)).mode & 0o777).toBe(0o600)
+    } else {
+      expect(stored).not.toContain(testKey)
+      expect(Buffer.from(stored.trim(), 'base64').toString('latin1')).not.toContain(testKey)
+      // Decrypts with the mock keychain's password: the real login Keychain was never used. Windows
+      // encrypts with DPAPI instead, which only the app can reverse: the relaunch below reads it back.
+      if (process.platform !== 'win32') expect(decryptWithMockKeychain(stored)).toBe(testKey)
+    }
     // Settings showed the clipper's pairing code, so it exists, through the same mock keychain.
     await expect.poll(() => pairingCodeFile(app.profileDir) !== null).toBe(true)
-    expect(decryptWithMockKeychain(pairingCodeFile(app.profileDir)!)).toMatch(/^[\w-]{16}$/u)
+    const pairing = pairingCodeFile(app.profileDir)!
+    // The same two forms as the API key: the keychain's, or without a Linux keyring the owner-only file.
+    if (process.platform === 'linux' && pairing.startsWith('POUTINE-MODE-0600')) expect(pairing.trim().split('\n').at(-1)).toBeTruthy()
+    // DPAPI on Windows is not the mock keychain (above): there the code is only checked to be stored encrypted.
+    else if (process.platform === 'win32') expect(pairing).not.toMatch(/^[\w-]{16}$/u)
+    else expect(decryptWithMockKeychain(pairing)).toMatch(/^[\w-]{16}$/u)
     // Never written into the vault.
     expect(JSON.stringify(vaultFilePaths(app.vaultPath!))).not.toContain('.secret')
   } finally {

@@ -35,22 +35,22 @@ export const externalTools: readonly ExternalTool[] = [
   {
     id: 'ollama-app',
     label: 'Ollama',
-    purpose: 'Serves the Ollama chat and embedding models on this Mac.',
-    paths: [join(home, 'Applications/Ollama.app/Contents/Resources/ollama'), '/Applications/Ollama.app/Contents/Resources/ollama', ...brewPrefixes.map((dir) => `${dir}/ollama`)],
+    purpose: 'Serves the Ollama chat and embedding models on this device.',
+    paths: [join(home, 'Applications/Ollama.app/Contents/Resources/ollama'), '/Applications/Ollama.app/Contents/Resources/ollama', ...brewPrefixes.map((dir) => join(dir, 'ollama'))],
     howToInstall: 'Download the Ollama app from ollama.com and open it once. Without admin rights, drag it into the Applications folder in your home folder.',
   },
   {
     id: 'ffmpeg',
     label: 'ffmpeg',
     purpose: 'Converts recordings for the Whisper transcription engines.',
-    paths: brewPrefixes.map((dir) => `${dir}/ffmpeg`),
+    paths: brewPrefixes.map((dir) => join(dir, 'ffmpeg')),
     howToInstall: `Run \`brew install ffmpeg\`. ${noAdminHint}`,
   },
   {
     id: 'whisper-cpp',
     label: 'whisper.cpp',
     purpose: 'Runs the whisper.cpp transcription engine.',
-    paths: brewPrefixes.flatMap((dir) => [`${dir}/whisper-cli`, `${dir}/whisper-cpp`]),
+    paths: brewPrefixes.flatMap((dir) => [join(dir, 'whisper-cli'), join(dir, 'whisper-cpp')]),
     howToInstall: `Run \`brew install whisper-cpp\`. ${noAdminHint}`,
   },
   {
@@ -58,7 +58,7 @@ export const externalTools: readonly ExternalTool[] = [
     label: 'git',
     purpose: 'Backs up and syncs vaults with git.',
     // Xcode from the App Store or a company's Self Service app carries git too.
-    paths: [...brewPrefixes.map((dir) => `${dir}/git`), '/Applications/Xcode.app/Contents/Developer/usr/bin/git', '/usr/bin/git'],
+    paths: [...brewPrefixes.map((dir) => join(dir, 'git')), '/Applications/Xcode.app/Contents/Developer/usr/bin/git', '/usr/bin/git'],
     howToInstall: 'Run `xcode-select --install` to add the Xcode Command Line Tools, or install Xcode.',
   },
 ]

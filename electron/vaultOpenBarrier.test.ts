@@ -24,6 +24,15 @@ describe('createVaultOpenBarrier', () => {
     expect(await isSettled(barrier.settled('/vault'))).toBe(true)
   })
 
+  it('holds a catch-up that spells a Windows vault with the other separator (PORT-1)', async () => {
+    const barrier = createVaultOpenBarrier()
+    const end = barrier.begin('C:\\Vaults\\Home')
+    const waiting = barrier.settled('C:/Vaults/Home')
+    expect(await isSettled(waiting)).toBe(false)
+    end()
+    expect(await isSettled(waiting)).toBe(true)
+  })
+
   it('does not hold a catch-up for a sequence that starts after it asked', async () => {
     const barrier = createVaultOpenBarrier()
     const waiting = barrier.settled('/vault')

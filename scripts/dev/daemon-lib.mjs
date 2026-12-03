@@ -2,20 +2,33 @@
 // under the system temp folder, a JSON-line request/response protocol, a daemon that exits after 30 idle minutes, and
 // a client that starts the daemon on first use and prints progress while it starts.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, openSync, unlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, unlinkSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { hostPlatform } from '../../electron/platform/host.ts'
 import { nodePinInstall, pinnedNodePath } from '../lib/nodePin.mjs'
+
+/** Windows refuses an AF_UNIX listen on a drive path (EACCES). A named pipe carries the same line protocol. */
+export function daemonEndpoint(filePath) {
+  if (hostPlatform() !== 'win32') return filePath
+  const parts = filePath.split('\\').join('/').split('/').filter(Boolean)
+  const base = parts.slice(-2).join('-').replace(/[^A-Za-z0-9._-]/g, '_')
+  return `\\\\.\\pipe\\${base}`
+}
 
 export const IDLE_MS = 30 * 60 * 1000
 
 /** The worktree root above `start` (the dir holding tsconfig.app.json), or null. */
 export function findRoot(start) {
   let root = start
-  while (!existsSync(join(root, 'tsconfig.app.json')) && root !== '/') root = resolve(root, '..')
-  return root === '/' ? null : root
+  while (!existsSync(join(root, 'tsconfig.app.json'))) {
+    const parent = resolve(root, '..')
+    if (parent === root) return null
+    root = parent
+  }
+  return root
 }
 
 /** Socket helpers for a tool: `<tmpdir>/poutine-<tool>/<hash of root>.sock`; POUTINE_<TOOL>_SOCK_DIR overrides the dir (tests). */
@@ -27,7 +40,7 @@ export function socketPaths(tool) {
 /** One request to a running daemon; rejects when none answers. */
 export function ask(path, argv) {
   return new Promise((res, rej) => {
-    const sock = net.connect(path)
+    const sock = net.connect(daemonEndpoint(path))
     let buf = ''
     sock.on('connect', () => sock.write(`${JSON.stringify({ argv })}\n`))
     sock.on('data', (d) => { buf += d })
@@ -61,10 +74,17 @@ export function serve({ sockDir, path, handle, cleanup = () => {}, listenDelayMs
       })
     })
   })
-  setTimeout(() => server.listen(path), listenDelayMs)
-  const gone = () => { cleanup(); try { unlinkSync(path) } catch {
-    // best-effort: the socket file is already gone
-  } }
+  writeFileSync(`${path}.pid`, `${process.pid}`)
+  setTimeout(() => server.listen(daemonEndpoint(path)), listenDelayMs)
+  const gone = () => {
+    cleanup()
+    try { unlinkSync(path) } catch {
+      // best-effort: the socket file is already gone
+    }
+    try { unlinkSync(`${path}.pid`) } catch {
+      // best-effort: the pid file is already gone
+    }
+  }
   process.on('SIGTERM', () => { gone(); process.exit(0) })
   process.on('SIGINT', () => { gone(); process.exit(0) })
   process.on('exit', gone)
@@ -84,7 +104,7 @@ export async function askOrStart({ tool, self, root, path, argv, tries, progress
   if (!existsSync(node)) return { code: 69, text: `${tool}: the pinned node is not installed at ${node}; install it with ${nodePinInstall}` }
   mkdirSync(join(path, '..'), { recursive: true })
   const log = openSync(path.replace(/\.sock$/, '.log'), 'a')
-  spawn(node, [self, '--daemon', root], { detached: true, stdio: ['ignore', log, log] }).unref()
+  spawn(node, [self, '--daemon', root], { detached: true, stdio: ['ignore', log, log], cwd: tmpdir() }).unref()
   const t0 = Date.now(); let said = 0; let r = null
   for (let i = 0; i < tries && !r; i += 1) {
     await new Promise((ok) => setTimeout(ok, 500))

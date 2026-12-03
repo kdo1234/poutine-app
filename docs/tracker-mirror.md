@@ -432,8 +432,12 @@ a person, never dropped from the issue, and carried on the Poutine side so polli
 and the item reports it once ("GitLab user Cy Diaz (@cy) is not mapped…"). Once it is mapped, the
 next full sync adds the person to the task without writing to GitLab. In the push direction a
 Poutine person goes by their stored GitLab id, else by email (the token user's, or an exact
-public email); nobody → the other fields are saved and the item reports it ("GitLab has no user
-for … that this token can see"), and the next run tries again. Unmapping a user drops them from
+public email); nobody → the issue's assignees are left as they are (on a multiple-assignee link
+too, when only some of the people match: writing the matched ones alone would unassign someone),
+the other fields are saved and the item reports it ("GitLab has no user for … that this token can
+see"), and the next run tries again from the same merge base. A create assigns the people it
+matches. A person with neither an email nor a stored GitLab id is not mirrored at all ("People and
+teams" above), so replacing the mirrored person with one reads as an unassign. Unmapping a user drops them from
 the mirrored tasks on the next full sync (the GitLab user no longer stands for that person).
 
 **Create marker.** GitLab issues have no hidden per-issue properties, so the Poutine task id goes

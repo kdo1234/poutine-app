@@ -95,7 +95,7 @@ export function claudeSetupTokenLaunch(options: {
   wallSeconds: number
 }): ClaudeSetupTokenLaunch {
   // The helper's pty stage and the no-op BROWSER are the Mac's; Claude Code runs only in the Mac app (claudeSandboxSupported).
-  if (hostPlatform() !== 'darwin') throw new Error('Claude Code sign-in runs only in the Mac app.')
+  if (hostPlatform() !== 'darwin') throw new Error('Claude Code sign-in is not available on this device.')
   const env: Record<string, string> = {
     ...options.env,
     PATH: '/usr/bin:/bin:/usr/sbin:/sbin',

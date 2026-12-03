@@ -146,7 +146,7 @@ export function ensureOwnerImport(source, rel) {
   if (rel === ownerFile || /\blistRowItem\b[^(]*\bfrom '[./]*(?:domain\/)?dockItem'/u.test(source)) return source
   const existing = /import \{([^}]*)\} from '((?:\.\.?\/)+(?:domain\/)?dockItem)'/u.exec(source)
   if (existing) return source.replace(existing[0], `import {${trimEndSpaceAndCommas(existing[1])}, listRowItem } from '${existing[2]}'`)
-  const target = path.relative(path.dirname(rel), ownerFile.replace(/\.tsx$/u, '')).replace(/^(?!\.)/u, './')
+  const target = path.relative(path.dirname(rel), ownerFile.replace(/\.tsx$/u, '')).split(path.sep).join('/').replace(/^(?!\.)/u, './')
   const lines = splitLines(source)
   let last = -1
   lines.forEach((line, index) => { if (/^import .* from '/u.test(line)) last = index })

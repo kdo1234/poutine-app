@@ -1,5 +1,6 @@
 import { objectIdFromPath } from '../domain/objectStorage'
 import { trimTrailingSlashes } from '../domain/trailingTrim'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 /**
  * Base revisions for compare-before-write (vault save boundary).
@@ -17,8 +18,9 @@ import { trimTrailingSlashes } from '../domain/trailingTrim'
 const baseTextByPath = new Map<string, string>()
 
 export function objectBaseKey(path: string) {
-  const collapsed = path.replace(/\/{2,}/gu, '/')
-  return collapsed.startsWith('/private/') ? collapsed.slice('/private'.length) : collapsed
+  const collapsed = slashPath(path).replace(/\/{2,}/gu, '/')
+  const keyed = /^[a-zA-Z]:/u.test(collapsed) ? `${collapsed.charAt(0).toUpperCase()}:${collapsed.slice(2)}` : collapsed
+  return keyed.startsWith('/private/') ? keyed.slice('/private'.length) : keyed
 }
 
 export function objectBaseFor(path: string): string | undefined {

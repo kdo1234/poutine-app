@@ -9,6 +9,7 @@ import type { ElectronGitRepoBackupStoreDeps } from '../../electron/gitRepoBacku
 import { writeGitRepoArchiveSidecar } from '../../electron/gitRepoArchiveIntegrity'
 import { gitRepoTar, type GitRepoTar } from '../../electron/gitRepoTar'
 import { currentVaultFormat } from '../domain/vaultFormat'
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 import { useTempDirs } from './tempDirs'
 
 export async function markCurrentFormat(archivePath: string) {
@@ -40,7 +41,8 @@ export function untilAborted(signal: AbortSignal | undefined): Promise<never> {
 const setupEnv = hardenedGitEnv(process.env)
 
 export function setupGit(cwd: string, args: string[]) {
-  const result = spawnSync('/usr/bin/git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, env: setupEnv, encoding: 'utf8' })
+  const hooksPath = process.platform === 'win32' ? 'NUL' : '/dev/null'
+  const result = spawnSync(gitBin, ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', `core.hooksPath=${hooksPath}`, ...args], { cwd, env: setupEnv, encoding: 'utf8' })
   if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`)
   return result.stdout
 }

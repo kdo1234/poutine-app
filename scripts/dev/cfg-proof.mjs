@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { gitBin } from '../lib/gitBin.mjs'
 import { runDirBeside } from './runDir.mjs'
 import { isSnapshotPath } from '../lib/snapshotPaths.mjs'
@@ -60,7 +60,7 @@ export function proofStart(prevSha, commits, headSha) {
 
 /** `vitest list --json` entries as sorted `path :: full name` lines, paths relative to `root`; a newline in a name is written as the two characters `\\n`, so one title is one line. */
 export function titleLines(entries, root) {
-  return entries.map((entry) => `${relative(root, entry.file)} :: ${entry.name.replaceAll('\r', '\\r').replaceAll('\n', '\\n')}`).sort()
+  return entries.map((entry) => `${relative(root, entry.file).split(sep).join('/')} :: ${entry.name.replaceAll('\r', '\\r').replaceAll('\n', '\\n')}`).sort()
 }
 
 /** The titles in `before` that `after` has fewer of (a title may repeat), and the count of titles added. */

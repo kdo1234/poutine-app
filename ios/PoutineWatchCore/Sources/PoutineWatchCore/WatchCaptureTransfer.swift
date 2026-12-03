@@ -1,6 +1,5 @@
 import Foundation
 import Synchronization
-import os
 
 /// What the coordinator needs from WatchConnectivity (a fake in tests).
 public protocol WatchCaptureTransport: AnyObject, Sendable {
@@ -34,9 +33,9 @@ public enum WatchCaptureReceiptSender {
       transport.sendUserInfo(payload)
       return
     }
-    let queued = OSAllocatedUnfairLock(uncheckedState: payload)
+    let queued = QueuedPayload(payload: payload)
     transport.sendMessage(payload, replyHandler: { _ in }, errorHandler: { [weak transport] _ in
-      transport?.sendUserInfo(queued.withLockUnchecked { $0 })
+      transport?.sendUserInfo(queued.payload)
     })
   }
 }
@@ -129,17 +128,17 @@ public final class WatchCaptureTransferCoordinator: Sendable {
       transport.sendUserInfo(payload)
       return
     }
-    let queued = OSAllocatedUnfairLock(uncheckedState: payload)
+    let queued = QueuedPayload(payload: payload)
     transport.sendMessage(payload, replyHandler: { [weak self] reply in
       guard let self else { return }
       if self.receive(reply) {
         self.onChange?()
       } else if fallbackToQueue {
-        self.transport.sendUserInfo(queued.withLockUnchecked { $0 })
+        self.transport.sendUserInfo(queued.payload)
       }
     }, errorHandler: { [weak self] _ in
       guard let self else { return }
-      if fallbackToQueue { self.transport.sendUserInfo(queued.withLockUnchecked { $0 }) }
+      if fallbackToQueue { self.transport.sendUserInfo(queued.payload) }
     })
   }
 
@@ -202,4 +201,10 @@ public enum WatchCaptureInbound {
       return nil
     }
   }
+}
+
+// isolation: a message kept for a transport's callback, which may run on another thread. Its values are
+// property-list values, never changed after this is made, so sharing it is safe.
+private struct QueuedPayload: @unchecked Sendable {
+  let payload: [String: Any]
 }

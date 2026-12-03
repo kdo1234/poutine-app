@@ -55,6 +55,7 @@ import { chmod, cp, open, readdir, rm, stat, unlink, type FileHandle } from 'nod
 import path, { basename, dirname, isAbsolute, join, relative, resolve, sep, type PlatformPath } from 'node:path'
 import { backoffDelayMs, mayRetry, type BackoffPolicy } from '../src/domain/backoff.ts'
 import { errorMessage, errnoCode } from '../src/domain/errors.ts'
+import { hostPlatform } from './platform/host.ts'
 
 /** Same rule as `pathIsInsideRoot` in `electron/security.ts` (`relativePathLeavesRoot`, WN3). Inlined so this file has no relative import (soak scripts load it with Node's type stripper). */
 function pathIsInsideRoot(root: string, target: string): boolean {
@@ -338,7 +339,7 @@ export function withoutMacOsRootSymlink(
   return `${target}${resolved.slice(link.length)}`
 }
 
-type LinkInfo = { isSymbolicLink: () => boolean }
+type LinkInfo = { isSymbolicLink: () => boolean; isDirectory?: () => boolean }
 
 type SymlinkWalkDeps = {
   /** Defaults to `lstatSync`. Tests pass a fake that records the path.win32 walk. */
@@ -373,7 +374,10 @@ export function assertNoSymlinkComponent(filePath: string, deps?: SymlinkWalkDep
   const pathApi = deps?.pathApi ?? path
   const stat = deps?.stat ?? ((candidate: string) => lstatSync(candidate))
   const normalized = pathApi === path ? withoutMacOsRootSymlink(filePath, { stat: deps?.stat, readlink: deps?.readlink }) : pathApi.resolve(filePath)
-  for (const current of symlinkComponentPaths(normalized, pathApi)) {
+  const components = symlinkComponentPaths(normalized, pathApi)
+  for (let index = 0; index < components.length; index += 1) {
+    const current = components[index]
+    if (current === undefined) continue
     let info: LinkInfo
     try {
       info = stat(current)
@@ -382,6 +386,11 @@ export function assertNoSymlinkComponent(filePath: string, deps?: SymlinkWalkDep
       throw error
     }
     if (info.isSymbolicLink()) throw new UntrustedPathError('Refusing to write through a symbolic link.')
+    // Windows lstat of `file/child` is ENOENT when `file` is a file, so the missing-tail
+    // return above never sees ENOTDIR. A non-directory with a component after it is that case.
+    if (index < components.length - 1 && info.isDirectory && !info.isDirectory()) {
+      throw errno('ENOTDIR', 'ENOTDIR: not a directory')
+    }
   }
 }
 
@@ -400,6 +409,11 @@ function realpathOfNearestExisting(path: string): string {
       current = parent
     }
   }
+}
+
+/** `path` after symlinks resolve. A missing tail stays on the nearest real parent. Throws when a parent cannot be read. */
+export function resolvedPath(path: string): string {
+  return realpathOfNearestExisting(path)
 }
 
 function destinationFor(path: string, options: WriteFileAtomicOptions): string {
@@ -473,6 +487,20 @@ function tempPath(destination: string, tempDirectory: WriteFileAtomicOptions['te
   return join(dirname(destination), atomicTempName())
 }
 
+/** Windows rename will not replace a read-only file. The write bit is that attribute (WN10 is a sharing violation, not this). */
+function allowWindowsReplace(path: string): void {
+  if (hostPlatform() !== 'win32') return
+  let mode: number
+  try {
+    mode = statSync(path).mode
+  } catch (error) {
+    if (errnoCode(error) === 'ENOENT') return
+    throw error
+  }
+  if ((mode & 0o200) !== 0) return
+  chmodSync(path, mode | 0o200)
+}
+
 function parentDirectoryIsWritable(directory: string): boolean {
   try {
     accessCheck(directory, constants.W_OK)
@@ -501,7 +529,8 @@ function fsyncDirectoryBestEffort(directory: string): void {
 }
 
 function writeInPlaceNoFollow(path: string, bytes: Buffer, mode: number, fsyncFile: boolean): void {
-  const fd = openSync(path, constants.O_WRONLY | constants.O_TRUNC | noFollowFlag, mode)
+  // O_CREAT: Windows rejects O_WRONLY|O_TRUNC on an existing file (EINVAL). The file is already there.
+  const fd = openSync(path, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | noFollowFlag, mode)
   try {
     writeAllSync(fd, bytes)
     assertCompleteFile(fd, bytes)
@@ -534,6 +563,7 @@ function publishTemp(
     return
   }
   try {
+    if (exists) allowWindowsReplace(destination)
     if (renameOverride) renameOverride(temp, destination)
     else renameSync(temp, destination)
   } catch (error) {
@@ -746,6 +776,7 @@ export async function renamePath(from: string, to: string): Promise<void> {
 /** Publish a file that already exists at `temp` (a finished render). A symlink destination is refused. EPERM and EBUSY are retried. */
 export function publishExistingSync(temp: string, destination: string): void {
   assertNoSymlinkComponent(destination)
+  allowWindowsReplace(destination)
   retrySharingViolationSync(() => renameSync(temp, destination))
 }
 
@@ -1021,7 +1052,11 @@ export function ensureDirectoryInsideVault(root: string, relativeDir: string): s
     } catch (error) {
       if (errnoCode(error) === 'EEXIST') continue
       // The vault folder went away while its subfolders were being made.
-      if (errnoCode(error) === 'ENOENT') throw vaultFolderMissingError(root)
+      // Windows reports a file in the way as ENOENT, not ENOTDIR (the vault itself is still there).
+      if (errnoCode(error) === 'ENOENT') {
+        if (vaultFolderMissing(root)) throw vaultFolderMissingError(root)
+        throw errno('ENOTDIR', errorMessage(error))
+      }
       rethrowAsFsError(error)
     }
   }

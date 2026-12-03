@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { benchFiles, benchProject, slowPoolFiles, slowProject } from './scripts/lib/slowTests.mjs'
 import { scanExcludeGlobs } from './scripts/lib/scanExcludes.mjs'
+import platformManifest from './config/test-platforms.json'
 
 /**
  * `extends: true` concatenates array options with the root config. An empty
@@ -42,6 +43,21 @@ export const forksOnlyFiles = [] as string[]
  */
 export { benchFiles, benchProject, slowPoolFiles, slowProject }
 const slowFiles = [...benchFiles, ...slowPoolFiles]
+
+/**
+ * The files the platform runner runs by themselves (`apart` in config/test-platforms.json; they take
+ * several GB). They are a project of their own, so the shards can leave them out with
+ * `--project=!apart`: vitest applies `--exclude` to the root config only, and every project here
+ * has its own `exclude`.
+ */
+const apartFiles = platformManifest.suites.flatMap((suite) => suite.apart ?? [])
+
+/**
+ * Tests that read pages with the built Mac speech helper's real Apple Vision. Their project's
+ * globalSetup, which vitest runs only when one of these files runs, prepares the helper's text
+ * recognition first (scripts/lib/speechHelperGlobalSetup.mjs), so no test pays the one-time compile.
+ */
+const nativeVisionFiles = ['electron/pageOcrRealVision.test.ts']
 
 /** electron, scripts, and DOM-free domain/services tests. No jsdom and no src/test/setup.ts. */
 const nodeGlobs = [
@@ -147,7 +163,19 @@ export default defineConfig({
           // Files in one worker reuse loaded modules (isolation stays off; the shuffle finds order dependence instead).
           isolate: false,
           include: nodeGlobs,
-          exclude: [...jsdomInNodeTrees, ...forksOnlyFiles, ...slowFiles],
+          exclude: [...jsdomInNodeTrees, ...forksOnlyFiles, ...slowFiles, ...apartFiles, ...nativeVisionFiles],
+        },
+      },
+      {
+        // The 'node' project's setup, plus the speech helper's preparation before the run (nativeVisionFiles).
+        extends: true,
+        plugins: [exactSetupFiles(['./src/test/logIsolation.ts', './src/test/socketGuardSetup.ts', './src/test/childProcessLeakGuard.setup.ts', './src/test/installedBinaryGuard.setup.ts', './src/test/electronInstall.setup.ts'])],
+        test: {
+          name: 'native-vision',
+          environment: 'node',
+          pool: 'threads',
+          include: nativeVisionFiles,
+          globalSetup: ['./scripts/lib/speechHelperGlobalSetup.mjs'],
         },
       },
       {
@@ -158,7 +186,17 @@ export default defineConfig({
           name: 'ui',
           environment: 'happy-dom',
           pool: 'threads',
-          exclude: [...nodeGlobs, ...forksOnlyFiles, ...slowFiles, ...jsdomFiles],
+          exclude: [...nodeGlobs, ...forksOnlyFiles, ...slowFiles, ...jsdomFiles, ...apartFiles],
+        },
+      },
+      {
+        // The same environment as 'ui'.
+        extends: true,
+        test: {
+          name: 'apart',
+          environment: 'happy-dom',
+          pool: 'threads',
+          include: apartFiles,
         },
       },
       {
@@ -209,6 +247,9 @@ export default defineConfig({
         plugins: [exactSetupFiles(['./src/test/logIsolation.ts', './src/test/socketGuardSetup.ts', './src/test/childProcessLeakGuard.setup.ts', './src/test/installedBinaryGuard.setup.ts', './src/test/electronInstall.setup.ts'])],
         test: {
           name: slowProject,
+          // Above the longest child limit a slow test sets (scripts/mutation-check-swift.test.mjs): a first Swift build
+          // alone passed the 30 s default on Windows.
+          testTimeout: 300_000,
           environment: 'node',
           pool: 'threads',
           include: slowPoolFiles,

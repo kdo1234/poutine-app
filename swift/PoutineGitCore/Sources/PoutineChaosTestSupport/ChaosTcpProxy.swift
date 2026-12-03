@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import Synchronization
 
@@ -64,7 +63,7 @@ public final class ChaosTcpProxy: Sendable {
 
   public let port: Int
   private let targetPort: Int
-  private let listener: Int32
+  private let listener: ChaosSocket
 
   private struct State: Sendable {
     var faults = Faults.none
@@ -87,20 +86,21 @@ public final class ChaosTcpProxy: Sendable {
   public init(targetPort: Int, seed: UInt64) throws {
     self.targetPort = targetPort
     let rng = seed &+ 0x9E37_79B9_7F4A_7C15
-    let fd = socket(AF_INET, SOCK_STREAM, 0)
-    guard fd >= 0 else { throw POSIXError(.EIO) }
-    var reuse: Int32 = 1
-    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size))
-    var address = Self.loopback(port: 0)
-    let bound = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
-    guard bound == 0, listen(fd, 16) == 0 else { close(fd); throw POSIXError(.EADDRINUSE) }
-    var actual = sockaddr_in()
-    var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-    _ = withUnsafeMutablePointer(to: &actual) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) } }
+    guard let fd = ChaosSockets.openStream() else { throw POSIXError(.EIO) }
+    ChaosSockets.allowAddressReuse(fd)
+    // The real step and error: a failure here has to say what the system refused.
+    guard ChaosSockets.bindLoopback(fd, port: 0) else { throw Self.setupFailure("bind", closing: fd) }
+    guard ChaosSockets.listenOn(fd) else { throw Self.setupFailure("listen", closing: fd) }
     listener = fd
-    port = Int(UInt16(bigEndian: actual.sin_port))
+    port = ChaosSockets.boundPort(fd)
     state = Mutex(State(rng: rng))
     Thread.detachNewThread { [self] in acceptLoop() }
+  }
+
+  private static func setupFailure(_ step: String, closing fd: ChaosSocket) -> NSError {
+    let error = ChaosSockets.lastError()
+    ChaosSockets.release(fd)
+    return NSError(domain: NSPOSIXErrorDomain, code: error.code, userInfo: [NSLocalizedDescriptionKey: "ChaosTcpProxy \(step) failed: \(error.text)"])
   }
 
   deinit { stop() }
@@ -121,31 +121,34 @@ public final class ChaosTcpProxy: Sendable {
   }
 
   public func stop() {
-    let open: [Connection] = state.withLock { state in
-      guard !state.stopped else { return [] }
+    // Only the first call closes: `deinit` stops again, later and on the accept thread, when this
+    // fd number may already be another socket's (the next proxy's listener).
+    let open: [Connection]? = state.withLock { state in
+      guard !state.stopped else { return nil }
       state.stopped = true
       return Array(state.connections.values)
     }
-    shutdown(listener, SHUT_RDWR)
-    close(listener)
+    guard let open else { return }
+    ChaosSockets.cut(listener)
+    ChaosSockets.release(listener)
     for connection in open { connection.cut() }
   }
 
   /// One proxied connection. Sockets are only shut down while a pump may still use
   /// them, and closed once both pumps have finished (never a reused fd number).
   private final class Connection: Sendable {
-    let client: Int32
-    let upstream: Int32
+    let client: ChaosSocket
+    let upstream: ChaosSocket
     private let finishedPumps = Mutex(0)
 
-    init(client: Int32, upstream: Int32) {
+    init(client: ChaosSocket, upstream: ChaosSocket) {
       self.client = client
       self.upstream = upstream
     }
 
     func cut() {
-      shutdown(client, SHUT_RDWR)
-      shutdown(upstream, SHUT_RDWR)
+      ChaosSockets.cut(client)
+      ChaosSockets.cut(upstream)
     }
 
     /// A pump is done; true when it was the last one (the caller forgets the connection).
@@ -156,8 +159,8 @@ public final class ChaosTcpProxy: Sendable {
         return count == 2
       }
       if last {
-        close(client)
-        close(upstream)
+        ChaosSockets.release(client)
+        ChaosSockets.release(upstream)
       }
       return last
     }
@@ -165,25 +168,14 @@ public final class ChaosTcpProxy: Sendable {
 
   // MARK: - Internals
 
-  private static func loopback(port: Int) -> sockaddr_in {
-    var address = sockaddr_in()
-    address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-    address.sin_family = sa_family_t(AF_INET)
-    address.sin_port = in_port_t(UInt16(port).bigEndian)
-    address.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
-    return address
-  }
-
   /// splitmix64 under the lock: the seed decides which chunks get which fault.
   private func acceptLoop() {
     while true {
-      let client = accept(listener, nil, nil)
-      if client < 0 {
+      guard let client = ChaosSockets.accepted(on: listener) else {
         if state.withLock({ $0.stopped }) { return }
         continue
       }
-      var noSigPipe: Int32 = 1
-      setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
+      ChaosSockets.ignorePipeSignal(client)
       let refuse = state.withLock { state -> Bool in
         if state.stopped || state.faults.partitioned {
           state.counters.refused += 1
@@ -191,12 +183,10 @@ public final class ChaosTcpProxy: Sendable {
         }
         return false
       }
-      if refuse { close(client); continue }
-      let upstream = socket(AF_INET, SOCK_STREAM, 0)
-      setsockopt(upstream, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
-      var target = Self.loopback(port: targetPort)
-      let connected = withUnsafePointer(to: &target) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(upstream, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
-      if connected != 0 { close(client); close(upstream); continue }
+      if refuse { ChaosSockets.release(client); continue }
+      guard let upstream = ChaosSockets.openStream() else { ChaosSockets.release(client); continue }
+      ChaosSockets.ignorePipeSignal(upstream)
+      if !ChaosSockets.connectLoopback(upstream, port: targetPort) { ChaosSockets.release(client); ChaosSockets.release(upstream); continue }
       let connection = Connection(client: client, upstream: upstream)
       state.withLock { state in
         state.counters.connections += 1
@@ -251,12 +241,12 @@ public final class ChaosTcpProxy: Sendable {
     }
   }
 
-  private func send(_ data: Data, to fd: Int32) -> Bool {
+  private func send(_ data: Data, to fd: ChaosSocket) -> Bool {
     data.withUnsafeBytes { raw -> Bool in
       guard var pointer = raw.baseAddress else { return true }
       var left = raw.count
       while left > 0 {
-        let sent = Darwin.send(fd, pointer, left, 0)
+        let sent = ChaosSockets.sendSome(fd, pointer, left)
         if sent <= 0 { return false }
         pointer = pointer.advanced(by: sent)
         left -= sent
@@ -265,27 +255,26 @@ public final class ChaosTcpProxy: Sendable {
     }
   }
 
-  private func pump(_ connection: Connection, from source: Int32, to destination: Int32) {
+  private func pump(_ connection: Connection, from source: ChaosSocket, to destination: ChaosSocket) {
     defer { finish(connection) }
     var buffer = [UInt8](repeating: 0, count: 16384)
     var held: Data?
     while true {
       // A held (reordered) chunk goes out after the next one, or after 50 ms of quiet.
       if held != nil {
-        var poller = pollfd(fd: source, events: Int16(POLLIN), revents: 0)
-        if poll(&poller, 1, 50) == 0, let late = held {
+        if ChaosSockets.quiet(source, milliseconds: 50), let late = held {
           held = nil
           guard send(late, to: destination) else { return }
           continue
         }
       }
-      let count = recv(source, &buffer, buffer.count, 0)
+      let count = ChaosSockets.receive(source, into: &buffer)
       if count <= 0 {
         if let late = held { _ = send(late, to: destination) }
         return
       }
       let (action, delayMs) = decide(Data(buffer[0 ..< count]))
-      if delayMs > 0 { usleep(useconds_t(delayMs * 1000)) }
+      if delayMs > 0 { ChaosSockets.wait(milliseconds: delayMs) }
       switch action {
       case .swallow:
         continue

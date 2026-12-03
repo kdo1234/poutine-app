@@ -7,13 +7,15 @@ import {
   claudeSandboxSupported,
   chromeExtensionsOpensThroughMacApp,
   chromeLoadUnpackedStep,
+  browserExtensionBrowsers,
   macShareExtensionSupported,
   ollamaAppRestartSupported,
   registersProtocolClientAtLaunch,
   safariExtensionInstallSupported,
+  sendToInboxShortcut,
 } from './desktopCapabilities'
 
-const macOnly = { macShareExtensionSupported, ollamaAppRestartSupported, safariExtensionInstallSupported, chromeExtensionsOpensThroughMacApp }
+const macOnly = { macShareExtensionSupported, safariExtensionInstallSupported, chromeExtensionsOpensThroughMacApp }
 
 describe('desktop capabilities (PORT-1)', () => {
   for (const [name, capability] of Object.entries(macOnly)) {
@@ -29,6 +31,18 @@ describe('desktop capabilities (PORT-1)', () => {
     expect(macShareExtensionSupported('win32')).toBe(generatedPlatformCapabilities('windows').shareExtension)
   })
 
+  it('Send to Inbox follows the capability row and stays off where there is no row', () => {
+    expect(sendToInboxShortcut('darwin')).toBe(true)
+    expect(sendToInboxShortcut('win32')).toBe(generatedPlatformCapabilities('windows').captureSelectionToInbox)
+    expect(sendToInboxShortcut('linux')).toBe(true)
+  })
+
+  it('lists Chrome on Windows and Linux and adds Safari only where that install exists', () => {
+    expect(browserExtensionBrowsers('win32')).toEqual(['chrome'])
+    expect(browserExtensionBrowsers('linux')).toEqual(['chrome'])
+    expect(browserExtensionBrowsers('darwin')).toEqual(['chrome', 'safari'])
+  })
+
   it('the Chrome step names the Finder shortcut on the Mac only', () => {
     expect(chromeLoadUnpackedStep('darwin')).toBe(
       'Click Load unpacked, then paste/select the copied poutine-clipper folder path. On Mac, press ⇧⌘G in Finder to open the path directly. Do not select the browser-extension parent folder.',
@@ -36,12 +50,16 @@ describe('desktop capabilities (PORT-1)', () => {
     expect(chromeLoadUnpackedStep('win32')).toBe(
       'Click Load unpacked, then paste/select the copied poutine-clipper folder path. Do not select the browser-extension parent folder.',
     )
+    expect(chromeLoadUnpackedStep('linux')).toBe(chromeLoadUnpackedStep('win32'))
   })
 
-  it('the protocol client registers on the Mac for a real profile only', () => {
+  it('the protocol client registers on the Mac, Windows, and Linux for a real profile only', () => {
     expect(registersProtocolClientAtLaunch({ platform: 'darwin', isTemporary: false })).toBe(true)
     expect(registersProtocolClientAtLaunch({ platform: 'darwin', isTemporary: true })).toBe(false)
-    expect(registersProtocolClientAtLaunch({ platform: 'win32', isTemporary: false })).toBe(false)
+    expect(registersProtocolClientAtLaunch({ platform: 'win32', isTemporary: false })).toBe(true)
+    expect(registersProtocolClientAtLaunch({ platform: 'win32', isTemporary: true })).toBe(false)
+    expect(registersProtocolClientAtLaunch({ platform: 'linux', isTemporary: false })).toBe(true)
+    expect(registersProtocolClientAtLaunch({ platform: 'linux', isTemporary: true })).toBe(false)
   })
 
   it('share consumption runs on the Mac, and in a temporary profile anywhere', () => {
@@ -78,10 +96,12 @@ describe('desktop capabilities (PORT-1)', () => {
   ]
   for (const [row, capability, fromRow] of table) {
     it(`${row} equals its platform-capabilities.yaml row and what macOS did before`, () => {
-      for (const platform of ['darwin', 'win32', 'linux'] as const) {
+      for (const platform of ['darwin', 'win32'] as const) {
         expect(capability(platform)).toBe(fromRow(platform))
-        expect(capability(platform)).toBe(darwinBefore(platform))
+        if (row !== 'protocolClientRegistration' && row !== 'ollamaAppRestart') expect(capability(platform)).toBe(darwinBefore(platform))
       }
+      if (row === 'ollamaAppRestart' || row === 'protocolClientRegistration') expect(capability('linux')).toBe(true)
+      else expect(capability('linux')).toBe(false)
     })
   }
 })

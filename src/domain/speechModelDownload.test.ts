@@ -9,6 +9,7 @@ import {
   speechDownloadSurfaceFor,
   speechSystemDownloadMessage,
 } from './speechModelDownload'
+import { swiftWithoutComments } from '../tests/swiftSourceText'
 
 describe('speechSystemDownloadMessage', () => {
   it('tells an iPhone the model is missing, the recording is kept, and to tap Allow download', () => {
@@ -26,7 +27,7 @@ describe('speechSystemDownloadMessage', () => {
   })
 
   it('matches the Swift source of the words', () => {
-    const swift = readFileSync('ios/PoutineSpeechCore/Sources/PoutineSpeechCore/SpeechAnalyzerCore.swift', 'utf8')
+    const swift = swiftWithoutComments(readFileSync('ios/PoutineSpeechCore/Sources/PoutineSpeechCore/SpeechAnalyzerCore.swift', 'utf8'))
     for (const surface of ['mac', 'phone', 'pad'] as const) {
       for (const kept of [false, true]) {
         expect(swift).toContain(speechSystemDownloadMessage(surface, kept))
@@ -38,6 +39,8 @@ describe('speechSystemDownloadMessage', () => {
     expect(speechDownloadSurfaceFor('iphone')).toBe('phone')
     expect(speechDownloadSurfaceFor('ipad')).toBe('pad')
     expect(speechDownloadSurfaceFor('mac')).toBe('mac')
+    expect(speechDownloadSurfaceFor('windows')).toBe('mac')
+    expect(speechDownloadSurfaceFor('linux')).toBe('mac')
   })
 })
 

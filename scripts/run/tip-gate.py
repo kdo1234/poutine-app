@@ -38,10 +38,11 @@ branch is still exit 7). The lock is the same. state/last-green-<branch>.txt is 
 pins commit when pins changed); a run with changed pins says in the output, the mail and the tip-gates.txt row (`pins-not-applied=<sha>`) that the pins
 commit was not applied to the branch. With --branch a last step `proof` runs `scripts/dev/one-file-field-proof.mjs` alone (it edits the tree and restores it); a failure fails the gate.
 State: a green run (every step rc=0) rewrites state/last-green-tip.txt (`<sha> <time>`); every run appends a line to
-state/tip-gates.txt. The coordinator's push rule reads the first. Run state: POUTINE_RUN_DIR and POUTINE_REPO (runlib)."""
+state/tip-gates.txt. On macOS a green run (with --branch too) also writes the platform-verify record of the gated tree for
+the suites its steps ran in full (STEP_SUITES, `node scripts/platform-verify.mjs gated`), so a landing does not rerun them;
+the summary names what it recorded and what stays owed for `node scripts/platform-verify.mjs record`. A red run records nothing. The coordinator's push rule reads the first. Run state: POUTINE_RUN_DIR and POUTINE_REPO (runlib)."""
 import concurrent.futures
 import datetime
-import fcntl
 import importlib.util
 import os
 import re
@@ -56,6 +57,19 @@ DEFAULT_WORKTREE = runlib.DEFAULT_REPO + '-speedups'
 DOCS_TOOLING = (re.compile(r'^docs/'), re.compile(r'^scripts/run/'), re.compile(r'^[^/]+\.md$'))
 NATIVE = re.compile(r'^(swift|ios|mac)/')
 STEPS = ('gate', 'swift', 'sim', 'e2e', 'mobile')
+# The macOS suites of config/test-platforms.json a step runs in full, so a green run records them for the gated tree. 'gate'
+# runs the vitest suite whole only with POUTINE_GATE_FULL=1 (the slow projects, then the bench); the docs-only run's plain gate
+# leaves the slow tests out. scripts/test-platforms.mjs's checks are the gate's fail-fast and check steps, test-platforms:check
+# its vitest test. 'swift' is run-swift-tests.mjs: SwiftFormat, SwiftLint and swiftSelection's tested packages. No step runs
+# browser, swift-mac (mac/ShareExtension), mobile (the iOS app packages and every mobile spec, where the step runs a list) or
+# the Python suites: they stay owed.
+STEP_SUITES = {
+    'gate': ('checks', 'typecheck', 'lint', 'security', 'vitest'),
+    'swift': ('swiftformat', 'swiftlint', 'swift-file-protection', 'swift-permission-words', 'swift-registry', 'swift-sync', 'swift-git',
+              'swift-index', 'swift-listening', 'swift-watch', 'swift-speech'),
+    'sim': ('ios-simulator-build',),
+    'e2e': ('electron',),
+}
 _WS = re.compile(r'\s')
 _FAIL_MARKS = ('FAIL', '×', '✘')
 
@@ -185,6 +199,18 @@ def plan_steps(changed):
     return steps
 
 
+def gated_suites(results, full_gate):
+    """the suites the passed steps in `results` ran in full; vitest only when the gate ran with POUTINE_GATE_FULL=1"""
+    return [s for name, suites in STEP_SUITES.items() if name in results and results[name][0] == 0 for s in suites if full_gate or s != 'vitest']
+
+
+def record_platform(wt, tip, suites):
+    """writes this Mac's platform-verify record of `suites` for the gated tree in `wt`: (rc, the script's last lines)"""
+    if sys.platform != 'darwin': return 0, 'not macOS, and STEP_SUITES names the macOS suites: nothing recorded'
+    r = subprocess.run(['node', 'scripts/platform-verify.mjs', 'gated', tip, '--suite', ','.join(suites)], cwd=wt, capture_output=True, text=True)
+    return r.returncode, '; '.join((r.stdout + r.stderr).strip().splitlines()[-3:])
+
+
 def changed_since_green(repo, tip, green):
     if not green: return None
     if git(repo, 'merge-base', '--is-ancestor', green, tip)[0]: return None
@@ -222,7 +248,9 @@ def failing_vitest(log, wt=None):
     for line in lines:
         f = fail_file(line)
         if f:
-            if wt and os.path.isabs(f) and f.startswith(wt.rstrip('/') + '/'): f = os.path.relpath(f, wt)
+            if wt:
+                root, norm = os.path.normpath(wt), os.path.normpath(f)
+                if os.path.isabs(norm) and (norm == root or norm.startswith(root + os.sep)): f = runlib.posix_rel(norm, root)
             if f not in files: files.append(f)
         if 'seed' in line.lower() and 'Running tests' in line:
             s = SEED.search(line)
@@ -239,11 +267,8 @@ def failing_vitest(log, wt=None):
 
 
 def take_lock(path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    f = open(path, 'a')
-    try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        f.close(); raise Refused(10, f'another tip gate holds {path}')
+    f = runlib.try_lock(path)
+    if f is None: raise Refused(10, f'another tip gate holds {path}')
     return f
 
 
@@ -331,7 +356,7 @@ def write_mail(run, tip, results, failed_log_info, reruns, tails, pins_note, now
     return path
 
 
-def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_prepare, out=print, publish=publish_pins, branch=None, no_move=False, at=None):
+def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_prepare, out=print, publish=publish_pins, branch=None, no_move=False, at=None, verify=record_platform):
     if (no_move or at) and not branch: raise Refused(7, '--no-move and --at need --branch')
     if at and not no_move: raise Refused(7, '--at needs --no-move')
     if branch: check_branch(repo, branch, wt, no_move); tip_ref = (at or f'refs/heads/{branch}') if no_move else f'refs/heads/{branch}'
@@ -347,6 +372,7 @@ def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_
         green_file = run.p('state', branch_green_name(branch) if branch else 'last-green-tip.txt')
         green = (runlib.read_lines(green_file) or [''])[0].split()[:1]
         steps = list(STEPS) if branch else plan_steps(changed_since_green(repo, tip, green[0] if green else ''))
+        full_gate = steps != ['gate']      # the docs-only run's gate is the plain commit gate
         results = {}
         measured = True        # from here the worktree is ours to restore
         rrc, changed = measure_ratchets(wt, tmp, tip9, step)
@@ -369,7 +395,7 @@ def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_
         if not pins_ok or (changed and rrc): git(wt, 'checkout', '-q', '-f', '--detach', tip)      # the pins stay out of the gated tree
         def one(name):
             argv, env = step_command(name, wt)
-            if name == 'gate' and steps == ['gate']: env = {}
+            if name == 'gate' and not full_gate: env = {}
             t0 = time.monotonic()
             rc = step(name, argv, env, os.path.join(tmp, f'{tip9}-{name}.log'), wt)
             results[name] = (rc, round(time.monotonic() - t0))
@@ -394,6 +420,10 @@ def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_
             reruns = rerun_alone(wt, tmp, tip9, info[0], info[1], step) if info[0] else None
             tails = {n: log_tail(os.path.join(tmp, f'{orig9 if n in ("ratchets", "pins") else tip9}-{n}.log')) for n in failed if not (n == 'gate' and info[0])}
             mail = write_mail(run, tip, results, info, reruns, tails, pins_note, now or datetime.datetime.now(), branch)
+        verified = ''
+        if green_run:      # the worktree still holds the gated tree; the script refuses any other, or a dirty one
+            vrc, text = verify(wt, tip, gated_suites(results, full_gate))
+            verified = f'platform-verify {"recorded" if vrc == 0 else f"not recorded (rc {vrc})"}: {text}'
         when = (now or datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')
         if green_run:
             with open(green_file, 'w', encoding='utf-8') as f: f.write(f'{tip} {when}\n')
@@ -404,6 +434,7 @@ def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_
         if branch: summary += f' | branch {branch}'
         if mail: summary += f' | mail: {mail}'
         if pins_note: summary += f' | {pins_note}'
+        if verified: summary += f' | {verified}'
         out(summary)
         return green_run
     finally:
@@ -411,14 +442,14 @@ def tip_gate(run, repo, wt, tip_ref, now=None, step=shell_step, prepare=default_
         lock.close()
 
 
-def main(argv=None, now=None, step=shell_step, prepare=default_prepare, publish=publish_pins):
+def main(argv=None, now=None, step=shell_step, prepare=default_prepare, publish=publish_pins, verify=record_platform):
     ap = runlib.parser('tip-gate.py', __doc__)
     ap.add_argument('tip', nargs='?', default=runlib.BASE); ap.add_argument('--worktree'); ap.add_argument('--branch', action='store_true', help='TIP is a local branch gated on its own (see above)')
     ap.add_argument('--no-move', action='store_true', help='with --branch: pin one commit, never move the branch (see above)'); ap.add_argument('--at', help='with --no-move: the commit to test')
     a = ap.parse_args(argv)
     try:
         run = runlib.check_layout(runlib.run_dir(), tools=False)
-        ok = tip_gate(run, runlib.repo_dir(), a.worktree or os.environ.get('POUTINE_TIP_WORKTREE') or DEFAULT_WORKTREE, a.tip, now, step, prepare, publish=publish, branch=a.tip if a.branch else None, no_move=a.no_move, at=a.at)
+        ok = tip_gate(run, runlib.repo_dir(), a.worktree or os.environ.get('POUTINE_TIP_WORKTREE') or DEFAULT_WORKTREE, a.tip, now, step, prepare, publish=publish, branch=a.tip if a.branch else None, no_move=a.no_move, at=a.at, verify=verify)
     except (runlib.CheckFailed, Refused) as e:
         print(f'tip-gate: {e}', file=sys.stderr); return e.code
     return 0 if ok else 1

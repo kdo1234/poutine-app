@@ -6,8 +6,9 @@ import PoutineSyncCore
 @discardableResult
 public func runGit(_ args: [String], cwd: URL, environment: [String: String] = [:]) -> (status: Int32, out: String, err: String) {
   let process = Process()
-  process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-  process.arguments = ["git"] + args
+  let git = testProgram("git", args)
+  process.executableURL = git.url
+  process.arguments = git.arguments
   process.currentDirectoryURL = cwd
   var env = ProcessInfo.processInfo.environment
   env["GIT_AUTHOR_NAME"] = "Poutine Test"; env["GIT_AUTHOR_EMAIL"] = "test@poutine.app"

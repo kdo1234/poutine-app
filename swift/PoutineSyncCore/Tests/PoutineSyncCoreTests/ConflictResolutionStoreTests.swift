@@ -1,4 +1,5 @@
 import Foundation
+import PoutineFileProtection
 import Testing
 @testable import PoutineSyncCore
 
@@ -139,7 +140,7 @@ import Testing
     let entry = """
     [{"id":"local-save_x","objectPath":"task/x.toml","objectType":"task","device":"This device","autoMergedFields":[],"pendingFields":["name"],"lifecycle":"temporary","detectedAt":"2026-10-13T05:55:29.123Z"}]
     """
-    try entry.write(to: root.appendingPathComponent(".poutine/sync/conflict-inbox.json"), atomically: true, encoding: .utf8)
+    try VaultFileAccess.replace(entry, at: root.appendingPathComponent(".poutine/sync/conflict-inbox.json"))
     let entries = try await ConflictInboxManager(repoPath: root).list()
     #expect(abs((entries.first?.detectedAt ?? .distantPast).timeIntervalSince1970 - 1_791_870_929.123) < 0.001)
   }

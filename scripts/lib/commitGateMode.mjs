@@ -1,5 +1,5 @@
 /**
- * Which gate a commit runs (GATE-CUTS): the rule scripts/git-hooks/commit-msg cannot hold, because
+ * Which gate a commit runs (GATE-CUTS): the rule scripts/git-hooks/commit_msg.py cannot hold, because
  * runs never edit that file. The hook runs `npm run gate:quick` or `npm run gate` and the gate (scripts/gate.mjs
  * hookCommitMode) refines it here, from the commit itself, never from a flag or an env value:
  *  - `quick`: a commit with a `Plan-Item:` trailer on fix/review-findings, item/* or side/*, a Done commit and

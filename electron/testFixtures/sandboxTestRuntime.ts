@@ -17,7 +17,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import runtimeLock from '../../sandbox/runtime-lock.json' with { type: 'json' }
 import { removeTreeSync } from '../atomicWrite'
-import type { SandboxLauncher } from '../sandboxBroker'
+import { sandboxedLaunchSpec, type SandboxLauncher, type SandboxLaunchSpec, type SandboxLimits } from '../sandboxBroker'
+import { linuxAgentLaunchSpec } from '../platform/linux/agentLaunch'
 import {
   installedPythonRuntime,
   installPythonRuntime,
@@ -28,6 +29,8 @@ import { defaultDownloadHosts } from '../components/componentSources'
 import { allowSocketDial } from '../../src/test/socketGuard'
 import { errorMessage } from '../../src/domain/errors.ts'
 import { hostPlatform } from '../platform/host'
+import { linuxBubblewrapPath, linuxBubblewrapReady } from '../platform/linux/confine'
+import { linuxPythonRuntimeLock } from '../platform/linux/components'
 import { nowMs } from '../../src/domain/dateKeys'
 
 const repoRoot = join(__dirname, '..', '..')
@@ -71,30 +74,59 @@ async function withSetupLock<T>(baseDir: string, work: () => Promise<T>): Promis
   }
 }
 
-export async function sandboxTestEnvironment(): Promise<SandboxTestEnvironment> {
-  if (hostPlatform() !== 'darwin') return { skip: 'sandboxed agents run on macOS only' }
-  if (process.env.POUTINE_SANDBOX_INTEGRATION === '0') return { skip: 'POUTINE_SANDBOX_INTEGRATION=0' }
+/** Linux's launcher is bubblewrap itself; `helper` names it. */
+async function linuxSandboxTestEnvironment(): Promise<SandboxTestEnvironment> {
+  if (!linuxBubblewrapReady()) return { skip: `bubblewrap is not installed (${linuxBubblewrapPath})` }
   const arch = pythonRuntimeArch()
   if (!arch) return { skip: `unsupported architecture ${process.arch}` }
-  const lock = runtimeLock as PythonRuntimeLock
-  // A stable cache, not tmpdir(): a gate or test run points TMPDIR at its own folder and removes it at the end
-  // (scripts/lib/runTempRoot.mjs), so a tmpdir cache would download the pinned runtime again on every run.
-  const baseDir = process.env.POUTINE_SANDBOX_TEST_RUNTIME_DIR || join(process.env.POUTINE_CACHE_DIR ?? join(homedir(), '.cache', 'poutine'), 'sandbox-test-profile', 'components')
+  return withSetupLock(sandboxTestRuntimeDir(), async () => {
+    const installed = await testPythonRuntime(sandboxTestRuntimeDir(), linuxPythonRuntimeLock, arch)
+    if (typeof installed === 'string') return { skip: installed }
+    return { launcher: { helper: linuxBubblewrapPath, pythonDir: installed.pythonDir, python: installed.python, agentDir: sandboxAgentDir } }
+  })
+}
+
+// A stable cache, not tmpdir(): a gate or test run points TMPDIR at its own folder and removes it at the end
+// (scripts/lib/runTempRoot.mjs), so a tmpdir cache would download the pinned runtime again on every run.
+function sandboxTestRuntimeDir() {
+  return process.env.POUTINE_SANDBOX_TEST_RUNTIME_DIR || join(process.env.POUTINE_CACHE_DIR ?? join(homedir(), '.cache', 'poutine'), 'sandbox-test-profile', 'components')
+}
+
+/** The pinned runtime, installed once; or why it is not available. */
+async function testPythonRuntime(root: string, lock: PythonRuntimeLock, arch: NonNullable<ReturnType<typeof pythonRuntimeArch>>) {
+  const found = installedPythonRuntime(root, lock, arch)
+  if (found) return found
+  try {
+    allowSandboxRuntimeDownload()
+    return await installPythonRuntime({ root, lock, arch })
+  } catch (error) {
+    return `the pinned Python runtime is not available (${errorMessage(error)})`
+  }
+}
+
+export async function sandboxTestEnvironment(): Promise<SandboxTestEnvironment> {
+  if (hostPlatform() !== 'darwin' && hostPlatform() !== 'linux') return { skip: 'sandboxed agents run on macOS and Linux' }
+  if (process.env.POUTINE_SANDBOX_INTEGRATION === '0') return { skip: 'POUTINE_SANDBOX_INTEGRATION=0' }
+  if (hostPlatform() === 'linux') return linuxSandboxTestEnvironment()
+  const arch = pythonRuntimeArch()
+  if (!arch) return { skip: `unsupported architecture ${process.arch}` }
+  const baseDir = sandboxTestRuntimeDir()
   return withSetupLock(baseDir, async () => {
     try {
       execFileSync(process.execPath, [join(repoRoot, 'scripts', 'build-sandbox-helper.mjs'), '--quiet', '--if-changed'], { stdio: ['ignore', 'ignore', 'pipe'] })
     } catch (error) {
       return { skip: `could not build the sandbox helper: ${errorMessage(error)}` }
     }
-    let runtime = installedPythonRuntime(baseDir, lock, arch)
-    if (!runtime) {
-      try {
-        allowSandboxRuntimeDownload()
-        runtime = await installPythonRuntime({ root: baseDir, lock, arch })
-      } catch (error) {
-        return { skip: `the pinned Python runtime is not available (${errorMessage(error)})` }
-      }
-    }
+    const runtime = await testPythonRuntime(baseDir, runtimeLock, arch)
+    if (typeof runtime === 'string') return { skip: runtime }
     return { launcher: { helper: sandboxTestHelperPath, pythonDir: runtime.pythonDir, python: runtime.python, agentDir: sandboxAgentDir } }
   })
+}
+
+/** The launch production makes on this system, for the escape and sidecar tests. */
+export function sandboxTestLaunch(
+  launcher: SandboxLauncher,
+  options: { scratchDir: string; token: string; runId: string; limits?: SandboxLimits; programArgs?: string[] },
+): SandboxLaunchSpec {
+  return hostPlatform() === 'linux' ? linuxAgentLaunchSpec(launcher, options) : sandboxedLaunchSpec(launcher, options)
 }

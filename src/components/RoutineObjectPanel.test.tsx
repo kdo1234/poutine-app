@@ -62,11 +62,11 @@ const panel = { id: 'p1', type: 'routine', routineId: 'routine_00000001' } as ne
 beforeEach(() => { mocks.device.current = 'mac'; mocks.patch.mockReset(); mocks.drafts.clear() })
 
 describe('RoutineObjectPanel form from TOML', () => {
-  it('desktop draws Writes and If the Mac was asleep with their option text', () => {
+  it('desktop draws Writes and If the device that runs it was asleep with their option text', () => {
     render(<RoutineObjectPanel panel={panel} />)
     const writes = screen.getByLabelText('Writes') as HTMLSelectElement
     expect([...writes.options].map((option) => option.text)).toEqual(['Ask (scheduled runs wait until 8:00 AM)', 'Allow', 'Deny'])
-    const asleep = screen.getByLabelText('If the Mac was asleep') as HTMLSelectElement
+    const asleep = screen.getByLabelText('If the device that runs it was asleep') as HTMLSelectElement
     expect([...asleep.options].map((option) => option.text)).toEqual(['Run once when it wakes', 'Skip the missed run'])
   })
 

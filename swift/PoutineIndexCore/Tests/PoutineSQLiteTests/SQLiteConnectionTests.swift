@@ -133,7 +133,13 @@ import Testing
     #expect(try conn.query("SELECT sqlite_source_id(), sqlite_version()").rows == [[.text(pin.sourceId), .text(pin.version)]])
     // The build options node:sqlite reports, but the compiler's name.
     let options = try conn.query("PRAGMA compile_options").rows.compactMap { $0.first?.textValue }
-    #expect(options.filter { !$0.hasPrefix("COMPILER=") } == pin.compileOptions)
+    // The threading primitive is the system's own: Windows locks are not pthreads.
+    #if os(Windows)
+    let expected = pin.compileOptions.map { $0 == "MUTEX_PTHREADS" ? "MUTEX_W32" : $0 }
+    #else
+    let expected = pin.compileOptions
+    #endif
+    #expect(options.filter { !$0.hasPrefix("COMPILER=") }.sorted() == expected.sorted())
   }
 
   /// Each connection is configured as node:sqlite's `DatabaseSync` is by default (the same

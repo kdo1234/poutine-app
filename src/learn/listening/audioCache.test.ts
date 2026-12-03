@@ -46,8 +46,12 @@ function recordingCopier(fail: ReadonlySet<keyof LearnAudioFileCopier> = new Set
     calls.push(method)
     if (fail.has(method)) throw Object.assign(new Error(`${method} not supported`), { code: 'ENOTSUP' })
   }
+  // A plain copy stands in for the clone: not every volume (ext4 among them) can clone.
+  const cloneByCopy = (sources: readonly string[], destDir: string) => {
+    for (const source of sources) fs.copyFileSync(source, path.join(destDir, path.basename(source)))
+  }
   const copier: LearnAudioFileCopier = {
-    clone: (sources, destDir) => (guard('clone'), defaultLearnAudioFileCopier.clone(sources, destDir)),
+    clone: (sources, destDir) => (guard('clone'), cloneByCopy(sources, destDir)),
     link: (source, destination) => (guard('link'), defaultLearnAudioFileCopier.link(source, destination)),
     copy: (source, destination) => (guard('copy'), defaultLearnAudioFileCopier.copy(source, destination)),
   }
@@ -129,10 +133,11 @@ describe('materialiseLearnAudio', () => {
   it('uses a real APFS clone by default where the volume supports it', () => {
     putInCache(at(hashes, 0))
     const report = materialiseLearnAudio({ manifest: manifestFor([at(hashes, 0)]), cacheAudioDir, publicDir })
-    expect(report.cloned + report.copied).toBe(1)
+    expect(report.cloned + report.linked + report.copied).toBe(1)
     if (process.platform === 'darwin') expect(report.cloned).toBe(1)
+    // A clone or a copy is its own file; only the hard-link fallback shares the cached one.
     const cached = fs.statSync(path.join(cacheAudioDir, learnAudioFileName(at(hashes, 0))))
-    expect(fs.statSync(path.join(publicDir, learnAudioFileName(at(hashes, 0)))).ino).not.toBe(cached.ino)
+    expect(fs.statSync(path.join(publicDir, learnAudioFileName(at(hashes, 0)))).ino === cached.ino).toBe(report.linked === 1)
   })
 
   it('falls back to hard links when cloning fails', () => {

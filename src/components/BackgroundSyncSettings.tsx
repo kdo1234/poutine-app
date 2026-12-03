@@ -57,9 +57,11 @@ function PushDeviceRow({ device, onTest }: { device: ApnsPushDevice; onTest: (de
  */
 export function BackgroundSyncSettings() {
   const api = platformApi()
-  const available = Boolean(api?.lanBackgroundSyncSettingsStatus)
+  // lanSync is off on Windows. The preload still has the method; the capability is what hides this Mac section.
+  const readStatus = platformMethod('lanBackgroundSyncSettingsStatus')
+  const available = readStatus !== null
   // The section's own read: it decrypts a saved APNs key to show its ids (launch never does).
-  const { state, retry, set: setStatus } = useLatestAsync(api?.lanBackgroundSyncSettingsStatus?.bind(api), [])
+  const { state, retry, set: setStatus } = useLatestAsync(readStatus, [])
   const [keyIdDraft, setKeyIdDraft] = useState('')
   const [teamIdDraft, setTeamIdDraft] = useState('')
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)

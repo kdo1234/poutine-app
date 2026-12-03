@@ -41,7 +41,7 @@ public struct VaultPathStatus: Equatable, Sendable {
 }
 
 /// POSIX file calls behind `VaultPathContainment`. The Apple implementation
-/// lives in `PoutineVaultPathApple`; the edge installs it.
+/// lives in `PoutineVaultPathPosix`; the edge installs it.
 public protocol VaultPathFiles {
   func resolvedExistingPath(_ path: String) -> String?
   func status(_ path: String) -> VaultPathStatus
@@ -119,9 +119,18 @@ public enum VaultPathContainment {
   /// Throws unless `url` (symlinks resolved) is `root` or inside it. A dangling symlink on
   /// the way can't be resolved and is refused.
   public static func assertInside(_ url: URL, root: URL) throws {
-    guard let rootPath = resolvedPath(root), let candidatePath = resolvedPath(url),
+    guard let rootPath = resolvedPath(root).map(comparablePath), let candidatePath = resolvedPath(url).map(comparablePath),
           candidatePath == rootPath || candidatePath.hasPrefix(rootPath == "/" ? "/" : rootPath + "/")
     else { throw VaultPathContainmentError.unsafePath(url.path) }
+  }
+
+  /// A resolved path with `/` between its parts. Windows answers with `\` and Foundation joins with `/`.
+  private static func comparablePath(_ path: String) -> String {
+    #if os(Windows)
+    return path.replacingOccurrences(of: "\\", with: "/")
+    #else
+    return path
+    #endif
   }
 
   /// True for an object/paper id that is safe as a single path component: ASCII letters,
@@ -336,6 +345,10 @@ public enum VaultPathContainment {
   }
 
   private static func assertNoSymlink(_ path: String, files: any VaultPathFiles) throws {
+    #if os(Windows)
+    try assertNoWindowsReparse(path, files: files)
+    return
+    #endif
     let normalized = withoutMacOSRootSymlink(path, files: files)
     var current = normalized.hasPrefix("/") ? "/" : ""
     for part in normalized.split(separator: "/").map(String.init) where !part.isEmpty {
@@ -349,6 +362,44 @@ public enum VaultPathContainment {
         throw VaultPathContainmentError.unsafePath(path)
       }
     }
+  }
+
+  #if os(Windows)
+  /// Drive-letter and UNC paths use `\`. Each existing ancestor is refused when it is a symlink or a junction.
+  private static func assertNoWindowsReparse(_ path: String, files: any VaultPathFiles) throws {
+    let unc = path.hasPrefix("\\\\") || path.hasPrefix("//")
+    let parts = path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).map(String.init).filter { !$0.isEmpty }
+    var current = unc ? "\\\\" : ""
+    for part in parts {
+      if current == "\\\\" {
+        current = "\\\\\(part)"
+      } else if current.isEmpty {
+        current = part.hasSuffix(":") ? part + "\\" : part
+      } else if current.hasSuffix("\\") || current.hasSuffix("/") {
+        current += part
+      } else {
+        current = (current as NSString).appendingPathComponent(part)
+      }
+      let info = files.status(current)
+      if !info.found {
+        if info.errno == POSIXErrorCode.ENOENT.rawValue { return }
+        throw posixError(info.errno)
+      }
+      if info.isSymlink { throw VaultPathContainmentError.unsafePath(path) }
+    }
+  }
+  #endif
+
+  /// Whether Windows holds a symlink or a junction at `url` itself, asked of the Win32 file calls:
+  /// Foundation calls a junction an ordinary folder there, so every walk that refuses links must ask this
+  /// too. With no file backend it answers true, which refuses. Always false elsewhere.
+  public static func isWindowsLink(_ url: URL) -> Bool {
+    #if os(Windows)
+    guard let files = SurfacedSyncFailure.optional("sync.vault_path_containment.windows_link", { try VaultPathFilesInstall.shared.require() }) else { return true }
+    return isSymlink(url.path, files: files)
+    #else
+    return false
+    #endif
   }
 
   private static func isSymlink(_ path: String, files: any VaultPathFiles) -> Bool {

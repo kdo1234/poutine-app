@@ -8,6 +8,7 @@ import { compareCodePoints } from '../src/domain/compareCodePoints'
 import { serialChain } from '../src/domain/keyedSerial'
 import { logElectronError } from './logger'
 import { trimTrailingUrlSlash } from '../src/domain/baseUrl'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 import { nowMs } from '../src/domain/dateKeys'
 
 /**
@@ -266,6 +267,9 @@ export function createVaultWriteQueue(effects: VaultWriteQueueEffects, options: 
   let failureTimer: unknown = null
   let failures = 0
   let failedKind: VaultCommitKind = 'auto'
+  // R10: a deferred snapshot is still owed. The auto commit takes only pending paths, and a snapshot's
+  // changes (edits made outside the app) are not among them.
+  let snapshotOwed = false
   let health: VaultCommitHealth = { state: 'ok' }
   let autoSequence = 0
   let jobSequence = 0
@@ -354,7 +358,14 @@ export function createVaultWriteQueue(effects: VaultWriteQueueEffects, options: 
     if (retryTimer !== null) scheduler.clearTimer(retryTimer)
     retryTimer = scheduler.setTimer(() => {
       retryTimer = null
-      scheduleAutoCommit()
+      if (!snapshotOwed) {
+        scheduleAutoCommit()
+        return
+      }
+      snapshotOwed = false
+      const job = info('snapshot', null)
+      // best-effort: reported through onCommitHealth by commitWork
+      void enqueue(() => commitWork(job, 'snapshot', 'all')).catch(() => undefined)
     }, lockRetryMs)
   }
 
@@ -401,6 +412,7 @@ export function createVaultWriteQueue(effects: VaultWriteQueueEffects, options: 
       const { committed, deferred, keepPending } = await effects.commit({ kind, paths: requestPaths, ...(message ? { message } : {}) }, job)
       if (deferred) {
         for (const [path, at] of removed) if (!pending.has(path)) pending.set(path, at)
+        if (kind === 'snapshot') snapshotOwed = true
         retryLater()
       } else if (keepPending) {
         // Held for a pending sync merge, or otherwise not actually committed.
@@ -630,27 +642,30 @@ export function vaultOpAgentRunId(op: VaultFileOp | undefined): string | undefin
   return op && 'agentRunId' in op ? op.agentRunId : undefined
 }
 
+/** One folder, one key: Windows spells it `C:\\Vault` and `C:/Vault` (PORT-1). */
 function rootKey(root: string) {
-  return trimTrailingUrlSlash(root) || root
+  return canonicalVaultRoot(root) || root
 }
 
 /** One queue per vault root, created on first use (R1). */
 export function createVaultWriteQueueRegistry(create: (root: string) => VaultWriteQueue) {
-  const queues = new Map<string, VaultWriteQueue>()
+  const queues = new Map<string, { root: string; queue: VaultWriteQueue }>()
   return {
     for(root: string): VaultWriteQueue {
       const key = rootKey(root)
-      let queue = queues.get(key)
-      if (!queue) {
-        queue = create(key)
-        queues.set(key, queue)
+      let entry = queues.get(key)
+      if (!entry) {
+        // The queue works with the first spelling it was asked for, without a trailing slash.
+        const spelled = trimTrailingUrlSlash(root) || root
+        entry = { root: spelled, queue: create(spelled) }
+        queues.set(key, entry)
       }
-      return queue
+      return entry.queue
     },
     existing(root: string): VaultWriteQueue | undefined {
-      return queues.get(rootKey(root))
+      return queues.get(rootKey(root))?.queue
     },
-    roots: () => [...queues.keys()],
+    roots: () => [...queues.values()].map((entry) => entry.root),
   }
 }
 

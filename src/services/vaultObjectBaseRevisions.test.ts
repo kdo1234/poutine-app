@@ -22,6 +22,8 @@ describe('save base keys', () => {
     expect(objectBaseKey('/private/var/vault/task/task_1.toml')).toBe('/var/vault/task/task_1.toml')
     expect(objectBaseKey('/privatevault/task/task_1.toml')).toBe('/privatevault/task/task_1.toml')
     expect(objectBaseKey('/var/private/task/task_1.toml')).toBe('/var/private/task/task_1.toml')
+    expect(objectBaseKey('C:\\vault\\task\\task_1.toml')).toBe('C:/vault/task/task_1.toml')
+    expect(objectBaseKey('c:/vault\\task\\task_1.toml')).toBe(objectBaseKey('C:\\vault\\task\\task_1.toml'))
     recordObjectBase('/private/var/vault//task/task_1.toml', 'base text')
     expect(objectBaseFor('/var/vault/task/task_1.toml')).toBe('base text')
   })

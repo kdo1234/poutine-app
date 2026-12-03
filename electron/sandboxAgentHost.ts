@@ -5,8 +5,9 @@
  * electron/components/componentsHost.ts). main.ts only wires IPC to it
  * (registerSandboxAgentIpc) so the logic stays testable without Electron.
  *
- * Runs launch ONLY through the signed helper on the installed runtime
- * (resolveSandboxLauncher); there is no unsandboxed fallback.
+ * Mac runs launch ONLY through the signed helper on the installed runtime
+ * (resolveSandboxLauncher). Windows passes `requiresHelper: false` and a
+ * direct launch (electron/platform/win32/agentLaunch.ts) over the loopback bridge.
  */
 import type {
   AgentAbortResult,
@@ -73,6 +74,17 @@ export type SandboxAgentHostDeps = {
   installedRuntime?: (root: string, lock: PythonRuntimeLock, arch: PythonRuntimeArch) => InstalledPythonRuntime | null
   startRun?: (options: SandboxRunOptions) => SandboxRunHandle
   timeZone?: () => string
+  /**
+   * Mac requires the Seatbelt helper. Windows sets this false and supplies
+   * `directLaunch` so the pinned CPython starts without that helper.
+   */
+  requiresHelper?: boolean
+  /** How a direct launch reaches the app: `tcp`, a loopback port (Windows), else the socket on fd 3 (Linux). */
+  directBridge?: 'tcp' | 'fd'
+  directLaunch?: (
+    runtime: { python: string; pythonDir: string; agentDir: string },
+    options: { scratchDir: string; token: string; runId: string; bridgePort?: number; timeZone?: string },
+  ) => ReturnType<typeof sandboxedLaunchSpec>
   /** A2: per-run commit scope + run log (electron/agentRunRecorder.ts). */
   recorder?: AgentRunRecorder
 }
@@ -109,7 +121,7 @@ export function createSandboxAgentHost(deps: SandboxAgentHostDeps) {
       state: pythonRuntimeUnsupportedReason(deps.lock, deps.arch) ? 'unsupported' : installed() ? 'installed' : 'not-installed',
       pythonVersion: deps.lock.python.version,
       packages: deps.lock.packages.map((pkg) => `${pkg.name}==${pkg.version}`),
-      helperAvailable: (deps.exists ?? (() => true))(deps.helperPath()),
+      helperAvailable: deps.requiresHelper === false ? true : (deps.exists ?? (() => true))(deps.helperPath()),
     }
   }
 
@@ -159,14 +171,23 @@ export function createSandboxAgentHost(deps: SandboxAgentHostDeps) {
       recordFailedStart(error.message)
       throw error
     }
-    const resolution = resolveSandboxLauncher({
-      helper: deps.helperPath(),
-      agentDir: deps.agentDir(),
-      runtime: installed(),
-      ...(deps.exists ? { exists: deps.exists } : {}),
-    })
-    if (!resolution.ok) return resolution.reason === 'runtime-missing' ? refusedStart('runtime-missing') : failedStart(new Error(resolution.message))
-    const { launcher } = resolution
+    const requiresHelper = deps.requiresHelper !== false
+    const installedRuntime = installed()
+    let launcher: { helper: string; pythonDir: string; python: string; agentDir: string }
+    if (!requiresHelper) {
+      if (!installedRuntime) return refusedStart('runtime-missing')
+      if (!deps.directLaunch) return failedStart(new Error('The Python agent has no launch on this system.'))
+      launcher = { helper: '', pythonDir: installedRuntime.pythonDir, python: installedRuntime.python, agentDir: deps.agentDir() }
+    } else {
+      const resolution = resolveSandboxLauncher({
+        helper: deps.helperPath(),
+        agentDir: deps.agentDir(),
+        runtime: installedRuntime,
+        ...(deps.exists ? { exists: deps.exists } : {}),
+      })
+      if (!resolution.ok) return resolution.reason === 'runtime-missing' ? refusedStart('runtime-missing') : failedStart(new Error(resolution.message))
+      launcher = resolution.launcher
+    }
     // Register before the child exists. A window that is already gone must not
     // spawn. No window is left to call agent:finish-run once its owner closed, so
     // the close finishes the run in the recorder itself: a running child is
@@ -229,6 +250,7 @@ export function createSandboxAgentHost(deps: SandboxAgentHostDeps) {
     const history = historyFrom(request.history)
     try {
       handle = startRun({
+        ...(requiresHelper || deps.directBridge !== 'tcp' ? {} : { bridge: 'tcp' as const }),
         taskSpec: {
           protocolVersion: SANDBOX_PROTOCOL_VERSION,
           maxSourceBytes,
@@ -239,12 +261,24 @@ export function createSandboxAgentHost(deps: SandboxAgentHostDeps) {
           ...(history ? { history } : {}),
           tools: sandboxAgentTools,
         },
-        launch: ({ scratchDir, token, runId }) => sandboxedLaunchSpec(launcher, {
-          scratchDir,
-          token,
-          runId,
-          ...(deps.timeZone ? { timeZone: deps.timeZone() } : {}),
-        }),
+        launch: ({ scratchDir, token, runId, bridgePort }) => {
+          if (!requiresHelper) {
+            if (!deps.directLaunch || (deps.directBridge === 'tcp' && bridgePort === undefined)) throw new Error('The Python agent bridge did not open.')
+            return deps.directLaunch(launcher, {
+              scratchDir,
+              token,
+              runId,
+              ...(bridgePort === undefined ? {} : { bridgePort }),
+              ...(deps.timeZone ? { timeZone: deps.timeZone() } : {}),
+            })
+          }
+          return sandboxedLaunchSpec(launcher, {
+            scratchDir,
+            token,
+            runId,
+            ...(deps.timeZone ? { timeZone: deps.timeZone() } : {}),
+          })
+        },
         ...(typeof request.timeoutMs === 'number' && Number.isFinite(request.timeoutMs) && request.timeoutMs > 0 ? { timeoutMs: request.timeoutMs } : {}),
         onEvent: (event) => {
           if (event.kind === 'line') recorder?.line(requestId, event.line)

@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { expect, test } from './electronTest'
@@ -28,6 +29,7 @@ function strayAudio(dir: string) {
 }
 
 test('streams PCM through the long-running speech helper and leaves no audio behind', async () => {
+  onlyOnOs(test, ['darwin'], 'PoutineSpeechHelper is a macOS program')
   test.skip(!helperBinary, 'PoutineSpeechHelper is not built (macOS only; built by the e2e globalSetup)')
   const tempBefore = strayAudio(tmpdir())
   const app = await launchPoutine({ vault: 'seeded', env: { POUTINE_SPEECH_HELPER: helperBinary ?? '', POUTINE_SPEECH_HELPER_ENGINE: 'echo' } })
@@ -76,6 +78,7 @@ test('streams PCM through the long-running speech helper and leaves no audio beh
 
 // E3: Apple Foundation Models run in the SAME helper process (macOS 26).
 test('streams an on-device Foundation Models generation through the same helper', async () => {
+  onlyOnOs(test, ['darwin'], 'PoutineSpeechHelper is a macOS program')
   test.skip(!helperBinary, 'PoutineSpeechHelper is not built (macOS only; built by the e2e globalSetup)')
   const app = await launchPoutine({ vault: 'seeded', env: { POUTINE_SPEECH_HELPER: helperBinary ?? '', POUTINE_SPEECH_HELPER_ENGINE: 'echo' } })
   try {

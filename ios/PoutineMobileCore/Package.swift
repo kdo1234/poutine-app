@@ -41,7 +41,7 @@ let package = Package(
         .product(name: "PoutineSyncCore", package: "PoutineSyncCore"),
         // The runtime protocol only: the app injects JavaScriptCore for QuickAddReader.
         .product(name: "PoutineJSHost", package: "PoutineSyncCore"),
-        .product(name: "PoutineVaultPathApple", package: "PoutineSyncCore"),
+        .product(name: "PoutineVaultPathPosix", package: "PoutineSyncCore"),
         .product(name: "PoutineShareStagingApple", package: "PoutineSyncCore"),
         .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),
       ]
@@ -61,7 +61,7 @@ let package = Package(
         "PoutineCapture",
         .product(name: "PoutineSyncCore", package: "PoutineSyncCore"),
         .product(name: "PoutineShareStagingApple", package: "PoutineSyncCore"),
-        .product(name: "PoutineVaultPathApple", package: "PoutineSyncCore"),
+        .product(name: "PoutineVaultPathPosix", package: "PoutineSyncCore"),
         .product(name: "PoutineLanApple", package: "PoutineSyncCore"),
         .product(name: "PoutineGitCore", package: "PoutineGitCore"),
         .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),

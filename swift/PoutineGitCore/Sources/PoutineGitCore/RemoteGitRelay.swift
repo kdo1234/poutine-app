@@ -314,7 +314,7 @@ public actor RemoteGitRelayTransport {
     guard code == 0, let repo else {
       let detail = lastGitErrorMessage() ?? "error \(code)"
       try? FileManager.default.removeItem(at: target) // best-effort: a partial fetch is removed and the thrown error is the result
-      if code == GIT_EAUTH.rawValue { throw RemoteGitRelayError.authenticationFailed(credentials != nil ? "the token was rejected (\(detail))." : "the remote requires a token (\(detail)).") }
+      if Self.isAuthenticationFailure(code, detail: detail) { throw RemoteGitRelayError.authenticationFailed(credentials != nil ? "the token was rejected (\(detail))." : "the remote requires a token (\(detail)).") }
       if detail.contains("main") || code == GIT_ENOTFOUND.rawValue { throw RemoteGitRelayError.notAPoutineRelay }
       throw RemoteGitRelayError.operationFailed("Unable to clone \(redactRemoteUrl(remoteUrl)): \(detail)")
     }
@@ -520,9 +520,15 @@ public actor RemoteGitRelayTransport {
     return try body(remote, RemoteLink(callbacks: callbacks, proxy: proxy), box)
   }
 
+  /// WinHTTP (the Windows transport) reports a 401 that no credential answers as a plain HTTP failure,
+  /// where libgit2's own client reports an authentication error.
+  private static func isAuthenticationFailure(_ code: Int32, detail: String) -> Bool {
+    code == GIT_EAUTH.rawValue || detail.hasSuffix("request failed with status code: 401")
+  }
+
   private static func connectError(_ code: Int32, remoteUrl: String, hasCredentials: Bool) -> RemoteGitRelayError {
     let detail = lastGitErrorMessage() ?? "error \(code)"
-    if code == GIT_EAUTH.rawValue {
+    if isAuthenticationFailure(code, detail: detail) {
       return .authenticationFailed(hasCredentials ? "the token was rejected (\(detail))." : "the remote requires a token (\(detail)).")
     }
     return .operationFailed("Unable to reach remote \(redactRemoteUrl(remoteUrl)): \(detail)")

@@ -15,7 +15,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { writeFileAtomicSync } from './atomicWrite'
-import { resolve } from 'node:path'
+import { resolveComparableRoot } from './vaultRelativePath'
 import { compareCodePoints } from '../src/domain/compareCodePoints'
 import { errnoCode } from '../src/domain/errors'
 import { decodeJsonOrThrow, isPartialRecord } from '../src/domain/jsonDecode'
@@ -50,7 +50,7 @@ export class VaultRootTrust {
     this.loaded = true
     if (!existsSync(this.deps.filePath)) return
     try {
-      for (const root of parseStored(readFileSync(this.deps.filePath, 'utf8'))) this.persisted.add(resolve(root))
+      for (const root of parseStored(readFileSync(this.deps.filePath, 'utf8'))) this.persisted.add(resolveComparableRoot(root))
     } catch (error) {
       if (errnoCode(error) !== 'ENOENT') logElectronError('vault.trust_store_unreadable', error)
       // An unreadable store trusts nothing extra; the chooser re-grants.
@@ -65,7 +65,7 @@ export class VaultRootTrust {
   has(root: string): boolean {
     if (!root?.trim()) return false
     this.load()
-    const resolved = resolve(root)
+    const resolved = resolveComparableRoot(root)
     return this.persisted.has(resolved) || this.session.has(resolved)
   }
 
@@ -73,7 +73,7 @@ export class VaultRootTrust {
   grant(root: string | null | undefined) {
     if (!root?.trim()) return
     this.load()
-    const resolved = resolve(root)
+    const resolved = resolveComparableRoot(root)
     if (this.persisted.has(resolved)) return
     this.persisted.add(resolved)
     this.save()
@@ -81,7 +81,7 @@ export class VaultRootTrust {
 
   /** A root verified for this session only (a known vault carrying its registered id). */
   grantForSession(root: string | null | undefined) {
-    if (root?.trim()) this.session.add(resolve(root))
+    if (root?.trim()) this.session.add(resolveComparableRoot(root))
   }
 
   roots(): string[] {

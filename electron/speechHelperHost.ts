@@ -60,6 +60,16 @@ export type SpeechHelperHostOptions = {
   startTimeoutMs?: number
   stopTimeoutMs?: number
   requestTimeoutMs?: number
+  /** The deadline of a helper process's one-time text recognition preparation (`prepareRecognition`). */
+  prepareTimeoutMs?: number
+  /**
+   * Called with `'start'` when a preparation is still running after `prepareNoticeDelayMs` (the helper's
+   * models really are compiling; a prepared helper answers in well under a second and says nothing), and
+   * with `'end'` when that preparation finished or failed.
+   */
+  onPreparation?: (state: 'start' | 'end') => void
+  /** How long a preparation runs before `onPreparation('start')` (default 1500 ms). */
+  prepareNoticeDelayMs?: number
   log?: (message: string) => void
 }
 
@@ -81,19 +91,24 @@ type Waiter = {
 let requestCounter = 0
 
 export class SpeechHelperHost {
-  private readonly options: Required<Omit<SpeechHelperHostOptions, 'log'>> & Pick<SpeechHelperHostOptions, 'log'>
+  private readonly options: Required<Omit<SpeechHelperHostOptions, 'log' | 'onPreparation'>> & Pick<SpeechHelperHostOptions, 'log' | 'onPreparation'>
   private child: SpeechHelperChild | null = null
   private stdoutBuffer = ''
   private stderrTail = ''
   private activeSessionId: string | null = null
   private readonly listeners = new Set<(event: SpeechHelperEventWire) => void>()
   private readonly waiters = new Set<Waiter>()
+  /** This helper process's text recognition preparation; null before the first page and after the helper exits. */
+  private recognitionPrepared: Promise<void> | null = null
 
   constructor(options: SpeechHelperHostOptions) {
     this.options = {
       startTimeoutMs: 15_000,
       stopTimeoutMs: 20_000,
       requestTimeoutMs: 15_000,
+      // macOS compiles Vision's text models when a helper meets them uncompiled: 28-55 s measured on a loaded Mac.
+      prepareTimeoutMs: 120_000,
+      prepareNoticeDelayMs: 1500,
       ...options,
     }
   }
@@ -126,6 +141,8 @@ export class SpeechHelperHost {
    * none), `markdown` and the positioned `blocks`.
    */
   async recognizePage(bytes: Uint8Array): Promise<RecognizedPage> {
+    // A preparation that failed or timed out never read the page: the page waits and is read later (CAM-5b).
+    await this.prepareRecognition().catch((error: unknown) => { throw recognizerUnavailableError(error instanceof Error ? error.message : String(error)) })
     const event = await this.imageRequest('recognize-page', 'recognizePage', bytes, 'Text recognition failed.').catch((error: unknown) => {
       // A helper that is missing, crashed or silent never read the image: its page is retried, not failed (CAM-5b).
       if (error instanceof SpeechHelperError && error.code === 'helper-crashed') throw recognizerUnavailableError(error.message)
@@ -133,6 +150,36 @@ export class SpeechHelperHost {
     })
     const text = event.text ?? ''
     return { engine: 'apple-vision', text, markdown: event.markdown ?? text, blocks: event.blocks ?? [] }
+  }
+
+  /**
+   * Prepares Apple Vision text recognition once per helper process, before its first page. macOS
+   * compiles Vision's models for the helper's signing identifier on first use, and again after a
+   * compile for another identifier dropped them (docs/native-contracts.md); that compile runs under its own deadline (`prepareTimeoutMs`), so a page's
+   * `requestTimeoutMs` measures only the reading of that page. A failed preparation is tried again
+   * by the next page.
+   */
+  prepareRecognition(): Promise<void> {
+    if (this.recognitionPrepared) return this.recognitionPrepared
+    const prepared = (async () => {
+      const notify = this.options.onPreparation
+      let started = false
+      const timer = notify ? setTimeout(() => { started = true; notify('start') }, this.options.prepareNoticeDelayMs) : null
+      try {
+        await this.runPreparation()
+      } finally {
+        if (timer) clearTimeout(timer)
+        if (started) notify?.('end')
+      }
+    })()
+    this.recognitionPrepared = prepared
+    prepared.catch(() => { if (this.recognitionPrepared === prepared) this.recognitionPrepared = null })
+    return prepared
+  }
+
+  private async runPreparation() {
+    const event = await this.request({ id: `prepare-recognition-${++requestCounter}`, command: 'prepareRecognition' }, (event) => event.kind === 'done' || event.kind === 'error', this.options.prepareTimeoutMs)
+    if (event.kind === 'error') throw new SpeechHelperError(event.message ?? 'Text recognition could not be prepared.', event.code)
   }
 
   /** Finds the page in a photo and straightens it: the corrected JPEG, or null when no page rectangle was found. */
@@ -233,6 +280,7 @@ export class SpeechHelperHost {
     }
     child.stdin?.end()
     this.child = null
+    this.recognitionPrepared = null
   }
 
   private send(command: SpeechHelperCommandWire) {
@@ -290,6 +338,8 @@ export class SpeechHelperHost {
   private handleExit(child: SpeechHelperChild, reason: string) {
     if (this.child !== child) return
     this.child = null
+    // A new helper process prepares text recognition again.
+    this.recognitionPrepared = null
     const detail = markdownTextLines(this.stderrTail.trim()).pop()
     const message = `The speech helper ${reason}${detail ? `: ${detail}` : ''}. Recording stopped; try again.`
     this.options.log?.(`speech helper ${reason}`)

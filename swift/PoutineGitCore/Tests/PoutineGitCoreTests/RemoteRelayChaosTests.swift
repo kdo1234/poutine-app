@@ -107,42 +107,24 @@ final class RemoteRelayChaosTests: XCTestCase {
     request += Data("Authorization: Basic \(auth)\r\nTransfer-Encoding: chunked\r\n\r\n4\r\n0000\r\n0\r\n\r\n".utf8)
     let flipped = try XCTUnwrap(request.firstIndex(of: UInt8(ascii: "U")))
     request[flipped] ^= 0xFF // what ChaosTcpProxy's corruption does
-    let reply = try XCTUnwrap(Self.exchange(request, port: server.port))
+    let reply = try XCTUnwrap(ChaosLoopback.exchange(request, port: server.port))
     let text = String(decoding: reply, as: UTF8.self)
     XCTAssertEqual(text.components(separatedBy: "HTTP/1.").count - 1, 1, "one response, then the close: \(text.prefix(600))")
-  }
-
-  /// Sends `request` on a fresh loopback connection and reads until the server closes it
-  /// (nil when it stays open for 10 s).
-  private static func exchange(_ request: Data, port: Int) -> Data? {
-    let fd = socket(AF_INET, SOCK_STREAM, 0)
-    defer { close(fd) }
-    var on: Int32 = 1
-    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
-    var timeout = timeval(tv_sec: 10, tv_usec: 0)
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
-    var address = sockaddr_in()
-    address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-    address.sin_family = sa_family_t(AF_INET)
-    address.sin_port = UInt16(port).bigEndian
-    address.sin_addr.s_addr = inet_addr("127.0.0.1")
-    let connected = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
-    guard connected == 0 else { return nil }
-    _ = request.withUnsafeBytes { send(fd, $0.baseAddress, $0.count, 0) }
-    var reply = Data()
-    var buffer = [UInt8](repeating: 0, count: 4096)
-    while true {
-      let count = recv(fd, &buffer, buffer.count, 0)
-      if count == 0 { return reply }
-      if count < 0 { return errno == ECONNRESET ? reply : nil }
-      reply.append(contentsOf: buffer[0 ..< count])
-    }
   }
 
   /// Minimized from the campaign (it killed the test process with signal 13): a
   /// relay connection that dies while libgit2 is still pushing raised SIGPIPE and
   /// killed the whole process — the Mac helper, or the iOS app. It must fail the
   /// round ("Broken pipe") and the next clean round must push everything.
+  func testStoppingAProxyAgainLeavesALaterDescriptorOpen() throws {
+    let proxy = try ChaosTcpProxy(targetPort: 9, seed: 0)
+    proxy.stop()
+    // The system tends to give the number the listener just gave back.
+    let later = try XCTUnwrap(ChaosLoopback.Bystander())
+    proxy.stop() // `deinit` does this too
+    XCTAssertTrue(later.isOpen, "the second stop closed a socket that is not the proxy's")
+  }
+
   func testARelayConnectionCutMidPushFailsTheRoundInsteadOfKillingTheProcess() async throws {
     let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("relay-sigpipe-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }

@@ -7,6 +7,8 @@ import {
   autosaveSignatureForWorkspacePanel,
   baseDraftFieldsForPanel,
   hasAutosaveDraftChangesForWorkspacePanel,
+  panelFieldProblems,
+  panelFieldStateKey,
   saveWorkspacePanelDraft,
   stateForWorkspacePanel,
 } from './workspacePanelDraft'
@@ -320,6 +322,28 @@ describe('workspace panel autosave classification', () => {
       { id: 'project:project_1', vaultId: 'vault_test', type: 'project', projectId: 'project_1' },
       { ...deps({}), projectRecords },
     )).toMatchObject({ name: 'Project 1', description: 'This project', favorite: false })
+  })
+})
+
+describe('panelFieldProblems (SAVE-VALID)', () => {
+  const newTask: WorkspacePanel = { id: 'task:task_new', vaultId: 'vault_test', type: 'task', taskId: 'task_new' }
+  const blankTask = () => createBlankObjectRecord('task', { id: 'task_new' })
+
+  it('names an emptied task name from the panel\'s draft, and nothing once the name holds a letter', () => {
+    const lookups = { ...deps({ task_new: { name: '', urgent: true } }), recordForPanel: (() => blankTask()) as never }
+    expect(panelFieldProblems(newTask, lookups)).toEqual([{ field: 'name', label: 'Name', message: 'Name must not be empty.' }])
+    expect(panelFieldProblems(newTask, { ...lookups, draftFieldsByKey: { task_new: { name: 'A', urgent: true } } })).toEqual([])
+  })
+
+  it('names a new person\'s empty first name from its blank base, and none for a panel that is not an object\'s', () => {
+    const person: WorkspacePanel = { id: 'person:person_new', vaultId: 'vault_test', type: 'person', personId: 'person_new' }
+    expect(panelFieldProblems(person, deps({ person_new: { lastName: 'B' } })).map((problem) => problem.message)).toEqual(['First name must not be empty.'])
+    expect(panelFieldProblems({ id: 'browser', vaultId: 'vault_test', type: 'browser' } satisfies WorkspacePanel, deps({}))).toEqual([])
+  })
+
+  it('keys a panel\'s field state by its kind and object id', () => {
+    expect(panelFieldStateKey(newTask)).toBe('task:task_new')
+    expect(panelFieldStateKey({ id: 'browser', vaultId: 'vault_test', type: 'browser' } satisfies WorkspacePanel)).toBe('')
   })
 })
 

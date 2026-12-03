@@ -47,7 +47,7 @@ export function runningSwiftTests(text) {
 export function xctestWorkerTests(commands) {
   const workers = []
   for (const [pid, command] of commands) {
-    const match = /\bxctest\b.*?\s-XCTest\s+(\S+)/u.exec(command)
+    const match = /\bxctest\b.*?\s-XCTest\s+(\S+)/u.exec(command) ?? /\b[\w.-]*test-runner(?:\.exe)?\b["']?\s+(\S+)/iu.exec(command)
     if (match) workers.push({ pid, test: match[1] })
   }
   return workers
@@ -55,7 +55,7 @@ export function xctestWorkerTests(commands) {
 
 /** The processes that run tests: xctest and swift-testing's helper. */
 function isTestRunner(command) {
-  return /\b(?:xctest|swiftpm-testing-helper)\b/u.test(command) || /\.xctest\b/u.test(command)
+  return /\b(?:xctest|swiftpm-testing-helper|test-runner)(?:\.exe)?\b/u.test(command) || /\.xctest\b/u.test(command)
 }
 
 /**

@@ -2,12 +2,15 @@ import { changesExceptPending, type VaultChangesSince, type VaultCommitChanges }
 import type { VaultIndexChange } from '../src/services/deviceIndex/vaultIndexFiles'
 import { errorMessage, abortError, followAbort, withTimeout } from '../src/domain/errors'
 import { serialByKey } from '../src/domain/keyedSerial'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
+import { vaultIdForPath } from '../src/domain/vaultPathIdentity'
 import { vaultRelativeIndexPath } from '../src/services/readModel/indexPaths'
 import type { DeviceIndexIndexed } from '../src/platform/vaultPlatformTypes'
 import { readErrorNoticeEvents, type NoticeEvent } from '../src/platform/noticeChannel'
 import type { IndexChangedEvent, IndexServiceCommand, IndexServiceEvent, IndexServiceStart, IndexServiceStats, IndexWriteResult, OpenVaultResult } from '../src/services/deviceIndex/protocol'
 import { indexReadMessage } from '../src/services/readModel/client/indexWireProtocol'
-import { killTree } from './processSupervisor'
+import { killTree, type ProcessSupervisorDeps } from './processSupervisor'
+import { hostPlatform } from './platform/host'
 import { logPerfEvent, logServicePerf } from './perfLog'
 
 /**
@@ -38,7 +41,7 @@ export type UtilityProcessLike = {
 }
 
 export type IndexServiceHostDeps = {
-  /** Stops the service by pid: TERM, grace, KILL. Defaults to the supervisor's `killTree`. */
+  /** Stops the service by pid. Defaults to `stopIndexProcess`. */
   stopProcess?: (pid: number) => Promise<void>
   fork(): UtilityProcessLike
   /** The service's start message (where the index files live). */
@@ -57,7 +60,7 @@ export type IndexServiceHostDeps = {
 export type VaultState =
   | { status: 'opening'; vaultId: string; ready: Promise<VaultState> }
   | { status: 'open'; vaultId: string }
-  | { status: 'refused'; vaultId: string; existingRoot: string }
+  | { status: 'refused'; vaultId: string; existingRoot: string; message: string }
   | { status: 'failed'; vaultId: string; message: string }
 
 /** What a window learns when it asks for a vault (`vaultReady`): built and caught up, or why not. */
@@ -71,9 +74,23 @@ export type IndexServiceVaultReady =
 
 const settingsPath = 'settings/settings.yaml'
 
+/** One folder is one index, for `C:\Vault` and `C:/Vault` alike (PORT-1). */
+function rootKey(root: string): string {
+  return canonicalVaultRoot(root) || root
+}
+
 type WithoutRequestId<T> = T extends unknown ? Omit<T, 'requestId'> : never
 /** The commands the service replies to (they carry a request id, optional or not). */
 type RepliedCommand<T = IndexServiceCommand> = T extends unknown ? ('requestId' extends keyof T ? T : never) : never
+
+/**
+ * Ends the service process: TERM, grace, KILL on macOS and Linux. Windows has no TERM and a utility
+ * process has no stdin to close, so nothing would ask it to end during the grace: it is ended at once,
+ * after the shutdown request already waited for its writes. The grace cost 5 s of every Windows quit.
+ */
+export function stopIndexProcess(pid: number, deps: ProcessSupervisorDeps = {}): Promise<void> {
+  return killTree(pid, (deps.platform ?? hostPlatform()) === 'win32' ? { ...deps, killGraceMs: 0 } : deps)
+}
 
 export function createIndexServiceHost(deps: IndexServiceHostDeps) {
   let child: UtilityProcessLike | null = null
@@ -82,6 +99,8 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
   const vaults = new Map<string, VaultState>()
   const chains = serialByKey()
   const queued = new Map<string, Map<string, string>>()
+  // The spelling that queued each folder, so a drain still hands the writer that path.
+  const queuedRoots = new Map<string, string>()
   const changedListeners = new Set<(event: IndexChangedEvent) => void>()
   const readErrorListeners = new Set<(events: NoticeEvent[]) => void>()
   const readyListeners = new Set<(event: Extract<IndexServiceEvent, { type: 'ready' }>) => void>()
@@ -96,6 +115,14 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
   const readErrors = new Map<string, Map<string, string>>()
   const builtOnce = new Set<string>()
   let disposed = false
+
+  /** The cached id is not the id on disk. The next open answers the id the folder carries (READ-6). */
+  function dropCachedIdentity(key: string) {
+    vaults.delete(key)
+    builtOnce.delete(key)
+    lastIndexed.delete(key)
+    indexedCommits.delete(key)
+  }
 
   function onEvent(message: unknown) {
     const event = message as IndexServiceEvent
@@ -118,7 +145,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
     }
   }
 
-  const stopProcess = deps.stopProcess ?? ((pid: number) => killTree(pid))
+  const stopProcess = deps.stopProcess ?? ((pid: number) => stopIndexProcess(pid))
   async function stopService(utility: UtilityProcessLike) {
     if (utility.pid != null) await stopProcess(utility.pid)
   }
@@ -185,24 +212,25 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
 
   /** Runs `step` after every earlier step for `root` (one ordered chain per vault). */
   function chain<T>(root: string, step: () => Promise<T>): Promise<T> {
-    return chains.run(root, step)
+    return chains.run(rootKey(root), step)
   }
 
   /** `readPaths`: the vault-relative paths the batch read (none for a rebuild, which read every file). */
   function noteWrite(root: string, result: IndexWriteResult, readPaths: readonly string[] | null = null) {
-    indexedCommits.set(root, result.indexedCommit)
+    const key = rootKey(root)
+    indexedCommits.set(key, result.indexedCommit)
     // A batch that changed nothing (a save's commit, which reads no path the queue's batch did
     // not) leaves the vault at the version of the last batch that did: keep reporting that
     // batch, so a window waiting for its save still waits for that version's broadcast.
-    const previous = lastIndexed.get(root)
+    const previous = lastIndexed.get(key)
     const keepsVersion = result.changed.length === 0 && previous?.vaultId === result.vaultId && previous.indexVersion === result.indexVersion
-    lastIndexed.set(root, keepsVersion ? previous : { vaultId: result.vaultId, indexVersion: result.indexVersion, changed: result.changed.length })
-    const before = readErrors.get(root) ?? new Map<string, string>()
+    lastIndexed.set(key, keepsVersion ? previous : { vaultId: result.vaultId, indexVersion: result.indexVersion, changed: result.changed.length })
+    const before = readErrors.get(key) ?? new Map<string, string>()
     const errors = readPaths === null ? new Map<string, string>() : new Map(before)
     for (const path of readPaths ?? []) errors.delete(path)
     const batchErrors = result.errors.map((error) => ({ path: vaultRelativeIndexPath(root, error.path), message: error.message }))
     for (const error of batchErrors) errors.set(error.path, error.message)
-    readErrors.set(root, errors)
+    readErrors.set(key, errors)
     // A file a sync made unreadable (or readable again) reaches every window of the vault live,
     // not at the next boot: only a batch that adds an error or clears one says anything.
     const clearedSome = [...before.keys()].some((path) => !errors.has(path))
@@ -256,7 +284,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
           ...kept.filter((change) => !alreadyIndexed.has(change.path)),
           ...changesExceptPending(reread.filter((path) => !alreadyIndexed.has(path) && !seen.has(path)).map((path) => ({ path, status: 'M' })), pending),
         ]
-        if (changes.length > 0 || (diff.head && diff.head !== since) || !builtOnce.has(root)) {
+        if (changes.length > 0 || (diff.head && diff.head !== since) || !builtOnce.has(rootKey(root))) {
           const covered = changesExceptPending(diff.changes.filter((change) => alreadyIndexed.has(change.path)), pending).map((change) => change.path)
           try {
             const result = noteWrite(root, await request<IndexWriteResult>({ type: 'apply', vaultId, root, changes, head: diff.head, source: 'catch-up', covered }), changes.map((change) => change.path))
@@ -272,7 +300,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
           }
         }
       }
-      builtOnce.add(root)
+      builtOnce.add(rootKey(root))
     } finally {
       logPerfEvent('perf.catch_up', { durationMs: performance.now() - startedAt, counts: { readCount, deletedCount } })
     }
@@ -282,21 +310,32 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
     const opened = await request<OpenVaultResult>({ type: 'open-vault', vaultId, root })
     if (!opened.ok) {
       deps.log('warn', 'index_service.vault_root_conflict', { vaultId, root, existingRoot: opened.existingRoot })
-      return { status: 'refused', vaultId, existingRoot: opened.existingRoot }
+      return { status: 'refused', vaultId, existingRoot: opened.existingRoot, message: opened.message }
     }
     if (opened.moved) deps.log('info', 'index_service.vault_moved', { vaultId, from: opened.moved.from, to: root })
-    indexedCommits.set(root, opened.indexedCommit)
+    indexedCommits.set(rootKey(root), opened.indexedCommit)
     await catchUp(root, vaultId, opened.indexedCommit)
     return { status: 'open', vaultId }
   }
 
   /** The vault's state, opening it (and catching it up) first when the service does not hold it yet. */
   async function ensureVault(root: string): Promise<VaultState | null> {
+    const key = rootKey(root)
     if (!deps.isVaultRoot(root)) return null
-    const current = vaults.get(root)
-    if (current) return current.status === 'opening' ? current.ready : current
+    const current = vaults.get(key)
+    if (current?.status === 'opening') return current.ready
+    if (current?.status === 'open') {
+      const stamped = await deps.vaultIdForRoot(root)
+      // Only an unstamped open is healed here. A failed settings read looks unstamped, and
+      // must not replace a durable id with the path id. A new durable id still arrives as a
+      // settings change (READ-6).
+      if (stamped === current.vaultId || current.vaultId !== vaultIdForPath(root)) return current
+      dropCachedIdentity(key)
+    } else if (current) {
+      return current
+    }
     const vaultId = await deps.vaultIdForRoot(root)
-    const again = vaults.get(root)
+    const again = vaults.get(key)
     if (again) return again.status === 'opening' ? again.ready : again
     const ready = (async () => {
       const state = await openVault(root, vaultId).catch((error: unknown): VaultState => {
@@ -304,12 +343,12 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
         deps.log('error', 'index_service.open_vault_failed', { root, message })
         return { status: 'failed', vaultId, message }
       })
-      if (vaults.get(root)?.status === 'opening') vaults.set(root, state)
+      if (vaults.get(key)?.status === 'opening') vaults.set(key, state)
       // A failed open is retried on the vault's next change.
-      if (state.status === 'failed') vaults.delete(root)
+      if (state.status === 'failed') vaults.delete(key)
       return state
     })()
-    vaults.set(root, { status: 'opening', vaultId, ready })
+    vaults.set(key, { status: 'opening', vaultId, ready })
     return ready
   }
 
@@ -325,14 +364,15 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
   }
 
   function flush(root: string) {
-    const changes = queued.get(root)
+    const key = rootKey(root)
+    const changes = queued.get(key)
     if (!changes || changes.size === 0) return Promise.resolve()
-    queued.delete(root)
+    queued.delete(key)
     return chain(root, async () => {
       // The vault's own identity changed (a copy given its own id): it is indexed under the new one.
       if (changes.has(settingsPath)) {
-        const state = vaults.get(root)
-        if (state && state.status !== 'opening' && state.vaultId !== await deps.vaultIdForRoot(root)) vaults.delete(root)
+        const state = vaults.get(key)
+        if (state && state.status !== 'opening' && state.vaultId !== await deps.vaultIdForRoot(root)) dropCachedIdentity(key)
       }
       const state = await ensureVault(root)
       if (!state || state.status !== 'open') return
@@ -357,7 +397,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
       const state = await chain(root, () => ensureVault(root)).catch((error: unknown): VaultState => ({ status: 'failed', vaultId: '', message: errorMessage(error) }))
       if (!state) return { ok: false, code: 'not-a-vault', message: `${root} is not an open vault.` }
       if (state.status === 'refused') return { ok: false, code: 'vault-root-conflict', vaultId: state.vaultId, existingRoot: state.existingRoot }
-      if (state.status === 'open') return { ok: true, vaultId: state.vaultId, readErrors: [...(readErrors.get(root) ?? [])].map(([path, message]) => ({ path, message })) }
+      if (state.status === 'open') return { ok: true, vaultId: state.vaultId, readErrors: [...(readErrors.get(rootKey(root)) ?? [])].map(([path, message]) => ({ path, message })) }
       return { ok: false, code: 'failed', message: state.status === 'failed' ? state.message : 'The vault is still opening.' }
     },
     /**
@@ -367,8 +407,8 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
     async indexed(root: string): Promise<DeviceIndexIndexed | null> {
       if (!deps.isVaultRoot(root)) return null
       await flush(root)
-      await chains.settled(root)
-      return lastIndexed.get(root) ?? null
+      await chains.settled(rootKey(root))
+      return lastIndexed.get(rootKey(root)) ?? null
     },
     /**
      * The device no longer knows the vault at `root` (it left the vault registry, or its trust
@@ -377,38 +417,49 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
      * later mount opens and builds it afresh. Resolves with the vault ids whose rows went.
      */
     forgetVault(root: string): Promise<string[]> {
-      queued.delete(root)
+      const key = rootKey(root)
+      queued.delete(key)
+      queuedRoots.delete(key)
       return chain(root, async () => {
         const { forgotten } = await request<{ root: string; forgotten: string[] }>({ type: 'forget-vault', root })
-        vaults.delete(root)
-        lastIndexed.delete(root)
-        indexedCommits.delete(root)
-        readErrors.delete(root)
-        builtOnce.delete(root)
+        vaults.delete(key)
+        lastIndexed.delete(key)
+        indexedCommits.delete(key)
+        readErrors.delete(key)
+        builtOnce.delete(key)
         return forgotten
       })
     },
     /** The explicit "Rebuild index" of a vault: every file read again, HEAD recorded. */
     rebuild(root: string): Promise<DeviceIndexIndexed | null> {
-      if (!deps.isVaultRoot(root)) return Promise.resolve(null)
+      if (!deps.isVaultRoot(root)) return Promise.reject(new Error(`${root} is not an open vault.`))
       return (async () => {
         await flush(root)
         return chain(root, async () => {
           const state = await ensureVault(root)
-          if (!state || state.status !== 'open') return null
+          if (!state || state.status !== 'open') {
+            const message = state?.status === 'failed' || state?.status === 'refused'
+              ? state.message
+              : 'The search index could not be rebuilt.'
+            throw new Error(message)
+          }
           const head = (await deps.changesSince(root, null)).head
           noteWrite(root, await rebuildVault(state.vaultId, root, head))
-          return lastIndexed.get(root) ?? null
+          const indexed = lastIndexed.get(rootKey(root))
+          if (!indexed) throw new Error('The search index could not be rebuilt.')
+          return indexed
         })
       })()
     },
     /** (a) One change event of the vault's write queue (`path` vault-relative, `/` separators). */
     queueChanged(root: string, path: string, event: 'change' | 'unlink') {
       if (!deps.isVaultRoot(root)) return
-      let changes = queued.get(root)
+      const key = rootKey(root)
+      if (!queuedRoots.has(key)) queuedRoots.set(key, root)
+      let changes = queued.get(key)
       if (!changes) {
         changes = new Map()
-        queued.set(root, changes)
+        queued.set(key, changes)
         setImmediate(() => { void flush(root).catch((error: unknown) => deps.log('warn', 'index_service.forward_failed', { root, message: String(error) })) })
       }
       changes.set(path, event === 'unlink' ? 'D' : 'M')
@@ -427,9 +478,9 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
       return (async () => {
         await flush(root)
         return chain(root, async () => {
-          const state = vaults.get(root)
+          const state = vaults.get(rootKey(root))
           if (state?.status !== 'open') return
-          const from = indexedCommits.get(root) ?? null
+          const from = indexedCommits.get(rootKey(root)) ?? null
           if (from === head) return
           if (!from) {
             // No build commit is known (the index was built before the vault had a commit): the
@@ -463,7 +514,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
           // records HEAD only when that re-read's own errors are empty.
           const failed = new Set(result.errors.map((error) => vaultRelativeIndexPath(root, error.path)))
           const indexed = changes.map((change) => vaultRelativeIndexPath(root, change.path)).filter((path) => !failed.has(path))
-          await catchUp(root, state.vaultId, indexedCommits.get(root) ?? null, new Set(indexed), [...failed])
+          await catchUp(root, state.vaultId, indexedCommits.get(rootKey(root)) ?? null, new Set(indexed), [...failed])
         })
       })()
     },
@@ -513,7 +564,7 @@ export function createIndexServiceHost(deps: IndexServiceHostDeps) {
     },
     /** Every message sent for the vaults so far has been handled by the service. */
     async idle(): Promise<void> {
-      for (const root of [...queued.keys()]) await flush(root)
+      for (const key of [...queued.keys()]) await flush(queuedRoots.get(key) ?? key)
       await chains.drain()
       if (child) await request({ type: 'stats' })
     },

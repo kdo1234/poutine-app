@@ -515,7 +515,7 @@ public actor ConflictInboxManager {
   private func deleteObject(at objectPath: String) throws {
     let destination = repoPath.appendingPathComponent(objectPath)
     guard FileManager.default.fileExists(atPath: destination.path) else { return }
-    try FileManager.default.removeItem(at: destination)
+    try VaultFileAccess.remove(destination)
   }
 
   private func applyManualMergeFile(for entry: ConflictInboxEntry) throws {
@@ -570,13 +570,13 @@ public actor ConflictInboxManager {
 
   private func removeConflictCopy(for entry: ConflictInboxEntry) {
     for path in entry.conflictCopyFilePaths {
-      try? FileManager.default.removeItem(at: repoPath.appendingPathComponent(path)) // best-effort: a conflict copy that is already gone needs no removal
+      try? VaultFileAccess.remove(repoPath.appendingPathComponent(path)) // best-effort: a conflict copy that is already gone needs no removal
     }
   }
 
   private func removeManualMergeFile(for entry: ConflictInboxEntry) {
     guard let manualMergePath = entry.manualMergePath else { return }
-    try? FileManager.default.removeItem(at: repoPath.appendingPathComponent(manualMergePath)) // best-effort: a conflict copy that is already gone needs no removal
+    try? VaultFileAccess.remove(repoPath.appendingPathComponent(manualMergePath)) // best-effort: a conflict copy that is already gone needs no removal
   }
 
   private func save(_ entries: [ConflictInboxEntry]) throws {

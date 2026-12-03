@@ -520,7 +520,7 @@ const hookIdent = (kind, layer) => `${kind}${layer[0].toUpperCase()}${layer.slic
 const contextName = (kind) => `${kind[0].toUpperCase()}${kind.slice(1)}HookContext`
 const extrasName = (kind) => `${kind[0].toUpperCase()}${kind.slice(1)}Extras`
 const hasExtras = (k) => (codeOf(k).hooks ?? []).includes('extras')
-const hookImportPath = (module) => `./${path.relative('src/app/kindHooks', module).replace(/\.ts$/u, '')}`
+const hookImportPath = (module) => `./${path.relative('src/app/kindHooks', module).replace(/\\/gu, '/').replace(/\.ts$/u, '')}`
 
 /** The registry and context files under src/app/kindHooks. A kind with no `[code]` module is `{}` and `object`. */
 export function kindHookSources(kinds) {
@@ -559,7 +559,7 @@ ${list.map((k) => `  ${k.kind}: ${hasExtras(k) ? extrasName(k.kind) : 'object'}`
 export function kindListSqlSource(kinds) {
   const list = Object.values(kinds).sort((a, b) => (a.kind < b.kind ? -1 : 1))
   const owners = list.filter((k) => codeOf(k).readModel)
-  const importPath = (module) => `./${path.relative('src/services/readModel', module).replace(/\.ts$/u, '')}`
+  const importPath = (module) => `./${path.relative('src/services/readModel', module).replace(/\\/gu, '/').replace(/\.ts$/u, '')}`
   return `${HOOK_HEADER}import type { ObjectKind } from '../../domain/types'
 import type { ListSqlExtension } from './listSqlExtensionTypes'
 ${owners.map((k) => `import { ${k.kind}ListSql } from '${importPath(codeOf(k).readModel)}'`).join('\n')}
@@ -577,7 +577,7 @@ ${list.map((k) => `  ${k.kind}: ${codeOf(k).readModel ? `${k.kind}ListSql` : '{}
  */
 export function kindIndexExtrasSource(kinds) {
   const owners = Object.values(kinds).filter((k) => codeOf(k).indexExtras).sort((a, b) => (a.kind < b.kind ? -1 : 1))
-  const importPath = (module) => `./${path.relative('src/services/readModel', module).replace(/\.ts$/u, '')}`
+  const importPath = (module) => `./${path.relative('src/services/readModel', module).replace(/\\/gu, '/').replace(/\.ts$/u, '')}`
   return `${HOOK_HEADER}import type { IndexExtras } from './kindIndexExtras'
 ${owners.map((k) => `import { ${k.kind}IndexExtras } from '${importPath(codeOf(k).indexExtras)}'`).join('\n')}
 
@@ -638,7 +638,7 @@ export function objectKindPanelComponent<K extends ObjectKind>(kind: K): Compone
 export function recordHooksSource(kinds) {
   const list = Object.values(kinds).sort((a, b) => (a.kind < b.kind ? -1 : 1))
   const owners = list.filter((k) => codeOf(k).record)
-  const importPath = (module) => `./${path.relative('src/domain', module).replace(/\.ts$/u, '')}`
+  const importPath = (module) => `./${path.relative('src/domain', module).replace(/\\/gu, '/').replace(/\.ts$/u, '')}`
   return `${HOOK_HEADER}import type { ObjectKind } from './types'
 import type { RecordHooks } from './recordHooks'
 ${owners.map((k) => `import { ${k.kind}RecordHooks } from '${importPath(codeOf(k).record)}'`).join('\n')}

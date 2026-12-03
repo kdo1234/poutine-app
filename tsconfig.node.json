@@ -33,5 +33,5 @@
     "src/types/**/*.d.ts"
   ],
   // GH8: the shared scan excludes, scripts/lib/scanExcludes.mjs (principleRatchets.test.ts checks this copy).
-  "exclude": ["**/node_modules/**", "**/.git/**", "**/.claude/**", "**/.codex/**", "**/.venv/**", "**/venv/**", "**/site-packages/**", "**/__pycache__/**", "**/.cache/**", "**/.npm/**", "**/.build/**", "**/.swiftpm/**", "**/DerivedData/**", "**/SourcePackages/**", "**/dist/**", "**/dist-electron/**", "**/out/**", "**/build/**", "**/coverage/**", "**/tmp/**", "**/.stryker-tmp/**", "public/pyodide/**", "ios/App/App/App/public/**", "swift/PoutineGitCore/Sources/Clibgit2/**", "swift/PoutineIndexCore/Sources/CSQLite/**"]
+  "exclude": ["**/node_modules/**", "**/.git/**", "**/.claude/**", "**/.codex/**", "**/.venv/**", "**/venv/**", "**/site-packages/**", "**/__pycache__/**", "**/.cache/**", "**/.npm/**", "**/.build/**", "**/.swiftpm/**", "**/DerivedData/**", "**/SourcePackages/**", "**/dist/**", "**/dist-electron/**", "**/out/**", "**/build/**", "**/coverage/**", "**/tmp/**", "**/.stryker-tmp/**", "**/test-results/**", "**/playwright-report/**", "public/pyodide/**", "ios/App/App/App/public/**", "swift/PoutineGitCore/Sources/Clibgit2/**", "swift/PoutineIndexCore/Sources/CSQLite/**"]
 }

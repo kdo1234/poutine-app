@@ -10,8 +10,9 @@
 // left loops that never end (pgrep -f matches the loop's own shell). Allowed: wait-for, bounded
 // `for i in $(seq ...)` loops, `while read` loops that don't sleep, and loop text inside heredocs (scripts
 // being written to a file). A refusal is explicit, because Grok's hooks fail open: exit 2, the reason on
-// stderr (Claude Code) and {"decision":"deny"} on stdout (Grok). Bad input exits 0; the settings entry
-// turns any other failure of this script (a crash, no node) into exit 2.
+// stderr (Claude Code) and {"decision":"deny"} on stdout (Grok). Bad input exits 0. The settings command
+// is `python3 scripts/dev/wait-loop-guard.py` (sh and Windows PowerShell both run it). That script runs this
+// file and exits 2 when the guard cannot run (no node, no script).
 import { readFileSync } from 'node:fs'
 import { denyReason } from './deny-guard.mjs'
 import { stripHeredocs } from './heredocScan.mjs'

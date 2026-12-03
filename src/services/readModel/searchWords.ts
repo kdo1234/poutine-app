@@ -52,10 +52,10 @@ export function searchWordsMatchSelect(): string {
   return `SELECT swk.${sqlIdentifier(vaultIdColumn)}, swk."id" FROM ${sqlIdentifier(searchWordsTable)} JOIN ${sqlIdentifier(searchWordsKeyTable)} swk ON swk."rowid" = ${sqlIdentifier(searchWordsTable)}.rowid WHERE ${sqlIdentifier(searchWordsTable)} MATCH ? AND swk."kind" = ?`
 }
 
-/** The SELECT of every word-index entry (by its key rowid, `rid`) the bound FTS5 query matches, with its bm25 rank (lower is better). */
+/** The SELECT of every word-index entry (by its key rowid, `rid`) the bound FTS5 query matches, with its bm25 rank (lower is better), rounded to 9 places so float noise between SQLite builds never reorders near-equal ranks (the ORDER BY then breaks the tie). */
 export function searchWordsRankSelect(): string {
   const table = sqlIdentifier(searchWordsTable)
-  return `SELECT ${table}.rowid AS "rid", bm25(${table}, ${searchWordsTitleWeight}.0, 1.0) AS "rank" FROM ${table} WHERE ${table} MATCH ?`
+  return `SELECT ${table}.rowid AS "rid", round(bm25(${table}, ${searchWordsTitleWeight}.0, 1.0), 9) AS "rank" FROM ${table} WHERE ${table} MATCH ?`
 }
 
 /**

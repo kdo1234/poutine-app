@@ -1,0 +1,132 @@
+{
+  "$comment": "Which test suites run on which operating system. Every test file belongs to exactly one suite, and every suite says for all three systems: run, gap (in scope, cannot run yet: say why), excluded (out of that system's testing scope: say why) or not-applicable (that code does not run there: say why). A suite whose tests launch the built app lists the commands that build it under \"build\"; they run before the suite's own, every time. scripts/test-platforms.mjs checks this file against the repository and runs a system's suites. One test inside a suite names its systems with describeOnOs/itOnOs (Vitest, src/test/skipPolicy.ts), onlyOnOs (Playwright, tests/support/onOs.ts), config/swift-test-platforms.json (Swift) or a sys.platform skipif (pytest).",
+  "platforms": ["darwin", "linux", "win32"],
+  "suites": [
+    {
+      "id": "checks", "title": "Project checks",
+      "commands": [["npm", "run", "generated:check"], ["npm", "run", "principles:check"], ["npm", "run", "shared-corpus:check"], ["npm", "run", "fixture-names:check"], ["npm", "run", "paths:check"], ["npm", "run", "prose:check"], ["npm", "run", "docs:links:check"], ["npm", "run", "public-export:check"], ["npm", "run", "dependency-policy:check"], ["npm", "run", "concern-owners:check"], ["npm", "run", "no-compat:check"], ["npm", "run", "popover-geometry:check"], ["npm", "run", "native-logging:check-final"], ["npm", "run", "test-platforms:check"]],
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    { "id": "typecheck", "title": "Type check", "commands": [["npx", "tsc", "-b"]], "darwin": "run", "linux": "run", "win32": "run" },
+    { "id": "lint", "title": "ESLint and typed ESLint", "commands": [["npm", "run", "lint"], ["npm", "run", "lint:typechecked:strict"]], "darwin": "run", "linux": "run", "win32": "run" },
+    {
+      "id": "swiftlint", "title": "SwiftLint and the Swift safety audit", "commands": [["npm", "run", "swift:lint"]], "needs": ["swiftlint"], "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": { "gap": "SwiftLint publishes no Windows build" }
+    },
+    {
+      "id": "vitest", "title": "Vitest", "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs", "**/*.test.js", "**/*.spec.test.ts"], "notFiles": ["**/*.live.test.ts", "tests/perf/**"],
+      "build": [["node", "node_modules/electron-vite/bin/electron-vite.js", "build"]], "shards": 8, "shardWorkers": 2, "apartWorkers": 1, "apart": ["src/tests/principleRatchets.test.ts"], "commands": [["node", "node_modules/vitest/vitest.mjs", "run"]], "swiftToolchain": true, "needs": ["swift", "swiftlint", "uv"],
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "browser", "title": "Browser (Playwright e2e and visual)", "files": ["tests/playwright/*.e2e.spec.ts", "tests/playwright/*.visual.spec.ts"],
+      "commands": [["node", "node_modules/@playwright/test/cli.js", "test", "--project=e2e", "--project=visual", "--workers=2"]], "window": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "electron", "title": "Electron", "files": ["tests/electron/*.e2e.ts"],
+      "commands": [["node", "node_modules/@playwright/test/cli.js", "test", "--config", "playwright.electron.config.ts", "--workers=1"]], "window": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "python-sandbox", "title": "Python sandbox", "files": ["sandbox/tests/**/test_*.py"], "commands": [["uv", "run", "--project", "sandbox", "pytest", "sandbox/tests", "-q"]], "needs": ["uv"],
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-sync", "title": "Swift: PoutineSyncCore", "swiftPackage": "swift/PoutineSyncCore",
+      "swiftTestArgs": { "win32": ["--no-parallel"] }, "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-git", "title": "Swift: PoutineGitCore", "swiftPackage": "swift/PoutineGitCore",
+      "swiftTestArgs": { "win32": ["--no-parallel"] }, "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-permission-words", "title": "Swift: PoutinePermissionWords", "swiftPackage": "swift/PoutinePermissionWords", "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-registry", "title": "Swift: PoutineRegistry", "swiftPackage": "swift/PoutineRegistry", "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-index", "title": "Swift: PoutineIndexCore", "swiftPackage": "swift/PoutineIndexCore", "swiftToolchain": true,
+      "darwin": "run",
+      "linux": "run",
+      "win32": "run"
+    },
+    {
+      "id": "swift-file-protection", "title": "Swift: PoutineFileProtection", "swiftPackage": "swift/PoutineFileProtection", "swiftToolchain": true,
+      "darwin": "run",
+      "linux": { "not-applicable": "its tests assert Apple data-protection classes (FileProtectionType), which only Apple systems apply" },
+      "win32": "run"
+    },
+    {
+      "id": "swift-mac", "title": "Swift: the Mac helpers", "swiftPackage": ["mac/BluetoothSyncHelper", "mac/SandboxHelper", "mac/ShareExtension"], "swiftBuildOnly": ["mac/ShareExtension"],
+      "darwin": "run", "linux": { "not-applicable": "Mac helpers" }, "win32": { "not-applicable": "Mac helpers" }
+    },
+    {
+      "id": "swift-listening", "title": "Swift: PoutineListeningCore", "swiftPackage": "ios/PoutineListeningCore", "swiftToolchain": true,
+      "darwin": "run", "linux": { "excluded": "mobile is outside the Linux scope" }, "win32": "run"
+    },
+    {
+      "id": "swift-watch", "title": "Swift: PoutineWatchCore", "swiftPackage": "ios/PoutineWatchCore", "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "swift-speech", "title": "Swift speech core (PoutineSpeechCore)", "swiftPackage": "ios/PoutineSpeechCore", "swiftToolchain": true,
+      "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "mobile", "title": "Mobile (iOS Swift packages, mobile Playwright, mobile build)", "swiftPackage": ["ios/App/App/CapApp-SPM", "ios/PoutineMobileCore", "ios/PoutinePlugins"], "files": ["tests/playwright/*.mobile.spec.ts"],
+      "commands": [["npm", "run", "mobile:build:check"], ["npm", "run", "test:e2e:mobile"]],
+      "darwin": "run", "linux": { "excluded": "mobile is outside the Linux scope" }, "win32": { "excluded": "mobile is outside the Windows scope" }
+    },
+    {
+      "id": "swiftformat", "title": "SwiftFormat check", "commands": [["npm", "run", "swift:format:check"]],
+      "darwin": "run", "linux": { "excluded": "the Mac checks the format of the one source tree" }, "win32": { "excluded": "the Mac checks the format of the one source tree" }
+    },
+    {
+      "id": "ios-simulator-build", "title": "iOS simulator build", "commands": [["npm", "run", "mobile:simulator:build:check", "--", "--offline"]],
+      "darwin": "run", "linux": { "excluded": "Xcode runs on macOS only" }, "win32": { "excluded": "Xcode runs on macOS only" }
+    },
+    {
+      "id": "swift-extra", "landing": false, "title": "Extra Swift checks (Periphery, sanitizers)", "commands": [["npm", "run", "swift:periphery"], ["npm", "run", "swift:sanitize"]],
+      "darwin": "run", "linux": { "excluded": "extra Swift checks are outside the Linux scope" }, "win32": { "excluded": "extra Swift checks are outside the Windows scope" }
+    },
+    {
+      "id": "security", "title": "Security scans", "commands": [["node", "scripts/semgrep-check.mjs"], ["node", "scripts/gitleaks-check.mjs"], ["node", "scripts/osv-check.mjs", "scan", "source", "--config", "osv-scanner.toml", "--recursive", "."]],
+      "darwin": "run", "linux": { "excluded": "security scans are outside the Linux scope" }, "win32": "run"
+    },
+    {
+      "id": "stress", "landing": false, "title": "Long stress runs (chaos campaign, nightly walks and fuzzing, mutation campaign, deep properties)", "commands": [["npm", "run", "test:chaos"], ["npm", "run", "test:walk:nightly"], ["npm", "run", "test:fuzz:nightly"], ["npm", "run", "test:mutation"], ["npm", "run", "test:props:deep"]],
+      "darwin": "run", "linux": { "excluded": "long stress runs are outside the Linux scope" }, "win32": { "excluded": "long stress runs are outside the Windows scope" }
+    },
+    {
+      "id": "live", "landing": false, "title": "Live service tests", "files": ["**/*.live.test.ts"], "commands": [["node", "node_modules/vitest/vitest.mjs", "run", "--config", "vitest.live.config.ts"]],
+      "darwin": "run", "linux": { "excluded": "live service tests are outside the Linux scope" }, "win32": { "excluded": "live service tests are outside the Windows scope" }
+    },
+    {
+      "id": "performance", "landing": false, "title": "Performance", "files": ["tests/perf/**/*"], "build": [["node", "node_modules/electron-vite/bin/electron-vite.js", "build"]], "commands": [["npm", "run", "test:perf"]],
+      "darwin": "run", "linux": { "excluded": "performance runs are outside the Linux scope" }, "win32": { "excluded": "performance runs are outside the Windows scope" }
+    },
+    {
+      "id": "journeys", "landing": false, "title": "Timed user journeys (PERF-1)", "files": ["tests/journeys/*.e2e.ts"],
+      "commands": [["node", "node_modules/@playwright/test/cli.js", "test", "--config", "playwright.journeys.config.ts"]],
+      "window": true, "darwin": "run", "linux": "run", "win32": "run"
+    },
+    {
+      "id": "ux-audit", "landing": false, "title": "UX audit crawls (manual)", "files": ["tests/electron/ux-audit/*.audit.ts"], "commands": [["node", "node_modules/@playwright/test/cli.js", "test", "--config", "playwright.ux-audit.config.ts"]],
+      "darwin": "run", "linux": { "excluded": "a manual review crawl, not a test gate" }, "win32": { "excluded": "a manual review crawl, not a test gate" }
+    },
+    {
+      "id": "python-tooling", "title": "Python tests of the Learn tools and developer scripts", "files": ["python/**/test_*.py", "scripts/**/test_*.py"], "needs": ["uv"], "commands": [["uv", "run", "--with", "pytest", "--with", "numpy==2.4.6", "--with", "torch==2.14.*", "pytest", "python", "scripts", "-q"]],
+      "darwin": "run", "linux": { "excluded": "not named in the Linux scope (only the Python sandbox is)" }, "win32": "run"
+    },
+    {
+      "id": "learn-pack-python", "title": "Learn pack Python lessons", "files": ["packs/**/test_*.py"], "commands": [["uv", "run", "--with", "pytest", "--with", "numpy==2.4.6", "--with", "torch==2.14.*", "pytest", "packs", "-q"]],
+      "darwin": "run", "linux": { "excluded": "not named in the Linux scope (only the Python sandbox is)" }, "win32": "run"
+    }
+  ]
+}

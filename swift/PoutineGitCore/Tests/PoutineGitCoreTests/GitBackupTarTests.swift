@@ -81,7 +81,8 @@ func gitBackupTarWriterRoundTripsThroughTheStreamingReader(chunk: Int) throws {
   let root = try tempRoot("git-backup-tar-roundtrip")
   defer { try? FileManager.default.removeItem(at: root) }
   let git = root.appendingPathComponent("vault/.git", isDirectory: true)
-  let deep = ".git/refs/poutine/heads/" + String(repeating: "d", count: 90) + "/" + String(repeating: "e", count: 40)
+  // Past the 100 bytes of a ustar name field, and short enough that Windows can create it under its temp folder.
+  let deep = ".git/refs/poutine/heads/" + String(repeating: "d", count: 60) + "/" + String(repeating: "e", count: 40)
   let files = [".git/HEAD": "ref: refs/heads/main\n", deep: "1234", ".git/objects/pack/a.pack": String(repeating: "z", count: 1500)]
   for (path, text) in files {
     let url = root.appendingPathComponent("vault").appendingPathComponent(path)

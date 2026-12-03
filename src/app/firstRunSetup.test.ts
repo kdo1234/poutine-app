@@ -75,6 +75,32 @@ describe('buildFirstRunSetupModel', () => {
     })
   })
 
+  it('clears the search index issue once the index answers, and shows a failed rebuild error', () => {
+    const missing = buildFirstRunSetupModel({ ...baseInput, workspaceIndexReady: false })
+    expect(missing.checks.find((check) => check.id === 'sqliteIndex')).toEqual(expect.objectContaining({
+      status: 'failed',
+      detail: 'Rebuild the search index before relying on search and linked-object views.',
+      actionId: 'rebuildIndex',
+    }))
+
+    const failed = buildFirstRunSetupModel({
+      ...baseInput,
+      workspaceIndexReady: false,
+      reindexPhase: 'error',
+      indexError: 'the disk is full',
+    })
+    expect(failed.checks.find((check) => check.id === 'sqliteIndex')).toEqual(expect.objectContaining({
+      status: 'failed',
+      detail: 'the disk is full',
+      actionId: 'rebuildIndex',
+    }))
+    expect(failed.checks.find((check) => check.id === 'sqliteIndex')?.detail).not.toBe('Rebuild the search index before relying on search and linked-object views.')
+
+    const ready = buildFirstRunSetupModel({ ...baseInput, workspaceIndexReady: true, reindexPhase: 'idle' })
+    expect(ready.checks.find((check) => check.id === 'sqliteIndex')).toEqual(expect.objectContaining({ status: 'passed', actionId: undefined }))
+    expect(ready.complete).toBe(true)
+  })
+
   it('offers reindex after a vault is selected but the index is missing', () => {
     const model = buildFirstRunSetupModel({
       ...baseInput,

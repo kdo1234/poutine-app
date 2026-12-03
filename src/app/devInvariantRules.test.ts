@@ -48,6 +48,7 @@ describe('invariant rules: blank objects', () => {
 
   it('classifies object files by kind directory', () => {
     expect(objectFileKindForPath('/vault', '/vault/note/note_00000001.md')).toBe('note')
+    expect(objectFileKindForPath('C:\\vault', 'C:\\vault\\note\\note_00000001.md')).toBe('note')
     expect(objectFileKindForPath('/vault', '/vault/task/task_00000001.toml')).toBe('task')
     expect(objectFileKindForPath('/vault', '/vault/.poutine/diagnostics/runtime-debug.jsonl')).toBeNull()
     expect(objectFileKindForPath('/vault', '/vault/chat/chat_1.json')).toBeNull()

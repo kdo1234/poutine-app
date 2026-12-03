@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { shBin } from './lib/systemBins.mjs'
 import { describe, expect, it } from 'vitest'
 import { mobileViteBuildMode } from './mobile-build.mjs'
 import { environmentForXcodeBundle, releaseLiveServerError, runXcodeMobileBundle } from './xcode-mobile-bundle.mjs'
@@ -20,7 +21,7 @@ function releaseShellBlock(script) {
 }
 
 function shellEnvAfter(block, env) {
-  const result = spawnSync('/bin/sh', ['-c', `${block}node -e 'process.stdout.write(JSON.stringify({ POUTINE_MOBILE_ENV: process.env.POUTINE_MOBILE_ENV ?? null, POUTINE_CAP_LIVE: process.env.POUTINE_CAP_LIVE ?? null }))'`], {
+  const result = spawnSync(shBin, ['-c', `${block}node -e 'process.stdout.write(JSON.stringify({ POUTINE_MOBILE_ENV: process.env.POUTINE_MOBILE_ENV ?? null, POUTINE_CAP_LIVE: process.env.POUTINE_CAP_LIVE ?? null }))'`], {
     env: { ...process.env, ...env },
     encoding: 'utf8',
   })
@@ -47,13 +48,13 @@ describe('iOS Release web bundle (DS2-02)', () => {
     })).toEqual({ POUTINE_MOBILE_ENV: 'dev', POUTINE_CAP_LIVE: '1' })
     expect(script).toContain('[ "${CONFIGURATION}" != "Release" ] && [ "${POUTINE_SKIP_XCODE_WEB_BUNDLE:-0}" = "1" ]')
     const probe = script.replace('npm run mobile:xcode-bundle', 'echo RAN_BUNDLE')
-    const releaseSkip = spawnSync('/bin/sh', ['-c', probe], {
+    const releaseSkip = spawnSync(shBin, ['-c', probe], {
       env: { ...process.env, CONFIGURATION: 'Release', POUTINE_SKIP_XCODE_WEB_BUNDLE: '1', SRCROOT: process.cwd() },
       encoding: 'utf8',
     })
     expect(releaseSkip.status).toBe(0)
     expect(releaseSkip.stdout).toContain('RAN_BUNDLE')
-    const debugSkip = spawnSync('/bin/sh', ['-c', probe], {
+    const debugSkip = spawnSync(shBin, ['-c', probe], {
       env: { ...process.env, CONFIGURATION: 'Debug', POUTINE_SKIP_XCODE_WEB_BUNDLE: '1', SRCROOT: process.cwd() },
       encoding: 'utf8',
     })

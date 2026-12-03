@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -19,7 +19,14 @@ const forbiddenSpecifiers = [
 
 const dynamicImportAllowlist = new Set(['electron/codingAgentDrive.ts'])
 /** A sync require inside a function. Missing koffi answers "start unknown" instead of throwing at startup. */
-const lazyRequireAllowlist = new Set(['electron/processStartTime.ts'])
+const lazyRequireAllowlist = new Set([
+  'electron/processStartTime.ts',
+  // Windows Hello loads credui.dll through koffi on the presence call, not at startup.
+  'electron/platform/win32/presence.ts',
+  // The Windows open-file walk and the process-tree kill load kernel32 through koffi on the first call and answer unknown without it.
+  'electron/platform/win32/fileScan.ts',
+  'electron/taskkillTree.ts',
+])
 
 function sourceFiles(dir: string): string[] {
   const found: string[] = []
@@ -32,7 +39,7 @@ function sourceFiles(dir: string): string[] {
       continue
     }
     if (!/\.(?:ts|tsx)$/u.test(name) || /\.test\.(?:ts|tsx)$/u.test(name)) continue
-    found.push(path)
+    found.push(path.split(sep).join('/'))
   }
   return found
 }

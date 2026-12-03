@@ -37,10 +37,15 @@ def scan_text(text):
     return [l.strip()[:160] for l in runlib.split_lines(text) if pathmap.OLD_PATH_RX.search(l)]
 
 
+def _slash(rel):
+    """Forward slashes, so a skip regex written with / matches on Windows too."""
+    return rel.replace('\\', '/')
+
+
 def walk(top, skip_dir=lambda rel: False):
     for d, dirs, files in os.walk(top):
-        rel_d = os.path.relpath(d, top)
-        dirs[:] = sorted(x for x in dirs if not skip_dir(os.path.normpath(os.path.join(rel_d, x))))
+        rel_d = _slash(os.path.relpath(d, top))
+        dirs[:] = sorted(x for x in dirs if not skip_dir(_slash(os.path.normpath(os.path.join(rel_d, x)))))
         for f in sorted(files):
             p = os.path.join(d, f)
             if os.path.isfile(p) and not os.path.islink(p): yield p
@@ -71,12 +76,12 @@ def path_check(repo=None, run=None, extra=()):
     problems = []
     if repo:
         for p in repo_files(repo):
-            rel = os.path.relpath(p, repo)
+            rel = runlib.posix_rel(p, repo)
             if any(rel == a or (a.endswith('/') and rel.startswith(a)) for a in PATH_ALLOWED): continue
             problems += [f'{rel}:{n}: {l}' for n, l in scan(p, [pathmap.OLD_PATH_RX, SESSION_TEMP_RX])]
     if run:
         for p in run_text_files(run):
-            problems += [f'{os.path.relpath(p, run)}:{n}: {l}' for n, l in scan(p, [pathmap.OLD_PATH_RX])]
+            problems += [f'{runlib.posix_rel(p, run)}:{n}: {l}' for n, l in scan(p, [pathmap.OLD_PATH_RX])]
     for p in extra:
         problems += [f'{p}:{n}: {l}' for n, l in scan(p, [pathmap.OLD_PATH_RX])]
     return problems

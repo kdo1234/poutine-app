@@ -2,11 +2,13 @@
  * The pinned node (NODE-PIN): the one node the gates, hooks and dev tools run. Its version is the
  * repo's .node-version (the node Electron bundles) and it lives at
  * ${POUTINE_NODE_HOME:-~/.local/share/poutine-node}/<version>/bin/node, outside Homebrew.
- * scripts/dev/node-pin.sh installs it and resolves the same path for shell callers.
+ * On Windows the zip unpacks node.exe in that version directory. scripts/dev/node-pin.sh
+ * (and scripts/dev/node_pin.py on Windows) installs it and resolves the same path.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { hostPlatform } from '../../electron/platform/host.ts'
 
 const repoRoot = resolve(import.meta.dirname, '../..')
 
@@ -17,10 +19,11 @@ export function pinnedNodeVersion(repo = repoRoot) {
   return readFileSync(join(repo, '.node-version'), 'utf8').trim()
 }
 
-/** The pinned bin/node path (installed or not). */
+/** The pinned node path (installed or not): bin/node, or node.exe from the Windows zip. */
 export function pinnedNodePath(repo = repoRoot, env = process.env) {
   const home = env.POUTINE_NODE_HOME || join(homedir(), '.local/share/poutine-node')
-  return join(home, pinnedNodeVersion(repo), 'bin/node')
+  const dest = join(home, pinnedNodeVersion(repo))
+  return join(dest, hostPlatform() === 'win32' ? 'node.exe' : 'bin/node')
 }
 
 /** What is wrong with running on `execPath` at `version` instead of the pinned node; [] when it is the pinned node. */

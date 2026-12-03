@@ -1,6 +1,6 @@
 # Path safety and the one atomic writer
 
-`electron/atomicWrite.ts` publishes a file. `electron/vaultPathTrust.ts` re-exports it and still owns trusted-root checks and `openNoFollow`. `VaultPathContainment.swift` is the Swift writer (`writeAtomically`, `createExclusive`, `renameReplacing`). Its POSIX calls live in `swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift` (`PoutineVaultPathApple`), which the platform edge installs. Scripts import `electron/atomicWrite.ts` by its path because Node can strip types and the module has no extensionless imports.
+`electron/atomicWrite.ts` publishes a file. `electron/vaultPathTrust.ts` re-exports it and still owns trusted-root checks and `openNoFollow`. `VaultPathContainment.swift` is the Swift writer (`writeAtomically`, `createExclusive`, `renameReplacing`). Its POSIX calls live in `swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift` (`PoutineVaultPathPosix`), which the platform edge installs. Scripts import `electron/atomicWrite.ts` by its path because Node can strip types and the module has no extensionless imports.
 
 ## What the owner guarantees
 
@@ -16,7 +16,7 @@ Node has no `openat`. A symlink that appears in an ancestor and is gone again be
 
 ## What is banned
 
-A production file other than `electron/atomicWrite.ts`, `VaultPathContainment.swift`, and `swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift` may not combine an octal mode or a `.tmp` suffix with `writeFile`, `rename(`, `Data.write`, `openSync(..., 'wx')`, `O_NOFOLLOW`, or the split string `'write'+'File'`. `scripts/check-concern-owners.mjs` fails the gate. A parameter named `mode` and `func writeFile(` do not count. `src/tests/concernOwners.test.ts` plants a file that uses those evasions and asserts the check fails.
+A production file other than `electron/atomicWrite.ts`, `VaultPathContainment.swift`, and `swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift` may not combine an octal mode or a `.tmp` suffix with `writeFile`, `rename(`, `Data.write`, `openSync(..., 'wx')`, `O_NOFOLLOW`, or the split string `'write'+'File'`. `scripts/check-concern-owners.mjs` fails the gate. A parameter named `mode` and `func writeFile(` do not count. `src/tests/concernOwners.test.ts` plants a file that uses those evasions and asserts the check fails.
 
 `vault-fs-raw` fails when a production file that imports `node:fs` calls `writeFile`, `appendFile`, `copyFile`, `rename`, `unlink`, `rm`, or `fs.writeSync` outside `electron/atomicWrite.ts`. Existing call sites are pinned in `config/concern-owner-allowlist.json` and may only shrink. A one-argument `writeSync(patch)` is the settings method, not a filesystem write. The Swift owner is `VaultPathContainment`; plan item 54 moves it onto `NSFileCoordinator`.
 

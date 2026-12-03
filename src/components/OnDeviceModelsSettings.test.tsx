@@ -72,7 +72,7 @@ describe('OnDeviceModelsSettings (desktop)', () => {
     const granite = row('Granite 4.1 8B')
     expect(within(granite).getByText(/in use/i)).toBeInTheDocument()
     expect(within(granite).getByText(/5(\.0)? GB download · ≈6\.\d GB RAM · Apache-2\.0/)).toBeInTheDocument()
-    expect(within(row('Nemotron 3 33B')).getByText(/more memory than this mac can spare/i)).toBeInTheDocument()
+    expect(within(row('Nemotron 3 33B')).getByText(/more memory than this device can spare/i)).toBeInTheDocument()
     expect(screen.getByText('nomic-embed-text')).toBeInTheDocument()
     expect(screen.getByText('Apple SpeechAnalyzer')).toBeInTheDocument()
   })

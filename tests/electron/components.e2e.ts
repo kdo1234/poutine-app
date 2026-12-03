@@ -4,6 +4,7 @@ import { startComponentFixtureServer } from '../../electron/testFixtures/compone
 import { expect, test } from './electronTest'
 import { launchPoutine, realProfileWrites, removeTempRoot } from './electronHarness'
 import { at } from '../../src/test/at';
+import { hostPlatform } from '../../electron/platform/host'
 
 // Hermetic: the Hugging Face source is a loopback mirror in this test; nothing reaches a real
 // registry. The mirror answers with a redirect to another origin (as an Artifactory remote hands
@@ -31,7 +32,8 @@ test('Install selected from a failing mirror: a token only on the mirror, the ch
     await source.getByRole('textbox', { name: 'Hugging Face source URL' }).fill(`${mirror.origin}/hf`)
     await source.getByLabel('Hugging Face token').fill('e2e-placeholder-token')
     await source.getByRole('button', { name: 'Save' }).click()
-    await expect(source.getByText(`A token is saved in the Keychain for ${mirror.origin}; it is sent only there.`)).toBeVisible()
+    const tokenWhere = hostPlatform() === 'win32' ? 'for this device (DPAPI)' : hostPlatform() === 'linux' ? 'for this device' : 'in the Keychain'
+    await expect(source.getByText(`A token is saved ${tokenWhere} for ${mirror.origin}; it is sent only there.`)).toBeVisible()
 
     const row = page.locator('#component-row-ggml-base-en')
     await row.scrollIntoViewIfNeeded()

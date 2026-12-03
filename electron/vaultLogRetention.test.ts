@@ -53,7 +53,7 @@ describe('vault log retention (PV7)', () => {
     expect(kept).toHaveLength(agentRunLogMaxRuns)
     expect([kept[0], JSON.parse(kept.at(-1) ?? '{}').runId]).toEqual(['{"runId":"run_1"}', 'run_new'])
     // The run log quotes prompts and answers: the trimmed copy stays owner-only like every append (S8a).
-    expect((await stat(join(root, '.poutine/agent-runs.jsonl'))).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect((await stat(join(root, '.poutine/agent-runs.jsonl'))).mode & 0o777).toBe(0o600)
   })
 
   it('prunes day logs once per vault per day', async () => {

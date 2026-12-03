@@ -292,7 +292,7 @@ export function requiredFieldsHaveValues(schema: ObjectSchema, value: Record<str
 
 export function validateFieldWithSchema(schemaField: ObjectFieldSchema, value: unknown) {
   if (!fieldHasValue(value)) {
-    if (schemaField.required && schemaField.default === undefined) return `${schemaField.label} is required.`
+    if (schemaField.required && schemaField.default === undefined) return `${schemaField.label} must not be empty.`
     return ''
   }
   if (schemaField.type === 'boolean') {

@@ -1,5 +1,4 @@
 import Foundation
-import PoutineJSHostJSC
 import Synchronization
 import PoutineSyncCore
 import XCTest
@@ -291,7 +290,7 @@ final class MergeContractTests: XCTestCase {
   /// STORE-4: a JavaScript exception (or an engine that doesn't load) is a whole-file conflict,
   /// never merged text.
   func testAnEngineExceptionIsAWholeFileConflict() {
-    let throwing = MergeEngine(source: "globalThis.PoutineMerge = { mergeVaultFileJson() { throw new Error('boom') } }", runtime: JSCBundleRuntime.factory)
+    let throwing = MergeEngine(source: "globalThis.PoutineMerge = { mergeVaultFileJson() { throw new Error('boom') } }", runtime: TestJSRuntime.factory)
     guard case .conflicted(let conflict) = throwing.mergeVaultFile(path: "task/task_1.toml", base: "a = 1\n", ours: "a = 2\n", theirs: "a = 3\n") else {
       return XCTFail("an exception must be a conflict")
     }
@@ -299,14 +298,14 @@ final class MergeContractTests: XCTestCase {
     XCTAssertNil(conflict.partial)
     XCTAssertTrue(conflict.reason.contains("boom"), conflict.reason)
 
-    let broken = MergeEngine(source: "this is not JavaScript (", runtime: JSCBundleRuntime.factory)
+    let broken = MergeEngine(source: "this is not JavaScript (", runtime: TestJSRuntime.factory)
     for _ in 0 ..< 2 {
       guard case .conflicted(let failed) = broken.mergeVaultFile(path: "task/task_1.toml", base: nil, ours: "a = 2\n", theirs: "a = 3\n") else {
         return XCTFail("an engine that doesn't load must conflict")
       }
       XCTAssertTrue(failed.wholeFile)
     }
-    let garbage = MergeEngine(source: "globalThis.PoutineMerge = { mergeVaultFileJson() { return '{\"status\":' } }", runtime: JSCBundleRuntime.factory)
+    let garbage = MergeEngine(source: "globalThis.PoutineMerge = { mergeVaultFileJson() { return '{\"status\":' } }", runtime: TestJSRuntime.factory)
     guard case .conflicted = garbage.mergeVaultFile(path: "task/task_1.toml", base: nil, ours: "a = 2\n", theirs: "a = 3\n") else {
       return XCTFail("a result that doesn't decode must conflict")
     }
@@ -344,7 +343,7 @@ final class MergeContractTests: XCTestCase {
 
   /// One context, serialized: merges from many threads at once all finish and agree.
   func testConcurrentCallsAreSerializedAndCorrect() {
-    let task = { (name: String, status: String) in "format = \"poutine.task.v1\"\nid = \"task_m1\"\ncreatedAt = 2026-10-01T09:00:00.000Z\nupdatedAt = 2026-10-01T09:00:00.000Z\nname = \"\(name)\"\nstatus = \"\(status)\"\n" }
+    let task: @Sendable (String, String) -> String = { (name: String, status: String) in "format = \"poutine.task.v1\"\nid = \"task_m1\"\ncreatedAt = 2026-10-01T09:00:00.000Z\nupdatedAt = 2026-10-01T09:00:00.000Z\nname = \"\(name)\"\nstatus = \"\(status)\"\n" }
     let expected = task("Plan the long trip", "done")
     let failures = LockedCounter()
     DispatchQueue.concurrentPerform(iterations: 64) { _ in

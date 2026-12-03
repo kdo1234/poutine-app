@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { repoRoot } from './sourceFileScanner'
 import { at } from '../test/at';
@@ -25,7 +25,7 @@ function swiftFilesUnder(root: string): string[] {
       if (statSync(join(repoRoot, path)).isDirectory()) {
         if (!skippedDirectories.has(entry)) walk(path)
       } else if (entry.endsWith('.swift')) {
-        out.push(relative('.', path))
+        out.push(relative('.', path).split(sep).join('/'))
       }
     }
   }

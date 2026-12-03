@@ -21,14 +21,21 @@ export type PrimaryVaultIdentity = { settings: VaultSettings; copy: CopiedVaultE
 /**
  * `opened`: the folder's platform open. Desktop `vault:watch` resolves once the window has
  * mounted the vault; the repair continues on the queue. iOS resolves once mounted. The stamp
- * runs beside it; the copy check and the answer wait for that open.
+ * waits for that open, so settings.yaml is not read before the window has mounted the folder (SEC-1).
  */
 export async function resolvePrimaryVaultIdentity(
   root: string,
   options: { opened?: Promise<unknown>; originalFolderFor?: (vaultId: string, path: string) => Promise<string | null> } = {},
 ): Promise<PrimaryVaultIdentity> {
   // best-effort: the folder open reports its own failure and identity still resolves
-  const [settings] = await Promise.all([ensureVaultIdentity(root), options.opened?.catch(() => undefined)])
+  if (options.opened) {
+    try {
+      await options.opened
+    } catch {
+      // best-effort: the open reports its own failure and the stamp still reads what it can
+    }
+  }
+  const settings = await ensureVaultIdentity(root)
   if (!settings.vaultId) return { settings, copy: null }
   const originalFolderFor = options.originalFolderFor ?? ((vaultId: string, path: string) => knownVaultOriginalFolder(vaultId, path, undefined, { askIndex: false }))
   const original = await originalFolderFor(settings.vaultId, root).catch((error: unknown) => { logRuntimeError('vault.original_folder_read_failed', error); return null })

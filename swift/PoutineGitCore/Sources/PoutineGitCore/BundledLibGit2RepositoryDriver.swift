@@ -3,6 +3,9 @@ import Clibgit2
 import PoutineFileProtection
 import PoutineSyncCore
 import Synchronization
+#if os(Windows)
+import WinSDK
+#endif
 
 /// One recursive lock per repository path, shared by every `BundledLibGit2RepositoryDriver`.
 /// A relay round and a LAN round each have their own actor, so the actor alone does not
@@ -73,7 +76,16 @@ enum RepoGitLock {
       var depth = 0
     }
 
-    private static var currentThread: UInt { UInt(bitPattern: pthread_self()) }
+    private static var currentThread: UInt {
+      #if os(Windows)
+      UInt(GetCurrentThreadId())
+      #elseif os(Linux)
+      // Glibc's pthread_t is an integer id, not a pointer.
+      pthread_self()
+      #else
+      UInt(bitPattern: pthread_self())
+      #endif
+    }
 
     let key: String
     private let ns = NSRecursiveLock()
@@ -196,11 +208,15 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   /// The steps of `finishForkTake`, in order; `.recorded` is the record written before them.
   enum ForkTakeStep: Sendable, CaseIterable { case recorded, kept, restored, removed, filesForgotten, pendingDropped, incomingDropped, questionSettled, conflictsSettled }
 
+  /// Who holds a git lock, for the sweep: the walk of every process, or a test's own.
+  private let lockScan: GitIndexLockRecovery.ProcessScan
+
   public init(maxPackObjects: UInt32 = 250_000, maxImportedBlobBytes: Int = BundledLibGit2RepositoryDriver.defaultMaxImportedBlobBytes) {
     self.init(maxPackObjects: maxPackObjects, maxImportedBlobBytes: maxImportedBlobBytes, branchMoveHook: nil, duringOpen: nil)
   }
 
-  init(maxPackObjects: UInt32 = 250_000, maxImportedBlobBytes: Int = BundledLibGit2RepositoryDriver.defaultMaxImportedBlobBytes, branchMoveHook: (@Sendable (BranchMoveStep) throws -> Void)?, duringOpen: (@Sendable (URL) -> Void)? = nil, onBlock: (@Sendable (String) -> Void)? = nil) {
+  init(maxPackObjects: UInt32 = 250_000, maxImportedBlobBytes: Int = BundledLibGit2RepositoryDriver.defaultMaxImportedBlobBytes, branchMoveHook: (@Sendable (BranchMoveStep) throws -> Void)?, duringOpen: (@Sendable (URL) -> Void)? = nil, onBlock: (@Sendable (String) -> Void)? = nil, lockScan: @escaping GitIndexLockRecovery.ProcessScan = GitIndexLockRecovery.macProcessScan) {
+    self.lockScan = lockScan
     LibGit2Runtime.initialize()
     self.maxPackObjects = maxPackObjects
     self.maxImportedBlobBytes = maxImportedBlobBytes
@@ -669,9 +685,10 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   }
 
   /// The pack of `bundleURL` (its signature verified) for `branch`, in the object store, and its
-  /// head commit, whose tree passed `validateImportedTree`. No ref moves; a rejected pack never
-  /// stays in the object store.
-  private func importVerifiedPack(_ bundleURL: URL, repo: OpaquePointer, repoPath: URL, branch: String) throws -> (bundle: PoutineGitPackBundle, head: git_oid) {
+  /// head commit, whose tree passed `validateImportedTree`. No ref moves. A rejected pack is named in
+  /// `rejected`: the caller removes it once the repository is closed, because Windows keeps a pack
+  /// the repository has read from being deleted.
+  private func importVerifiedPack(_ bundleURL: URL, repo: OpaquePointer, repoPath: URL, branch: String, rejected: inout [URL]) throws -> (bundle: PoutineGitPackBundle, head: git_oid) {
     let bundle = try decodedVerifiedPackBundle(bundleURL)
     guard bundle.branch == branch else {
       throw LibGit2RepositoryError.operationFailed("Sync bundle branch \(bundle.branch) does not match requested branch \(branch).")
@@ -688,7 +705,7 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
       // (.poutine, app settings) that GIT_CHECKOUT_FORCE would materialize.
       try validateImportedTree(commit: &oid, repo: repo, importedPackFiles: addedPackFiles)
     } catch {
-      Self.remove(addedPackFiles)
+      rejected = addedPackFiles
       throw error
     }
     return (bundle, oid)
@@ -706,9 +723,11 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   /// `bundleURL`'s pack in the object store (its head's tree validated) and its head, with no
   /// ref moved: what an erase the bundle names is verified against before the import.
   func importBundleObjects(_ bundleURL: URL, repoPath: URL, branch: String) throws -> String {
+    var rejected: [URL] = []
+    defer { Self.remove(rejected) }
     let repo = try openRepository(at: repoPath)
     defer { closeRepository(repo) }
-    return LibGit2Call.oidHex(try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch).head)
+    return LibGit2Call.oidHex(try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch, rejected: &rejected).head)
   }
 
   /// `importHead`, when set, is the head the import ref takes instead of the bundle's: the
@@ -716,9 +735,11 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   /// `peer`, when set (a paired device, not the remote relay), is asked about a head that forks
   /// from the one a conflict holds (FORK-CHOICE) instead of only refusing it.
   func importBundle(_ bundleURL: URL, repoPath: URL, remoteDeviceId: String, branch: String, importHead: String?, peer: PairedDevice? = nil) async throws -> GitImportResult {
+    var rejected: [URL] = []
+    defer { Self.remove(rejected) }
     let repo = try openRepository(at: repoPath)
     defer { closeRepository(repo) }
-    let imported = try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch)
+    let imported = try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch, rejected: &rejected)
     let bundle = imported.bundle
     var oid = try importHead.map(LibGit2Call.parseOid) ?? imported.head
     let importedBranch = importedBranchName(remoteDeviceId: remoteDeviceId, branch: branch)
@@ -788,9 +809,11 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   /// no commit with `branch` (the peer synced this vault before: this device tracks a head of
   /// its), else the sideways move of the peer's ref, refused as `importBundle` refuses it.
   public func importUnrelatedHistory(_ bundleURL: URL, repoPath: URL, peer: PairedDevice, branch: String, plan: SyncBundlePlan) async throws -> GitImportResult {
+    var rejected: [URL] = []
+    defer { Self.remove(rejected) }
     let repo = try openRepository(at: repoPath)
     defer { closeRepository(repo) }
-    let imported = try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch)
+    let imported = try importVerifiedPack(bundleURL, repo: repo, repoPath: repoPath, branch: branch, rejected: &rejected)
     let bundle = imported.bundle
     var oid = imported.head
     guard plan.isAnswered(byBranch: bundle.branch, baseCommit: bundle.baseCommit, headCommit: bundle.headCommit) else {
@@ -818,7 +841,7 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
     let pathLock = RepoGitLock.lock(for: repoPath)
     pathLock.lock(onBlock: onBlock)
     defer { pathLock.unlock() }
-    return GitIndexLockRecovery.removeAbandonedWriterLocks(repoPath: repoPath)
+    return GitIndexLockRecovery.removeAbandonedWriterLocks(repoPath: repoPath, processScan: lockScan)
   }
 
   public func updateLocalBranch(repoPath: URL, branch: String, to commit: String) async throws {
@@ -873,7 +896,11 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
     defer { git_diff_free(diff) }
     var findOptions = git_diff_find_options()
     try LibGit2Call.check(git_diff_find_options_init(&findOptions, UInt32(GIT_DIFF_FIND_OPTIONS_VERSION)), "Unable to initialize rename detection.")
+    #if os(Windows)
+    findOptions.flags = UInt32(bitPattern: GIT_DIFF_FIND_RENAMES.rawValue) | UInt32(bitPattern: GIT_DIFF_FIND_EXACT_MATCH_ONLY.rawValue)
+    #else
     findOptions.flags = GIT_DIFF_FIND_RENAMES.rawValue | GIT_DIFF_FIND_EXACT_MATCH_ONLY.rawValue
+    #endif
     try LibGit2Call.check(git_diff_find_similar(diff, &findOptions), "Unable to pair moved files in the incoming sync branch.")
     var deleted: Set<String> = []
     for i in 0..<git_diff_num_deltas(diff) {
@@ -1472,7 +1499,7 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
   }
 
   private static func remove(_ files: [URL]) {
-    for file in files { _ = SurfacedSyncFailure.optional("git.bundled_lib_git2_repository_driver.remove_1454", absentIfMissing: true, { try FileManager.default.removeItem(at: file) })}
+    for file in files { _ = SurfacedSyncFailure.optional("git.bundled_lib_git2_repository_driver.remove_1454", absentIfMissing: true, { try VaultFileAccess.remove(file) })}
   }
 
   /// The object count a pack's header declares (`PACK`, version 2 or 3, then a big-endian
@@ -2419,7 +2446,11 @@ public actor BundledLibGit2RepositoryDriver: LibGit2RepositoryDriver {
       let name = git_tree_entry_name(entry).map { String(cString: $0) } ?? ""
       let fullPath = prefix.isEmpty ? name : "\(prefix)/\(name)"
       let mode = git_tree_entry_filemode(entry)
+      #if os(Windows)
+      try rule.visit(mode: UInt32(bitPattern: mode.rawValue), path: fullPath)
+      #else
       try rule.visit(mode: mode.rawValue, path: fullPath)
+      #endif
       if mode == GIT_FILEMODE_TREE {
         guard let oidPtr = git_tree_entry_id(entry) else { continue }
         var subOid = oidPtr.pointee

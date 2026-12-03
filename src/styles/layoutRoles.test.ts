@@ -263,7 +263,16 @@ describe('layout role CSS boundaries', () => {
   })
 
   it('keeps close buttons visible when a small workspace tab set fits the group', () => {
-    expect(workspaceTabsCss).toMatch(/\.workspace-tab-scroll-host\[data-fit-tabs='true'\] \.workspace-tab\s*{[^{}]*flex:\s*1 1 0;[^{}]*min-width:\s*0;[^{}]*max-width:\s*none;/s)
+    // No tab has a minimum width; a tab is as wide as its title, icon, padding and close button (up to max-width).
+    expect(workspaceTabsCss).not.toMatch(/\.workspace-tab(?:\.active)?\s*{[^{}]*min-width/s)
+    expect(workspaceTabsCss).not.toMatch(/data-fit-tabs[^{]*{[^{}]*min-width|data-single-tab[^{]*{[^{}]*min-width/s)
+    expect(workspaceTabsCss).toMatch(/\.workspace-tab\s*{[^{}]*flex:\s*0 0 auto;[^{}]*max-width:\s*240px;/s)
+    // A group with few tabs still fills the strip.
+    expect(workspaceTabsCss).toMatch(/\.workspace-tab-scroll-host\[data-fit-tabs='true'\] \.workspace-tab\s*{[^{}]*flex:\s*1 1 auto;[^{}]*max-width:\s*none;/s)
+    expect(workspaceTabsCss).toMatch(/\.workspace-tab\[data-single-tab='true'\]\s*{[^{}]*flex:\s*1 1 auto;[^{}]*max-width:\s*none;/s)
+    // The close X is anchored at the tab's right edge: placed absolutely, its right side at the measured tab edge, even for a stretched tab.
+    expect(workspaceTabsCss).toMatch(/\.workspace-tab-close-layer \.workspace-tab-close\s*{\s*position:\s*absolute;/)
+    expect(readFileSync(resolve(__dirname, '../components/WorkspaceTabs.tsx'), 'utf8')).toContain('left: `calc(${edge.right}px - var(--workspace-tab-close-size))`')
     // A11-1: the close buttons sit in the layer over the strip; each tab keeps room for its button.
     expect(workspaceTabsCss).toMatch(/\.workspace-tab\s*{[^{}]*--workspace-tab-close-size:\s*var\(--button-inline-size\);[^{}]*padding-inline-end:\s*var\(--workspace-tab-close-size\);/s)
     expect(workspaceTabsCss).toMatch(/\.workspace-tab-close-layer \.workspace-tab-close\s*{[^{}]*justify-content:\s*center;[^{}]*width:\s*var\(--workspace-tab-close-size\);[^{}]*padding-inline:\s*0;/s)

@@ -149,7 +149,12 @@ function reclaim(dir: string, observed: Observed, token: string): boolean {
   const claimPath = `${dir}${repoWriteLockClaimSuffix}`
   try {
     createExclusiveSync(claimPath)
-  } catch {
+  } catch (error) {
+    // Only an existing claim is another waiter's (ENOENT: the lock's folder went away, which the
+    // next create reports). Any other refusal (an unwritable folder, a full disk) never clears
+    // by waiting.
+    if (errorCode(error) === 'ENOENT') return false
+    if (errorCode(error) !== 'EEXIST') throw new Error(`repo write lock could not be reclaimed at ${dir}: ${errorCode(error) ?? 'unknown'}`, { cause: error })
     // Another waiter is reclaiming; a claim left by a dead reclaimer is cleared after a while.
     try {
       if (nowMs() - statSync(claimPath).mtimeMs > repoWriteLockClaimStaleMs) removePathSync(claimPath)

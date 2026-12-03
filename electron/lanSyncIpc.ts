@@ -3,6 +3,7 @@
  * map and the stdin write stay in electron/main.ts and are passed in. This module
  * does not close over main's locals.
  */
+import { isAbsolute } from 'node:path'
 import type { IpcMainInvokeEvent } from 'electron'
 import { isSyncCommand, type SyncCommand, type SyncCommandName, type SyncEvent } from '../src/app/syncBridge'
 import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
@@ -74,7 +75,7 @@ function sanitizeLanSyncRepoPath(raw: string): string {
   // Must be an absolute path with no control chars. A relative or '-'-prefixed value is
   // rejected (→ pairing-only mode) rather than passed as an argv flag.
   const cleaned = raw.replace(LAN_SYNC_CONTROL_CHARS, '')
-  return cleaned.startsWith('/') ? cleaned : ''
+  return isAbsolute(cleaned) ? cleaned : ''
 }
 
 /** A trusted vault root as the helper's repo path; a root that is not absolute cannot be trusted, so it throws. */

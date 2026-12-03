@@ -114,3 +114,5 @@ src/services/vaultSaveBoundary.ts	droppedByPath	other: unknown TOML segments per
 src/services/vaultSaveBoundary.ts	pathsWithRecordedConflicts	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
 src/services/vaultSaveBoundary.ts	preferInAppPaths	released by its owner: every add has a matching delete when the panel, note, run, timer or request settles
 src/services/vaultWriteCoordinatorRegistry.ts	coordinators	other: one per open vault root, never evicted: dropping one would split a vault write queue
+src/app/syncStatusStore.ts	keyByRoot	released when sync status resets: clear() drops every folder key
+electron/components/componentInstaller.ts	ownStaging	bounded by the component installs the user starts in one run (a handful), read only by the stale-staging sweep after launch

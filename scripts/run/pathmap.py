@@ -57,7 +57,7 @@ SCRIPTS = {
     'bin/test_plan_status.py': 'scripts/run/test_plan_status.py',
     'bin/overlap-check.py': 'scripts/run/overlap-check.py',
     'bin/agent-efficiency.py': 'scripts/run/agent-efficiency.py',
-    'bin/claude-brief.sh': 'scripts/run/claude-brief.sh',
+    'bin/claude-brief.sh': 'scripts/run/claude-brief.py',
     'bin/followups-collect.py': 'scripts/run/followups-collect.py',
     'bin/codemap.py': 'scripts/run/codemap.py',
     'bin/plan-deps.py': 'scripts/run/plan-deps.py',

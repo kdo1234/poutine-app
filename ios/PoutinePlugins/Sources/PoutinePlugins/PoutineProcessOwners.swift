@@ -1,7 +1,7 @@
 import Foundation
 import PoutineLanApple
 import PoutineLoggingOSLog
-import PoutineVaultPathApple
+import PoutineVaultPathPosix
 @preconcurrency import PoutineMobileCore
 
 /// The per-process owners behind the plugins (APP-5), installed once from
@@ -16,7 +16,7 @@ public enum PoutineProcessOwners {
   public static func installAtLaunch() {
     // Apple edges of the shared packages (SYNC-5), before any log line or vault path.
     PoutineOSLog.install()
-    DarwinVaultPathPosix.install()
+    VaultPathPosix.install()
     // The JavaScript runtime of the shared merge engine (SYNC-5), before anything can sync.
     PoutineMobileJSRuntime.install()
     // LAN sync: BG task registration, background submit, foreground re-arm, wake info,

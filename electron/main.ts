@@ -1,5 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain as electronIpcMain, Menu, MessageChannelMain, nativeImage, nativeTheme, Notification, powerMonitor, powerSaveBlocker, protocol, safeStorage, screen, session, ShareMenu, shell, systemPreferences, Tray, utilityProcess, webContents, WebContentsView, type IpcMainEvent, type IpcMainInvokeEvent, type MenuItemConstructorOptions, type MessageBoxOptions, type OpenDialogOptions, type Rectangle, type SaveDialogOptions } from 'electron'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { lstat, mkdir, readFile, readdir, stat } from 'node:fs/promises'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
@@ -35,16 +35,23 @@ import { errorMessageOr, errorMessage, followAbort, withTimeout } from '../src/d
 import { splitHelperLine, type HelperPairingInvitation } from './lanSyncPairingInvitation'
 import { LanSyncRepoSet, helperRepoChanges, isLastOpenWindow, releaseStoppedVaultRoots } from './lanSyncRepoSet'
 import { windowCloseAction, windowToShowOnActivate } from './lastWindowClosePolicy'
-import { quitsWhenAllWindowsClose, trayIconPolicy, windowChromeOptions } from './windowChromePolicy'
+import { windowChromeOptions } from './windowChromePolicy'
+import { agentLaunchFor, clipServerPortFor, createDesktopSecretStore, desktopRuntime, fileIntakeFor, installResidentTray, loginSwitch, ollamaRestartFor, quitsWhenLastWindowCloses, registerPoutineProtocol, remoteGitFor, speechFeature, spawnsMachOHelpers, userPresenceFor } from './platform/desktopFeatures'
+import { runWindowsRemoteSyncRound, type WindowsRemoteSyncCommand } from './platform/win32/remoteSyncRound'
+import { runGitRemoteProcess } from './platform/win32/remoteGitSession'
+import { gitRemoteConflictEvents } from './gitRemoteConflicts'
+import { syncCommandRoute, unsupportedSyncCommandMessage } from './platform/syncCommandRoutes'
 import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 import { createRemoteSyncConfigState } from './remoteSyncConfigState'
-import { poutineCommandDefinitions } from '../src/app/commandDefinitions'
+import { commandMenuLabel, poutineCommandDefinitions } from '../src/app/commandDefinitions'
+import { chordForPlatform } from '../src/app/keyboardMatch'
 import type { PoutineAppCommand, PoutineAppCommandId } from '../src/platform/appCommandTypes'
 import { electronClipboardReaders, quickEntryCommandFromClipboardReaders } from './quickEntryClipboardCommand'
 import { createSandboxAgentHost, registerSandboxAgentIpc, sandboxAgentAppQuitReason, sandboxAgentRuntimeRemovedReason } from './sandboxAgentHost'
 import { createAgentRunServices } from './agentRunServices'
 import { agentRunFailedNotice } from './agentRunFailedNotice'
 import { browserDownloadFailedNotice } from './browserDownloadFailedNotice'
+import { textRecognitionPreparingNotice } from './textRecognitionPreparingNotice'
 import { deliverMainFailure, showRestartFailureBox } from './mainFailureNotice'
 import { repoWriteLockHeldByLiveWriter, withRecoveredRepoWriteLock, withRepoWriteLock } from './repoWriteLock'
 import { recoverInterruptedGitInit } from './gitIndexLockRecovery'
@@ -63,21 +70,19 @@ import { electronComponentFetch } from './components/componentFetch'
 import { replayOllamaShare, sendOllamaShareChange } from './ollamaShare'
 import { effectiveOllamaModelSource, ollamaModelSourceFromSettings, ollamaModelsRowSource, ollamaModelsSourcesLine } from '../src/domain/ollamaModelSource'
 import { ollamaHuggingFaceImport } from '../src/domain/onDeviceModels'
-import sandboxRuntimeLock from '../sandbox/runtime-lock.json' with { type: 'json' }
 import { persistBrowserClipImportPlan, tellVaultWindowsOfReclip } from './browserClipPersistence'
 import { writeSettingsCallerSummary } from './settingsIpcDiagnostics'
 import {
+  browserExtensionBrowsers,
   chromeExtensionsOpensThroughMacApp,
   chromeLoadUnpackedStep,
   macShareExtensionSupported,
   ollamaAppRestartSupported,
-  registersProtocolClientAtLaunch,
   safariExtensionInstallSupported,
   macShareConsumptionEnabled as macShareConsumptionEnabledFor,
   dockOpenEventsSupported,
   activationPolicySupported,
-  claudeSandboxSupported,
-} from './platform/desktopCapabilities'
+  claudeSandboxSupported, sandboxDirectBridge } from './platform/desktopCapabilities'
 import { hostPlatform } from './platform/host'
 import {
   normalizeAppSettingsWithVaultIdentity,
@@ -90,7 +95,7 @@ import { applicationMenuSettingsChanged, applicationMenuTemplate, dockMenuTempla
 import { editUndoMenuItemLabel, runEditUndoFromMenu } from './editUndoMenu'
 import { contextMenuActions, installContextMenu, type ContextMenuHost } from './contextMenu'
 import { quarantineDownload } from './downloadQuarantine'
-import { createSecretStore, keychainAppName, keychainCommandLineSwitches } from './secretStore'
+import { keychainAppName, keychainCommandLineSwitches } from './secretStore'
 import { createLocalModelRelay, registerLocalModelRelayIpc } from './localModelRelay'
 import { configuredProviderBaseUrls, configuredProviderOrigins, createProviderRelay, registerProviderRelayIpc } from './providerRelay'
 import { deleteRemoteSyncTokenSecret, providerKeySecretName, registerSecretIpc, withStoredRemoteSyncToken } from './secretIpc'
@@ -213,6 +218,7 @@ import {
   gitHistoryRelativePath,
   parseVaultGitHistory,
   readObjectGitVersion,
+  commitOsName,
   poutineGitCommitMessage,
   workspaceGitIgnoreContent,
   workspaceGitCommitIdentityFromSettings,
@@ -232,12 +238,12 @@ import { untrustedSettingsPatchReason } from './settingsTrust'
 import { LEASE_FILE_DEVICE_ID, RoutineLeaseOwner } from './routineLeaseOwner'
 import { ReadOnlyImportRoots } from './readOnlyImportRoots'
 import { ClipOwnerRefused, checkedClipOwnerId, clipPersonById, searchClipPeople, type ClipPeopleReader } from './browserClipPeople'
-import { boundBrowserClipPort, browserClipPortFor, listenBrowserClipServer, openBrowserClipServer } from './browserClipPort'
+import { boundBrowserClipPort, listenBrowserClipServer, openBrowserClipServer } from './browserClipPort'
 import { createMainIndexReader, servicePortFromMainPort } from './mainIndexReader'
 import { captureMacSelection, createAccessibilityTrustCheck, createJxaPasteboard, jxaAccessibilitySelectedTextScript } from './macSelectionCapture'
 import { registerPoutineGlobalShortcuts } from './appGlobalShortcuts'
-import { createDockDropGatherer, dockDropCommands } from './dockFileDrop'
-import { sendSelectionToInbox } from './macSendToInbox'
+import { dockDropCommands } from './dockFileDrop'
+import { sendToInboxFor } from './platform/sendToInbox'
 import { createSourceTextExtractionQueue } from './sourceTextExtractionQueue'
 import { macPageOcrEngines } from './ollamaPageOcr'
 import { registerPageOcrIpc } from './pageOcrIpc'
@@ -463,10 +469,11 @@ const derivedStateQueues = serialByKey()
 type WorkspaceGitFlushResult = { ok: true; committed?: boolean; deferred?: boolean; keepPending?: string[] } | { ok: false; reason: string }
 const lastSnapshotAt = boundedCache<string, number>(200) // STORE-4: a throttle per vault root, the 200 newest are kept
 const vaultRestoresInProgress = new Set<string>()
+const restoreKey = (root: string) => canonicalVaultRoot(root) || root
 // 48735 for a real profile, else a temporary profile's own or none (electron/browserClipPort.ts); read once runtimePaths exists.
 let browserClipPortValue: number | null | undefined
 function browserClipPort() {
-  browserClipPortValue ??= browserClipPortFor({ env: process.env, isTemporaryProfile: runtimePaths.isTemporary })
+  browserClipPortValue ??= clipServerPortFor(hostPlatform(), { env: process.env, isTemporaryProfile: runtimePaths.isTemporary })
   return browserClipPortValue
 }
 const safariContainerBundleId = 'com.poutine.clipper'
@@ -638,8 +645,13 @@ function runHelperSyncSerialized(command: SyncCommand) {
 // Debounced after-commit push: the local auto-commit cadence stays untouched;
 // once commits settle for 30s the helper pushes this device's branch to the
 // vault's configured remote (push-only — the periodic/focus rounds do fetch+merge).
+function remoteSyncScheduledFor(root: string): boolean {
+  if (!remoteSyncConfig.enabledFor(root)) return false
+  return lanSyncRepos.has(root) || remoteGitFor(hostPlatform()) !== null
+}
+
 function scheduleRemoteSyncPush(root: string) {
-  if (!lanSyncRepos.has(root) || !remoteSyncConfig.enabledFor(root)) return
+  if (!remoteSyncScheduledFor(root)) return
   const previous = remoteSyncPushTimers.get(root)
   if (previous) clearTimeout(previous)
   remoteSyncPushTimers.set(root, setTimeout(() => {
@@ -655,7 +667,7 @@ function scheduleRemoteSyncPush(root: string) {
 // 5-minute background loop so returning to the app picks up remote changes promptly.
 function triggerRemoteSyncOnFocus() {
   for (const root of remoteSyncConfig.repos()) {
-    if (!lanSyncRepos.has(root) || !remoteSyncConfig.enabledFor(root)) continue
+    if (!remoteSyncScheduledFor(root)) continue
     if (nowMs() - (lastRemoteSyncStartedAt.get(root) ?? 0) < REMOTE_SYNC_FOCUS_MIN_INTERVAL_MS) continue
     lastRemoteSyncStartedAt.set(root, nowMs())
     try { runHelperSyncSerialized({ id: randomUUID(), command: 'remote_sync_now', repoPath: root }) } catch {
@@ -780,6 +792,7 @@ function parseLanSyncHelperLine(line: string, holds = lanSyncHelperHolds) {
 }
 
 function ensureLanSyncHelper() {
+  if (!spawnsMachOHelpers(hostPlatform())) return null
   if (lanSyncHelper && !lanSyncHelper.killed) return lanSyncHelper
   // Don't spawn until configured — the first spawn must carry the full, settled identity
   // (device id + name + repo path) so we never start with partial args + relaunch.
@@ -904,14 +917,105 @@ function lanHelperCommandLine(command: object): string {
   return `${JSON.stringify(op === undefined ? command : { ...command, op })}\n`
 }
 
+const gitRemoteFile = (file: string | null | undefined) => (file ? { file } : {})
+
+
+/** The conflict inbox without a LAN sync helper (gitRemoteConflicts.ts). */
+async function finishGitRemoteConflict(command: SyncCommand) {
+  try {
+    const events = await gitRemoteConflictEvents(command, {
+      deviceId: () => lanSyncDeviceId || deviceIdentityId,
+      deviceName: () => lanSyncDeviceName,
+      // A job of the vault's write queue: taken beside the queue, the lock made the vault-open snapshot
+      // defer, and the index then read a vault with no commit.
+      withRepoLock: (repoPath, run) => vaultWriteQueueFor(repoPath).run('conflict-inbox', () => withRecoveredRepoWriteLock(repoPath, () => run())),
+      run: async (request) => {
+        const file = remoteGitFor(hostPlatform())?.executablePath(undefined, [app.getAppPath(), process.cwd()])
+        if (!file) return { status: 'error', message: 'PoutineGitRemote is not built, so sync conflicts cannot be read or resolved.' }
+        return runGitRemoteProcess({ file, request: { ...request, remoteUrl: '' } })
+      },
+    })
+    for (const event of events) broadcastLanSyncEvent(event)
+  } catch (error) {
+    logElectronError('git_remote_conflicts.deliver_failed', error)
+  }
+}
+
 function sendLanSyncCommand(command: SyncCommand) {
+  const route = syncCommandRoute(command.command)
+  if (route === 'git-conflicts') void finishGitRemoteConflict(command)
+  if (route === 'git-remote') void finishWindowsRemoteSync(command)
+  if (route === 'unsupported') refuseSyncCommand(command)
+  if (route !== 'lan-helper') return
   // Hold commands until configured so the helper's first spawn carries the full args.
   if (!lanSyncConfigured) {
     lanSyncPreConfigureQueue.push(command)
     return
   }
   const helper = ensureLanSyncHelper()
+  if (!helper) return
   helper.stdin.write(lanHelperCommandLine(command))
+}
+
+/** Answers only whoever waits for this command, so nothing waits out its time limit and no window is told. */
+function refuseSyncCommand(command: SyncCommand) {
+  logElectronError('sync_command.unsupported', new Error(unsupportedSyncCommandMessage(command.command)))
+  queueMicrotask(() => {
+    const waiting = lanSyncPendingCommands.get(command.id)
+    lanSyncPendingCommands.delete(command.id)
+    waiting?.({ kind: 'error', commandId: command.id, message: unsupportedSyncCommandMessage(command.command) })
+  })
+}
+
+async function finishWindowsRemoteSync(command: SyncCommand) {
+  const repoPath = command.repoPath ?? ''
+  const stored = repoPath ? remoteSyncConfig.commandFor(repoPath) : null
+  const remoteUrl = command.remoteUrl || stored?.remoteUrl || ''
+  const remoteToken = command.remoteToken || stored?.remoteToken
+  const flushed = await flushAllRendererUnsavedData('remote-sync')
+  const failed = !flushed.ok
+    ? { status: 'error' as const, errorCode: 'sync_failed', message: 'Unsaved changes were not saved before Remote Sync.', rewrittenCommits: undefined }
+    : null
+  // A clone's folder does not exist yet: there is no repository to lock.
+  const round = failed ?? await (repoPath && command.command !== 'remote_clone' ? withRecoveredRepoWriteLock(repoPath, () => runWindowsRemoteSync()) : runWindowsRemoteSync()).catch((error: unknown) => ({
+    status: 'error' as const,
+    errorCode: 'sync_failed',
+    message: error instanceof Error && error.message ? error.message : 'Remote Sync failed.',
+    rewrittenCommits: undefined,
+  }))
+  broadcastLanSyncEvent({
+    kind: 'remote_sync_status',
+    commandId: command.id,
+    ...(repoPath ? { repoPath } : {}),
+    status: round.status,
+    message: round.message,
+    direction: 'remote',
+    ...(round.errorCode ? { errorCode: round.errorCode } : {}),
+    ...(round.rewrittenCommits != null ? { rewrittenCommits: round.rewrittenCommits } : {}),
+    ...('vaultId' in round && round.vaultId ? { vaultId: round.vaultId } : {}),
+  })
+
+  function runWindowsRemoteSync() {
+    return runWindowsRemoteSyncRound({
+      command: command.command as WindowsRemoteSyncCommand,
+      repoPath,
+      remoteUrl,
+      deviceId: lanSyncDeviceId || deviceIdentityId,
+      ...(lanSyncDeviceName ? { deviceName: lanSyncDeviceName } : {}),
+      ...(remoteToken ? { remoteToken } : {}),
+      ...(command.remoteUsername ? { remoteUsername: command.remoteUsername } : {}),
+      ...(command.objectPath ? { objectPath: command.objectPath } : {}),
+      ...(command.previewOnly ? { previewOnly: true } : {}),
+      roots: [app.getAppPath(), process.cwd()],
+      // This system's own program: Linux's has another name and place than Windows'.
+      ...gitRemoteFile(remoteGitFor(hostPlatform())?.executablePath(undefined, [app.getAppPath(), process.cwd()])),
+    }).catch((error: unknown) => ({
+      status: 'error' as const,
+      errorCode: 'sync_failed',
+      message: error instanceof Error && error.message ? error.message : 'Remote Sync failed.',
+      rewrittenCommits: undefined,
+    }))
+  }
 }
 
 // L2: the owner picks the APNs auth key (.p8) — read here, validated and stored in the
@@ -950,36 +1054,29 @@ function syncLanPeersNow(reason: string) {
 // change is sent to a running helper here, and a fresh helper gets the value replayed
 // from ensureLanSyncHelper. A helper that is not running needs nothing: its spawn replays.
 // macOS background presence: menu-bar tray + start-on-login.
-let lanSyncTray: Tray | null = null
+let trayInstalled = false
 function setupLanSyncBackground() {
   // "Open at login" is the OS login item itself, set from Settings → Syncing While
   // Devices Sleep (electron/lanBackgroundSync.ts) — no longer re-applied from app
   // settings at every launch.
-  if (lanSyncTray) return
-  try {
-    // SM9: a monochrome template image (18 pt, @2x beside it) that macOS tints for the menu bar.
-    const trayIcon = trayIconPolicy(hostPlatform())
-    const iconPath = isDev
-      ? join(process.cwd(), trayIcon.file)
-      : join(process.resourcesPath, 'app.asar', trayIcon.file)
-    if (!existsSync(iconPath)) return
-    const loaded = nativeImage.createFromPath(iconPath)
-    const image = trayIcon.size ? loaded.resize({ width: trayIcon.size, height: trayIcon.size }) : loaded
-    if (trayIcon.templateImage) image.setTemplateImage(true)
-    const tray = new Tray(image)
-    tray.setToolTip('Poutine')
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Poutine', enabled: false },
-      { type: 'separator' },
-      { label: 'Open Poutine', click: () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { w.show(); w.focus() } else void openSavedWindowSession() } },
-      { label: 'Sync Now', click: () => syncLanPeersNow('tray') },
-      { type: 'separator' },
-      { label: 'Quit', click: () => app.quit() },
-    ]))
-    lanSyncTray = tray
-  } catch (error) {
-    logElectronError('lan_sync.tray_unavailable', error)
-  }
+  if (trayInstalled) return
+  trayInstalled = installResidentTray(hostPlatform(), {
+    platform: hostPlatform(),
+    isDev,
+    cwd: process.cwd(),
+    resourcesPath: process.resourcesPath,
+    exists: existsSync,
+    loadImage: (path) => nativeImage.createFromPath(path),
+    createTray: (image) => new Tray(image as Electron.NativeImage),
+    buildMenu: (items) => Menu.buildFromTemplate(items),
+    open: () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { w.show(); w.focus() } else void openSavedWindowSession() },
+    newWindow: () => runRendererCommand('file.newWindow'),
+    recentVaults: () => recentVaultsFromSettings(readAppSettingsSync()),
+    openVault: (path) => runRendererCommand('file.openVaultPath', { path }),
+    syncNow: () => syncLanPeersNow('tray'),
+    quit: () => app.quit(),
+    log: (error) => logElectronError('lan_sync.tray_unavailable', error),
+  })
 }
 
 function defaultBoundsForNewWindow(): Rectangle {
@@ -1197,7 +1294,10 @@ function knownVaultRoots() {
 }
 
 function isKnownVaultRoot(root: string) {
-  return knownVaultRoots().includes(root)
+  const key = canonicalVaultRoot(root)
+  if (!key) return false
+  // Either spelling of one folder (`C:\Vault` and `C:/Vault`) is that vault (PORT-1).
+  return knownVaultRoots().some((known) => canonicalVaultRoot(known) === key)
 }
 
 /**
@@ -1236,7 +1336,7 @@ const vaultWriteQueues = createVaultWriteQueueRegistry((root) => createVaultWrit
   // owner instance is the one manager (a refused claim still lets the window read).
   autoCommit: () => vaultMayAutoCommit(root, {
     knownVault: isKnownVaultRoot(root),
-    restoreRunning: vaultRestoresInProgress.has(root),
+    restoreRunning: vaultRestoresInProgress.has(restoreKey(root)),
     ownsInstanceLock: vaultInstanceLocks.owns(root),
   }),
 }))
@@ -1757,7 +1857,7 @@ async function repairSafariExtensionBundleIdentifiers(projectLocation: string) {
 function browserExtensionStatusFromSettings(settings: Record<string, unknown>): BrowserExtensionStatus {
   const installedRecord = readSetting(settings, 'browserExtensionInstalled')
   const latestVersion = browserExtensionVersion()
-  const browsers: BrowserExtensionStatus['browsers'] = (['chrome', 'safari'] as const).map((browser) => {
+  const browsers: BrowserExtensionStatus['browsers'] = browserExtensionBrowsers(hostPlatform()).map((browser) => {
     const version = installedRecord[browser]?.version
     const text = typeof version === 'string' ? version : ''
     return { browser, installed: Boolean(text), version: text, needsUpdate: Boolean(latestVersion) && text !== latestVersion }
@@ -2449,6 +2549,11 @@ function compactLocalTimestamp(date = nowDate()) {
 
 async function restartOllamaApp(): Promise<{ ok: true } | { ok: false; reason: 'unsupported-platform' }> {
   if (!ollamaAppRestartSupported(hostPlatform())) return { ok: false, reason: 'unsupported-platform' }
+  const restartOnWindows = ollamaRestartFor(hostPlatform())
+  if (restartOnWindows) {
+    await restartOnWindows()
+    return { ok: true }
+  }
   await runCommand('osascript', ['-e', 'quit app "Ollama"'], { allowFailure: true })
   const opened = await runCommand('open', ['-a', 'Ollama'])
   if (opened.code === 0) return { ok: true }
@@ -2786,7 +2891,7 @@ async function commitWorkspaceFiles(root: string, paths: string[]): Promise<Work
     if (relativePaths.length === 0) return { ok: true, committed: false, ...kept }
     await ensureWorkspaceGitRepoLocked(root)
     const identity = workspaceGitCommitIdentityFromSettings(readAppSettingsSync())
-    const staged = await stageAndCommitPaths(runGit, root, { paths: relativePaths, stage: ['add'], commitArgs: ['-c', `user.name=${identity.name}`, '-c', `user.email=${identity.email}`, 'commit', '-m', poutineGitCommitMessage('macos', identity)] })
+    const staged = await stageAndCommitPaths(runGit, root, { paths: relativePaths, stage: ['add'], commitArgs: ['-c', `user.name=${identity.name}`, '-c', `user.email=${identity.email}`, 'commit', '-m', poutineGitCommitMessage(commitOsName(hostPlatform()), identity)] })
     if (!staged.ok) {
       return workspaceGitFlushFailure(staged.stderr || (staged.step === 'stage' ? 'Unable to stage workspace files for git autocommit.' : 'Unable to commit workspace files.'))
     }
@@ -2837,7 +2942,7 @@ async function commitWorkspaceSnapshot(root: string): Promise<WorkspaceGitFlushR
       }
     }
     const identity = workspaceGitCommitIdentityFromSettings(readAppSettingsSync())
-    const staged = await stageAndCommitPaths(runGit, root, { paths: plan.paths, stage: ['add', '--all'], commitArgs: ['-c', `user.name=${identity.name}`, '-c', `user.email=${identity.email}`, 'commit', '-m', poutineGitCommitMessage('macos', identity)] })
+    const staged = await stageAndCommitPaths(runGit, root, { paths: plan.paths, stage: ['add', '--all'], commitArgs: ['-c', `user.name=${identity.name}`, '-c', `user.email=${identity.email}`, 'commit', '-m', poutineGitCommitMessage(commitOsName(hostPlatform()), identity)] })
     if (!staged.ok) {
       poutineElectronLogger.warn(staged.step === 'stage' ? 'git_autocommit.stage_failed' : 'git_autocommit.commit_failed', { stderr: staged.stderr })
       return workspaceGitFlushFailure(staged.stderr || (staged.step === 'stage' ? 'Unable to stage the vault snapshot.' : 'Unable to commit the vault snapshot.'))
@@ -3048,8 +3153,8 @@ const gitRepoBackupStore = createElectronGitRepoBackupStore({
   compactLocalTimestamp,
   broadcastToWindows,
   hasPendingLanSyncCommands: () => lanSyncPendingCommands.size > 0,
-  beginVaultRestore: (root) => { vaultRestoresInProgress.add(root) },
-  endVaultRestore: (root) => { vaultRestoresInProgress.delete(root) },
+  beginVaultRestore: (root) => { vaultRestoresInProgress.add(restoreKey(root)) },
+  endVaultRestore: (root) => { vaultRestoresInProgress.delete(restoreKey(root)) },
   runExclusiveRestore: (root, run) => vaultWriteQueueFor(root).exclusive('restore', run),
   documentsPath: () => app.getPath('documents'),
   showItemInFolder: (path) => externalOpener.showItemInFolder(path),
@@ -3088,9 +3193,7 @@ if (runtimeProfile.vaultPath) {
   // The runtime profile's vault comes from main's own launch arguments, not the renderer.
   grantVaultRoot(runtimeProfile.vaultPath)
 }
-if (registersProtocolClientAtLaunch({ platform: hostPlatform(), isTemporary: runtimePaths.isTemporary })) {
-  app.setAsDefaultProtocolClient('poutine')
-}
+registerPoutineProtocol(hostPlatform(), app, { isTemporary: runtimePaths.isTemporary })
 
 // `webContentsId`: a command for one window only (a notification click): it waits for that
 // page, and goes nowhere if the window closes first.
@@ -3209,20 +3312,22 @@ function openPoutineUrl(url: string) {
 }
 
 async function sendDockDrop(paths: string[]) {
-  for (const command of await dockDropCommands(paths)) sendAppCommand(command, null, 'activation-stack')
+  try {
+    for (const command of await dockDropCommands(paths)) sendAppCommand(command, null, 'activation-stack')
+  } catch (error) {
+    logElectronError('dock.drop_failed', error)
+  }
 }
 
+const fileIntake = fileIntakeFor(hostPlatform())
+fileIntake?.installOpenFile({
+  onOpenFile: (listener) => { app.on('open-file', listener) },
+  deliver: (paths) => { void sendDockDrop(paths) },
+})
+fileIntake?.firstProcess(process.argv, (paths) => { void sendDockDrop(paths) })
 if (dockOpenEventsSupported(hostPlatform())) {
   app.on('open-url', (event, url) => {
     if (openPoutineUrl(url)) event.preventDefault()
-  })
-  // Files dropped on the Dock icon enter through the capture intake (F1, electron/dockFileDrop.ts).
-  const gatherDockDrop = createDockDropGatherer((paths) => {
-    void sendDockDrop(paths)
-  })
-  app.on('open-file', (event, path) => {
-    event.preventDefault()
-    gatherDockDrop(path)
   })
 }
 
@@ -3231,6 +3336,7 @@ if (dockOpenEventsSupported(hostPlatform())) {
 app.on('second-instance', (_event, argv) => {
   const link = poutineUrlFromArgv(argv)
   if (link) openPoutineUrl(link)
+  fileIntake?.secondLaunch(argv, (paths) => { void sendDockDrop(paths) })
   const win = primaryWindow()
   if (win) presentWindow(win)
   else if (app.isReady()) void openSavedWindowSession()
@@ -3283,15 +3389,15 @@ function runQuickEntryFromClipboard(preferredWindow?: BrowserWindow | null) {
 }
 
 /**
- * Send to Inbox: the selection of the app the user is in (electron/macSelectionCapture.ts):
- * its Accessibility selected text, or else a Cmd-C with the whole pasteboard (every item and
- * type) snapshotted before and written back after. A concealed or transient clipboard (SM7) is
- * left alone and the dialog points to Share > Poutine. macOS only (PORT-1, APP-3).
+ * Send to Inbox (PORT-1, APP-3). The Mac captures the frontmost app's selection
+ * (electron/macSelectionCapture.ts): Accessibility selected text, or else a Cmd-C with the
+ * pasteboard restored. A concealed or transient clipboard (SM7) is left alone. Windows reads
+ * the clipboard at this moment and does not read another app's selection. Linux is refused.
  */
 const accessibilityTrustCheck = createAccessibilityTrustCheck((prompt) => systemPreferences.isTrustedAccessibilityClient(prompt))
 
 async function captureSelectionToInbox() {
-  return sendSelectionToInbox({
+  return sendToInboxFor({
     platform: hostPlatform(),
     captureSelection: () => captureMacSelection({
       pasteboard: createJxaPasteboard(runJxa),
@@ -3330,7 +3436,7 @@ function registerGlobalShortcuts() {
     commands: poutineCommandDefinitions,
     register: (accelerator, callback) => globalShortcut.register(accelerator, callback),
     quickEntry: () => runQuickEntryFromClipboard(),
-    // Pressed in another app, that app stays frontmost, so its selection is what is copied.
+    // Pressed in another app, that app stays frontmost. The owner decides what is read.
     sendToInbox: captureSelectionToInboxReportingErrors,
     log: (event, details) => poutineElectronLogger.warn(event, details),
   })
@@ -3385,7 +3491,7 @@ function editUndoCommandMenuItem(id: 'edit.undo' | 'edit.redo', extra: Partial<M
   return {
     id,
     label: editUndoMenuItemLabel(which),
-    accelerator: command?.accelerator,
+    accelerator: command?.accelerator === undefined ? undefined : chordForPlatform(command.accelerator, hostPlatform()),
     ...extra,
     registerAccelerator: false,
     click: (_item, browserWindow) => {
@@ -3404,8 +3510,8 @@ function commandMenuItem(id: PoutineAppCommandId, extra: Partial<MenuItemConstru
   if (id === 'edit.undo' || id === 'edit.redo') return editUndoCommandMenuItem(id, extra)
   const command = poutineCommandDefinitions.find((item) => item.id === id)
   return {
-    label: command?.label ?? id,
-    accelerator: command?.accelerator,
+    label: commandMenuLabel(id, hostPlatform()),
+    accelerator: command?.accelerator === undefined ? undefined : chordForPlatform(command.accelerator, hostPlatform()),
     ...extra,
     // Show the shortcut. Do not register it: the renderer keydown handler is
     // the only key path, so one press runs the command once. A registered
@@ -3705,7 +3811,7 @@ async function browserViewSnapshots(dir: string): Promise<BrowserViewSnapshot[]>
 }
 
 function testControlScreenshotDir(value: unknown): string {
-  return typeof value === 'string' && value.startsWith('/') && !value.includes('..') ? value : ''
+  return typeof value === 'string' && isAbsolute(value) && !value.includes('..') ? value : ''
 }
 
 /** The e2e harness's control channel (temporary profiles only, electron/testControl.ts). */
@@ -3735,6 +3841,12 @@ function installTestControl(socketPath: string) {
     'index-service.checkpoint': () => indexServiceHost.checkpoint(),
     // A snapshot of every mounted vault, as window focus and the 5-minute timer submit (here
     // unthrottled), then every index message it caused handled.
+    // The harness's quit on Windows, which has no signal that asks a program to quit: the same
+    // app.quit() a user's Quit runs. Answered before the quit starts.
+    'app.quit': () => {
+      setImmediate(() => app.quit())
+      return true
+    },
     'vault.snapshot': async () => {
       const committed: boolean[] = []
       for (const root of vaultMounts.roots()) committed.push((await vaultWriteQueueFor(root).snapshot()).committed)
@@ -3915,12 +4027,11 @@ async function startWhenReady() {
     secrets: secretStore,
     chooseApnsKeyFile: chooseApnsKeyFile,
     // Throwaway profiles never touch the owner's login items.
-    ...(runtimePaths.isTemporary ? {} : {
-      loginItem: {
-        get: () => app.getLoginItemSettings().openAtLogin,
-        set: (enabled: boolean) => app.setLoginItemSettings({ openAtLogin: enabled }),
-      },
-    }),
+    ...(() => {
+      if (runtimePaths.isTemporary) return {}
+      const loginItem = loginSwitch(hostPlatform(), app)
+      return loginItem ? { loginItem } : {}
+    })(),
     loadPeers: async () => {
       if (!lanSyncConfigured || !lanSyncSetUp.isSetUp()) return []
       const devices = await requestLanSyncResponse(
@@ -3990,7 +4101,7 @@ const appShutdown = createAppShutdown({
     codingAgentRuns.killAll()
     sandboxAgentHost.abortAll(sandboxAgentAppQuitReason)
     learnKernelHost.stopAll()
-    speechHelperHost.shutdown()
+    speechHelperHost?.shutdown()
     if (canUseManagedDevRestart()) {
       killEveryRecordedCodexProcess()
       app.exit(0)
@@ -4031,7 +4142,7 @@ app.on('will-quit', () => {
 })
 
 app.on('window-all-closed', () => {
-  if (quitsWhenAllWindowsClose(hostPlatform())) app.quit()
+  if (quitsWhenLastWindowCloses(hostPlatform())) app.quit()
 })
 
 /** A window opened with none open (Dock, tray, a second launch, an app command) brings the saved session back, never a blank one (SM10). */
@@ -4392,18 +4503,31 @@ function componentInstallOptions() {
   })
 }
 
-const sandboxAgentHost = createSandboxAgentHost({
-  recorder: agentRunServices.recorder,
-  // Unpackaged runs (npm run dev, dev:temp, e2e) use the repo's build outputs.
-  helperPath: sandboxHelperBinaryPath,
-  agentDir: sandboxKernelDir,
-  componentsRoot: () => componentsRoot(app.getPath('userData')),
-  lock: sandboxRuntimeLock,
-  arch: pythonRuntimeArch(),
-  exists: existsSync,
-  timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
-})
-registerSandboxAgentIpc(ipcMain, sandboxAgentHost, { trustVaultRoot: assertTrustedVaultRoot })
+const desktopRuntimeOwner = desktopRuntime(hostPlatform())
+const pythonAgentDirectLaunch = agentLaunchFor(hostPlatform())
+const sandboxAgentHost = desktopRuntimeOwner?.startPythonAgent && desktopRuntimeOwner.lock
+  ? createSandboxAgentHost({
+    recorder: agentRunServices.recorder,
+    // Unpackaged runs (npm run dev, dev:temp, e2e) use the repo's build outputs.
+    helperPath: sandboxHelperBinaryPath,
+    agentDir: sandboxKernelDir,
+    componentsRoot: () => componentsRoot(app.getPath('userData')),
+    lock: desktopRuntimeOwner.lock,
+    arch: pythonRuntimeArch(),
+    exists: existsSync,
+    timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    requiresHelper: claudeSandboxSupported(hostPlatform()),
+    ...(pythonAgentDirectLaunch ? { directLaunch: pythonAgentDirectLaunch } : {}),
+    directBridge: sandboxDirectBridge(hostPlatform()),
+  })
+  : {
+    holdsPath: () => false,
+    quitRuns: () => Promise.resolve(),
+    abortAll: () => undefined,
+  }
+if (desktopRuntimeOwner?.startPythonAgent && desktopRuntimeOwner.lock) {
+  registerSandboxAgentIpc(ipcMain, sandboxAgentHost as ReturnType<typeof createSandboxAgentHost>, { trustVaultRoot: assertTrustedVaultRoot })
+}
 registerComponentsIpc(ipcMain, createOllamaPullHost({
   componentsRoot: () => componentsRoot(app.getPath('userData')),
   sources: () => readComponentSources(componentsRoot(app.getPath('userData'))),
@@ -4458,7 +4582,7 @@ const componentsHost = createComponentsHost({
 const componentSourceSettings = createSourceSettings({
   root: () => componentsRoot(app.getPath('userData')),
   secrets: () => ({ store: secretStore, destinations: secretDestinations }),
-  lock: sandboxRuntimeLock,
+  lock: desktopRuntimeOwner?.lock ?? { python: { version: '0', release: '0', artifacts: {} }, packages: [] },
   arch: pythonRuntimeArch(),
   fetchImpl: electronComponentFetch,
   changed: broadcastComponentsChanged,
@@ -4468,18 +4592,22 @@ const componentSourceSettings = createSourceSettings({
   },
 })
 registerComponentsPaneIpc(ipcMain, componentsHost, componentSourceSettings, (path) => externalOpener.showItemInFolder(path))
-const learnKernelHost = createLearnKernelHost({
-  resolve: () => {
-    const arch = pythonRuntimeArch()
-    return resolveLearnKernelPaths({
-      helper: sandboxHelperBinaryPath(),
-      kernelDir: sandboxKernelDir(),
-      learnDir: learnContentDir(),
-      runtime: arch ? installedPythonRuntime(componentsRoot(app.getPath('userData')), sandboxRuntimeLock, arch) : null,
-    })
-  },
-})
-registerLearnKernelIpc(ipcMain, learnKernelHost)
+const learnKernelHost = desktopRuntimeOwner?.startLearnKernel && desktopRuntimeOwner.lock
+  ? createLearnKernelHost({
+    resolve: () => {
+      const arch = pythonRuntimeArch()
+      const lock = desktopRuntimeOwner?.lock
+      return resolveLearnKernelPaths({
+        helper: sandboxHelperBinaryPath(),
+        kernelDir: sandboxKernelDir(),
+        learnDir: learnContentDir(),
+        runtime: arch && lock ? installedPythonRuntime(componentsRoot(app.getPath('userData')), lock, arch) : null,
+        requireHelper: claudeSandboxSupported(hostPlatform()),
+      })
+    },
+  })
+  : { stopAll() {} }
+if (desktopRuntimeOwner?.startLearnKernel && desktopRuntimeOwner.lock) registerLearnKernelIpc(ipcMain, learnKernelHost as ReturnType<typeof createLearnKernelHost>)
 app.on('will-quit', () => {
   sandboxAgentHost.abortAll(sandboxAgentAppQuitReason)
   componentsHost.cancelAll()
@@ -4531,8 +4659,10 @@ registerVaultIpc(ipcMain, {
 
 
 registerBiometricIpc(ipcMain, {
+  platform: hostPlatform(),
   canPromptTouchID: () => systemPreferences.canPromptTouchID(),
   promptTouchID: (prompt) => systemPreferences.promptTouchID(prompt),
+  windowsPresence: userPresenceFor(hostPlatform(), runCommand),
 })
 
 // D4: every image taken in becomes a JPEG page (electron/pageImageNormalizer.ts).
@@ -4557,7 +4687,7 @@ const captureWindowIpc = registerCaptureWindowIpc(ipcMain, electronCaptureWindow
 
 // Async safeStorage + availability checks live in electron/secretStore.ts: the
 // sync APIs froze every window behind a macOS Keychain prompt.
-const secretStore = createSecretStore({ safeStorage, dir: () => app.getPath('userData') })
+const secretStore = createDesktopSecretStore(hostPlatform(), { safeStorage, dir: () => app.getPath('userData') })
 
 // Where each stored secret may be sent (electron/secretDestinations.ts). A destination
 // changed in Settings after the secret was saved needs the user's OK here, in main.
@@ -4671,28 +4801,39 @@ function childProcessEnv() {
 
 // E2: Apple Speech runs in the long-running PoutineSpeechHelper
 // (electron/speechHelperHost.ts), signed once at build time — never re-bundled
-// or codesigned per call.
-function speechHelperExecutablePath() {
-  const devSpeechHelper = devOnlyEnv('POUTINE_SPEECH_HELPER')
-  if (devSpeechHelper) return devSpeechHelper
-  if (!app.isPackaged) {
-    const releasePath = join(process.cwd(), 'mac/BluetoothSyncHelper/.build/release/PoutineSpeechHelper')
-    if (existsSync(releasePath)) return releasePath
-    return join(process.cwd(), 'mac/BluetoothSyncHelper/.build/debug/PoutineSpeechHelper')
-  }
-  return join(process.resourcesPath, 'PoutineSpeechHelper')
+// or codesigned per call. The Mac owner resolves the binary. Windows does not start it.
+const speechOwner = speechFeature(hostPlatform())
+const speechExecutable = speechOwner?.available && speechOwner.executable ? speechOwner.executable : null
+function speechHelperExecutablePath(): string | null {
+  if (!speechExecutable) return null
+  return speechExecutable({
+    devOverride: devOnlyEnv('POUTINE_SPEECH_HELPER') || null,
+    isPackaged: app.isPackaged,
+    cwd: process.cwd(),
+    resourcesPath: process.resourcesPath,
+    exists: existsSync,
+  })
 }
-
-const speechHelperHost = new SpeechHelperHost({
-  executablePath: speechHelperExecutablePath,
-  exists: existsSync,
-  spawn: (path) => spawnSupervised('speech-helper', path, [], { stdio: ['pipe', 'pipe', 'pipe'], env: withTelemetryOff(process.env) }),
-  log: (message) => poutineElectronLogger.info('speech.helper', { message }),
-})
-registerSpeechHelperIpc(ipcMain, speechHelperHost)
+const speechHelperHost = speechExecutable
+  ? new SpeechHelperHost({
+    executablePath: () => {
+      const path = speechHelperExecutablePath()
+      if (!path) throw new Error('Speech is not available on this system.')
+      return path
+    },
+    exists: existsSync,
+    spawn: (path) => spawnSupervised('speech-helper', path, [], { stdio: ['pipe', 'pipe', 'pipe'], env: withTelemetryOff(process.env) }),
+    log: (message) => poutineElectronLogger.info('speech.helper', { message }),
+    onPreparation: (state) => broadcastToWindows('app:notice', textRecognitionPreparingNotice(state)),
+  })
+  : null
+if (speechHelperHost) registerSpeechHelperIpc(ipcMain, speechHelperHost)
 /** Apple Vision through the speech helper, when the helper is installed (D6). */
 function macVisionRecognizer(): RecognizePage | null {
-  return existsSync(speechHelperExecutablePath()) ? (bytes) => speechHelperHost.recognizePage(bytes) : null
+  const host = speechHelperHost
+  if (!host) return null
+  const path = speechHelperExecutablePath()
+  return path && existsSync(path) ? (bytes) => host.recognizePage(bytes) : null
 }
 const macPageEngines = macPageOcrEngines({ readSettings: readAppSettings, vision: macVisionRecognizer, log: (event, error) => logElectronError(event, error) })
 registerPageOcrIpc(ipcMain, {
@@ -4717,7 +4858,7 @@ function mainPageStoreFor(root: string) {
 registerPermissionSettingsIpc(ipcMain, { openExternal: (url) => externalOpener.openExternal(url), platform: hostPlatform() })
 // E3: Apple Foundation Models share the same long-running helper.
 registerAppleFoundationModelsIpc(ipcMain, new AppleFoundationModelsClient(speechHelperHost))
-app.on('will-quit', () => speechHelperHost.shutdown())
+app.on('will-quit', () => speechHelperHost?.shutdown())
 
 interface TranscriptCommand {
   command: string

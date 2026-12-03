@@ -119,7 +119,7 @@ public enum PoutineLogRedaction {
     let text = value as NSString
     let found = regex.matches(in: value, range: NSRange(location: 0, length: text.length))
     guard !found.isEmpty else { return value }
-    let output = NSMutableString(string: text)
+    let output = NSMutableString(string: value)
     for match in found.reversed() {
       output.replaceCharacters(in: match.range, with: replacement(text.substring(with: match.range)))
     }

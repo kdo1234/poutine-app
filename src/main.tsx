@@ -13,6 +13,7 @@ import { diagnosticUserAgent, installRuntimeDiagnosticHandlers, recordRuntimeDia
 import { logRuntimeError } from './services/logger'
 import { preloadCommonWorkspacePanels } from './components/lazyPanels'
 import { preloadCommonObjectPanels } from './components/lazyObjectPanels'
+import { MarkdownBodyEditor } from './components/lazyEditors'
 import { preloadChatChrome } from "./components/lazyChatChromePreload";
 import { preloadShellOverlays } from './components/lazyOverlays'
 import { preloadFieldInputs } from './components/lazyFieldInputs'
@@ -31,6 +32,9 @@ import { parseCaptureWindowHash, type CaptureWindowParams } from './platform/cap
 function preloadPanelChunksWhenIdle() {
   const preload = () => {
     preloadCommonObjectPanels()
+    // The note panel's editor is its own chunk: without this the first note opened waits for it (PERF-1).
+    // best-effort: the editor still loads on first open
+    void MarkdownBodyEditor.preload().catch(() => undefined)
     // best-effort: field inputs still load on first open
     void preloadFieldInputs().catch(() => undefined)
     // best-effort: list views still load on first open

@@ -18,9 +18,11 @@ The canonical summary of the architecture principles, including these product on
   infrastructure, not SaaS, and is fine.
 - Everything user-visible is a vault object (TOML/MD in git) unless there is a
   hard reason otherwise; app-local state stays out of the vault.
-- Android is deferred. Linux and Windows desktop support is planned but paused; until it starts, new code stays Windows-ready (`AGENTS.md`).
+- Android is deferred. Windows desktop support is in progress. The Linux port is in progress on top of it. New code stays Windows-ready (`AGENTS.md`).
 
 ## Order of Work
+
+**On a Mac, first:** [mac-followups.md](mac-followups.md) lists changes made on Linux that have never run on a Mac, and fixes only a Mac can make.
 
 | Work | Theme | Notes |
 |---|---|---|
@@ -34,7 +36,8 @@ The canonical summary of the architecture principles, including these product on
 | iPad key commands after a relaunch | iPad | Partly done |
 | Merged search | Search & navigation | Paused |
 | Performance and capacity tests | Quality | Paused; after merged search |
-| Linux and Windows desktop | Desktop ports | Paused; [desktop-linux-windows.md](desktop-linux-windows.md) |
+| Linux and Windows desktop | Desktop ports | Windows in progress (pause lifted 2026-11-15). Linux owners exist. On Ubuntu 26.04 x86_64 the debug `PoutineGitRemote` (Swift 6.4.2, OpenSSL) completed two throwaway-vault rounds that each fetched and pushed, with each `main` matching the bare remote, `scripts/linux/run_dev.py` twice opened a window that committed a throwaway vault, and Ollama answered a chat completion. The x86_64 CPython lock is the published 20260924 asset (34993852 bytes, sha256 `d0b640eed27fbdd6f5f2bd33444aee53df2c8863f8b2a96f4094717411e3de9c`). [desktop-linux-windows.md](desktop-linux-windows.md) |
+| Routines and recurring tasks on Linux | Desktop ports | Parked 2026-11-26. `canRunRoutines` is false on Linux. The scheduler is the app's own (`src/services/routineService.ts`), not the system's, so it runs only while the app is open. To do: turn the row on; let "Runs on" know a Linux device (`src/domain/deviceAssignment.ts` knows Mac and iOS only); decide how a Mac learns of a Linux machine, which does not pair over the LAN; hide or reword "Run on Mac now"; run the two macOS-only Electron specs on Linux |
 | Android capture, LAN sync, stylus | Android | Deferred |
 
 ## Vault storage — move derived state out of the vault
@@ -111,7 +114,7 @@ component exists); backlinks are already indexed in the read-model.
 
 ## Desktop ports — Linux and Windows
 
-**Status: paused** (since 2026-11-07). The Electron app runs on Linux and on Windows;
+**Status: Windows in progress; the Linux app has been started on Ubuntu 26.04 x86_64** (Windows pause lifted 2026-11-15). The Electron app runs on Linux and on Windows;
 iOS stays Apple-only. Each function has one implementation with a Mac, a Linux and
 a Windows owner behind it, not a per-OS copy. Three phases: phase 1 prepares that
 caller on the Mac and builds neither desktop; phase 2 is boot, window, vault and

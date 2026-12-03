@@ -1,0 +1,49 @@
+{
+  "$comment": "Swift test files and single tests that are macOS (Apple) only: they test something only Apple systems have. Package.swift leaves darwinOnly files out on other systems; a darwinOnlyTests test is wrapped in an #if with a '// platform: darwin' mark. scripts/test-platforms.mjs checks this file. A test not listed runs on every system its package declares tests for. A test of shared behaviour never belongs here: it is made to run (see PeerSyncHarness.swift).",
+  "PoutineSyncCoreTests": {
+    "darwinOnly": {
+      "LanBundleBoundsTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanConnectionManagerTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPlainDialRefusalTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanOllamaRelayTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPairingObserverTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPairingTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPeerConnectionDialTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanServiceBrowserRecheckTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanSyncEndedTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTagKeyRotationTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTransportEndpointTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTransportLoopbackTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTransportTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanWaitClockTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "NetworkReachabilityTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "SyncErrorDescriptionTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "VaultRuntimeFolderTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "VaultScopedSyncTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "KeychainItemsTests.swift": "tests PoutineKeychainApple (the Apple Keychain)",
+      "PairingTrustStoreManagerTests.swift": "tests PoutineKeychainApple (the Apple Keychain)",
+      "PairingInvitationTests.swift": "tests PoutinePairingQRApple (CoreImage)",
+      "ShareStagingTests.swift": "tests PoutineShareStagingApple (NSItemProvider)"
+    }
+  },
+  "PoutineGitCoreTests": {
+    "darwinOnly": {
+      "DeviceWakeInfoTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanConvergenceTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanHistoryEraseTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanManagedSyncTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPeerSyncEndRerunTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanPendingPeersTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanProductionStackScenarioTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanSyncEngineTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTransportBundleTests.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LanTestPeerHelpers.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "LoopbackSyncListener.swift": "tests Apple's LAN sync itself (PoutineLanApple, Network.framework), which exists on Apple systems only",
+      "SystemProxyTests.swift": "tests the macOS and iOS system proxy lookup (CFNetwork)"
+    },
+    "darwinOnlyTests": {
+      "RemoteRepositoryPrivacyCheckTests.testTheSessionDelegateNeverOverridesCertificateTrust": "asks the Objective-C runtime which delegate methods exist (#selector)",
+      "LanFaultInjectionTests.midBundleChunkFaultRecovers": "sets faults or limits on the LAN transport itself (Network.framework)"
+    }
+  }
+}

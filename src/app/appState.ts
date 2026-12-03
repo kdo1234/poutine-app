@@ -31,6 +31,7 @@ const sidebarAutoMaxWidthByDensity: Record<LayoutDensity, number> = {
 const defaultFontScaleByDeviceClass: Record<DeviceClass, number> = {
   mac: 1,
   windows: 1,
+  linux: 1,
   ipad: 1.08,
   iphone: 1.16,
 }

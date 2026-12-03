@@ -227,7 +227,7 @@ export function trackerCredentialNotDeletedNotice(siteUrl: string): AppNoticeInp
     noticeClass: 'operation',
     oneOff: true,
     title: "A saved sign-in wasn't removed",
-    message: `Couldn't remove the saved sign-in for ${site}. Remove it in Keychain Access.`,
+    message: `Couldn't remove the saved sign-in for ${site}. Remove it with your system's credential tools (Keychain Access on a Mac).`,
   }
 }
 
@@ -818,7 +818,7 @@ const knownWriteFailures: ReadonlyArray<{ codes: readonly string[]; text: string
   },
   {
     codes: ['EACCES', 'EPERM'],
-    text: 'Poutine is not allowed to write this file, so this change was not saved. The file on disk was not changed. Check the permissions of the file and its folder (Finder → Get Info → Sharing & Permissions), then make the change again.',
+    text: 'Poutine is not allowed to write this file, so this change was not saved. The file on disk was not changed. Check the permissions of the file and its folder (in the file manager: Get Info on a Mac, Properties on Windows), then make the change again.',
   },
   {
     codes: ['ENOTDIR'],
@@ -835,6 +835,13 @@ export function knownWriteFailureCopy(code: string): string | undefined {
   return knownWriteFailures.find((failure) => failure.codes.includes(code))?.text
 }
 
+const textRecognitionPreparingMessage = 'Preparing text recognition (one-time, about a minute)…'
+
+/** Main's helper is compiling macOS's text models for a new build: a standing info notice, resolved by main when it ends. */
+function textRecognitionPreparingNotice(key: string): AppNoticeInput {
+  return { key, noticeClass: 'info', title: 'Text recognition', message: textRecognitionPreparingMessage }
+}
+
 /** Each notice code's own words: the generic line, and whether a known errno cause gets its clear copy. */
 const noticeCopyTable: Record<NoticeCode, { generic: string; errnoCopy?: true }> = {
   'agent-run-failed': { generic: 'An agent run failed. Poutine saved the details in its diagnostics log.' },
@@ -844,6 +851,8 @@ const noticeCopyTable: Record<NoticeCode, { generic: string; errnoCopy?: true }>
   // The vault codes build their own notice in `mainNoticeInput`; this is the line for an event without its subject.
   'vault-commit-failed': { generic: "History isn't being saved. Poutine saved the details in its diagnostics log." },
   'restore-recovered': { generic: 'Poutine finished a restore that had stopped partway. Poutine saved the details in its diagnostics log.' },
+  // An info notice built in `mainNoticeInput`; this line is only the fallback for an event that cannot be built.
+  'text-recognition-preparing': { generic: textRecognitionPreparingMessage },
   'browser-download-failed': { generic: "A download didn't finish. Poutine saved the details in its diagnostics log." },
   'vault-read-failed': { generic: "Poutine couldn't read a file in this vault. Poutine saved the details in its diagnostics log." },
 }
@@ -964,6 +973,7 @@ export function mainNoticeInput(
   platform: { readonly canRevealFile: boolean } = noRevealPlatform,
 ): AppNoticeInput {
   const { root, path } = event.subject ?? {}
+  if (event.code === 'text-recognition-preparing') return textRecognitionPreparingNotice(event.key)
   if (event.code === 'vault-read-failed' && root && path) {
     return vaultReadErrorNotice(root, path, plainErrorCause(event.cause ?? ''), { canRevealFile: platform.canRevealFile })
   }

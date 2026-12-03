@@ -1,3 +1,4 @@
+import { dirname } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { iosSmokePlan, parseIosSmokeArgs, pickSimulator } from './ios-smoke.mjs'
 
@@ -17,15 +18,16 @@ describe('ios-smoke', () => {
       device: 'iPhone 17 Pro',
       udid: null,
       bundleId: 'app.poutine.mobile',
-      appPath: expect.stringMatching(/ios\/App\/DerivedData\/simulator-build-check\/Build\/Products\/Debug-iphonesimulator\/App\.app$/u),
-      screenshot: expect.stringMatching(/test-results\/ios-smoke\/launch\.png$/u),
+      appPath: expect.stringMatching(/ios[/\\]App[/\\]DerivedData[/\\]simulator-build-check[/\\]Build[/\\]Products[/\\]Debug-iphonesimulator[/\\]App\.app$/u),
+      screenshot: expect.stringMatching(/test-results[/\\]ios-smoke[/\\]launch\.png$/u),
       launchWaitMs: 5000,
       build: true,
       dryRun: false,
       settingsFlick: true,
     })
     const parsed = parseIosSmokeArgs(['--device', 'iPad Pro 13-inch (M5)', '--no-build', '--dry-run', '--wait', '8000', '--screenshot', '/tmp/x.png'], { POUTINE_SIMULATOR_BUNDLE_ID: 'app.poutine.dev' })
-    expect(parsed).toMatchObject({ device: 'iPad Pro 13-inch (M5)', build: false, dryRun: true, launchWaitMs: 8000, screenshot: '/tmp/x.png', bundleId: 'app.poutine.dev' })
+    expect(parsed).toMatchObject({ device: 'iPad Pro 13-inch (M5)', build: false, dryRun: true, launchWaitMs: 8000, bundleId: 'app.poutine.dev' })
+    expect(parsed.screenshot).toMatch(/[/\\]tmp[/\\]x\.png$/u)
   })
 
   it('picks an available simulator by name or udid and explains a miss', () => {
@@ -44,14 +46,14 @@ describe('ios-smoke', () => {
       `xcrun simctl install AAA ${options.appPath}`,
       'xcrun simctl launch --terminate-running-process AAA app.poutine.mobile',
       'wait 5000',
-      'xcrun simctl io AAA screenshot /tmp/shot.png',
+      `xcrun simctl io AAA screenshot ${options.screenshot}`,
       'xcodebuild test -project ios/App/App/App.xcodeproj -scheme AppUITests -configuration Debug -destination platform=iOS Simulator,id=AAA'
         + ' -derivedDataPath ios/App/DerivedData/simulator-ui-tests -only-testing AppUITests/AppUITests/testIPhoneSettingsStaysRenderedAfterFastFlicks'
         + ' -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 600 -collect-test-diagnostics never',
     ])
     // The UI test flicks Settings twice (the U5 blank-Settings repro) and writes
     // settings-after-flick.png next to the launch screenshot.
-    expect(plan.at(-1)?.env).toEqual({ TEST_RUNNER_POUTINE_UI_TEST_SCREENSHOT_DIR: '/tmp' })
+    expect(plan.at(-1)?.env).toEqual({ TEST_RUNNER_POUTINE_UI_TEST_SCREENSHOT_DIR: dirname(options.screenshot) })
   })
 
   it('gives every real step a hard wall-clock limit, so a hung xcodebuild/simctl fails fast', () => {

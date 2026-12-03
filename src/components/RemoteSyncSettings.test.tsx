@@ -1,5 +1,6 @@
 import type { PlatformApi } from '../platform/platformApiTypes'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { DeviceClassContext } from '../app/deviceClassContext'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as destructiveConfirm from '../platform/confirmDestructive'
 import { RemoteSyncSettings } from './RemoteSyncSettings'
@@ -61,6 +62,17 @@ describe('RemoteSyncSettings privacy and identity (PV6, J5-3)', () => {
     render(<RemoteSyncSettings vaultPath="/vault" />)
     expect(await screen.findByText(/must be private: Remote Sync asks GitHub, GitLab, Gitea or GitHub Enterprise when you connect and before every push/)).toBeTruthy()
     expect(screen.getByText(/removes it from the vault, but not from the remote repository’s history/)).toBeTruthy()
+  })
+
+  it('uses a Windows local-path example on Windows', async () => {
+    render(
+      <DeviceClassContext.Provider value="windows">
+        <RemoteSyncSettings vaultPath="/vault" />
+      </DeviceClassContext.Provider>,
+    )
+    expect((await screen.findByText(/D:\\Drive\\vault.git/)).textContent).toContain('D:\\Drive\\vault.git')
+    expect(screen.getByText(/another computer or a NAS/).textContent).toContain('another computer or a NAS')
+    expect(screen.queryByText(/\/Volumes\/Drive\/vault.git/)).toBeNull()
   })
 
   it('describes the token field with the scopes each forge needs, read_api for the GitLab visibility check', async () => {

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The size of the glyph inside a round Watch button. The circle is sized from the screen, so the
 /// glyph follows the reader's text size (`typeScale`, a `@ScaledMetric` of 1) only as far as it

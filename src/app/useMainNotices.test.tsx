@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetAppNoticesForTest, showVaultReadErrors, useAppNotices } from './appNoticeStore'
+import { appNoticeTimesOut } from '../domain/appNotices'
 import { ipcEvents } from '../platform/ipcEvents'
 import { useMainNotices } from './useMainNotices'
 
@@ -24,6 +25,16 @@ describe('useMainNotices', () => {
     expect(result.current[0]?.ref).not.toBe('')
     expect(result.current[0]?.message).not.toContain('ENOSPC')
     act(() => listener?.({ key: 'agent-run:r1', op: 'resolve', code: 'agent-run-failed' }))
+    expect(result.current).toEqual([])
+  })
+
+  it('the text recognition preparation shows a standing info notice that says what is happening, and its resolve hides it', () => {
+    const { result } = renderHook(() => { useMainNotices(); return useAppNotices() })
+    act(() => listener?.({ key: 'text-recognition-preparing', op: 'raise', code: 'text-recognition-preparing' }))
+    expect(result.current).toHaveLength(1)
+    expect(result.current[0]).toMatchObject({ key: 'text-recognition-preparing', noticeClass: 'info', message: 'Preparing text recognition (one-time, about a minute)…' })
+    expect(appNoticeTimesOut(result.current[0]!)).toBe(false)
+    act(() => listener?.({ key: 'text-recognition-preparing', op: 'resolve', code: 'text-recognition-preparing' }))
     expect(result.current).toEqual([])
   })
 

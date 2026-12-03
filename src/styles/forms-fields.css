@@ -355,6 +355,7 @@
 /* A field with an end action keeps its usual inset after the action, not after the text. (Touch
    hides the mic with display: none, so it keeps the normal inset there.) */
 .app-shell[data-device-class="windows"] .text-input-control:has(> .hover-action-inline),
+.app-shell[data-device-class="linux"] .text-input-control:has(> .hover-action-inline),
 .app-shell[data-device-class="mac"] .text-input-control:has(> .hover-action-inline) {
   padding-inline-end: var(--space-0-5);
 }

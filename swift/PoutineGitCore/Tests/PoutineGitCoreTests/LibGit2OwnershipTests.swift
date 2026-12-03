@@ -1,5 +1,6 @@
 import Clibgit2
 import Foundation
+import PoutineSyncTestSupport
 import PoutineChaosTestSupport
 @testable import PoutineGitCore
 import Testing
@@ -63,7 +64,9 @@ import Testing
     let temp = FileManager.default.temporaryDirectory.appendingPathComponent("allowance-\(UUID().uuidString)", isDirectory: true)
     defer { try? FileManager.default.removeItem(at: temp) }
     let ended = Process()
-    ended.executableURL = URL(fileURLWithPath: "/usr/bin/true")
+    let endedProgram = testProgram("node", ["-e", ""])
+    ended.executableURL = endedProgram.url
+    ended.arguments = endedProgram.arguments
     try ended.run()
     ended.waitUntilExit()
     let names = ["poutine-libgit2-\(ended.processIdentifier)-A", "poutine-libgit2-\(getpid())-B", "poutine-libgit2-1-C", "poutine-libgit2-x-D", "other-\(ended.processIdentifier)"]

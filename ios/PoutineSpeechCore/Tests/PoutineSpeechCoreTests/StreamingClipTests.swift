@@ -1,3 +1,4 @@
+#if canImport(AVFoundation) // Apple audio buffers and files
 import AVFoundation
 import Foundation
 import Testing
@@ -63,3 +64,4 @@ func theFailureRule(hadFatalError: Bool, finalCount: Int, seconds: Double, faile
   clip.append(try buffer(seconds: 1, format: format))
   #expect(clip.finish(hadFatalError: true, finalCount: 3) != nil)
 }
+#endif

@@ -69,7 +69,7 @@ public enum VaultIdentity {
   public static func forget(vaultRoot: URL) throws {
     let url = vaultRoot.appendingPathComponent(recordRelativePath)
     do {
-      try FileManager.default.removeItem(at: url)
+      try VaultFileAccess.remove(url)
     } catch let error as CocoaError where error.code == .fileNoSuchFile {
       return
     }
@@ -281,7 +281,7 @@ public struct VaultPairingRoles: Sendable {
     roles[peerId] = role
     let files = FileManager.default
     if roles.isEmpty {
-      if files.fileExists(atPath: url.path) { try files.removeItem(at: url) }
+      if files.fileExists(atPath: url.path) { try VaultFileAccess.retryingWhileInUse { try files.removeItem(at: url) } }
       return
     }
     try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

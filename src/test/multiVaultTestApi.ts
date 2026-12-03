@@ -3,6 +3,7 @@ import type { SyncEvent } from '../app/syncBridge'
 import type { VaultChangeEvent } from '../domain/types'
 import type { TestVault } from './testVaultFactory'
 import { testDeviceIndex } from './deviceIndexTestService'
+import { canonicalVaultRoot } from '../domain/vaultEventRouting'
 import { at } from './at';
 
 type ApiRecord = Record<string, unknown>
@@ -45,7 +46,11 @@ export function installMultiVaultApi(vaults: readonly TestVault[]): MultiVaultTe
   const lanSyncListeners = new Set<LanSyncListener>()
 
   function entryFor(path: string) {
-    const matches = perVault.filter(({ vault }) => path === vault.root || path.startsWith(`${vault.root}/`))
+    const needle = canonicalVaultRoot(path)
+    const matches = perVault.filter(({ vault }) => {
+      const root = canonicalVaultRoot(vault.root)
+      return needle === root || needle.startsWith(`${root}/`)
+    })
     const entry = matches.sort((left, right) => right.vault.root.length - left.vault.root.length)[0]
     if (!entry) throw new Error(`Path is outside every mounted test vault: ${path}`)
     return entry

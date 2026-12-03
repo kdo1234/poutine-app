@@ -1,7 +1,19 @@
 import Foundation
 import PoutineSyncCore
-import PoutineVaultPathApple
 import Testing
+#if os(Windows)
+import PoutineVaultPathWindows
+#else
+import PoutineVaultPathPosix
+#endif
+
+private func installVaultPathFiles() {
+  #if os(Windows)
+  WindowsVaultPathFiles.install()
+  #else
+  VaultPathPosix.install()
+  #endif
+}
 
 private func makeVault() throws -> URL {
   let root = FileManager.default.temporaryDirectory.appendingPathComponent("poutine-containment-\(UUID().uuidString)", isDirectory: true)
@@ -10,7 +22,7 @@ private func makeVault() throws -> URL {
 }
 
 @Test func vaultPathContainmentAcceptsOrdinaryVaultPaths() throws {
-  DarwinVaultPathPosix.install()
+  installVaultPathFiles()
   let root = try makeVault()
   defer { try? FileManager.default.removeItem(at: root) }
   let resolved = try VaultPathContainment.resolve("note/n1.md", in: root)

@@ -1,5 +1,6 @@
+import type * as AtomicWriteModule from './atomicWrite'
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -21,8 +22,25 @@ import {
   withRepoWriteLock,
 } from './repoWriteLock'
 import { hardenedGitArgs, hardenedGitEnv } from './gitCommand'
-import { processStartSeconds } from './processStartTime'
+import { hostPlatform } from './platform/host'
+import { processStartIdentifiesPid, processStartSeconds } from './processStartTime'
+import { itOnOs, itUnlessMissing } from '../src/test/skipPolicy'
 import { useTempDirs } from '../src/test/tempDirs'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
+
+// Linux has no per-user way to make one rename fail (an unwritable parent also refuses the claim file), so
+// the rename owner throws for the one path a test names.
+const renameRefusal = vi.hoisted(() => ({ path: null as string | null }))
+vi.mock('./atomicWrite', async (importOriginal) => {
+  const actual = await importOriginal<typeof AtomicWriteModule>()
+  return {
+    ...actual,
+    renamePathSync: (...args: Parameters<typeof actual.renamePathSync>) => {
+      if (args[0] === renameRefusal.path) throw Object.assign(new Error('rename refused'), { code: 'EACCES' })
+      return actual.renamePathSync(...args)
+    },
+  }
+})
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -145,6 +163,12 @@ describe('repo write lock protocol (shared/contracts/repo-write-lock/protocol.js
 
   it('an owner is alive only while its pid runs the process that started when the owner file says', () => {
     const start = processStartSeconds(process.pid)
+    if (!processStartIdentifiesPid()) {
+      expect(start).toBeNull()
+      expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: null })).toBe(false)
+      expect(repoWriteLockOwnerAlive({ pid: deadPid(), token: 't', start: null })).toBe(false)
+      return
+    }
     expect(start).not.toBeNull()
     expect(Math.abs((start as number) - Math.floor((Date.now() - process.uptime() * 1000) / 1000))).toBeLessThanOrEqual(2)
     expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start })).toBe(true)
@@ -158,7 +182,7 @@ describe('repo write lock protocol (shared/contracts/repo-write-lock/protocol.js
     const start = processStartSeconds(process.pid)
     expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: null }, () => null, false)).toBe(false)
     expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start }, () => start, false)).toBe(false)
-    expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: null })).toBe(true)
+    expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: null }, () => null, true)).toBe(true)
   })
 
   it('returns null on win32 and does not ask the kernel', () => {
@@ -248,8 +272,12 @@ describe('repo write lock (SYNC-3)', () => {
     const started = Date.now()
     try {
       const start = processStartSeconds(process.pid)
-      expect(start).not.toBeNull()
-      expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start })).toBe(true)
+      if (processStartIdentifiesPid()) {
+        expect(start).not.toBeNull()
+        expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start })).toBe(true)
+      } else {
+        expect(start).toBeNull()
+      }
       await expect(withRepoWriteLock(root, async () => 'held')).resolves.toBe('held')
       expect(Date.now() - started).toBeLessThan(1_000)
       expect(repoWriteLockAcquireAttempts()).toBeLessThan(5)
@@ -264,8 +292,14 @@ describe('repo write lock (SYNC-3)', () => {
   it('rejects when reclaim cannot rename the lock for a reason other than it being gone', async () => {
     const root = tempRoot()
     const dir = plantLock(root, { pid: deadPid() }, { lockAgeMs: 60_000, heartbeatAgeMs: repoWriteLockStaleHeartbeatMs + 5_000 })
-    const flagged = spawnSync('/usr/bin/chflags', ['uchg', dir], { encoding: 'utf8' })
-    expect(flagged.status, flagged.stderr).toBe(0)
+    // Mac uchg makes the rename fail. Windows refuses the rename while a file in the directory is open.
+    // On Linux the rename owner refuses it (above).
+    const heldOpen = hostPlatform() === 'win32' ? openSync(join(dir, protocol.ownerFile), 'r') : null
+    if (hostPlatform() === 'linux') renameRefusal.path = dir
+    else if (heldOpen === null) {
+      const flagged = spawnSync('/usr/bin/chflags', ['uchg', dir], { encoding: 'utf8' })
+      expect(flagged.status, flagged.stderr).toBe(0)
+    }
     resetRepoWriteLockAcquireAttempts()
     const started = Date.now()
     try {
@@ -273,9 +307,26 @@ describe('repo write lock (SYNC-3)', () => {
       expect(Date.now() - started).toBeLessThan(1_000)
       expect(repoWriteLockAcquireAttempts()).toBeLessThan(5)
     } finally {
-      spawnSync('/usr/bin/chflags', ['nouchg', dir], { encoding: 'utf8' })
+      if (heldOpen !== null) closeSync(heldOpen)
+      else if (hostPlatform() === 'darwin') spawnSync('/usr/bin/chflags', ['nouchg', dir], { encoding: 'utf8' })
+      renameRefusal.path = null
     }
   })
+
+  // An unwritable folder refuses the claim file itself. Windows ignores a folder's read-only mode.
+  itOnOs(['darwin', 'linux'], 'a folder made read-only')('rejects, and does not wait forever, when the claim file cannot be created', async () => {
+    const root = tempRoot()
+    const dir = plantLock(root, { pid: deadPid() }, { lockAgeMs: 60_000, heartbeatAgeMs: repoWriteLockStaleHeartbeatMs + 5_000 })
+    const parent = dirname(dir)
+    const mode = statSync(parent).mode
+    chmodSync(parent, 0o555)
+    try {
+      await expect(withRepoWriteLock(root, async () => 'held')).rejects.toThrow(/could not be reclaimed.*(?:EACCES|EPERM)/u)
+    } finally {
+      chmodSync(parent, mode)
+    }
+    await expect(withRepoWriteLock(root, async () => 'held')).resolves.toBe('held')
+  }, 15_000)
 
   it('waits for a young ownerless lock (a writer between mkdir and writing its pid)', async () => {
     const root = tempRoot()
@@ -305,7 +356,8 @@ describe('repo write lock (SYNC-3)', () => {
     const root = tempRoot()
     const dir = plantLock(root, { pid: process.pid, start: processStartSeconds(process.pid) }, { lockAgeMs: 700_000, heartbeatAgeMs: 700_000 })
     const { acquired, held } = await acquiredWithin(root, 300)
-    expect(acquired).toBe(false)
+    // A platform that cannot identify the pid trusts the heartbeat, so a lapsed one is reclaimed (WN11).
+    expect(acquired).toBe(!processStartIdentifiesPid())
     rmSync(dir, { recursive: true, force: true })
     await held
   })
@@ -387,7 +439,7 @@ describe('repo write lock (SYNC-3)', () => {
   it('withRecoveredRepoWriteLock clears a ref lock a killed commit left, under the lock, so the next commit succeeds', async () => {
     const root = tempRoot()
     const env = hardenedGitEnv(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' })
-    const git = (...args: string[]) => spawnSync('/usr/bin/git', hardenedGitArgs(args), { cwd: root, env, encoding: 'utf8' })
+    const git = (...args: string[]) => spawnSync(gitBin, hardenedGitArgs(args), { cwd: root, env, encoding: 'utf8' })
     expect(git('init', '-q', '--initial-branch=main').status).toBe(0)
     writeFileSync(join(root, 'a.md'), 'a')
     expect(git('add', 'a.md').status).toBe(0)
@@ -481,8 +533,9 @@ describe('repo write lock: a live holder, a reclaim claim and the owner file', (
     writeFileSync(join(root, 'file'), 'x')
     const failure = await withRepoWriteLock(join(root, 'file'), async () => 'held').catch((error: unknown) => error as Error & { cause: { code: string } })
     expect(failure).toBeInstanceOf(Error)
-    expect((failure as Error).message).toContain(': ENOTDIR')
-    expect((failure as Error & { cause: { code: string } }).cause.code).toBe('ENOTDIR')
+    const code = hostPlatform() === 'win32' ? 'ENOENT' : 'ENOTDIR'
+    expect((failure as Error).message).toContain(`: ${code}`)
+    expect((failure as Error & { cause: { code: string } }).cause.code).toBe(code)
   })
 
   it('reads owner fields by the first equals sign, trimmed, ignoring a line with no name', () => {
@@ -492,9 +545,10 @@ describe('repo write lock: a live holder, a reclaim claim and the owner file', (
     expect(formatRepoWriteLockOwner({ pid: 1, token: 't', start: 9 })).toBe('pid=1\ntoken=t\nstart=9\n')
   })
 
-  it('an owner within the start tolerance is alive and one beyond it is not', () => {
+  itUnlessMissing(!processStartIdentifiesPid() && 'this platform does not report a process start time')('an owner within the start tolerance is alive and one beyond it is not', () => {
     const start = processStartSeconds(process.pid)
-    if (start === null) throw new Error('this test needs a platform that reports a start time')
+    expect(start).not.toBeNull()
+    if (start === null) throw new Error('missing start')
     expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: start + protocol.startToleranceSeconds }, () => start)).toBe(true)
     expect(repoWriteLockOwnerAlive({ pid: process.pid, token: 't', start: start + protocol.startToleranceSeconds + 1 }, () => start)).toBe(false)
   })

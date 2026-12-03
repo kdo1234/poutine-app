@@ -231,3 +231,97 @@ describe('GitLab mirror — markers, archives and deletes', () => {
     expect(world.tasks.size).toBe(0)
   })
 })
+
+describe('GitLab mirror — a person GitLab cannot match keeps the GitLab assignee', () => {
+  const hasNoUser = (who: RegExp) => [expect.stringMatching(new RegExp(`GitLab has no user for ${who.source}`, 'u'))]
+  const assigneeWrites = () => writeRequests().filter((entry) => JSON.stringify(entry.body ?? {}).includes('assignee_ids'))
+
+  /** A task Ana holds, mirrored to an issue assigned to GitLab user 11. */
+  async function mirroredToAna(options: MirrorLink['options'] = undefined) {
+    const linkOptions = options ? { link: link({ options }) } : {}
+    world.tasks.set('task_a', task('task_a', { name: 'Shared', assignees: ['person_ana'] }))
+    const first = await runMirrorLink(context(linkOptions))
+    expect(first.itemErrors).toEqual([])
+    const issue = server.issues().find((candidate) => candidate.title === 'Shared')
+    expect(issue?.assigneeIds).toEqual([ana.id])
+    return { iid: issue?.iid ?? 0, linkOptions, cursor: first.remoteCursor }
+  }
+  const reassign = (assignees: string[], extra: Partial<TaskRecord> = {}) => world.tasks.set('task_a', { ...world.tasks.get('task_a') as TaskRecord, assignees, ...extra })
+
+  it('a reassignment to a person GitLab cannot find keeps GitLab’s assignee, saves the other fields, and is retried until the person is mapped', async () => {
+    const { iid, cursor } = await mirroredToAna()
+    reassign(['person_cy'], { dueDate: '2026-12-24' })
+
+    const first = await runMirrorLink(context({ since: cursor }))
+    expect(first.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    expect(server.issue(iid)).toMatchObject({ assigneeIds: [ana.id], dueDate: '2026-12-24' })
+
+    // Every later run tries again (incremental and full), reports again, and never unassigns.
+    const second = await runMirrorLink(context({ since: first.remoteCursor }))
+    expect(second.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    server.clearRequestLog()
+    const third = await runMirrorLink(context())
+    expect(third.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    expect(assigneeWrites()).toEqual([])
+    expect(server.issue(iid)?.assigneeIds).toEqual([ana.id])
+    expect(world.tasks.get('task_a')?.assignees).toEqual(['person_cy'])
+
+    // Mapped: the next run pushes Cy, then polling is quiet.
+    mapAccount('person_cy', cy.id)
+    const fourth = await runMirrorLink(context())
+    expect(fourth.itemErrors).toEqual([])
+    expect(server.issue(iid)?.assigneeIds).toEqual([cy.id])
+    server.clearRequestLog()
+    const fifth = await runMirrorLink(context())
+    expect(fifth.counts).toEqual(noChanges)
+    expect(writeRequests()).toEqual([])
+  })
+
+  it('a create for a person GitLab cannot find is reported again on the next run and pushes them once mapped', async () => {
+    world.tasks.set('task_cy', task('task_cy', { name: 'For Cy', assignees: ['person_cy'] }))
+
+    const first = await runMirrorLink(context())
+    expect(first.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    const second = await runMirrorLink(context())
+    expect(second.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    const issue = server.issues().filter((candidate) => candidate.title === 'For Cy')
+    expect(issue.map((candidate) => candidate.assigneeIds)).toEqual([[]])
+    expect(world.tasks.get('task_cy')?.assignees).toEqual(['person_cy'])
+
+    mapAccount('person_cy', cy.id)
+    const third = await runMirrorLink(context())
+    expect(third.itemErrors).toEqual([])
+    expect(server.issues().find((candidate) => candidate.title === 'For Cy')?.assigneeIds).toEqual([cy.id])
+  })
+
+  it('on a multiple-assignee link a partly matched reassignment keeps every GitLab assignee until all are matched', async () => {
+    server.setMultipleAssignees(true)
+    const { iid, linkOptions } = await mirroredToAna({ multipleAssignees: true })
+    reassign(['person_bo', 'person_cy'])
+
+    const first = await runMirrorLink(context(linkOptions))
+    expect(first.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    expect(server.issue(iid)?.assigneeIds).toEqual([ana.id])
+    const second = await runMirrorLink(context(linkOptions))
+    expect(second.itemErrors).toEqual(hasNoUser(/cy@poutine\.example/u))
+    expect(second.counts.conflicts).toBe(0)
+    expect(server.issue(iid)?.assigneeIds).toEqual([ana.id])
+    expect(world.tasks.get('task_a')?.assignees).toEqual(['person_bo', 'person_cy'])
+
+    mapAccount('person_cy', cy.id)
+    const third = await runMirrorLink(context(linkOptions))
+    expect(third.itemErrors).toEqual([])
+    expect(server.issue(iid)?.assigneeIds).toEqual([bo.id, cy.id])
+  })
+
+  it('a real unassign in Poutine still clears the GitLab assignee', async () => {
+    const { iid } = await mirroredToAna()
+    reassign([])
+    const summary = await runMirrorLink(context())
+    expect(summary.itemErrors).toEqual([])
+    expect(server.issue(iid)?.assigneeIds).toEqual([])
+    server.clearRequestLog()
+    expect((await runMirrorLink(context())).counts).toEqual(noChanges)
+    expect(writeRequests()).toEqual([])
+  })
+})

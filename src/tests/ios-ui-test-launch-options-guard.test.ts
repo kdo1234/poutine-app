@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 // UI-test launch switches change the whole process (`--poutine-ui-test-no-animations` turns UIKit animations off,
 // IPadUsabilityTourUITests). They must exist only in DEBUG builds: a release app has no code that reads them,
@@ -10,14 +11,14 @@ import { describe, expect, it } from 'vitest'
 const root = process.cwd()
 const appDelegate = 'ios/App/App/App/AppDelegate.swift'
 
-/** The 1-based line numbers inside an `#if DEBUG` branch (up to its `#else` or `#endif`), nesting included. */
+/** The 1-based line numbers inside an `#if DEBUG` branch (up to its `#elseif`, `#else` or `#endif`), nesting included. */
 function debugOnlyLines(source: string): Set<number> {
   const stack: boolean[] = []
   const inside = new Set<number>()
   source.split('\n').forEach((line, index) => {
     const directive = line.trim()
     if (/^#if\b/u.test(directive)) stack.push(/^#if DEBUG\s*$/u.test(directive))
-    else if (/^#else\b/u.test(directive)) { stack.pop(); stack.push(false) }
+    else if (/^#else(?:if)?\b/u.test(directive)) { stack.pop(); stack.push(false) }
     else if (/^#endif\b/u.test(directive)) stack.pop()
     else if (stack.some(Boolean)) inside.add(index + 1)
   })
@@ -60,7 +61,7 @@ describe('iOS UI-test launch switches (DEBUG only)', () => {
       const text = readFileSync(file, 'utf8')
       const fileDebug = debugOnlyLines(text)
       for (const line of linesMatching(text, /setAnimationsEnabled\(false\)|poutine-ui-test-no-animations/u)) {
-        expect(file.endsWith(appDelegate) && fileDebug.has(line), `${file}:${line} outside AppDelegate's DEBUG launch options`).toBe(true)
+        expect(slashPath(file).endsWith(appDelegate) && fileDebug.has(line), `${file}:${line} outside AppDelegate's DEBUG launch options`).toBe(true)
       }
     }
   })

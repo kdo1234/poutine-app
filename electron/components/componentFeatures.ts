@@ -10,8 +10,8 @@
  * owner's Python and the pinned weights, offline. Nothing falls back to the
  * user's python3.
  */
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import sandboxRuntimeLock from '../../sandbox/runtime-lock.json' with { type: 'json' }
 import { componentInstallState, type ComponentFailure, type ComponentInstallProgress, type ComponentInstallState } from '../../src/domain/componentInstallState'
 import type { ComponentFeature } from '../../src/platform/componentPlatformTypes'
 import { canaryMlxId, distilWhisperMlxId, graniteSpeechId, whisperTurboMlxId } from '../../src/config/transcriptSpeechCatalog'
@@ -20,7 +20,9 @@ import { installedComponent, type ComponentFetch } from './componentInstaller'
 import type { ComponentSources, SourceAuth, ComponentEcosystem } from './componentSources'
 import type { MlxRuntimeResolver } from '../mlxServerPool'
 import type { TranscriptCommandLookup } from '../transcriptSpeechModels'
-import { externalToolPaths, type ExternalToolId } from './externalTools'
+import { desktopRuntime, desktopToolPaths } from '../platform/desktopFeatures'
+import { hostPlatform } from '../platform/host'
+import type { ExternalToolId } from './externalTools'
 import {
   huggingFaceWeightSets,
   installedWeightSet,
@@ -37,11 +39,13 @@ import {
   installPythonRuntime,
   pythonRuntimeComponentId,
   pythonRuntimeDownloadBytes,
+  pythonRuntimeArch,
   pythonRuntimeLockId,
   pythonRuntimeUnsupportedReason,
   type PythonRuntimeArch,
   type PythonRuntimeLock,
 } from './pythonRuntime'
+import { assertWindowsCpythonLock, windowsPythonRuntimeLockFor } from '../platform/win32/components'
 
 type ComponentInstallContext = {
   root: string
@@ -116,11 +120,36 @@ function pythonLockRequirement(id: string, label: string, lock: PythonRuntimeLoc
   }
 }
 
-const agentRuntimeLock = sandboxRuntimeLock as PythonRuntimeLock
+/** No archive. A desktop with no owner must not install another OS's CPython lock. */
+const unavailableRuntimeLock: PythonRuntimeLock = { python: { version: '0', release: '0', artifacts: {} }, packages: [] }
 
-export function pythonRuntimeRequirement(arch: PythonRuntimeArch | null, lock: PythonRuntimeLock = agentRuntimeLock): ManagedRequirement {
+/** The CPython lock Settings → Components installs: that desktop's owner lock. Windows selects by arch and refuses the other arch or a Mac archive. */
+function installRuntimeLock(platform: NodeJS.Platform = hostPlatform(), arch: PythonRuntimeArch | null = pythonRuntimeArch()): PythonRuntimeLock {
+  if (platform === 'win32') {
+    const selected: PythonRuntimeArch = arch === 'arm64' ? 'arm64' : 'x64'
+    const windowsLock = windowsPythonRuntimeLockFor(selected)
+    assertWindowsCpythonLock(windowsLock, selected)
+    return windowsLock
+  }
+  const lock = desktopRuntime(platform)?.lock ?? unavailableRuntimeLock
+  if (platform === 'linux') {
+    const arm = lock.python.artifacts.arm64?.filename ?? ''
+    const x64 = lock.python.artifacts.x64?.filename ?? ''
+    const linuxNames = arm.includes('aarch64-unknown-linux')
+      && x64.includes('x86_64-unknown-linux-gnu')
+      && !arm.includes('apple-darwin')
+      && !x64.includes('apple-darwin')
+      && !x64.includes('pc-windows')
+    if (!linuxNames) throw new Error('Settings on Linux installs the aarch64 and x86_64 CPython locks.')
+  }
+  return lock
+}
+
+export function pythonRuntimeRequirement(arch: PythonRuntimeArch | null, lock: PythonRuntimeLock = installRuntimeLock(hostPlatform(), arch)): ManagedRequirement {
   const unsupported = pythonRuntimeUnsupportedReason(lock, arch)
-  return pythonLockRequirement(pythonRuntimeComponentId, 'Python runtime', lock, arch, unsupported ? 'Sandboxed agents are not available on this Mac.' : null)
+  const linuxLock = lock.python.artifacts.arm64?.filename.includes('aarch64-unknown-linux') === true
+  const reason = unsupported ? (linuxLock ? unsupported : 'Sandboxed agents are not available on this Mac.') : null
+  return pythonLockRequirement(pythonRuntimeComponentId, 'Python runtime', lock, arch, reason)
 }
 
 function pythonRequirement(id: PythonComponentId, arch: PythonRuntimeArch | null): ManagedRequirement {
@@ -188,9 +217,9 @@ export function transcriptBackendComponentIds(backend: string, arch: PythonRunti
 }
 
 /** Every component Settings -> Components installs, in registry order: the runtimes, then each weight set. */
-export function managedRequirements(arch: PythonRuntimeArch | null): ManagedRequirement[] {
+export function managedRequirements(arch: PythonRuntimeArch | null, platform: NodeJS.Platform = hostPlatform()): ManagedRequirement[] {
   return [
-    pythonRuntimeRequirement(arch),
+    pythonRuntimeRequirement(arch, installRuntimeLock(platform, arch)),
     ...(Object.keys(pythonComponents) as PythonComponentId[]).map((id) => pythonRequirement(id, arch)),
     ...huggingFaceWeightSets.map((set) => weightRequirement(set, arch)),
   ]
@@ -224,11 +253,11 @@ export function ownedMlxRuntime(root: () => string, catalogModels: readonly stri
   }
 }
 
-/** What the transcription commands run on: the owner's runtimes and weights, and whisper.cpp from its fixed paths. */
-export function ownedTranscriptLookup(root: string, exists?: (path: string) => boolean): TranscriptCommandLookup {
+/** What the transcription commands run on: the owner's runtimes and weights, and whisper.cpp from this desktop's fixed paths. */
+export function ownedTranscriptLookup(root: string, exists?: (path: string) => boolean, platform: NodeJS.Platform = hostPlatform()): TranscriptCommandLookup {
   return {
     pythonRunner: (runtime, repo) => ownedPythonRunner(root, runtime, repo),
     ggmlModel: (id) => ownedWeightFile(root, id),
-    whisperCppCommands: externalToolPaths('whisper-cpp', exists),
+    whisperCppCommands: desktopToolPaths('whisper-cpp', exists ?? existsSync, platform),
   }
 }

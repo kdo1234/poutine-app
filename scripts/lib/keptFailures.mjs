@@ -1,7 +1,7 @@
 // Keeps the failures of a gate's first failing vitest run (the failures a rerun then passes are
 // FLAKE candidates). <logdir>/vitest-failures.json is written once and never overwritten.
 import { existsSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { appendLineSync, writeFileAtomicSync } from '../../electron/atomicWrite.ts'
 import { markdownTextLines } from '../../src/domain/markdownLineEndings.ts'
 import { clipText } from './clipText.mjs'
@@ -22,7 +22,7 @@ function splitFailure(text) {
 export function failedTestsOfReport(report, root) {
   const out = []
   for (const file of report?.testResults ?? []) {
-    const name = file.name ? relative(root, file.name) : ''
+    const name = file.name ? relative(root, file.name).split(sep).join('/') : ''
     const failed = (file.assertionResults ?? []).filter((test) => test.status === 'failed')
     for (const test of failed) out.push({ file: name, name: test.fullName ?? test.title ?? '', ...splitFailure(test.failureMessages?.[0]) })
     if (file.status === 'failed' && !failed.length) out.push({ file: name, name: '(file failed to run)', ...splitFailure(file.message) })

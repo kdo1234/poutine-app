@@ -90,7 +90,7 @@ export async function* streamSandboxAgent(
 ): AsyncGenerator<AiResponse, AiResponse, void> {
   const api = platformApi()
   if (!api?.agentStart || !api.onAgentEvent) {
-    throw new Error('The Poutine Agent (Python) is only available in the Mac desktop app.')
+    throw new Error('The Poutine Agent (Python) is not available on this device.')
   }
   const started = performance.now()
   const requestId = newAgentRunId()

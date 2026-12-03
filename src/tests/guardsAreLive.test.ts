@@ -47,7 +47,8 @@ async function typedLintFilesOutsideProjects(): Promise<string[]> {
     const parsed = ts.getParsedCommandLineOfConfigFile(resolve(project), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
     for (const file of parsed?.fileNames ?? []) held.add(resolve(file))
   }
-  const tracked = execFileSync('/usr/bin/git', ['ls-files', '*.ts', '*.tsx'], { encoding: 'utf8' }).split('\n').filter(Boolean)
+  const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+  const tracked = execFileSync(gitBin, ['ls-files', '*.ts', '*.tsx'], { encoding: 'utf8' }).split('\n').filter(Boolean)
   const outside: string[] = []
   for (const file of tracked) {
     if (!held.has(resolve(file)) && !(await typedLint.isPathIgnored(file))) outside.push(file)

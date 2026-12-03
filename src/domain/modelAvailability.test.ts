@@ -93,7 +93,7 @@ describe('desktop MLX before mlx-lm is installed', () => {
   it('does not treat a static installed catalog entry as ready when mlx-lm has not been probed', () => {
     const message = modelAvailabilityError(mlx, installed, vi.fn())
     expect(message).not.toBe('')
-    expect(message).toMatch(/MLX chat is not installed on this Mac/)
+    expect(message).toMatch(/MLX chat is not installed on this device/)
     expect(message).not.toMatch(/add a cloud API/)
   })
 
@@ -161,7 +161,7 @@ describe('remoteModelReadinessError (B3)', () => {
     ['an OpenAI model with no key', { provider: 'openai', model: 'm' }, { ...ready, providerKeys: { openai: false } }, /OpenAI API key is not set/],
     ['Claude Code where the agent bridge does not exist', { provider: 'claude-code', model: 'claude-code' }, { ...ready, codingAgentsAvailable: false }, /^Claude Code is only available in the Mac desktop app/],
     ['Codex where the agent bridge does not exist', { provider: 'codex', model: 'codex' }, { ...ready, codingAgentsAvailable: false }, /^OpenAI Codex is only available/],
-    ['the Python agent where the agent bridge does not exist', { provider: 'agent', model: 'poutine-agent-python' }, { ...ready, codingAgentsAvailable: false }, /^Poutine Agent \(Python\) is only available in the Mac desktop app/],
+    ['the Python agent where the agent bridge does not exist', { provider: 'agent', model: 'poutine-agent-python' }, { ...ready, codingAgentsAvailable: false }, /^Poutine Agent \(Python\) is not available on this device/],
   ] as const)('%s', (_name, model, input, message) => {
     expect(remoteModelReadinessError(model, input)).toMatch(message)
   })
@@ -189,15 +189,15 @@ describe('remoteModelReadinessError (B3)', () => {
     }
   })
 
-  it('refuses Claude Code and Copilot on a simulated Windows host, and a missing CLI', () => {
+  it('lets Claude Code and Copilot send on a simulated Windows host, and refuses a missing CLI', () => {
     expect(remoteModelReadinessError(
       { provider: 'claude-code', model: 'claude-code' },
-      { ...ready, codingAgentHost: 'windows' },
-    )).toMatch(/^Claude Code is not available on Windows until it runs in a sandbox\. Pick another model/)
+      { ...ready, codingAgentHost: 'windows', codingAgentSandboxReady: false },
+    )).toBe('')
     expect(remoteModelReadinessError(
       { provider: 'copilot', model: 'copilot' },
       { ...ready, codingAgentHost: 'windows' },
-    )).toMatch(/^GitHub Copilot is not available on Windows until it runs in a sandbox/)
+    )).toBe('')
     expect(remoteModelReadinessError(
       { provider: 'codex', model: 'codex' },
       { ...ready, codingAgentInstalled: false },

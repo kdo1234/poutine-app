@@ -160,7 +160,11 @@ export function swiftPackages(root) {
   }
   for (const entry of byIdentity.values()) {
     for (const checkout of checkoutRoots) {
-      const files = noticeFiles(join(checkout, entry.name))
+      // SwiftPM names a checkout after its repository (`EventSource`), an identity is lower case:
+      // one folder on a Mac's disk, two on Linux's.
+      const folder = readdirSync(checkout).find((name) => name.toLowerCase() === entry.name.toLowerCase())
+      if (!folder) continue
+      const files = noticeFiles(join(checkout, folder))
       if (files.length) { entry.files = files; break }
     }
   }

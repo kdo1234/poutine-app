@@ -10,6 +10,7 @@
  * (src/services/engines/appleFoundationModelsLlmEngine.ts).
  */
 import type { SpeechHelperEventWire } from '../src/platform/nativeContracts.generated'
+import { hostPlatform } from './platform/host'
 import { SpeechHelperError, type SpeechHelperHost } from './speechHelperHost'
 import { isAppleFoundationModelsUnavailableReason } from '../src/domain/appleFoundationModelsReason'
 import type { IpcRegistrar, IpcResult } from '../src/platform/ipcChannels'
@@ -26,17 +27,26 @@ export type AppleFoundationModelsGenerateOptions = {
 export type AppleFoundationModelsAvailabilityResult = IpcResult<'appleFm:availability'>
 
 export class AppleFoundationModelsClient {
-  private readonly helper: SpeechHelperHost
+  private readonly helper: SpeechHelperHost | null
+  private readonly platform: NodeJS.Platform
   private requestCounter = 0
 
-  constructor(helper: SpeechHelperHost) {
+  constructor(helper: SpeechHelperHost | null, platform: NodeJS.Platform = hostPlatform()) {
     this.helper = helper
+    this.platform = platform
+  }
+
+  private helperOrThrow(): SpeechHelperHost {
+    if (!this.helper) throw new SpeechHelperError('Speech is not available on this system.', 'unavailable')
+    return this.helper
   }
 
   async availability(): Promise<AppleFoundationModelsAvailabilityResult> {
+    // Apple's system model is a Darwin helper. Other desktops are not eligible and do not start it.
+    if (this.platform !== 'darwin') return { available: false, reason: 'deviceNotEligible' }
     const id = `apple-fm-availability-${++this.requestCounter}`
     // A missing helper binary, a crash or a timeout rejects with its cause; the engine shows it as unavailable.
-    const event = await this.helper.request({ id, command: 'llmAvailability' }, (candidate) => candidate.kind === 'availability' || candidate.kind === 'error')
+    const event = await this.helperOrThrow().request({ id, command: 'llmAvailability' }, (candidate) => candidate.kind === 'availability' || candidate.kind === 'error')
     if (event.kind === 'availability' && event.state === 'ready') return { available: true }
     if (isAppleFoundationModelsUnavailableReason(event.code)) return { available: false, reason: event.code }
     throw new SpeechHelperError(event.message ?? event.reason ?? 'Apple Intelligence is unavailable.', event.code)
@@ -45,13 +55,14 @@ export class AppleFoundationModelsClient {
   /** Streams deltas to `onToken`; resolves with the full text (or what streamed before a cancel). */
   async generate(id: string, options: AppleFoundationModelsGenerateOptions, onToken: (text: string) => void): Promise<{ text: string; cancelled?: true }> {
     let streamed = ''
-    const unsubscribe = this.helper.onEvent((event) => {
+    const helper = this.helperOrThrow()
+    const unsubscribe = helper.onEvent((event) => {
       if (event.id !== id || event.kind !== 'token' || !event.text) return
       streamed += event.text
       onToken(event.text)
     })
     try {
-      const event: SpeechHelperEventWire = await this.helper.request(
+      const event: SpeechHelperEventWire = await helper.request(
         {
           id,
           command: 'llmGenerate',
@@ -72,7 +83,7 @@ export class AppleFoundationModelsClient {
   }
 
   cancel(id: string) {
-    this.helper.notify({ id, command: 'llmCancel' })
+    this.helperOrThrow().notify({ id, command: 'llmCancel' })
   }
 }
 

@@ -92,9 +92,11 @@ def test_adamw_step_with_clipping_matches(ref_torch, ref_mini, NPZ, tokens):
     libraries compute the same function; their RNGs differ by design).
 
     Caveat: on Adam's FIRST step the update is lr * g / (|g| + eps) with eps = 1e-8, so for
-    a gradient entry of size ~1e-10 a float32 rounding difference of 1e-10 in g moves the
-    update by ~1e-5 or more (up to 2 * lr when g is pure rounding noise). Entries with
-    |g| < 1e-7 are therefore only checked against that bound; all others to atol 1e-5."""
+    a tiny gradient entry a float32 rounding difference in g moves the update by 1e-5 or
+    more (up to 2 * lr when g is pure rounding noise). How much each system's maths
+    libraries round differs, so no fixed gradient size separates the two. Instead the
+    part of the difference that the two measured gradients explain through that formula
+    is taken out, and what is left must agree to atol 1e-5."""
     results = []
     for ref, lib in ((ref_torch, torch), (ref_mini, minitorch)):
         model = build(ref, NPZ)
@@ -127,9 +129,10 @@ def test_adamw_step_with_clipping_matches(ref_torch, ref_mini, NPZ, tokens):
             continue
         np.testing.assert_allclose(grads_m[name], grads_t[name], atol=1e-5, rtol=1e-3,
                                    err_msg=name)
-        well_conditioned = np.abs(grads_t[name]) >= 1e-7
-        np.testing.assert_allclose(params_m[name][well_conditioned],
-                                   params_t[name][well_conditioned], atol=1e-5, rtol=0,
+        eps = 1e-8
+        first_step = lambda g: -lr * g.astype(np.float64) / (np.abs(g.astype(np.float64)) + eps)
+        explained = first_step(grads_m[name]) - first_step(grads_t[name])
+        np.testing.assert_allclose(params_m[name] - params_t[name], explained, atol=1e-5, rtol=0,
                                    err_msg=name)
         # ill-conditioned entries: Adam's first step is bounded by lr either way
         assert np.all(np.abs(params_m[name] - params_t[name]) <= 2.1 * lr), name

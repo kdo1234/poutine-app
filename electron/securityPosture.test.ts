@@ -85,12 +85,15 @@ describe('createSecurityPostureProbe', () => {
     vaultPath?: string
   } = {}) {
     const calls: string[] = []
+    const timeouts: Array<number | undefined> = []
     return {
       calls,
+      timeouts,
       deps: {
         platform: overrides.platform ?? ('darwin' as NodeJS.Platform),
-        runCommand: (command: string, args: string[]) => {
+        runCommand: (command: string, args: string[], options?: { allowFailure?: boolean; timeoutMs?: number }) => {
           calls.push([command, ...args].join(' '))
+          timeouts.push(options?.timeoutMs)
           const result = overrides.outputs?.[command] ?? { code: 1, stdout: '', stderr: 'not found' }
           return Promise.resolve(result)
         },
@@ -121,12 +124,60 @@ describe('createSecurityPostureProbe', () => {
     expect(result.vaultVolume).toEqual({ known: false })
   })
 
-  it('runs nothing on non-darwin platforms', async () => {
-    const { calls, deps } = makeDeps({ platform: 'win32' })
+  it('runs nothing on a desktop with no disk-readout owner', async () => {
+    const { calls, deps } = makeDeps({ platform: 'aix' })
     const probe = createSecurityPostureProbe(deps)
     const result = await probe.probeSecurityPosture()
     expect(result.fileVault).toBe('unknown')
     expect(calls).toEqual([])
+  })
+
+  it('reads BitLocker on Windows and stays unknown when the query is not permitted', async () => {
+    const on = makeDeps({
+      platform: 'win32',
+      vaultPath: 'C:\\Vault',
+      outputs: {
+        'manage-bde': {
+          code: 0,
+          stdout: 'Volume C: [Windows]\n    Protection Status:    Protection On\n',
+          stderr: '',
+        },
+      },
+    })
+    const encrypted = await createSecurityPostureProbe(on.deps).probeSecurityPosture()
+    expect(on.calls).toEqual(['manage-bde -status C:'])
+    expect(on.timeouts).toEqual([1_500])
+    expect(on.calls.join(' ')).not.toMatch(/powershell|runas|elevate/iu)
+    expect(encrypted.fileVault).toBe('on')
+    expect(encrypted.fileVaultDetail).toBe('Protection Status: Protection On')
+    expect(encrypted.vaultVolume).toEqual({ known: true, encrypted: true, volumeName: 'C:' })
+
+    const refused = makeDeps({
+      platform: 'win32',
+      vaultPath: 'D:\\Vault',
+      outputs: { 'manage-bde': { code: 5, stdout: 'Protection Status: Protection On\n', stderr: 'Access is denied.' } },
+    })
+    const unknown = await createSecurityPostureProbe(refused.deps).probeSecurityPosture()
+    expect(refused.calls).toEqual(['manage-bde -status D:'])
+    expect(unknown.fileVault).toBe('unknown')
+    expect(unknown.fileVaultDetail).toBe('')
+    expect(unknown.vaultVolume).toEqual({ known: false })
+  })
+
+  it('reads LUKS on Linux and does not pass the vault path to cryptsetup', async () => {
+    const on = makeDeps({
+      platform: 'linux',
+      vaultPath: '/home/me/Vault',
+      outputs: {
+        findmnt: { code: 0, stdout: '/dev/mapper/cryptroot\n', stderr: '' },
+        cryptsetup: { code: 0, stdout: '/dev/mapper/cryptroot is active and is in use.\n  type:    LUKS2\n', stderr: '' },
+      },
+    })
+    const encrypted = await createSecurityPostureProbe(on.deps).probeSecurityPosture()
+    expect(on.calls).toEqual(['findmnt -n -o SOURCE -T /home/me/Vault', 'cryptsetup status cryptroot'])
+    expect(on.calls.join(' ')).not.toContain('cryptsetup status /home/me/Vault')
+    expect(encrypted.fileVault).toBe('on')
+    expect(encrypted.vaultVolume).toEqual({ known: true, encrypted: true, volumeName: 'cryptroot' })
   })
 
   it('skips diskutil when no vault path is configured', async () => {

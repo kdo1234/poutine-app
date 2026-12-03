@@ -5,6 +5,7 @@ import { spawn as nodeSpawn } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { shBin } from './systemBins.mjs'
 
 const COMMIT_LANDS_SECONDS = 3
 
@@ -63,7 +64,7 @@ export function refreshStatusPage(env = process.env, { spawn = nodeSpawn, exists
   if (!runDir) return false
   const script = join(runDir, 'tools/scripts/run/plan-status.py')
   try {
-    const child = spawn('/bin/sh', ['-c', `sleep ${COMMIT_LANDS_SECONDS}; exec python3 "$1"`, 'status-page', script], {
+    const child = spawn(shBin, ['-c', `sleep ${COMMIT_LANDS_SECONDS}; exec python3 "$1"`, 'status-page', script], {
       detached: true,
       stdio: 'ignore',
       env: { ...env, POUTINE_RUN_DIR: runDir },

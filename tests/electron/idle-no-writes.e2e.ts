@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { slashPath } from '../../src/domain/vaultPathIdentity'
 import { expect, test } from './electronTest'
 import { launchPoutine, realProfileWrites, removeTempRoot, type PoutineApp } from './electronHarness'
 
@@ -51,7 +52,9 @@ function changedFiles(before: Map<string, FileStamp>, after: Map<string, FileSta
     if (!previous || previous.size !== stamp.size || previous.mtimeMs !== stamp.mtimeMs) changed.add(path)
   }
   for (const path of before.keys()) if (!after.has(path)) changed.add(path)
-  return [...changed].sort()
+  // Windows keeps its vault lock alive with a heartbeat: it cannot identify a process by its start (WN11).
+  const heartbeat = (path: string) => process.platform === 'win32' && slashPath(path) === '.poutine/instance-owner.json'
+  return [...changed].filter((path) => !heartbeat(path)).sort()
 }
 
 function refreshDone(vaultPath: string) {

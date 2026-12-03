@@ -1,10 +1,12 @@
 import type { CommandDefinition } from '../src/app/commandDefinitions'
 import type { GlobalShortcutStatus } from '../src/platform/hostIntegrationTypes'
+import { sendToInboxShortcut } from './platform/desktopCapabilities'
 
 /**
- * Main's system-wide shortcuts. Quick Entry everywhere; "Send to Inbox" on the Mac only
- * (APP-3, PORT-1): a global shortcut leaves the app the user is in frontmost, so its selection
- * is the one captured (a Poutine menu item would make Poutine frontmost first).
+ * Main's system-wide shortcuts. Quick Entry everywhere. "Send to Inbox" where that
+ * capability is on (APP-3, PORT-1): the Mac and Windows. A global shortcut leaves the
+ * app the user is in frontmost. The Mac captures that app's selection. Windows reads
+ * the clipboard at that moment. Linux does not register it.
  */
 export type GlobalShortcutDeps = {
   platform: NodeJS.Platform
@@ -28,6 +30,6 @@ export function registerPoutineGlobalShortcuts(deps: GlobalShortcutDeps) {
     if (!registered) deps.log?.('app.global_shortcut_unavailable', { id, accelerator: keys })
   }
   add('quickEntry.open', deps.quickEntry)
-  if (deps.platform === 'darwin') add('inbox.captureSelection', deps.sendToInbox)
+  if (sendToInboxShortcut(deps.platform)) add('inbox.captureSelection', deps.sendToInbox)
   return status
 }

@@ -1,9 +1,21 @@
 import { spawn } from 'node:child_process'
+import { commandNeedsWindowsShell } from './groupLeader.mjs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describeOnOs } from '../../src/test/skipPolicy.ts'
 import { run } from '../gate.mjs'
 import { expectGroupEndsWithKilledParent, expectNoLeftoverGroups, firstPrintedNumber, groupTracker, stubbornScript as stubborn } from './fixtures/gateTestHelpers.mjs'
 import { groupAlive } from './runWithTimeout.mjs'
+
+describe('commandNeedsWindowsShell', () => {
+  it('starts a Windows cmd script through the shell', () => {
+    expect(commandNeedsWindowsShell('npm.cmd', 'win32')).toBe(true)
+    expect(commandNeedsWindowsShell('C:\\Tools\\tool.bat', 'win32')).toBe(true)
+    expect(commandNeedsWindowsShell('npm', 'win32')).toBe(false)
+    expect(commandNeedsWindowsShell('/usr/bin/npm', 'linux')).toBe(false)
+    expect(commandNeedsWindowsShell('npm.cmd', 'linux')).toBe(false)
+  })
+})
 
 const gate = new URL('../gate.mjs', import.meta.url).href
 const groupLeader = new URL('./groupLeader.mjs', import.meta.url).pathname
@@ -12,7 +24,7 @@ const logDir = process.env.TMPDIR ?? '/tmp'
 const groups = groupTracker()
 afterEach(() => expectNoLeftoverGroups(groups, 'a step process'))
 
-describe('gate step process groups', () => {
+describeOnOs(['darwin', 'linux'], 'process groups are POSIX')('gate step process groups', () => {
   it('kills what is left of a stalled step\'s group once the step ends: a grandchild that ignores SIGTERM', async () => {
     const result = await run(process.execPath, ['-e', stubborn], join(logDir, `group-stall-${process.pid}.log`), {}, undefined, false, undefined, { stallMs: 500, pollMs: 100 })
     expect(result.stalled).not.toBeNull()

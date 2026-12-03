@@ -13,6 +13,7 @@ import { createMountedVaultSession, type MountedVaultSession } from './mountedVa
 import { loadRoutineRecurringChainHeads, routineRecurringOccurrenceTaken } from './routineReadModel'
 import { routineRunContext } from './routinePromptContext'
 import { createVaultBackgroundPorts, type VaultBackgroundPorts } from './vaultBackgroundPorts'
+import { slashPath } from '../domain/vaultPathIdentity'
 
 let session: MountedVaultSession | null = null
 afterEach(async () => {
@@ -35,7 +36,7 @@ async function vault(vaultId: string, objects: WorkspaceObject[]) {
   return Object.assign(test, { index })
 }
 
-const taskFiles = (test: TestVault) => test.listFiles().filter((file) => file.path.includes('/task/')).map((file) => file.path.replace(/^.*\/task\//u, '')).sort()
+const taskFiles = (test: TestVault) => test.listFiles().filter((file) => slashPath(file.path).includes('/task/')).map((file) => slashPath(file.path).replace(/^.*\/task\//u, '')).sort()
 
 /** The scheduler's recurring step over one vault's ports (as src/app/routineRuntime.ts wires them). */
 function schedulerOver(ports: VaultBackgroundPorts, now: Date) {
@@ -77,7 +78,7 @@ describe('a mounted vault\'s background ports (multi-vault: each vault runs with
     expect(result.createdTaskIds).toEqual(['task_rootw001_20260707'])
     expect(taskFiles(work)).toEqual(['task_rootw001.toml', 'task_rootw001_20260707.toml'])
     expect(taskFiles(personal)).toEqual(['task_rootp001.toml'])
-    expect(api.accessLog.filter((entry) => !entry.path.startsWith(work.root))).toEqual([])
+    expect(api.accessLog.filter((entry) => !slashPath(entry.path).startsWith(`${slashPath(work.root)}/`))).toEqual([])
 
     // The vault leaves the window while a background run still holds its ports: nothing is written anywhere.
     await session.unmount(runtime.vaultId)

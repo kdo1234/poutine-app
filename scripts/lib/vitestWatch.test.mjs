@@ -6,7 +6,8 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { run, runCommitGate, runWatchedPiece, stepStallMs } from '../gate.mjs'
 import { expectNoLeftoverGroups, fixtureVitestPiece } from './fixtures/gateTestHelpers.mjs'
 import { summarizeVitestJson } from './gate-summaries.mjs'
-import { progressState, readProgressEvents, stallLimitMs, watchedReport } from './vitestWatch.mjs'
+import { hostPlatform } from '../../electron/platform/host.ts'
+import { describeExit, progressState, readProgressEvents, stallLimitMs, watchedReport } from './vitestWatch.mjs'
 import { watchWorkerErrors } from './vitestProgressReporter.mjs'
 import { Worker } from 'node:worker_threads'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
@@ -133,8 +134,10 @@ describe('the gate\'s vitest result stream, watchdog and rerun', () => {
     const outcome = await runWatchedPiece(fixturePiece(dir, ['ok-a', 'crash']), undefined, { logDir: dir, fileStallMs: 20_000, pollMs: 200 })
     expect(outcome.result.code).toBe(1)
     const report = outcome.summary.failures.join('\n')
-    expect(report).toContain('vitest was killed by SIGKILL without a result')
-    expect(report).toContain('the rerun was killed by SIGKILL without a result')
+    // Windows TerminateProcess reports code 1 and no signal. macOS reports SIGKILL (PORT-1).
+    const crashWords = describeExit(hostPlatform() === 'win32' ? { code: 1, signal: null } : { code: null, signal: 'SIGKILL' })
+    expect(report).toContain(`vitest ${crashWords} without a result`)
+    expect(report).toContain(`the rerun ${crashWords} without a result`)
     expect(report).toContain('✘ scripts/lib/fixtures/vitest-watch/crash.fixture.mjs (no result after the rerun')
     expect(outcome.summary.counts).toBe('1 passed, 0 failed, 0 skipped')
     expect(rerunPlan(dir)).toEqual(['scripts/lib/fixtures/vitest-watch/crash.fixture.mjs'])

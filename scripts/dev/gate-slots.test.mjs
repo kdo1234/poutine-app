@@ -1,8 +1,9 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { gitBin } from '../lib/gitBin.mjs'
 import { acquireGateSlot, gateSlotCount, slotHeldVar } from './gate-slots.mjs'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
 
@@ -95,7 +96,11 @@ describe('commit-gate slots', () => {
     mkdirSync(join(tmp, 'poutine-gate-slots'))
     writeFileSync(join(tmp, 'poutine-gate-slots', 'slot-1.lock'), `${process.pid}\n`)   // the only slot, held by a live PID
     const gate = join(import.meta.dirname, '..', 'gate.mjs')
-    const env = { ...process.env, TMPDIR: tmp, POUTINE_GATE_SLOTS: '1', POUTINE_GATE_SLOT_HELD: '' }
+    // Node's tmpdir follows TMPDIR on POSIX and TEMP/TMP on Windows.
+    // The gate refuses a dirty tree before it waits, so its git reads an empty repository, not this checkout.
+    const repo = join(tmp, 'clean-repo')
+    expect(spawnSync(gitBin, ['init', '--quiet', repo]).status).toBe(0)
+    const env = { ...process.env, GIT_DIR: join(repo, '.git'), GIT_WORK_TREE: repo, TMPDIR: tmp, TEMP: tmp, TMP: tmp, POUTINE_GATE_SLOTS: '1', POUTINE_GATE_SLOT_HELD: '' }
     const child = spawn(process.execPath, [gate, ...args], { env, stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
     child.stdout.on('data', (d) => (out += d))

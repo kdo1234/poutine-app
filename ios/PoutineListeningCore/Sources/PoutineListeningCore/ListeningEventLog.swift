@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 import PoutineFileProtection
 
 public enum ListeningGrade: String, Codable, Equatable, Sendable {
@@ -100,16 +100,16 @@ public final class ListeningEventLog: Sendable {
 
   public let fileURL: URL?
 
-  /// Events and the last persist failure. `Error` is not Sendable, so the lock's state is unchecked.
+  /// Events and the last persist failure.
   private struct State {
     var storage: [ListeningEvent]
     var lastPersistError: Error?
   }
 
-  private let state: OSAllocatedUnfairLock<State>
+  private let state: Mutex<State>
 
   /// The last write error, if persisting failed (events are still kept in memory).
-  public var lastPersistError: Error? { state.withLockUnchecked { $0.lastPersistError } }
+  public var lastPersistError: Error? { state.withLock { $0.lastPersistError } }
 
   /// Loads the log at `fileURL` (nil = in memory only). A missing file starts empty. An unreadable
   /// file starts empty and sets `lastPersistError` (CH11); events stay in memory after that.
@@ -129,7 +129,7 @@ public final class ListeningEventLog: Sendable {
         if !missing { lastPersistError = error }
       }
     }
-    state = OSAllocatedUnfairLock(uncheckedState: State(storage: storage, lastPersistError: lastPersistError))
+    state = Mutex(State(storage: storage, lastPersistError: lastPersistError))
   }
 
   /// The default on-disk location: Application Support/PoutineListening/events.json.
@@ -139,15 +139,15 @@ public final class ListeningEventLog: Sendable {
   }
 
   public var events: [ListeningEvent] {
-    state.withLockUnchecked { $0.storage }
+    state.withLock { $0.storage }
   }
 
   public var count: Int {
-    state.withLockUnchecked { $0.storage.count }
+    state.withLock { $0.storage.count }
   }
 
   public func append(_ event: ListeningEvent) {
-    state.withLockUnchecked { state in
+    state.withLock { state in
       if case .position = event.payload {
         state.storage.removeAll { if case .position = $0.payload { true } else { false } }
       }
@@ -158,7 +158,7 @@ public final class ListeningEventLog: Sendable {
 
   /// Returns every event and empties the log (on disk too).
   public func drain() -> [ListeningEvent] {
-    state.withLockUnchecked { state in
+    state.withLock { state in
       let drained = state.storage
       state.storage = []
       persistLocked(&state)

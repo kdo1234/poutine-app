@@ -5,7 +5,7 @@ import { vaultPathForObject } from '../../src/domain/objectSchemas'
 import { serializeWorkspaceObject } from '../../src/domain/objectYaml'
 import { objectKindForId } from '../../src/domain/objectKindConfig'
 import type { WorkspaceObject } from '../../src/domain/types'
-import { removeTreeSync, writeFileAtomicSync } from '../atomicWrite'
+import { FsError, removeTreeSync, writeFileAtomicSync } from '../atomicWrite'
 import { startIndexService, type IndexService, type IndexServiceOptions, type ServicePort } from '../indexService/indexService'
 import { unpackIndexValue, type IndexPortMessage, type IndexReadOutcome, type IndexScope, type IndexServiceCommand, type IndexServiceEvent, type IndexServiceStart, type IndexStoreCommand } from '../../src/services/deviceIndex/protocol'
 import { indexReadMessage } from '../../src/services/readModel/client/indexWireProtocol'
@@ -21,8 +21,34 @@ export function tempFolder(prefix: string) {
   return mkdtempSync(join(tmpdir(), prefix))
 }
 
-export function removeFolder(path: string) {
-  removeTreeSync(path)
+const folderLockCodes = new Set(['EPERM', 'EBUSY', 'EACCES'])
+
+function pauseMs(ms: number) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+}
+
+/** Windows keeps a sqlite file locked for a moment after its last handle closes. */
+export function removeFolder(path: string, attempts = 20) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      removeTreeSync(path)
+      return
+    } catch (error) {
+      const code = error instanceof FsError ? error.code : ''
+      if (!folderLockCodes.has(code) || attempt === attempts - 1) throw error
+      pauseMs(50)
+    }
+  }
+}
+
+const liveIndexServices: Array<Promise<IndexService>> = []
+
+/** Stops index services this fixture started in-process, so Windows can delete their files. */
+export async function stopInProcessIndexServices() {
+  const pending = liveIndexServices.splice(0)
+  const started = await Promise.all(pending)
+  // best-effort: a service that already stopped still releases its folder
+  await Promise.all(started.map((service) => service.shutdown().catch(() => undefined)))
 }
 
 /** A vault folder stamped with `vaultId` (settings/settings.yaml). */
@@ -138,6 +164,7 @@ export function inProcessUtilityProcess(sent: IndexServiceCommand[] = []) {
       const command = message as IndexServiceStart | IndexServiceCommand
       if (command.type === 'start') {
         service = startIndexService({ folder: command.folder, ...inProcessSpawners(), post: (event: IndexServiceEvent) => { for (const listener of listeners.message) listener(event) } })
+        liveIndexServices.push(service)
         return
       }
       sent.push(command)

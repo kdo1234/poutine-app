@@ -19,7 +19,8 @@ final class LanTestRepo: ForwardingGitVaultRepository, @unchecked Sendable {
     self.deviceId = deviceId
     super.init(base: LibGit2VaultRepository(
       repoPath: repoPath, repoId: repoId, deviceId: deviceId, deviceName: deviceId,
-      driver: BundledLibGit2RepositoryDriver(),
+      // Its lock sweep counts only this run's gits (thisRunsProcessScan says why).
+      driver: BundledLibGit2RepositoryDriver(branchMoveHook: nil, lockScan: LanFaultInjectionSuite.thisRunsProcessScan),
       conflictResolver: StructuredPoutineGitConflictResolver()
     ))
   }

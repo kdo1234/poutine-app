@@ -181,6 +181,7 @@ text take `.text` of the page.
 | --- | --- | --- | --- |
 | Mac speech helper (`speech-helper.json`) | `recognizePage` | `data`: base64 image bytes | one `done` event: `text`, `markdown`, `blocks`; or a fatal `error` |
 | Mac speech helper | `correctDocument` | `data`: base64 image bytes | one `done` event: `data` (corrected JPEG, base64; absent when no page was found); or a fatal `error` |
+| Mac speech helper | `prepareRecognition` | none | one empty `done` event once Vision has read a page the helper draws itself; or a fatal `error` |
 | iOS `PoutineImage` (`plugins/PoutineImage.json`) | `recognizePage({ data })` | base64 image bytes | `{ text, markdown, blocks }` |
 | iOS `PoutineImage` | `correctDocument({ data })` | base64 image bytes | `{ data? }` (corrected JPEG, base64) |
 | iOS `PoutineImage` | `capturePages({ mode })` | `mode`: `document` (document camera, every scanned page) or `photo` (one camera photo) | `{ pages: [{ data, width, height }] }` or `{ cancelled: true }`; rejects `camera-unavailable` (no camera: the Simulator) or `permission-camera` |
@@ -188,3 +189,17 @@ text take `.text` of the page.
 The renderer-facing members are `recognizePage(bytes)`, `correctDocumentImage(bytes)` (in the
 `localInference` capability) and the optional `capturePages(request)` of `PlatformApi`; the Electron IPC
 channels are `speech:recognizePage` and `speech:correctDocument`.
+
+macOS compiles Vision's text models for the Neural Engine on the helper's first page: 28-55 s measured
+on a loaded Mac, then about 0.3 s a page. The compiled models belong to the helper's code-signing
+identifier: a rebuild or a copy with the same identifier stays prepared, a new identifier compiles
+again, and macOS keeps them for one identifier at a time, so a compile for another identifier drops
+them (measured: helper A 0.2 s, helper B then 27.5 s, A then 27.8 s again). Any page can therefore
+meet the compile, not only the first page after a build or an update. A blank
+page compiles only the detector, so the preparation page carries a line of text. `SpeechHelperHost`
+sends `prepareRecognition` once per helper process before its first `recognizePage`, under its own
+deadline (`prepareTimeoutMs`, 120 s), so a page's deadline (`requestTimeoutMs`) measures only that page;
+a failed preparation leaves the page waiting (CAM-5b) and the next page prepares again. A local
+`npm run mac:speech-helper:build` pays the compile at build time (`PoutineSpeechHelper
+--prepare-recognition`, `scripts/lib/speechHelperPreparation.mjs`), and so does a vitest run of the real-Vision test
+before its first test (the `native-vision` project's globalSetup); a release build does not, since the build machine's cache does not travel. A preparation still running after 1.5 s raises the standing notice "Preparing text recognition (one-time, about a minute)…" in every window (`app:notice`, code `text-recognition-preparing`, `onPreparation`) and resolves it when the preparation ends or fails; a prepared helper answers in under a second and shows nothing. `correctDocument` has no first-use compile: a new binary answered in 84 ms (7 ms after), so it needs no preparation.

@@ -3,12 +3,13 @@ import { closeSync, mkdirSync, openSync, rmSync, symlinkSync, writeFileSync } fr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { itUnlessMissing } from '../src/test/skipPolicy'
+import { itOnOs } from '../src/test/skipPolicy'
 import repoGitCases from '../shared/contracts/git-lock-sweep/repo-git-cases.json' with { type: 'json' }
 import { carriesRunMarker, darwinRepoGitOf, markedPids, mayWorkInRepo, processesCarryingRunMarker, procScan, repoGitOf, repoIdentity, scanOpenFiles } from './openFileHolders'
 import { useTempDirs } from '../src/test/tempDirs'
 import { at } from '../src/test/at';
 import { until } from '../src/test/eventWaits'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -23,7 +24,7 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 const holdersOf = async (file: string) => (await scanOpenFiles([file], root))?.holders[file] ?? null
 
 describe('which processes have a file open (SD4), with no subprocess', () => {
-  itUnlessMissing(process.platform !== 'darwin' && process.platform !== 'linux' && 'needs macOS or Linux')('names this process while it holds the file open, and nobody after', async () => {
+  itOnOs(['darwin', 'linux', 'win32'], 'needs macOS, Linux, or Windows')('names this process while it holds the file open, and nobody after', async () => {
     const file = join(root, 'index.lock')
     writeFileSync(file, '')
     const fd = openSync(file, 'r+')
@@ -35,10 +36,10 @@ describe('which processes have a file open (SD4), with no subprocess', () => {
     expect(await holdersOf(file)).toEqual([])
   })
 
-  itUnlessMissing(process.platform !== 'darwin' && process.platform !== 'linux' && 'needs macOS or Linux')('names another process that holds the file open (an external git)', async () => {
+  it('names another process that holds the file open (an external git)', async () => {
     const file = join(root, 'packed-refs.lock')
     writeFileSync(file, '')
-    const holder = spawn('/bin/sh', ['-c', 'exec 3<"$0"; exec sleep 30', file], { stdio: 'ignore' })
+    const holder = spawn(process.execPath, ['-e', 'require("node:fs").openSync(process.argv[1], "r"); setTimeout(() => {}, 30000)', file], { stdio: 'ignore' })
     try {
       let holders: number[] | null = []
       for (let tries = 0; tries < 40 && !holders?.includes(holder.pid ?? -1); tries += 1) {
@@ -144,18 +145,23 @@ describe('which processes have a file open (SD4), with no subprocess', () => {
     expect(repo && darwinRepoGitOf(7, { executableName: () => 'node', facts: unread, startSeconds: unread, pidExists: unread }, repo)).toBeNull()
   })
 
-  itUnlessMissing(process.platform !== 'darwin' && process.platform !== 'linux' && 'needs macOS or Linux')('names a live git working in the repository, and not one working elsewhere', async () => {
+  itOnOs(['darwin', 'linux', 'win32'], 'needs macOS, Linux, or Windows')('names a live git working in the repository, and not one working elsewhere', async () => {
     const repo = join(root, 'vault')
     const elsewhere = join(root, 'elsewhere')
-    for (const dir of [repo, elsewhere]) spawnSync('/usr/bin/git', ['init', '-q', dir])
-    const gits = [repo, elsewhere].map((cwd) => spawn('/usr/bin/git', ['cat-file', '--batch'], { cwd, stdio: ['pipe', 'ignore', 'ignore'] }))
+    for (const dir of [repo, elsewhere]) spawnSync(gitBin, ['init', '-q', dir])
+    const gits = [repo, elsewhere].map((cwd) => spawn(gitBin, ['cat-file', '--batch'], { cwd, stdio: ['pipe', 'ignore', 'ignore'] }))
     try {
       await new Promise((resolve) => setTimeout(resolve, 200))
       const pids = (await scanOpenFiles([join(repo, '.git', 'HEAD')], repo))?.repoGits.map((git) => git.pid)
       expect(pids).toContain(at(gits, 0).pid)
       expect(pids).not.toContain(at(gits, 1).pid)
     } finally {
-      for (const git of gits) git.kill()
+      // Windows cannot remove a directory a process still has as its working directory.
+      await Promise.all(gits.map((git) => new Promise<void>((resolve) => {
+        if (git.exitCode !== null || git.signalCode !== null) return resolve()
+        git.once('exit', () => resolve())
+        git.kill()
+      })))
     }
   })
 })
@@ -191,7 +197,7 @@ describe('the run marker', () => {
     expect(processesCarryingRunMarker('run-1', { platform: 'win32', procRoot: proc })).toEqual([])
   })
 
-  itUnlessMissing(process.platform !== 'darwin' && process.platform !== 'linux' && 'needs macOS or Linux')('finds a live process by the marker in its real environment, on this platform', async () => {
+  itOnOs(['darwin', 'linux'], 'needs macOS or Linux')('finds a live process by the marker in its real environment, on this platform', async () => {
     const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { env: { ...process.env, POUTINE_RUN_MARK: 'live-run-test' }, stdio: 'ignore' })
     try {
       // A freshly spawned child shows no environment until its exec has finished. A program in a SIP-protected

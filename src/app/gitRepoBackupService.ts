@@ -3,6 +3,7 @@ import { gitRepoBackupNameSuffix, isGitRepoArchiveName, isGitRepoUnpackedBackupN
 import { type GitRepoArchiveListResult, type GitRepoArchiveSaved, type GitRepoBackupStatusResult, type GitRepoRestoreResult } from '../platform/gitPlatformTypes'
 import type { ConfirmDestructiveOptions, PlatformApi } from '../platform/platformApiTypes'
 import { countLabelWithZero } from '../domain/listCounts'
+import { displayHostPath } from '../domain/pathDisplay'
 import { pathParentDir, slashPath } from '../domain/vaultPathIdentity'
 
 /** The backup, unpack or restore that Settings runs, one at a time. */
@@ -220,7 +221,7 @@ export function restoreConfirmation(kind: 'restore' | 'restoreFresh', extractPat
     }
 }
 
-/** The folder a backup file was saved in (the file name itself is not shown). */
-export function backupFolderLabel(path: string): string {
-  return pathParentDir(slashPath(path)) || path
+/** The folder a backup file was saved in (the file name itself is not shown). Windows shows backslashes; `path` itself is not rewritten. */
+export function backupFolderLabel(path: string, platform: 'win32' | 'posix' = 'posix'): string {
+  return displayHostPath(pathParentDir(slashPath(path)) || path, platform)
 }

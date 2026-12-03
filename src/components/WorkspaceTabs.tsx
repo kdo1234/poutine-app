@@ -214,6 +214,17 @@ function WorkspaceTabScroller({
     scheduleMetricsUpdate()
   }, [children, scheduleMetricsUpdate])
 
+  // A tab sizes to its title, so its edge moves when its title, the font or a sibling changes, none of
+  // which resizes the strip itself. Each tab is observed, so its close button follows in that frame.
+  const tabIds = closeButtons.map((button) => button.tabId).join('\n')
+  useEffect(() => {
+    const list = listRef.current
+    if (!list || typeof ResizeObserver !== 'function') return
+    const observer = new ResizeObserver(updateMetricsNow)
+    for (const tab of list.querySelectorAll('[data-tab-id]')) observer.observe(tab)
+    return () => observer.disconnect()
+  }, [tabIds, updateMetricsNow])
+
   // A tab that opens or closes gets its close button placed before paint.
   const closeTabIds = closeButtons.map((button) => button.tabId).join('\n')
   useLayoutEffect(() => {

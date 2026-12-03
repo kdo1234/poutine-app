@@ -2,9 +2,20 @@
 
 import PackageDescription
 
+#if os(Windows) || os(Linux)
+// JavaScriptCore is the Apple adapter: elsewhere the tests run the JavaScript in Node (PoutineSyncTestSupport).
 #if os(Windows)
-// JavaScriptCore is the Apple adapter. Windows supplies its own JS host before these tests run.
-let indexTestTargets: [Target] = []
+// The sync core's file calls are installed by this library, linked into whatever uses them.
+let indexHostTestDependencies: [Target.Dependency] = [.product(name: "PoutineVaultPathWindows", package: "PoutineSyncCore")]
+#else
+let indexHostTestDependencies: [Target.Dependency] = [.product(name: "PoutineVaultPathPosix", package: "PoutineSyncCore")]
+#endif
+let indexTestTargets: [Target] = [
+  .testTarget(
+    name: "PoutineIndexEngineTests",
+    dependencies: ["PoutineIndexEngine", "PoutineSQLite", .product(name: "PoutineSyncTestSupport", package: "PoutineSyncCore")] + indexHostTestDependencies
+  ),
+]
 #else
 let indexTestTargets: [Target] = [
   .testTarget(

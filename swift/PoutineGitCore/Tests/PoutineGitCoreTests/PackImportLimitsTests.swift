@@ -1,5 +1,10 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
+import PoutineSyncTestSupport
 @testable import PoutineGitCore
 import Testing
 
@@ -12,8 +17,9 @@ import Testing
 struct PackImportLimitsTests {
   private func git(_ args: [String], in directory: URL) throws {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git", "-c", "user.name=T", "-c", "user.email=t@example.test", "-C", directory.path] + args
+    let processProgram = testProgram("git", ["-c", "core.longpaths=true", "-c", "user.name=T", "-c", "user.email=t@example.test", "-C", directory.path] + args)
+    process.executableURL = processProgram.url
+    process.arguments = processProgram.arguments
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     try process.run()

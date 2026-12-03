@@ -48,4 +48,3 @@ export {
 } from './buildAppShellDepsBags'
 export { makeTranscriptTaskSuggestionActions } from './transcriptTaskSuggestionActions'
 export { setupWorkspaceObjectMutationCoordinator } from './workspaceObjectMutationCoordinatorSetup'
-export { confirmCloseWithLostEdits } from './closeWithLostEdits'

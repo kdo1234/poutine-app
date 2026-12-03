@@ -24,6 +24,19 @@ describe('createRunTempRoot', () => {
     expect(env.TMPDIR).toBe(tmpdir())
   })
 
+  it('puts a run started inside a run beside it, so the folders and socket paths do not grow', () => {
+    const outer = createRunTempRoot({}, runTempParent())
+    try {
+      const inner = runTempParent(outer.dir)
+      expect(inner).toBe(join(outer.dir, '..'))
+      const nested = createRunTempRoot({}, inner)
+      try {
+        expect(nested.dir.length).toBe(outer.dir.length)
+        expect(join(nested.dir, '..')).toBe(join(outer.dir, '..'))
+      } finally { nested.remove() }
+    } finally { outer.remove() }
+  })
+
   it('builds a child env without touching the parent env', () => {
     const root = createRunTempRoot({})
     try {
@@ -50,7 +63,7 @@ describe('ensurePrivateParent', () => {
   it('creates a missing parent as 0700 and accepts it', () => {
     const parent = join(dirs.make(), 'p')
     ensurePrivateParent(parent)
-    expect(statSync(parent).mode & 0o777).toBe(0o700)
+    if (process.platform !== 'win32') expect(statSync(parent).mode & 0o777).toBe(0o700)
     createRunTempRoot({}, parent).remove()
   })
   it('refuses a symlink, a file, and a group or other readable folder, and leaves them alone', () => {
@@ -64,12 +77,21 @@ describe('ensurePrivateParent', () => {
     chmodSync(open, 0o755)
     expect(() => ensurePrivateParent(join(base, 'link'))).toThrow(/symlink/)
     expect(() => ensurePrivateParent(join(base, 'file'))).toThrow()
-    expect(() => ensurePrivateParent(open)).toThrow(/group or other/)
-    expect(statSync(open).mode & 0o777).toBe(0o755)
+    // Windows has no uid and does not enforce the unix mode bits this check reads (PORT-1).
+    if (typeof process.getuid === 'function') {
+      expect(() => ensurePrivateParent(open)).toThrow(/group or other/)
+      expect(statSync(open).mode & 0o777).toBe(0o755)
+    } else {
+      ensurePrivateParent(open)
+    }
   })
   it('refuses a folder owned by another uid', () => {
     const parent = join(dirs.make(), 'q')
     mkdirSync(parent, { mode: 0o700 })
+    if (typeof process.getuid !== 'function') {
+      ensurePrivateParent(parent)
+      return
+    }
     const uid = vi.spyOn(process, 'getuid').mockReturnValue(process.getuid() + 1)
     try {
       expect(() => ensurePrivateParent(parent)).toThrow(/owned by uid/)

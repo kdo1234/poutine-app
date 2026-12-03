@@ -1,5 +1,4 @@
 import Foundation
-import os
 import Synchronization
 import Testing
 @testable import PoutineWatchCore
@@ -18,7 +17,7 @@ final class FakeTransport: WatchCaptureTransport, Sendable {
     var userInfos: [[String: Any]] = []
   }
 
-  private let state = OSAllocatedUnfairLock(uncheckedState: State())
+  private let state = UncheckedLock(State())
 
   var canSend: Bool {
     get { state.withLockUnchecked { $0.canSend } }
@@ -290,7 +289,7 @@ final class LiveTransport: WatchCaptureTransport, Sendable {
     var messages: [Message] = []
   }
 
-  private let state = OSAllocatedUnfairLock(uncheckedState: State())
+  private let state = UncheckedLock(State())
 
   var canSend: Bool {
     get { state.withLockUnchecked { $0.canSend } }
@@ -395,4 +394,19 @@ final class LiveTransport: WatchCaptureTransport, Sendable {
   #expect(transport.messages.count == 1)
   transport.messages[0].reply(WatchCaptureAck(captureId: "cap-later", stage: .received).payload)
   #expect(outbox.item(captureId: "cap-later")?.status == .sent)
+}
+
+/// A lock around state that holds property-list dictionaries, which are not Sendable.
+/// isolation: `value` is read and written only while `lock` is held.
+private final class UncheckedLock<Value>: @unchecked Sendable {
+  private let lock = NSLock() // isolation: guards value
+  private var value: Value
+
+  init(_ value: Value) { self.value = value }
+
+  func withLockUnchecked<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
+    lock.lock()
+    defer { lock.unlock() }
+    return try body(&value)
+  }
 }

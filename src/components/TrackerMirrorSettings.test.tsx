@@ -295,7 +295,7 @@ describe('TrackerMirrorSettings', () => {
     renderSection()
     const row = await screen.findByRole('listitem', { name: /MOCK/u })
     await userEvent.click(within(row).getByRole('button', { name: 'Unlink' }))
-    await waitFor(() => expect(published).toHaveBeenCalledWith(expect.objectContaining({ message: "Couldn't remove the saved sign-in for 127.0.0.1:4010. Remove it in Keychain Access." })))
+    await waitFor(() => expect(published).toHaveBeenCalledWith(expect.objectContaining({ message: "Couldn't remove the saved sign-in for 127.0.0.1:4010. Remove it with your system's credential tools (Keychain Access on a Mac)." })))
     expect(logged).toHaveBeenCalledWith('tracker_mirror.credential_delete_failed', expect.objectContaining({ message: 'keychain locked' }))
   })
 

@@ -151,7 +151,10 @@ private struct JournalContract: Decodable {
 }
 
 private func journalContractCases() throws -> [JournalContract.Case] {
-  let url = try #require(Bundle.module.url(forResource: "journal-cases", withExtension: "json"))
+  // The file the TypeScript side reads too, in place: a symlink to it does not survive a Windows checkout.
+  var url = URL(fileURLWithPath: #filePath)
+  for _ in 0..<5 { url.deleteLastPathComponent() }
+  url.appendPathComponent("shared/contracts/speech-journal/journal-cases.json")
   return try JSONDecoder().decode(JournalContract.self, from: Data(contentsOf: url)).cases
 }
 

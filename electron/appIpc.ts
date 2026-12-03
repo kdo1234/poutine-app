@@ -6,7 +6,7 @@ import { app, BrowserWindow, dialog, nativeTheme, Notification, systemPreference
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
-import { hostname, release } from 'node:os'
+import { hostname, release, totalmem } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PoutineAppCommand } from '../src/platform/appCommandTypes'
@@ -33,15 +33,17 @@ import { applyAppearanceTheme } from './appearanceTheme'
 import { runCommand } from './commandRunner'
 import { confirmDestructiveInMain } from './destructiveConfirm'
 import { componentsRoot, readInstalledComponents } from './components/componentInstaller'
-import { componentRegistry } from './components/componentRegistry'
+import { componentEntriesFor } from './platform/desktopFeatures'
 import { diagnosticBundleText, diagnosticComponentRows, diagnosticComponentStates, diagnosticNativeLogNames, rendererTailText, windowComponentReport } from './diagnosticBundle'
 import { openVaultFileExternally, type ExternalOpener } from './externalOpen'
 import { answerBackupCancel, restorePasswordOption } from './gitRepoBackupStore'
 import { gitPrerequisite, installCommandLineTools } from './gitPrerequisite'
-import { requestWhenHelperRuns } from './lanSyncHelperRequest'
+import { lanConflictList, requestWhenHelperRuns } from './lanSyncHelperRequest'
 import { conflictVaultForWindow } from './lanSyncConflictVault'
 import { logElectronError, logRendererDiagnostic, mainLogFilePath, poutineElectronLogger } from './logger'
 import { rotatedLogPaths, sizeRotatedLogRetention } from './persistedLog'
+import { lanSyncSupported } from './platform/desktopCapabilities'
+import { conflictInboxUsesGitRemote } from './platform/desktopFeatures'
 import { hostPlatform } from './platform/host'
 import { concatenatedRotatedLogTail, readRuntimeDebugLogTail, runtimeDebugLogExportMaxBytes } from '../src/domain/vaultLogRetention'
 import { diagnosticTailRelativePath } from '../src/services/runtimeDiagnostics'
@@ -409,6 +411,10 @@ export function registerAppIpc(ipc: IpcLike, deps: AppIpcDeps): void {
   ipc.on('app:system-locale', (event) => {
     event.returnValue = readSystemLocale(app.getSystemLocale(), systemPreferences.getUserDefault?.bind(systemPreferences))
   })
+  // Installed RAM, for the model fit checks. Main reads it: a sandboxed preload on Linux can't.
+  ipc.on('app:system-memory', (event) => {
+    event.returnValue = totalmem()
+  })
   ipc.on('app:lock-state', (event, locked: unknown) => {
     const sender = event.sender
     if (deps.notificationPrivacy.report(sender.id, locked === true)) sender.once('destroyed', () => deps.notificationPrivacy.forget(sender.id))
@@ -583,7 +589,7 @@ export function registerAppIpc(ipc: IpcLike, deps: AppIpcDeps): void {
     }
     let components: ReturnType<typeof diagnosticComponentRows> = []
     try {
-      components = diagnosticComponentRows(componentRegistry, readInstalledComponents(componentsRoot(app.getPath('userData'))), hostPlatform())
+      components = diagnosticComponentRows(componentEntriesFor(hostPlatform()), readInstalledComponents(componentsRoot(app.getPath('userData'))), hostPlatform())
     } catch (error) {
       logElectronError('diagnostics.components_failed', error)
     }
@@ -674,12 +680,17 @@ export function registerAppIpc(ipc: IpcLike, deps: AppIpcDeps): void {
   })
 
   ipc.handle('app:listSyncConflicts', async (ipcEvent, options: unknown) => {
-    const repoPath = await conflictVaultFor(options, ipcEvent.sender.id)
-    return requestWhenHelperRuns({ configured: deps.lanSyncConfigured, hasIdentity: deps.lanSyncHasIdentity }, () => deps.requestLanSyncResponse(
-      'list_conflicts',
-      (event) => event.kind === 'conflicts' ? { value: { conflicts: event.conflictEntries ?? [], heldDeletions: event.heldDeletions ?? [], unrelatedHistories: event.unrelatedHistories ?? [] } } : undefined,
-      { timeoutMs: 30_000, timeoutMessage: 'LAN sync helper did not return conflicts in time.', fields: { id: '', command: 'list_conflicts', repoPath } },
-    ))
+    // A host with LAN sync off never starts the helper. Asking it waits out the timeout (PORT-1);
+    // PoutineGitRemote answers there instead (gitRemoteConflicts.ts).
+    const gitRemote = conflictInboxUsesGitRemote(hostPlatform())
+    return lanConflictList(gitRemote || lanSyncSupported(hostPlatform()), async () => {
+      const repoPath = await conflictVaultFor(options, ipcEvent.sender.id)
+      return requestWhenHelperRuns({ configured: () => gitRemote || deps.lanSyncConfigured(), hasIdentity: deps.lanSyncHasIdentity }, () => deps.requestLanSyncResponse(
+        'list_conflicts',
+        (event) => event.kind === 'conflicts' ? { value: { conflicts: event.conflictEntries ?? [], heldDeletions: event.heldDeletions ?? [], unrelatedHistories: event.unrelatedHistories ?? [] } } : undefined,
+        { timeoutMs: 30_000, timeoutMessage: 'LAN sync helper did not return conflicts in time.', fields: { id: '', command: 'list_conflicts', repoPath } },
+      ))
+    })
   })
 
   ipc.handle('app:resolveSyncConflict', async (event, options: { id?: string; decision?: string }) => {

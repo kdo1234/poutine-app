@@ -29,6 +29,8 @@ export type BuildFirstRunSetupModelInput = {
   workspaceReady: boolean
   workspaceIndexReady: boolean
   reindexPhase?: string
+  /** Set when the last rebuild failed: the notice shows this instead of the generic rebuild sentence. */
+  indexError?: string
   currentUserId: string
   currentUserResolved: boolean
   availableModelCount: number
@@ -80,6 +82,8 @@ export function buildFirstRunSetupModel(input: BuildFirstRunSetupModelInput): Fi
           ? 'Choose a vault first.'
           : input.reindexPhase === 'indexing'
           ? 'Indexing is still running.'
+          : input.reindexPhase === 'error' && input.indexError?.trim()
+          ? input.indexError.trim()
           : 'Rebuild the search index before relying on search and linked-object views.',
       actionId: input.workspaceIndexReady || !hasVaultPath || input.reindexPhase === 'indexing' ? undefined : 'rebuildIndex',
     },

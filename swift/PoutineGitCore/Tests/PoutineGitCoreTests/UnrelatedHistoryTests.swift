@@ -1,7 +1,9 @@
 import Foundation
 import PoutineSyncTestSupport
 import Testing
+#if canImport(Network)
 @testable import PoutineLanApple
+#endif
 @testable import PoutineGitCore
 @testable import PoutineSyncCore
 
@@ -143,7 +145,7 @@ import Testing
     let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("started-over-ranges-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     var faults = LanSyncFaults()
-    faults.configuration = LanTcpSyncTransport.Configuration(maxBundleBytes: 10 * 1024, waitClock: .eventsOnly())
+    faults.maxBundleBytes = 10 * 1024
     // Four more commits of ~5 KB of incompressible text against a 10 KB cap.
     _ = try await aAsksAboutBsStartedOverHistory(tmp, moreCommits: 4, text: {
       Data((0 ..< 4_000).map { _ in UInt8.random(in: 0 ... 255) }).base64EncodedString() + "\n"

@@ -122,7 +122,6 @@ function lanRepoTags(data: Record<string, unknown>): { repoPath?: string; vaultI
 }
 
 function normalizeVaultChangeSource(source: string | undefined): VaultChangeSource {
-  if (source === 'local') return 'local-native'
   if (source && vaultChangeSources.has(source as VaultChangeSource)) return source as VaultChangeSource
   return 'unknown'
 }
@@ -1257,7 +1256,9 @@ export class CapacitorPlatformApi implements PlatformApi {
             if (!active) remove()
           } catch {
             // best-effort: no native listener, so the caller hears nothing
+            return
           }
+          if (active) await this._seedOpenIndexVersions(listener, () => active)
         })()
         return () => {
           active = false
@@ -1265,6 +1266,38 @@ export class CapacitorPlatformApi implements PlatformApi {
         }
       },
     })
+  }
+
+  /**
+   * The owner may already hold a version this page never heard (READ-2, READ-6): the launch
+   * build broadcasts before `indexChanged` has a listener, and a subscribe does not replay it.
+   * A delete then waits for that version and stays blocked while list reads already work.
+   * Deliver each open vault's current version once the listener is attached. A batch that
+   * changed nothing is not delivered: the delete gate does not wait for one. A later
+   * broadcast still arrives on `listener`.
+   */
+  private async _seedOpenIndexVersions(listener: (event: IndexChangedEvent) => void, active: () => boolean): Promise<void> {
+    let roots = [this._vaultRoot, ...this._mountedRoots].filter((root) => root.length > 0)
+    if (roots.length === 0) {
+      try {
+        const path = trimTrailingAny((await PoutineVault.getVaultRoot()).path, '/')
+        if (path) roots = [path]
+      } catch {
+        // best-effort: this page has no vault root yet, so the next broadcast still delivers the version
+        return
+      }
+    }
+    for (const root of roots) {
+      if (!active()) return
+      try {
+        const indexed = (await PoutineVault.indexVaultIndexed({ root })).indexed
+        if (!active() || !indexed || indexed.changed <= 0) continue
+        if (typeof indexed.vaultId !== 'string' || typeof indexed.indexVersion !== 'number') continue
+        listener({ vaultId: indexed.vaultId, indexVersion: indexed.indexVersion, changed: [{ kind: '*' }], source: 'catch-up' })
+      } catch {
+        // best-effort: the next broadcast still delivers this vault
+      }
+    }
   }
 
   async indexServiceVaultReady(root: string): Promise<DeviceIndexVaultReady> {

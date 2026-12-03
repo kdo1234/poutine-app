@@ -10,16 +10,17 @@
  */
 import { statSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, sep } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { CodingAgentId } from '../src/domain/codingAgentHarness'
+import { slashPath } from '../src/domain/vaultPathIdentity'
 import { hostPlatform } from './platform/host'
 
-const asarSegment = `${sep}app.asar${sep}`
-const unpackedSegment = `${sep}app.asar.unpacked${sep}`
-
 /** Maps a path inside `app.asar/` to the same path in `app.asar.unpacked/`; any other path is returned as is. */
-export function unpackedPath(path: string): string {
-  return path.includes(asarSegment) ? path.replace(asarSegment, unpackedSegment) : path
+export function unpackedPath(filePath: string): string {
+  const windows = filePath.includes('\\')
+  const slashed = slashPath(filePath)
+  const mapped = slashed.includes('/app.asar/') ? slashed.replaceAll('/app.asar/', '/app.asar.unpacked/') : slashed
+  return windows ? mapped.split('/').join('\\') : mapped
 }
 
 /** Platform package and vendor triple for `@openai/codex-sdk` 0.163.0 `findCodexPath`. */

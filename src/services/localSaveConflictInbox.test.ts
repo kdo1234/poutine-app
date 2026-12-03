@@ -72,7 +72,8 @@ describe('a local-save conflict copy carries each side as git stores it (SY1)', 
     install(files)
     await recordLocalSaveConflict('/vault', { ...input, baseContent: 'base' })
     const copy = JSON.parse(files.get(`/vault/${localSaveConflictCopyPath(input.relativePath)}`) ?? '{}') as Record<string, { blobOid: string; size: number; binary: boolean; deleted: boolean }>
-    const gitOid = (text: string) => execFileSync('/usr/bin/git', ['hash-object', '--stdin'], { input: text, encoding: 'utf8' }).trim()
+    const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+    const gitOid = (text: string) => execFileSync(gitBin, ['hash-object', '--stdin'], { input: text, encoding: 'utf8' }).trim()
     expect(copy.localSide).toEqual({ blobOid: gitOid('disk'), size: 4, binary: false, deleted: false })
     expect(copy.remoteSide).toEqual({ blobOid: gitOid('local'), size: 5, binary: false, deleted: false })
     expect(copy.baseSide?.blobOid).toBe(gitOid('base'))

@@ -5,6 +5,7 @@
  * sentence stays; this module does not collect crash reports.
  */
 import { componentStatuses, type ComponentStatusReport } from '../src/domain/componentStatus'
+import { hostPlatform } from './platform/host'
 import { redactJsonLines, redactLogDetails, redactString, redactedPathToken, redactedTextToken } from '../src/services/logRedaction'
 
 /** Native JSONL files already written under `.poutine/diagnostics/` (not the renderer log). */
@@ -125,6 +126,14 @@ export function diagnosticComponentRows(
   })
 }
 
+/** OB1: this app collects no crash reports. macOS keeps its own; other desktops do not cite ~/Library. */
+export function nativeCrashReportNote(platform: NodeJS.Platform = hostPlatform()): string {
+  if (platform === 'darwin') {
+    return 'Native crashes are in ~/Library/Logs/DiagnosticReports as Poutine*.ips files (macOS keeps them; Poutine does not collect them).'
+  }
+  return 'This app does not collect crash reports.'
+}
+
 export function diagnosticBundleText(input: DiagnosticBundleInput): string {
   const bundle = {
     exportedAt: input.exportedAt,
@@ -147,8 +156,7 @@ export function diagnosticBundleText(input: DiagnosticBundleInput): string {
     rendererTail: redactJsonLines(input.rendererTail),
     nativeLogs: redactedNativeLogs(input.nativeLogs),
     lastAction: redactedJsonDocument(input.lastAction),
-    // OB1: Poutine has no crash reporter and uploads nothing; macOS keeps native crash reports itself.
-    nativeCrashReports: 'Native crashes are in ~/Library/Logs/DiagnosticReports as Poutine*.ips files (macOS keeps them; Poutine does not collect them).',
+    nativeCrashReports: nativeCrashReportNote(),
   }
   return `${JSON.stringify(bundle, null, 2)}\n`
 }

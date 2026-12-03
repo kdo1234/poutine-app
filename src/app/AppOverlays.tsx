@@ -49,6 +49,7 @@ import {
   GIT_BACKUP_SNOOZE_SETTINGS_KEY,
   decideGitBackupReminder,
   gitBackupSnoozePatch,
+  nextGitBackupPrompt,
   normalizeGitBackupSnoozedUntil,
   shouldSuppressGitBackupReminder,
 } from './gitBackupReminderPolicy'
@@ -170,6 +171,8 @@ export function AppOverlays({
     vaultCreatedAt: vaultSettings.createdAt,
     onboardingActive: !vaultSettings.currentUserId,
   })
+  const backupReminderSuppressedRef = useRef(backupReminderSuppressed)
+  backupReminderSuppressedRef.current = backupReminderSuppressed
   const [gitRepoBackupPrompt, setGitRepoBackupPrompt] = useState<GitRepoBackupPromptState | null>(null)
   const gitRepoBackupPromptRef = useRef<GitRepoBackupPromptState | null>(null)
   useEffect(() => {
@@ -184,9 +187,22 @@ export function AppOverlays({
 
   const checkGitRepoBackupStatus = useCallback(async () => {
     if (!workspaceReady || vaultPath === noVaultSelectedLabel) return
-    // New vault or onboarding in progress: nothing worth backing up yet.
-    if (backupReminderSuppressed) return
-    // Don't stack a second popup if one is already visible
+    const applyPrompt = (next: GitRepoBackupPromptState | null) => {
+      if (next === gitRepoBackupPromptRef.current) return
+      gitRepoBackupPromptRef.current = next
+      setGitRepoBackupPrompt(next)
+      if (next) setGitRepoBackupPromptError(null)
+    }
+    // New vault or onboarding: clear a prompt that an earlier check already showed.
+    if (backupReminderSuppressed) {
+      applyPrompt(nextGitBackupPrompt({
+        suppressed: true,
+        shown: gitRepoBackupPromptRef.current,
+        decision: 'pending',
+      }))
+      return
+    }
+    // Don't stack a second popup if one is already visible.
     if (gitRepoBackupPromptRef.current !== null) return
     const api = platformApi()
     const checker = api?.gitRepoBackupStatus?.bind(api) ?? window.poutine?.gitRepoBackupStatus
@@ -197,13 +213,12 @@ export function AppOverlays({
       readPersistedSnoozedUntil: getGitBackupSnoozedUntil,
       checkStatus: checker ? (options) => checker(vaultPath, options) : undefined,
     })
-    if (decision.kind === 'skip') return
-    if (decision.kind === 'clear') {
-      setGitRepoBackupPrompt(null)
-      return
-    }
-    setGitRepoBackupPrompt(decision.status)
-    setGitRepoBackupPromptError(null)
+    // createdAt or the current user may have arrived while the status check ran.
+    applyPrompt(nextGitBackupPrompt({
+      suppressed: backupReminderSuppressedRef.current,
+      shown: gitRepoBackupPromptRef.current,
+      decision,
+    }))
   }, [backupReminderSuppressed, vaultPath, workspaceReady])
 
   useEffect(() => {

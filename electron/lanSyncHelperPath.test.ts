@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { lanSyncHelperEnv, lanSyncHelperSpawn, resolveLanSyncHelperPath } from './lanSyncHelperPath'
 
 const appPath = '/repo'
-const resourcesPath = '/repo/node_modules/electron/dist/Electron.app/Contents/Resources'
-const release = '/repo/mac/BluetoothSyncHelper/.build/release/PoutineLanSyncHelper'
-const debug = '/repo/mac/BluetoothSyncHelper/.build/debug/PoutineLanSyncHelper'
+const resourcesPath = join(appPath, 'node_modules/electron/dist/Electron.app/Contents/Resources')
+const release = join(appPath, 'mac/BluetoothSyncHelper/.build/release/PoutineLanSyncHelper')
+const debug = join(appPath, 'mac/BluetoothSyncHelper/.build/debug/PoutineLanSyncHelper')
 
 describe('LAN sync helper location', () => {
   it('an unpackaged build without a dev server (dev:temp, e2e) uses the repo build, not Electron.app resources', () => {
@@ -27,18 +27,18 @@ describe('LAN sync helper location', () => {
   })
 
   it('a packaged app uses its bundled helper', () => {
-    expect(resolveLanSyncHelperPath({ env: {}, isPackaged: true, appPath, resourcesPath, mtimeMs: () => 1 })).toBe(`${resourcesPath}/PoutineLanSyncHelper`)
+    expect(resolveLanSyncHelperPath({ env: {}, isPackaged: true, appPath, resourcesPath, mtimeMs: () => 1 })).toBe(join(resourcesPath, 'PoutineLanSyncHelper'))
   })
 
   it('POUTINE_LAN_SYNC_HELPER wins in an unpackaged build and is ignored when packaged (SC1)', () => {
     const env = { POUTINE_LAN_SYNC_HELPER: '/x/helper' }
     expect(resolveLanSyncHelperPath({ env, isPackaged: false, appPath, resourcesPath, mtimeMs: () => 1 })).toBe('/x/helper')
-    expect(resolveLanSyncHelperPath({ env, isPackaged: true, appPath, resourcesPath, mtimeMs: () => 1 })).toBe(`${resourcesPath}/PoutineLanSyncHelper`)
+    expect(resolveLanSyncHelperPath({ env, isPackaged: true, appPath, resourcesPath, mtimeMs: () => 1 })).toBe(join(resourcesPath, 'PoutineLanSyncHelper'))
   })
 
   it('a temporary profile keeps its helper identity and trust store in its own files, never the Keychain', () => {
     expect(lanSyncHelperEnv({ env: { PATH: '/bin' }, isTemporaryProfile: true, userData: '/tmp/p/userData' }))
-      .toEqual({ PATH: '/bin', POUTINE_HELPER_TEST_TRUST_DIR: '/tmp/p/userData/lan-sync-identity' })
+      .toEqual({ PATH: '/bin', POUTINE_HELPER_TEST_TRUST_DIR: join('/tmp/p/userData', 'lan-sync-identity') })
   })
 
   it('the real profile keeps the Keychain identity', () => {
@@ -50,7 +50,7 @@ describe('LAN sync helper location', () => {
   it('passes the identity and launch repo as arguments only when set, with piped stdio, the profile environment and the app version for the vault-format gate', () => {
     expect(lanSyncHelperSpawn({ deviceId: 'dev-1', deviceName: 'Mac', launchRepo: '/vault', env: { PATH: '/bin' }, isTemporaryProfile: true, userData: '/tmp/p/userData', appVersion: '0.1.0' })).toEqual({
       args: ['--device-id', 'dev-1', '--device-name', 'Mac', '--repo-path', '/vault'],
-      options: { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: '/bin', POUTINE_HELPER_TEST_TRUST_DIR: '/tmp/p/userData/lan-sync-identity', POUTINE_APP_VERSION: '0.1.0' } },
+      options: { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: '/bin', POUTINE_HELPER_TEST_TRUST_DIR: join('/tmp/p/userData', 'lan-sync-identity'), POUTINE_APP_VERSION: '0.1.0' } },
     })
     expect(lanSyncHelperSpawn({ deviceId: '', deviceName: '', launchRepo: null, env: { PATH: '/bin' }, isTemporaryProfile: false, userData: '/u' })).toEqual({
       args: [],

@@ -22,10 +22,39 @@ final class RemoteRelayPushRejectionTests: XCTestCase {
   private let vaultId = "vault_rejecttest01"
   private let driver = BundledLibGit2RepositoryDriver()
 
+  /// SIGTERM (`git` passes it to its daemon child), then a bounded poll. `waitUntilExit` spins a run loop
+  /// and hangs from a Swift-concurrency thread on Linux (see LoopbackGitHttpServer.stop).
+  private func stopDaemon(_ daemon: Process) {
+    if daemon.isRunning { daemon.terminate() }
+    for _ in 0 ..< 500 where daemon.isRunning { Thread.sleep(forTimeInterval: 0.01) }
+    // On Windows `terminate` already ends the process at once.
+    #if !os(Windows)
+    if daemon.isRunning { kill(daemon.processIdentifier, SIGKILL) }
+    #endif
+  }
+
+  private func gitDaemonExecutable() throws -> URL {
+    let process = Process()
+    let out = Pipe()
+    let git = testProgram("git", ["--exec-path"])
+    process.executableURL = git.url
+    process.arguments = git.arguments
+    process.standardOutput = out
+    try process.run()
+    let path = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+    for _ in 0 ..< 500 where process.isRunning { Thread.sleep(forTimeInterval: 0.01) }
+    #if os(Windows)
+    return URL(fileURLWithPath: path).appendingPathComponent("git-daemon.exe")
+    #else
+    return URL(fileURLWithPath: path).appendingPathComponent("git-daemon")
+    #endif
+  }
+
   private func runGit(_ args: [String]) throws -> Int32 {
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git"] + args
+    let git = testProgram("git", args)
+    process.executableURL = git.url
+    process.arguments = git.arguments
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     try process.run()
@@ -50,9 +79,10 @@ final class RemoteRelayPushRejectionTests: XCTestCase {
     for _ in 0..<8 {
       let port = Int.random(in: 20_000..<60_000)
       let daemon = Process()
-      daemon.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+      // The daemon itself, not `git daemon`: that wrapper runs it as a child, which outlives a stopped wrapper.
+      daemon.executableURL = try gitDaemonExecutable()
       daemon.arguments = [
-        "git", "daemon", "--listen=127.0.0.1", "--port=\(port)",
+        "--listen=127.0.0.1", "--port=\(port)",
         "--base-path=\(baseDir.path)", "--export-all", "--enable=receive-pack", baseDir.path,
       ]
       daemon.standardOutput = FileHandle.nullDevice
@@ -92,7 +122,7 @@ final class RemoteRelayPushRejectionTests: XCTestCase {
     try "hello\n".write(to: root.appendingPathComponent("hello.md"), atomically: true, encoding: .utf8)
 
     let (daemon, port) = try startDaemon(baseDir: serveDir, repoName: repoName)
-    defer { daemon.terminate(); daemon.waitUntilExit() }
+    defer { stopDaemon(daemon) }
     let remoteUrl = "git://127.0.0.1:\(port)/\(repoName)"
 
     let service = RemoteRelaySyncService(repoPath: root, repoId: "relay-reject-repo", deviceId: "a", writeLock: NoopRepoWriteLock(), privacyCheck: .trustingLoopbackTestServers)

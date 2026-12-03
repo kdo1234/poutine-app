@@ -1,10 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { tmpdir } from 'node:os'
+import { tmpdir, totalmem } from 'node:os'
 import ts from 'typescript'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterAll, describe, expect, expectTypeOf, it, vi } from 'vitest'
@@ -53,6 +53,7 @@ import { useTempDirs } from '../test/tempDirs'
 import { unsavedNoteAutosaveReady } from '../app/workspacePanelDraft'
 import { at } from '../test/at';
 import { at as itemAt } from '../test/at';
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -142,6 +143,18 @@ export function recencyOnlySearchOrderCount(statements: readonly string[]): numb
 /** `startsWith('..')` on a relative path: it also matches a `..name` folder inside the root (WN3). */
 export function dotdotPrefixContainmentCount(text: string): number {
   return text.match(/\.startsWith\(\s*(['"`])\.\.\1\s*\)/gu)?.length ?? 0
+}
+
+/** PORT-2: a branch on the host's operating system. Its place is electron/platform/, behind a named feature. */
+export function hostSystemComparisonCount(text: string): number {
+  const system = "'(?:darwin|win32|linux)'"
+  const host = '(?:process\\.platform|hostPlatform\\(\\)|\\bplatform\\b)'
+  return text.match(new RegExp(`${host}\\s*[!=]==\\s*${system}|${system}\\s*[!=]==\\s*${host}`, 'gu'))?.length ?? 0
+}
+
+/** PORT-2: a branch on which computer a window runs on. Its place is a named capability under src/platform/. */
+export function desktopDeviceComparisonCount(text: string): number {
+  return text.match(/[!=]==\s*'(?:mac|windows|linux)'/gu)?.length ?? 0
 }
 
 /** VF5: a catch that answers a failed parse with an empty value (`catch { return emptyX }`), so
@@ -366,9 +379,11 @@ export function duplicatedLinesByFile(duplicates: JscpdReport['duplicates']): Re
   const lines = new Map<string, Set<number>>()
   for (const duplicate of duplicates) {
     for (const fragment of [duplicate.firstFile, duplicate.secondFile]) {
-      const set = lines.get(fragment.name) ?? new Set<number>()
+      // jscpd names a file with the host's separator; the baseline is keyed with `/` on every OS.
+      const name = fragment.name.split(sep).join('/')
+      const set = lines.get(name) ?? new Set<number>()
       for (let line = fragment.start; line <= fragment.end; line += 1) set.add(line)
-      lines.set(fragment.name, set)
+      lines.set(name, set)
     }
   }
   return Object.fromEntries([...lines].map(([file, set]) => [file, set.size] as const).sort(([a], [b]) => a.localeCompare(b)))
@@ -401,7 +416,7 @@ function perKindSnapshotBytes(dir = join(process.cwd(), 'src'), insideSuite = fa
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) {
-      const suite = insideSuite || dir.endsWith(`/${perKindSnapshotRoot}`)
+      const suite = insideSuite || dir.endsWith(`${sep}${perKindSnapshotRoot}`) || dir.endsWith(`/${perKindSnapshotRoot}`)
       total += perKindSnapshotBytes(path, suite)
     } else if (insideSuite) total += statSync(path).size
   }
@@ -504,12 +519,29 @@ describe('architecture-principle ratchets (docs/technical-guide.md#architecture-
       '',
     ].join('\n')
     try {
-      writeFileSync(join(root, 'one.ts'), body)
-      writeFileSync(join(root, 'two.ts'), body)
-      const args = (minLines: string, minTokens: string) => ['node_modules/jscpd/run-jscpd.js', '--min-lines', minLines, '--min-tokens', minTokens, '--threshold', '0', '--silent', '--reporters', 'console', root]
-      const caught = spawnSync(process.execPath, args('5', '50'), { encoding: 'utf8' })
-      const missed = spawnSync(process.execPath, args('8', '80'), { encoding: 'utf8' })
+      const sources = join(root, 'src')
+      mkdirSync(sources)
+      writeFileSync(join(sources, 'one.ts'), body)
+      writeFileSync(join(sources, 'two.ts'), body)
+      // The repo's .jscpd.json settings (minLines, minTokens, mode, formats), without its ignore
+      // list and outputs: it ignores `**/tmp/**`, and on Linux the temp root is /tmp.
+      const repoSettings = JSON.parse(readFileSync('.jscpd.json', 'utf8')) as Record<string, unknown>
+      const settings = Object.fromEntries(Object.entries(repoSettings).filter(([key]) => !['ignore', 'output', 'reporters'].includes(key)))
+      const config = join(root, 'jscpd.json')
+      writeFileSync(config, JSON.stringify({ ...settings, threshold: 0 }))
+      const run = (name: string, cut: string[]) => {
+        const output = join(root, name)
+        const result = spawnSync(process.execPath, ['node_modules/jscpd/run-jscpd.js', '--config', config, ...cut, '--silent', '--reporters', 'json', '--output', output, sources], { encoding: 'utf8' })
+        const report = JSON.parse(readFileSync(join(output, 'jscpd-report.json'), 'utf8')) as JscpdReport
+        return { status: result.status, total: report.statistics.total }
+      }
+      const caught = run('caught', [])
+      const missed = run('missed', ['--min-lines', '8', '--min-tokens', '80'])
+      // Both runs read the same fixture: the first proves jscpd saw both files.
+      expect(caught.total.sources).toBe(2)
+      expect(caught.total.clones).toBe(1)
       expect(caught.status).not.toBe(0)
+      expect(missed.total.clones).toBe(0)
       expect(missed.status).toBe(0)
     } finally {
       rmSync(root, { recursive: true, force: true })
@@ -521,6 +553,7 @@ describe('architecture-principle ratchets (docs/technical-guide.md#architecture-
       { firstFile: { name: 'a.ts', start: 1, end: 10 }, secondFile: { name: 'b.ts', start: 5, end: 14 } },
       { firstFile: { name: 'a.ts', start: 8, end: 12 }, secondFile: { name: 'c.ts', start: 1, end: 5 } },
     ])).toEqual({ 'a.ts': 12, 'b.ts': 10, 'c.ts': 5 })
+    expect(duplicatedLinesByFile([{ firstFile: { name: ['src', 'a.ts'].join(sep), start: 1, end: 5 }, secondFile: { name: 'src/b.ts', start: 1, end: 5 } }])).toEqual({ 'src/a.ts': 5, 'src/b.ts': 5 })
     expect(duplicationBaselineRises({ 'a.ts': 12, 'new.ts': 8 }, { 'a.ts': 12 })).toEqual([
       'UI-2 new.ts: 8 duplicated lines (baseline 0). Reuse the code instead of copying it.',
     ])
@@ -560,7 +593,7 @@ describe('architecture-principle ratchets (docs/technical-guide.md#architecture-
     const dropped = source
       .replace('setupFiles: [\'./src/test/logIsolation.ts\', \'./src/test/socketGuardSetup.ts\', \'./src/test/childProcessLeakGuard.setup.ts\', \'./src/test/installedBinaryGuard.setup.ts\', \'./src/test/electronInstall.setup.ts\', \'./src/test/setup.ts\']', 'setupFiles: \'./src/test/setup.ts\'')
       .replaceAll('exactSetupFiles([\'./src/test/logIsolation.ts\', \'./src/test/socketGuardSetup.ts\', \'./src/test/childProcessLeakGuard.setup.ts\', \'./src/test/installedBinaryGuard.setup.ts\', \'./src/test/electronInstall.setup.ts\'])', 'exactSetupFiles([])')
-    expect(logIsolationGaps(dropped)).toEqual(['setupFiles 1', 'exactSetupFiles 1', 'exactSetupFiles 2', 'exactSetupFiles 3', 'exactSetupFiles 4'])
+    expect(logIsolationGaps(dropped)).toEqual(['setupFiles 1', 'exactSetupFiles 1', 'exactSetupFiles 2', 'exactSetupFiles 3', 'exactSetupFiles 4', 'exactSetupFiles 5'])
     expect(logIsolationGaps('setupFiles: \'./src/test/setup.ts\'\n')).toEqual(['setupFiles 1', 'node projects'])
   })
 
@@ -568,7 +601,7 @@ describe('architecture-principle ratchets (docs/technical-guide.md#architecture-
   it.each(['childProcessLeakGuard.setup.ts', 'installedBinaryGuard.setup.ts'])('TEST-LEAK every vitest project loads %s, and dropping it from one fails', (guard) => {
     const source = readFileSync('vitest.config.ts', 'utf8')
     expect(logIsolationGaps(source, guard)).toEqual([])
-    expect(logIsolationGaps(source.replaceAll(`, './src/test/${guard}'`, ''), guard)).toEqual(['setupFiles 1', 'exactSetupFiles 1', 'exactSetupFiles 2', 'exactSetupFiles 3', 'exactSetupFiles 4'])
+    expect(logIsolationGaps(source.replaceAll(`, './src/test/${guard}'`, ''), guard)).toEqual(['setupFiles 1', 'exactSetupFiles 1', 'exactSetupFiles 2', 'exactSetupFiles 3', 'exactSetupFiles 4', 'exactSetupFiles 5'])
   })
 
   it('TEST-2 keeps the forks pool empty, and one added file fails', () => {
@@ -765,6 +798,23 @@ describe('architecture-principle ratchets (docs/technical-guide.md#architecture-
     expect(dotdotPrefixContainmentCount(bad)).toBe(1)
     expect(dotdotPrefixContainmentCount("rel.startsWith('..' + sep)")).toBe(0)
     expect(ratchetProblem('PORT-1', 'dotdot-prefix-containment', dotdotPrefixContainmentCount(bad))).toMatch(/rose to 1/)
+  })
+
+  it('PORT-2 lets no new operating-system branch appear outside electron/platform (host-system-comparisons)', () => {
+    const measured = plannedSources().filter((file) => !file.test && /^(?:src|electron)\//u.test(file.rel) && !file.rel.startsWith('electron/platform/')).reduce((sum, file) => sum + hostSystemComparisonCount(file.text), 0)
+    expect([recordRatchet('PORT-2', 'host-system-comparisons', measured)].filter(Boolean), `operating-system comparisons: ${measured}`).toEqual([])
+    const bad = ["if (process.plat", "form === 'win32') run()\nif ('linux' !== hostPlatform()) stop()\n"].join('')
+    expect(hostSystemComparisonCount(bad)).toBe(2)
+    expect(hostSystemComparisonCount("const mine = platform === other\n")).toBe(0)
+    expect(ratchetProblem('PORT-2', 'host-system-comparisons', measured + hostSystemComparisonCount(bad))).toMatch(/rose to/)
+  })
+
+  it('PORT-2 lets no new desktop device-type branch appear outside src/platform (desktop-device-comparisons)', () => {
+    const measured = plannedSources().filter((file) => !file.test && file.rel.startsWith('src/') && !/^src\/(?:platform|test)\//u.test(file.rel)).reduce((sum, file) => sum + desktopDeviceComparisonCount(file.text), 0)
+    expect([recordRatchet('PORT-2', 'desktop-device-comparisons', measured)].filter(Boolean), `desktop device comparisons: ${measured}`).toEqual([])
+    const bad = ["if (device === 'ma", "c') show()\n"].join('')
+    expect(desktopDeviceComparisonCount(bad)).toBe(1)
+    expect(ratchetProblem('PORT-2', 'desktop-device-comparisons', measured + 1)).toMatch(/rose to/)
   })
 
   it('STORE-4 serializes no object without the file it replaces, and a new call without it fails (SD5, serialize-without-preserve)', () => {
@@ -1796,18 +1846,36 @@ const typedLintBadExamples: Record<TypedLintRule, string> = {
  * The child's script: every hit of the rules (every other rule filtered out), then the rules each
  * bad example trips, linted with the same ESLint (its program is built once).
  */
-function typedLintScript(): string {
+type TypedLintPart = { patterns: string[]; ignore: string[]; withBadExamples: boolean }
+
+/**
+ * Each lint child holds the TypeScript programs of the files it lints; the whole project takes about 5 GB, and the typed
+ * and hook children side by side crashed an 8 GB WSL machine. Below this much memory the typed lint runs as three parts
+ * (about 3.7 GB each), one child at a time, and a lint starts only when a test asks for it.
+ */
+const lowMemoryLint = totalmem() < 16 * 1024 ** 3
+const typedLintParts: TypedLintPart[] = lowMemoryLint
+  ? [
+      { patterns: ['src'], ignore: [], withBadExamples: true },
+      { patterns: ['electron'], ignore: [], withBadExamples: false },
+      { patterns: ['.'], ignore: ['src/**', 'electron/**'], withBadExamples: false },
+    ]
+  : [{ patterns: ['.'], ignore: [], withBadExamples: true }]
+/** The parts one after another take longer than the single pass. */
+const lintTestTimeoutMs = lowMemoryLint ? 600_000 : 180_000
+
+function typedLintScript({ patterns, ignore, withBadExamples }: TypedLintPart): string {
   return [
     "import { ESLint } from 'eslint'",
     "import { relative } from 'node:path'",
     `const rules = ${JSON.stringify(typedLintRules)}`,
     `const badExamples = ${JSON.stringify(typedLintBadExamples)}`,
     "const ruleOf = (ruleId) => rules.find((rule) => ruleId === `@typescript-eslint/${rule}`)",
-    "const eslint = new ESLint({ overrideConfigFile: 'eslint.typechecked.config.js', ruleFilter: ({ ruleId }) => Boolean(ruleOf(ruleId)) })",
-    "const results = await eslint.lintFiles(['.'])",
+    `const eslint = new ESLint({ overrideConfigFile: 'eslint.typechecked.config.js', ignorePatterns: ${JSON.stringify(ignore)}, ruleFilter: ({ ruleId }) => Boolean(ruleOf(ruleId)) })`,
+    `const results = await eslint.lintFiles(${JSON.stringify(patterns)})`,
     "const hits = results.flatMap((result) => result.messages.map((message) => ruleOf(message.ruleId)).filter(Boolean).map((rule) => ({ rule, rel: relative(process.cwd(), result.filePath) })))",
     "const bad = {}",
-    "for (const [rule, text] of Object.entries(badExamples)) {",
+    `for (const [rule, text] of Object.entries(${withBadExamples ? 'badExamples' : '{}'})) {`,
     "  const [result] = await eslint.lintText(text, { filePath: 'src/domain/scalarText.ts' })",
     "  bad[rule] = result.messages.map((message) => ruleOf(message.ruleId)).filter(Boolean)",
     "}",
@@ -1866,7 +1934,7 @@ type TypedLintOutcome = { hits: TypedLintHit[]; bad: Record<TypedLintRule, Typed
  * 20 s lint, and any changed file, dirty or committed, runs it for real.
  */
 function lintCachePath(script: string): string | null {
-  const listing = spawnSync('/usr/bin/git', ['ls-files', '-co', '--exclude-standard', '-z', '--', ':(glob)**/*.ts', ':(glob)**/*.tsx', ':(glob)**/*.mts', ':(glob)**/*.cts', ':(glob)**/*.js', ':(glob)**/*.jsx', ':(glob)**/*.mjs', ':(glob)**/*.cjs', ':(glob)**/*.json'], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const listing = spawnSync(gitBin, ['ls-files', '-co', '--exclude-standard', '-z', '--', ':(glob)**/*.ts', ':(glob)**/*.tsx', ':(glob)**/*.mts', ':(glob)**/*.cts', ':(glob)**/*.js', ':(glob)**/*.jsx', ':(glob)**/*.mjs', ':(glob)**/*.cjs', ':(glob)**/*.json'], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (listing.status !== 0) return null
   const hash = createHash('sha256').update(script)
   for (const rel of listing.stdout.split('\0').filter(Boolean).sort()) {
@@ -1896,43 +1964,71 @@ function writeLintCache(script: string, outcome: unknown): void {
   writeFileAtomicSync(path, JSON.stringify(outcome))
 }
 
-/**
- * The typed lint behind these ratchets takes most of this file's time (39 s of 48 s in a gate
- * run), so it starts in a child process when the file loads and runs while the other ratchet
- * tests do; the tests await its outcome. The child is killed if the file ends first.
- */
-function startLintChild<T>(script: string, label: string): { outcome: Promise<T | { error: Error }>; stop: () => void } {
-  const cached = readLintCache<T>(script)
-  if (cached) return { outcome: Promise.resolve(cached.outcome), stop: () => undefined }
-  const child = spawn(process.execPath, ['--max-old-space-size=6144', '--input-type=module', '-e', script], { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'] })
+function runLintScript<T>(script: string, label: string, onChild: (child: ReturnType<typeof spawn>) => void): Promise<T> {
+  const child = spawn(process.execPath, [`--max-old-space-size=${lowMemoryLint ? 4096 : 6144}`, '--input-type=module', '-e', script], { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'] })
+  onChild(child)
   let stdout = ''
   let stderr = ''
-  child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
-  child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr = (stderr + chunk).slice(-1500) })
-  const outcome = new Promise<T | { error: Error }>((resolve) => {
-    child.on('error', (error) => resolve({ error }))
+  child.stdout?.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
+  child.stderr?.setEncoding('utf8').on('data', (chunk: string) => { stderr = (stderr + chunk).slice(-1500) })
+  return new Promise<T>((resolve, reject) => {
+    child.on('error', reject)
     child.on('close', (code) => {
-      if (code !== 0) resolve({ error: new Error(`${label} exited ${code}: ${stderr}`) })
-      else {
-        const outcome = JSON.parse(stdout.trim().split('\n').at(-1) ?? '{}') as T
-        writeLintCache(script, outcome)
-        resolve(outcome)
-      }
+      if (code !== 0) reject(new Error(`${label} exited ${code}: ${stderr}`))
+      else resolve(JSON.parse(stdout.trim().split('\n').at(-1) ?? '{}') as T)
     })
   })
-  return { outcome, stop: () => { if (child.exitCode === null) child.kill() } }
 }
 
-const typedLintRun = startLintChild<TypedLintOutcome>(typedLintScript(), 'typed lint')
+/**
+ * The typed lint behind these ratchets takes most of this file's time (39 s of 48 s in a gate
+ * run), so with memory to spare it starts in a child process when the file loads and runs while
+ * the other ratchet tests do; the tests await its outcome. The child is killed if the file ends first.
+ */
+function lintRun<T>(scripts: string[], label: string, merge: (parts: T[]) => T): { outcome: () => Promise<T | { error: Error }>; stop: () => void } {
+  const key = scripts.join('\n')
+  let running: ReturnType<typeof spawn> | undefined
+  let stopped = false
+  const run = async (): Promise<T | { error: Error }> => {
+    const cached = readLintCache<T>(key)
+    if (cached) return cached.outcome
+    try {
+      const parts: T[] = []
+      for (const script of scripts) {
+        if (stopped) throw new Error(`${label} was stopped`)
+        parts.push(await runLintScript<T>(script, label, (child) => { running = child }))
+      }
+      const outcome = merge(parts)
+      writeLintCache(key, outcome)
+      return outcome
+    } catch (error) {
+      return { error: error instanceof Error ? error : new Error(String(error)) }
+    }
+  }
+  let started = lowMemoryLint ? undefined : run()
+  return {
+    outcome: () => (started ??= run()),
+    stop: () => {
+      stopped = true
+      if (running && running.exitCode === null) running.kill()
+    },
+  }
+}
 
-const hookLintRun = startLintChild<HookLintOutcome>(hookLintScript(), 'hook lint')
+const typedLintRun = lintRun<TypedLintOutcome>(typedLintParts.map(typedLintScript), 'typed lint', (parts) => ({
+  hits: parts.flatMap((part) => part.hits),
+  // The first part lints the bad examples.
+  bad: parts[0]?.bad ?? ({} as TypedLintOutcome['bad']),
+}))
+
+const hookLintRun = lintRun<HookLintOutcome>([hookLintScript()], 'hook lint', ([only]) => only ?? { hits: [], bad: [] })
 afterAll(() => {
   typedLintRun.stop()
   hookLintRun.stop()
 })
 
-async function lintOutcome<T extends object>(run: { outcome: Promise<T | { error: Error }> }): Promise<T> {
-  const outcome = await run.outcome
+async function lintOutcome<T extends object>(run: { outcome: () => Promise<T | { error: Error }> }): Promise<T> {
+  const outcome = await run.outcome()
   if ('error' in outcome) throw outcome.error
   return outcome
 }
@@ -2327,7 +2423,7 @@ describe('planned-ban ratchets (RAT-1)', () => {
   it('RAT-1 pins the CH13 typed lint hits', async () => {
     const counts = typedLintCounts((await typedLintOutcome()).hits)
     expect(Object.entries(counts).map(([name, measured]) => recordRatchet('RAT-1', name as RatchetName, measured)).filter(Boolean)).toEqual([])
-  }, 180_000)
+  }, lintTestTimeoutMs)
 
   it('counts a bad example of each typed lint rule, and a test file only in base-to-string (CH13)', async () => {
     const { bad } = await typedLintOutcome()
@@ -2342,16 +2438,16 @@ describe('planned-ban ratchets (RAT-1)', () => {
       { rule: 'no-unsafe-call', rel: 'src/app/a.test.ts' },
       { rule: 'no-unnecessary-type-assertion', rel: 'src/app/a.ts' },
     ])).toEqual({ 'base-to-string': 2, 'typed-no-base-to-string': 1, 'typed-no-unsafe': 2, 'typed-no-unnecessary-type-assertion': 1, 'typed-only-throw-error': 1, 'typed-prefer-promise-reject-errors': 0 })
-  }, 180_000)
+  }, lintTestTimeoutMs)
 
   it('RAT-1 pins the React Compiler hook rule hits in production code (W8)', async () => {
     const { hits } = await hookLintOutcome()
     expect(recordRatchet('RAT-1', 'react-hooks-compiler', hits.filter((hit) => !isPlannedTest(hit.rel)).length)).toBeNull()
-  }, 180_000)
+  }, lintTestTimeoutMs)
 
   it('counts a ref read during render as a React Compiler hook rule hit (W8)', async () => {
     expect((await hookLintOutcome()).bad).toEqual(['react-hooks/refs'])
-  }, 180_000)
+  }, lintTestTimeoutMs)
 
   it('a domain import of app and a cycle fail the layer rules', () => {
     const root = temp.make('poutine-layers-')

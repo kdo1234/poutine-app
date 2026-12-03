@@ -14,6 +14,8 @@ export type SettingsSectionContext = {
   workspaceReady: boolean
   hasMountedVaults: boolean
   lanSync: boolean
+  /** Apple Vision text recognition. Off where the capability row says so. */
+  recognizeImageText: boolean
   securityShown: boolean
   shellBindings: ShellSettingBindings
   /** Each section body, closed over the panel's props. */
@@ -55,7 +57,7 @@ export const customSettingsSections: readonly SettingsSectionRegistration[] = [
   component('semanticSearch', 'ai', 30, desktop),
   component('onDeviceModels', 'ai', 40, desktop),
   component('codingAgents', 'ai', 50, desktop),
-  component('textRecognition', 'ai', 60, desktop),
+  component('textRecognition', 'ai', 60, (context) => !context.mobileBuild && context.recognizeImageText),
   component('browserHistoryTool', 'integrations', 10, desktop),
   component('runMcpServers', 'integrations', 20, desktop),
   component('browserClipperPairing', 'integrations', 30, desktop),
@@ -86,7 +88,13 @@ const tableSections: readonly SettingsSectionRegistration[] = settingsSections.m
   id: section.id,
   group: section.group as SettingsGroupId,
   order: section.order,
-  shown: (context) => section.platforms.length === 0 || section.platforms.some((platform) => (platform === 'desktop') !== context.mobileBuild),
+  shown: (context) => {
+    const onPlatform = section.platforms.length === 0 || section.platforms.some((platform) => (platform === 'desktop') !== context.mobileBuild)
+    if (!onPlatform) return false
+    // Sharing is the encrypted LAN sync link. A desktop row still includes Windows (PORT-1); the control hides where LAN sync is off.
+    if (section.id === 'ollamaShare') return context.lanSync
+    return true
+  },
   render: (context) => <TableSettingsSection id={section.id} bindings={context.shellBindings} />,
 }))
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { learnKernelLaunch, learnKernelLimits, learnKernelStopMessage } from './learnKernelLaunch'
+import { learnKernelDirectLaunch, learnKernelLaunch, learnKernelLimits, learnKernelStopMessage } from './learnKernelLaunch'
 
 function flag(args: string[], name: string): string | undefined {
   const index = args.indexOf(name)
@@ -28,6 +28,21 @@ describe('learn kernel launch (SEC-3)', () => {
     expect(env).toContain('POUTINE_LEARN_DIR=/learn')
     expect(env).toContain('POUTINE_LEARN_SCRATCH=/scratch/run')
     expect(env.join('\n')).not.toMatch(/PROXY|POUTINE_BRIDGE/u)
+  })
+
+  it('can start the pinned CPython directly, with no helper argv', () => {
+    const direct = learnKernelDirectLaunch({
+      python: 'C:\\Python\\python.exe',
+      kernelDir: 'C:\\sandbox',
+      learnDir: 'C:\\learn',
+      scratchDir: 'C:\\scratch',
+    })
+    expect(direct.file).toBe('C:\\Python\\python.exe')
+    expect(direct.args).toEqual(['-m', 'poutine_learn_kernel'])
+    expect(direct.args.join(' ')).not.toMatch(/helper|Sandbox/u)
+    expect(direct.env.POUTINE_LEARN_DIR).toBe('C:\\learn')
+    expect(direct.env.POUTINE_LEARN_SCRATCH).toBe('C:\\scratch')
+    expect(direct.env.PYTHONPATH).toBe('C:\\sandbox')
   })
 
   it('uses session-scale wall and cpu caps, not a 10-minute wall from first open', () => {

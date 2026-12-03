@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LanBackgroundSyncStatus } from '../platform/lanBackgroundSyncTypes'
-import { initPlatformApi } from '../platform/platformApi'
+import { initPlatformApi, setPlatformDeviceClassReader } from '../platform/platformApi'
 import type { PlatformApi } from '../platform/platformApiTypes'
 import { BackgroundSyncSettings } from './BackgroundSyncSettings'
 import { testPlatformApi } from '../test/testPlatformApi'
@@ -43,6 +43,17 @@ describe('BackgroundSyncSettings (L2)', () => {
     initPlatformApi({} as PlatformApi)
     const { container } = render(<BackgroundSyncSettings />)
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it('renders nothing on Windows, where LAN sync is off, even though the bridge method exists', () => {
+    setPlatformDeviceClassReader(() => 'windows')
+    try {
+      installPlatform(base)
+      const { container } = render(<BackgroundSyncSettings />)
+      expect(container).toBeEmptyDOMElement()
+    } finally {
+      setPlatformDeviceClassReader(() => 'mac')
+    }
   })
 
   it('offers stay awake on power with its energy trade-off, and open at login', async () => {

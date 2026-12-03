@@ -356,38 +356,66 @@ describe('coding agent runs (electron/codingAgentRuns.ts)', () => {
     await runs.abort(1, 'r1')
   })
 
-  it('refuses a non-Mac host before opening the MCP server', async () => {
+  it('on a simulated linux host drives Copilot and Codex unconfined and Claude Code inside bubblewrap', async () => {
     const drive = holdDrive()
+    let opened = 0
     const window = fakeSender(1)
     const linux = track(createCodingAgentRuns({
       platform: 'linux',
       fetch,
       env: () => ({}),
       resolveRunRoot: async () => '/vaults/one',
-      openClaudeSandbox: async () => sandboxHandle(),
+      openClaudeSandbox: async () => {
+        opened += 1
+        return sandboxHandle()
+      },
+      bubblewrapExists: () => true,
       drive,
     }))
-    await expect(linux.start(window.sender, { requestId: 'r2', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'copilot' })).rejects.toThrow('GitHub Copilot is only available in the Mac desktop app.')
-    await expect(linux.start(window.sender, { requestId: 'r3', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'codex' })).rejects.toThrow('OpenAI Codex is only available in the Mac desktop app.')
-    expect(drive.calls).toHaveLength(0)
+    await expect(linux.start(window.sender, { requestId: 'l1', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'copilot' })).resolves.toEqual({ ok: true })
+    await expect(linux.start(window.sender, { requestId: 'l2', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'codex' })).resolves.toEqual({ ok: true })
+    await expect(linux.start(window.sender, { requestId: 'l3', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'claude-code' })).resolves.toEqual({ ok: true })
+    expect(drive.calls.map((call) => call.provider)).toEqual(['copilot', 'codex', 'claude-code'])
+    expect(drive.calls.filter((call) => call.provider !== 'claude-code').every((call) => call.host === 'linux' && call.claudeSandbox === undefined)).toBe(true)
+    const claude = drive.calls.find((call) => call.provider === 'claude-code')
+    expect(claude?.host).toBe('linux')
+    const wrapped = claude?.claudeSandbox?.wrap('/opt/claude', ['--print'], '/vaults/one', { TOKEN: 'secret' }, 'http://127.0.0.1:9/mcp')
+    expect(wrapped?.command).toBe('/usr/bin/bwrap')
+    expect(wrapped?.args).toEqual(expect.arrayContaining(['--share-net', '--', '/opt/claude', '--print']))
+    expect(wrapped?.args.join(' ')).not.toContain('secret')
+    expect(opened).toBe(0)
+    const refused = track(createCodingAgentRuns({
+      platform: 'linux',
+      fetch,
+      env: () => ({}),
+      resolveRunRoot: async () => '/vaults/one',
+      bubblewrapExists: () => false,
+      drive: holdDrive(),
+    }))
+    await expect(refused.start(window.sender, { requestId: 'l4', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'claude-code' })).rejects.toThrow('Claude Code runs only inside bubblewrap.')
   })
 
-  it('on a simulated win32 host drives Codex and refuses Claude Code and Copilot before MCP', async () => {
+  it('on a simulated win32 host drives Codex, Claude Code, and Copilot without the Mac sandbox', async () => {
     const drive = holdDrive()
+    let opened = 0
     const window = fakeSender(1)
     const windows = track(createCodingAgentRuns({
       platform: 'win32',
       fetch,
       env: () => ({}),
       resolveRunRoot: async () => '/vaults/one',
-      openClaudeSandbox: async () => sandboxHandle(),
+      openClaudeSandbox: async () => {
+        opened += 1
+        return sandboxHandle()
+      },
       drive,
     }))
     await expect(windows.start(window.sender, { requestId: 'w1', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'codex' })).resolves.toEqual({ ok: true })
-    expect(drive.calls).toHaveLength(1)
-    await expect(windows.start(window.sender, { requestId: 'w2', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'claude-code' })).rejects.toThrow('Claude Code is not available on Windows until it runs in a sandbox.')
-    await expect(windows.start(window.sender, { requestId: 'w3', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'copilot' })).rejects.toThrow('GitHub Copilot is not available on Windows until it runs in a sandbox.')
-    expect(drive.calls).toHaveLength(1)
+    await expect(windows.start(window.sender, { requestId: 'w2', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'claude-code' })).resolves.toEqual({ ok: true })
+    await expect(windows.start(window.sender, { requestId: 'w3', prompt: 'hi', vaultRoot: '/vaults/one', provider: 'copilot' })).resolves.toEqual({ ok: true })
+    expect(drive.calls.map((call) => call.provider)).toEqual(['codex', 'claude-code', 'copilot'])
+    expect(drive.calls.every((call) => call.host === 'windows' && call.claudeSandbox === undefined)).toBe(true)
+    expect(opened).toBe(0)
   })
 
   it('refuses a missing pinned CLI and a known sign-out before opening the MCP server', async () => {

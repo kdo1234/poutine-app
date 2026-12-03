@@ -1,3 +1,6 @@
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Synchronization
 import XCTest
 @testable import PoutineGitCore
@@ -195,6 +198,8 @@ final class RemoteRepositoryPrivacyCheckTests: XCTestCase {
     XCTAssertEqual(requests.all.count, 1, "an unreachable host is not asked again for every forge")
   }
 
+  // platform: darwin (config/swift-test-platforms.json)
+  #if canImport(ObjectiveC)
   /// The privacy check keeps the system's certificate trust: its session delegate answers no
   /// authentication challenge, so nothing can accept a certificate the device doesn't trust.
   func testTheSessionDelegateNeverOverridesCertificateTrust() {
@@ -202,6 +207,7 @@ final class RemoteRepositoryPrivacyCheckTests: XCTestCase {
     XCTAssertFalse(delegate.responds(to: #selector(URLSessionDelegate.urlSession(_:didReceive:completionHandler:))))
     XCTAssertFalse(delegate.responds(to: #selector(URLSessionTaskDelegate.urlSession(_:task:didReceive:completionHandler:))))
   }
+  #endif
 
   func testOnlyRemotesOnThisDeviceSkipTheCheck() async {
     let requests = Requests()

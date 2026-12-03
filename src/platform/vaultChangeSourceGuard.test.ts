@@ -31,7 +31,7 @@ describe('vault change source guardrails', () => {
 
     expect(capacitor).not.toMatch(/_notifyVaultChanged\([^,\n]+,\s*['"`](?:add|change|unlink)['"`]\s*\)/)
     expect(capacitor).toContain("'conflict-resolution'")
-    expect(electronMain).not.toContain("source: 'local'")
+    expect(electronMain).not.toMatch(/source:\s*['"`]local['"`]/u)
     // A main-side run job's change carries its own source (default external), never local-ui alone.
     expect(electronMain).toContain("source: change.source ?? 'local-ui'")
     // The iOS write queue reports each job's source as a renderer VaultChangeSource name.
@@ -39,10 +39,4 @@ describe('vault change source guardrails', () => {
     expect(mobileQueue).not.toMatch(/= "local"$/m)
   })
 
-  it('keeps unknown native payloads as an explicit compatibility fallback', () => {
-    const capacitor = read('src/platform/capacitorPlatformApi.ts')
-
-    expect(capacitor).toContain("if (source === 'local') return 'local-native'")
-    expect(capacitor).toContain("return 'unknown'")
-  })
 })

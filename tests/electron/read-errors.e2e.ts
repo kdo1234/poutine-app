@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from './electronTest'
@@ -8,6 +9,17 @@ import { commitAsPeer, launchWithControlSocket, realProfileWrites, removeTempRoo
 // the file is readable again the next batch clears it. The whole path, not each end on its own.
 
 const unreadablePath = 'task/task_unreadable_synced.toml'
+
+/** Stops, or allows again, reading `file`: mode bits on macOS and Linux; Windows has none, so its access list. */
+function setReadable(file: string, readable: boolean) {
+  if (process.platform !== 'win32') {
+    chmodSync(file, readable ? 0o644 : 0o000)
+    return
+  }
+  const user = process.env.USERNAME ?? ''
+  const result = spawnSync('icacls', readable ? [file, '/remove:d', user] : [file, '/deny', `${user}:(RD)`], { encoding: 'utf8' })
+  if (result.status !== 0) throw new Error(`icacls: ${result.stderr || result.stdout}`)
+}
 
 test('a synced file the index cannot read shows its notice in the open window, and clears when readable', async () => {
   const { app, socket } = await launchWithControlSocket()
@@ -39,7 +51,7 @@ test('a synced file the index cannot read shows its notice in the open window, a
       '',
     ].join('\n'))
     await commitAsPeer(app.vaultPath!, [unreadablePath])
-    chmodSync(unreadable(), 0o000)
+    setReadable(unreadable(), false)
     // The IPC itself: the window hears the index service's event (the notice alone could also come from the window's own refresh).
     await page.evaluate(() => {
       const heard: Array<{ op: string; subject?: { path?: string } }> = []
@@ -54,11 +66,11 @@ test('a synced file the index cannot read shows its notice in the open window, a
     const notice = page.getByText(`Couldn't read task_unreadable_synced.toml`).first()
     await expect(notice).toBeVisible({ timeout: 30_000 })
 
-    chmodSync(unreadable(), 0o644)
+    setReadable(unreadable(), true)
     await syncComplete()
     await expect(notice).toHaveCount(0, { timeout: 30_000 })
   } finally {
-    if (existsSync(unreadable())) chmodSync(unreadable(), 0o644)
+    if (existsSync(unreadable())) setReadable(unreadable(), true)
     await app.close()
   }
   expect(realProfileWrites(app)).toEqual([])

@@ -14,7 +14,8 @@ const STABLE_SOFTMAX_SOLUTION = `def softmax(z):
 
 async function openLearn(page: Page): Promise<void> {
   await page.getByRole('button', { name: /^Learn(?: \(\d+\))?$/i }).click()
-  await expect(page.locator('.learn-panel')).toBeVisible()
+  // A worker's first open makes the dev server compile the lazy Learn panel, which alone can pass 5 s.
+  await expect(page.locator('.learn-panel')).toBeVisible({ timeout: 60_000 })
   // A fresh vault has no packs installed (docs/learn/pack-contract.md §6): install the bundled one.
   const install = page.locator('.learn-pack-library').getByRole('button', { name: 'Install' })
   if (await install.isVisible().catch(() => false)) {
@@ -235,7 +236,9 @@ test('Quiz: an explicit action that marks the concept done; the pager never quiz
   await expect(orderCard.getByText('Right order.')).toBeVisible()
 
   await sheet.getByRole('button', { name: 'Mark concept done' }).click()
-  await expect(sheet).toBeHidden()
+  // The sheet closes after the cards, each review and the done mark are written, one after another: about 4 s with two
+  // workers (this harness's writes cross to node), which a default 5 s wait lost under any more load.
+  await expect(sheet).toBeHidden({ timeout: 60_000 })
   // Finishing the quiz stays on the concept — moving on is the pager's job.
   await expect(conceptView.locator('.learn-concept-title')).toHaveText(FIRST)
 

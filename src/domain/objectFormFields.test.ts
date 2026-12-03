@@ -122,7 +122,7 @@ describe('person form (F4)', () => {
 })
 
 describe('routine form (F5)', () => {
-  const rows = ['Routine name: text', 'When: recurrence', 'Action: select', 'Prompt: textarea', 'Runs on device: widget:routineRunsOn', 'Model provider: widget:routineModel', 'If the Mac was asleep: select', 'Writes: select']
+  const rows = ['Routine name: text', 'When: recurrence', 'Action: select', 'Prompt: textarea', 'Runs on device: widget:routineRunsOn', 'Model provider: widget:routineModel', 'If the device that runs it was asleep: select', 'Writes: select']
   for (const device of ['mac', 'ipad'] as const) {
     it(`routine form rows on ${device}`, () => {
       expect(formRows('routine', {}, device)).toEqual(rows)

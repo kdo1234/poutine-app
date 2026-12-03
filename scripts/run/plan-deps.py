@@ -17,7 +17,7 @@ plan, tsv, nxt, sk = _a.plan, _a.tsv, _a.next, _a.skipped
 TIEREND = {'38.1', '89', '104'}
 try:
     text = open(plan, encoding='utf-8', errors='replace').read()
-    order = [l.split('\t')[0].strip() for l in open(tsv) if l.strip()]
+    order = [l.split('\t')[0].strip() for l in open(tsv, encoding='utf-8') if l.strip()]
 except Exception as e:
     print(f'dependent: cannot read plan/tsv ({e})'); sys.exit(1)
 items = {}

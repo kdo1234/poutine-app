@@ -56,7 +56,22 @@ import Testing
     #expect(!peer.repo.gitLeftovers.contains("MERGE_HEAD"), "\(peer.id) left MERGE_HEAD", sourceLocation: sourceLocation)
   }
 
+  /// Where the sweep leaves git locks to the app (`GitIndexLockRecovery.sweepsLocks`), clears them
+  /// as the app does before it starts a sync (electron/gitIndexLockRecovery.ts, tested there), so
+  /// the sync still has to recover from the rest of the crash.
+  private func clearLocksTheAppClears(_ peer: ConvergencePeer) throws {
+    guard !GitIndexLockRecovery.sweepsLocks else { return }
+    let git = peer.repo.repoPath.appendingPathComponent(".git")
+    var locks = ["HEAD.lock", "packed-refs.lock", "index.lock"].map { git.appendingPathComponent($0) }
+    if let refs = FileManager.default.enumerator(at: git.appendingPathComponent("refs"), includingPropertiesForKeys: nil) {
+      for case let url as URL in refs where url.pathExtension == "lock" { locks.append(url) }
+    }
+    for lock in locks where FileManager.default.fileExists(atPath: lock.path) { try FileManager.default.removeItem(at: lock) }
+  }
+
   private func expectRecovered(_ fx: (tmp: URL, a: ConvergencePeer, b: ConvergencePeer), sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    try clearLocksTheAppClears(fx.a)
+    try clearLocksTheAppClears(fx.b)
     let first = try await runLanSync(active: fx.a, passive: fx.b, tmp: fx.tmp)
     #expect(first.status == .complete, "recovery A→B: \(first.message ?? "nil")", sourceLocation: sourceLocation)
     let second = try await runLanSync(active: fx.b, passive: fx.a, tmp: fx.tmp)
@@ -98,6 +113,8 @@ import Testing
     try await expectRecovered(fx)
   }
 
+  // platform: darwin (config/swift-test-platforms.json)
+  #if canImport(Network)
   /// The sender dies after chunk `n` of a multi-chunk bundle, in either
   /// direction (active pushing / passive serving the pull).
   @Test(arguments: [Side.active, .passive])
@@ -124,6 +141,7 @@ import Testing
     expectIntact(fx.b)
     try await expectRecovered(fx)
   }
+  #endif
 
   /// A leftover `.git/index.lock` from a crashed writer must not wedge sync
   /// forever once the sync lock proves no Poutine writer is running.
@@ -191,33 +209,49 @@ import Testing
     }
   }
 
-  /// The process walk scoped to this test run: who holds each path stays the Mac-wide answer,
+  /// The process walk scoped to this test run: who holds each path stays the machine-wide answer,
   /// but only this run's own gits count as ones that may work in the repository. A git of
   /// another run beside this one (a second `swift test`, the gate's parallel packages) whose
   /// working directory or arguments can't be read counts, rightly, as one that may work in
   /// any repository, so the sweep kept a lock these tests expect removed (ledger
-  /// flake-gitcore-signal, side-by-side runs).
+  /// flake-gitcore-signal, side-by-side runs). On Linux the tests run in the toolchain wrapper's
+  /// user namespace, which reads nothing of a process outside it, so the `git commit` running the
+  /// commit hook counts too and kept every backdated lock.
   static let thisRunsProcessScan: GitIndexLockRecovery.ProcessScan = { paths, repo in
     guard var scan = GitIndexLockRecovery.macProcessScan(paths, repo) else { return nil }
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
     scan.repoGits = scan.repoGits.filter { isDescendantOfThisProcess($0.pid) }
     #endif
     return scan
   }
 
-  #if os(macOS)
+  #if os(macOS) || os(Linux)
   /// Whether `pid` is this test process or one it started, through any depth of parents.
   /// An unreadable or gone process is not this run's.
   private static func isDescendantOfThisProcess(_ pid: pid_t) -> Bool {
     var current = pid
     for _ in 0 ..< 64 {
       if current == getpid() { return true }
-      var info = proc_bsdinfo()
-      let size = Int32(MemoryLayout<proc_bsdinfo>.size)
-      guard current > 1, proc_pidinfo(current, PROC_PIDTBSDINFO, 0, &info, size) == size else { return false }
-      current = pid_t(info.pbi_ppid)
+      guard current > 1, let parent = parentProcess(current) else { return false }
+      current = parent
     }
     return false
+  }
+
+  private static func parentProcess(_ pid: pid_t) -> pid_t? {
+    #if os(macOS)
+    var info = proc_bsdinfo()
+    let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+    guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
+    return pid_t(info.pbi_ppid)
+    #else
+    // `/proc/<pid>/stat`: the parent is the second field after the parenthesised command name.
+    guard let data = FileManager.default.contents(atPath: "/proc/\(pid)/stat") else { return nil }
+    let line = String(decoding: data, as: UTF8.self)
+    guard let close = line.lastIndex(of: ")") else { return nil }
+    let fields = line[line.index(after: close)...].split(separator: " ")
+    return fields.count > 1 ? pid_t(fields[1]) : nil
+    #endif
   }
   #endif
 
@@ -235,8 +269,9 @@ import Testing
     let removed = GitIndexLockRecovery.removeAbandonedWriterLocks(repoPath: root, now: Date(timeIntervalSinceNow: 10), processScan: Self.thisRunsProcessScan)
     // (the enumerator may report /private/var for /var: compare what follows `.git/`)
     let relative = removed.compactMap { path in path.range(of: "/.git/").map { String(path[$0.upperBound...]) } }
-    #expect(Set(relative) == Set(locks))
-    for path in locks { #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent(".git/\(path)").path)) }
+    let sweeps = GitIndexLockRecovery.sweepsLocks
+    #expect(Set(relative) == (sweeps ? Set(locks) : []))
+    for path in locks { #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent(".git/\(path)").path) == !sweeps) }
   }
 
   /// SD4: which scans read a lock as abandoned (twin of electron/gitIndexLockRecovery.test.ts).
@@ -282,6 +317,8 @@ import Testing
     var works: Bool
   }
 
+  // Not on Windows: the Swift process walk does not run there (Electron walks, and openFileHolders.test.ts reads these cases).
+  #if !os(Windows)
   /// Swift half of shared/contracts/git-lock-sweep/repo-git-cases.json (TS: electron/openFileHolders.test.ts).
   @Test func writerLockSweepCountsAGitWorkingInTheVault() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("git-cwd-\(UUID().uuidString)").path
@@ -302,6 +339,7 @@ import Testing
       #expect(GitIndexLockRecovery.mayWorkInRepo(cwd: entry.cwd.map { "\(root)/\($0)" }, commandLine: line, repo: repo) == entry.works, "\(entry.name)")
     }
   }
+  #endif
 
   /// SD4: a lock another git on the Mac keeps open (a large `git add`, `gc`) past the grace is
   /// kept; once that process lets go, the sweep removes it.
@@ -333,8 +371,9 @@ import Testing
     let shortGits = Task.detached {
       while Date() < stop {
         let git = Process()
-        git.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        git.arguments = ["--version"]
+        let gitProgram = testProgram("git", ["--version"])
+        git.executableURL = gitProgram.url
+        git.arguments = gitProgram.arguments
         git.standardOutput = FileHandle.nullDevice
         try? git.run()
         git.waitUntilExit()
@@ -368,8 +407,9 @@ import Testing
     runGit(["update-ref", "refs/heads/main", first], cwd: root)
 
     let transaction = Process()
-    transaction.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    transaction.arguments = fromVault ? ["git", "update-ref", "--stdin"] : ["git", "--git-dir", root.appendingPathComponent(".git").path, "update-ref", "--stdin"]
+    let transactionProgram = testProgram("git", fromVault ? ["update-ref", "--stdin"] : ["--git-dir", root.appendingPathComponent(".git").path, "update-ref", "--stdin"])
+    transaction.executableURL = transactionProgram.url
+    transaction.arguments = transactionProgram.arguments
     transaction.currentDirectoryURL = fromVault ? root : FileManager.default.temporaryDirectory
     let input = Pipe(), output = Pipe()
     transaction.standardInput = input

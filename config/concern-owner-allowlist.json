@@ -14,7 +14,7 @@
       "mac/SandboxHelper/Sources/PoutineSandboxHelper/main.swift": 1,
       "sandbox/poutine_sandbox_agent/tools.py": 1,
       "sandbox/tests/test_learn_kernel.py": 1,
-      "sandbox/tests/test_tools.py": 6
+      "sandbox/tests/test_tools.py": 8
     },
     "child-process-script": {
       "scripts/asar-smoke.mjs": 2,
@@ -30,7 +30,7 @@
       "scripts/check-generated-headers.mjs": 1,
       "scripts/check-lab-spec-fixtures.mjs": 3,
       "scripts/check-principles.mjs": 1,
-      "scripts/check-public-export.mjs": 2,
+      "scripts/check-public-export.mjs": 1,
       "scripts/ci-provide.mjs": 2,
       "scripts/ci.mjs": 2,
       "scripts/dev-server-manager.mjs": 3,
@@ -144,9 +144,10 @@
       "electron/main.ts": 3,
       "electron/processStartTime.ts": 1,
       "electron/quitUnloadPolicy.ts": 1,
-      "electron/sandboxBroker.ts": 11,
+      "electron/sandboxBroker.ts": 10,
       "electron/testFixtures/fake-sandbox-sidecar.cjs": 2,
       "electron/testFixtures/outputCapMonitor.cjs": 11,
+      "electron/testFixtures/sandbox-escape-probe.py": 1,
       "mac/SandboxHelper/Sources/PoutineSandboxHelper/main.swift": 7,
       "mac/SandboxHelper/Sources/PoutineSandboxHelperCore/DescendantTracker.swift": 2,
       "sandbox/poutine_sandbox_agent/tools.py": 6,
@@ -195,8 +196,7 @@
       "swift/PoutineGitCore/Sources/PoutineGitCore/InPlaceGitRestore.swift": 2,
       "swift/PoutineGitCore/Sources/PoutineGitCore/LibGit2Runtime.swift": 1,
       "swift/PoutineGitCore/Sources/PoutineGitCore/UntrustedGitDir.swift": 2,
-      "swift/PoutineGitCore/Sources/PoutineGitRestoreApple/PosixRestoreSymlinkWalk.swift": 5,
-      "swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift": 4
+      "swift/PoutineGitCore/Sources/PoutineGitRestoreApple/PosixRestoreSymlinkWalk.swift": 5
     },
     "web-search-url": {},
     "sqlite-open-without-secure-delete": {},
@@ -254,7 +254,7 @@
       "src/domain/objectThreeWayMerge.ts": 1,
       "src/test/mockTracker/mockHttp.ts": 1,
       "src/test/socketGuard.ts": 3,
-      "swift/PoutineGitCore/Sources/PoutineChaosTestSupport/ChaosTcpProxy.swift": 1,
+      "swift/PoutineGitCore/Sources/PoutineChaosTestSupport/ChaosSockets.swift": 1,
       "swift/PoutineGitCore/Sources/PoutineGitCore/RemoteRepositoryPrivacyCheck.swift": 2,
       "swift/PoutineSyncCore/Sources/PoutineLanApple/LanOllamaLoopbackForwarder.swift": 1,
       "swift/PoutineSyncCore/Sources/PoutineSyncCore/PeopleDirectoryLookup.swift": 2
@@ -470,6 +470,12 @@
           "why": "consume-once transcript sidecar file; best-effort removal after it was read."
         }
       ],
+      "electron/platform/win32/remoteGitSession.ts": [
+        {
+          "match": "await removeTree(dir)",
+          "why": "best-effort removal of the merge-callback temp directory after the round; a failure leaves a stale directory the next round does not read."
+        }
+      ],
       "electron/repoWriteLock.ts": [
         {
           "match": "removePathSync(claimPath)",
@@ -488,6 +494,7 @@
       "electron/sandboxBroker.ts": [
         {
           "match": "await removeTree(scratchDir)",
+          "times": 2,
           "why": "sandbox scratch-dir cleanup after a run; the run result already reached the caller."
         }
       ],
@@ -552,6 +559,10 @@
         {
           "match": "await submitRetry()",
           "why": "reported through onCommitHealth by the commitWork submitRetry runs."
+        },
+        {
+          "match": "enqueue(() => commitWork(job, 'snapshot', 'all'))",
+          "why": "the retry of a deferred snapshot: commitWork reports a failure through onCommitHealth, which the app shows."
         }
       ],
       "src/app/mountedVaultRuntimeBoot.ts": [
@@ -976,7 +987,7 @@
       ]
     },
     "install-scripts-allowlist": {
-      "$comment": "Packages allowed to run an npm install script (SC7, DL10). .npmrc sets ignore-scripts=true; npm run deps:rebuild runs esbuild, koffi and fsevents after npm ci (electron-winstaller is Windows-only).",
+      "$comment": "Packages allowed to run an npm install script (SC7, DL10). .npmrc sets ignore-scripts=true; npm run deps:rebuild runs esbuild and koffi after npm ci, and fsevents on Darwin (electron-winstaller is Windows-only).",
       "allowed": [
         "electron-winstaller",
         "esbuild",

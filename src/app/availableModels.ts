@@ -1,3 +1,5 @@
+import { generatedPlatformCapabilities } from '../domain/poutineRules'
+import { getDeviceClass } from './deviceClass'
 import { platformCapabilities, platformRuntimePolicy } from './platformPolicy'
 import { modelSelectKey } from '../services/ai'
 import type { ModelConfig } from '../domain/types'
@@ -19,6 +21,7 @@ export interface ComputeAvailableModelsInput {
 export function computeAvailableModels(input: ComputeAvailableModelsInput): ModelConfig[] {
   const { selectedModel, configuredOllamaModels, configuredRemoteModels = [], mlxModels, ollamaInventory, remoteOllamaModels = [] } = input
   const byKey = new Map<string, ModelConfig>()
+  const add = (model: ModelConfig) => { byKey.set(modelSelectKey(model), model) }
   // On iOS: use MLX models from the native plugin plus any paired Mac's
   // remote Ollama; skip local Ollama entirely. Mobile hosts without the
   // local-inference capability (Android read-mostly MVP) hide MLX entries so
@@ -26,38 +29,32 @@ export function computeAvailableModels(input: ComputeAvailableModelsInput): Mode
   // Ollama base URL remains the fallback.
   if (platformRuntimePolicy().shouldUseMobileMlxRuntime) {
     if (platformCapabilities().localInference) {
-      for (const m of mlxModels) {
-        const config: ModelConfig = { provider: 'mlx', model: m.id }
-        byKey.set(modelSelectKey(config), config)
-      }
-      if (selectedModel.provider === 'mlx') byKey.set(modelSelectKey(selectedModel), selectedModel)
+      for (const m of mlxModels) add({ provider: 'mlx', model: m.id })
+      if (selectedModel.provider === 'mlx') add(selectedModel)
     }
-    for (const model of remoteOllamaModels) byKey.set(modelSelectKey(model), model)
-    if (selectedModel.provider === 'ollama' && selectedModel.baseUrl) byKey.set(modelSelectKey(selectedModel), selectedModel)
+    for (const model of remoteOllamaModels) add(model)
+    if (selectedModel.provider === 'ollama' && selectedModel.baseUrl) add(selectedModel)
     return Array.from(byKey.values())
   }
-  // macOS: Ollama models from the configured list + /api/tags inventory.
-  // MLX models are also exposed — routed through the bundled mlx_lm.server
-  // child process (electron/mlxServer.ts), reachable via the same OpenAI-
-  // compatible streaming path as any other server endpoint.
-  for (const m of mlxModels) {
-    const config: ModelConfig = { provider: 'mlx', model: m.id }
-    byKey.set(modelSelectKey(config), config)
+  // Desktop: Ollama models from the configured list + /api/tags inventory.
+  // MLX and Apple Foundation Models are offered only where the capability row says so,
+  // so a Windows picker does not list models this PC cannot run.
+  const capabilities = generatedPlatformCapabilities(getDeviceClass())
+  if (capabilities.mlx) {
+    for (const m of mlxModels) add({ provider: 'mlx', model: m.id })
+    if (selectedModel.provider === 'mlx') add(selectedModel)
   }
-  if (selectedModel.provider === 'mlx') byKey.set(modelSelectKey(selectedModel), selectedModel)
-  for (const model of configuredOllamaModels) byKey.set(modelSelectKey(model), model)
-  if (selectedModel.provider === 'ollama') {
-    byKey.set(modelSelectKey(selectedModel), selectedModel)
-  }
+  for (const model of configuredOllamaModels) add(model)
+  if (selectedModel.provider === 'ollama') add(selectedModel)
   if (ollamaInventory) {
-    for (const model of ollamaInventory.installed) {
-      const config: ModelConfig = { provider: 'ollama', model: model.name, baseUrl: ollamaInventory.baseUrl }
-      byKey.set(modelSelectKey(config), config)
-    }
+    for (const model of ollamaInventory.installed) add({ provider: 'ollama', model: model.name, baseUrl: ollamaInventory.baseUrl })
   }
-  for (const model of configuredRemoteModels) byKey.set(modelSelectKey(model), model)
+  for (const model of configuredRemoteModels) {
+    if (model.provider === 'apple-fm' && !capabilities.appleFoundationModels) continue
+    add(model)
+  }
   if (selectedModel.provider !== 'ollama' && selectedModel.provider !== 'mlx') {
-    byKey.set(modelSelectKey(selectedModel), selectedModel)
+    if (!(selectedModel.provider === 'apple-fm' && !capabilities.appleFoundationModels)) add(selectedModel)
   }
   return Array.from(byKey.values())
 }

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { poutineElectronLogger } from './logger'
 import { createVaultInstanceLocks, readVaultInstanceLock, vaultInstanceClaimGatePath, vaultInstanceLockPath } from './vaultInstanceLock'
 import { useTempDirs } from '../src/test/tempDirs'
+import { slashPath } from '../src/domain/vaultPathIdentity'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -31,6 +32,8 @@ function locks(other: { startedAt: Date | null }) {
     processStartedAt: () => new Date('2026-10-13T08:59:00.000Z'),
     pidAlive: (pid) => pid === 4242,
     processStartTime: (pid) => (pid === 4242 ? other.startedAt : null),
+    // These cases inject a start time. win32's default is the heartbeat, covered below (WN11).
+    startIdentifiesPid: true,
   })
 }
 
@@ -141,6 +144,18 @@ describe('vault instance lock (SYNC-4)', () => {
     expect(instance.claim(root)).toEqual({ ok: true })
     expect(instance.owns(root)).toBe(true)
     instance.release(root)
+    expect(instance.owns(root)).toBe(false)
+    expect(readVaultInstanceLock(root)).toBeNull()
+  })
+
+  it('owns the folder under any spelling of its path, so its writes are still committed (PORT-1)', () => {
+    vault()
+    const instance = locks({ startedAt: bootAt })
+    expect(instance.claim(root)).toEqual({ ok: true })
+    // A trailing slash everywhere; on Windows, the forward-slash spelling the window sends too.
+    const otherSpelling = `${slashPath(root)}/`
+    expect(instance.owns(otherSpelling)).toBe(true)
+    instance.release(otherSpelling)
     expect(instance.owns(root)).toBe(false)
     expect(readVaultInstanceLock(root)).toBeNull()
   })

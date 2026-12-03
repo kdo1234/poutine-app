@@ -1,3 +1,5 @@
+import { resolve } from 'node:path'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { registerLanSyncIpc, type LanSyncIpcDeps } from './lanSyncIpc'
@@ -68,6 +70,14 @@ describe('app:lanSyncForgetRepo (L2321)', () => {
     const match = (requestLanSyncResponse.mock.calls[0] as unknown as [string, (event: { kind: string }) => unknown])[1]
     expect(match({ kind: 'repo_forgotten' })).toEqual({ value: true })
     expect(match({ kind: 'progress' })).toBeUndefined()
+  })
+
+  it('accepts a vault path as this system writes it, a drive path on Windows', async () => {
+    const { forget, requestLanSyncResponse } = registered(async (root) => String(root))
+    const root = resolve('vaults', 'Home')
+    await expect(forget(root)).resolves.toEqual({ ok: true })
+    expect(requestLanSyncResponse).toHaveBeenCalledWith('forget_repo', expect.any(Function), expect.objectContaining({ fields: { repoPath: canonicalVaultRoot(root) } }))
+    await expect(forget('vaults/Home')).rejects.toThrow('Vault path is not absolute.')
   })
 
   it('never names a file to delete under a path main does not trust', async () => {

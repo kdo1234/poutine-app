@@ -87,20 +87,7 @@ public enum GitBackupTar {
         try write(data)
       }
       try appendEntry(url: gitDirectory, archivePath: ".git", to: sink, fileManager: fileManager)
-      let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey, .fileSizeKey]
-      // The enumerator returns /private/var/… on iOS even when the parent URL is /var/…, so both
-      // sides are resolved before the prefix is stripped (the entry itself is not followed).
-      let resolvedGitPath = gitDirectory.resolvingSymlinksInPath().path
-      let prefix = resolvedGitPath.hasSuffix("/") ? resolvedGitPath : resolvedGitPath + "/"
-      if let enumerator = fileManager.enumerator(at: gitDirectory, includingPropertiesForKeys: keys, options: []) {
-        for case let url as URL in enumerator {
-          let resolvedPath = url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent).path
-          guard resolvedPath.hasPrefix(prefix) else { continue }
-          let relative = String(resolvedPath.dropFirst(prefix.count))
-          guard !relative.isEmpty else { continue }
-          try appendEntry(url: url, archivePath: ".git/\(relative)", to: sink, fileManager: fileManager)
-        }
-      }
+      try appendContents(of: gitDirectory, archivePath: ".git", to: sink, fileManager: fileManager)
       try sink(Data(count: blockSize * 2))
     }
     return count
@@ -133,7 +120,24 @@ public enum GitBackupTar {
     return Data(header)
   }
 
-  private static func appendEntry(url: URL, archivePath: String, to write: (Data) throws -> Void, fileManager: FileManager) throws {
+  /// Every entry under `directory`, each before its own contents. Listed by name: on Windows the
+  /// enumerator leaves out a link whose target is missing, which would drop it from the backup instead of
+  /// refusing it. A link is refused by `appendEntry`, so none is ever entered.
+  private static func appendContents(of directory: URL, archivePath: String, to write: (Data) throws -> Void, fileManager: FileManager) throws {
+    for name in try fileManager.contentsOfDirectory(atPath: directory.path).sorted() {
+      let url = directory.appendingPathComponent(name)
+      let path = "\(archivePath)/\(name)"
+      if try appendEntry(url: url, archivePath: path, to: write, fileManager: fileManager) {
+        try appendContents(of: url, archivePath: path, to: write, fileManager: fileManager)
+      }
+    }
+  }
+
+  /// Writes one entry; true when it is a folder whose contents follow.
+  @discardableResult
+  private static func appendEntry(url: URL, archivePath: String, to write: (Data) throws -> Void, fileManager: FileManager) throws -> Bool {
+    // Asked before the attributes: reading those follows a Windows link to a target that may be missing.
+    if VaultPathContainment.isWindowsLink(url) { throw GitBackupTarError.symbolicLink(archivePath) }
     let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey, .fileSizeKey])
     let mtime = values.contentModificationDate ?? Date()
     if values.isSymbolicLink == true {
@@ -141,6 +145,7 @@ public enum GitBackupTar {
       throw GitBackupTarError.symbolicLink(archivePath)
     } else if values.isDirectory == true {
       try write(try header(path: archivePath, type: .directory, mode: 0o755, mtime: mtime))
+      return true
     } else if values.isRegularFile == true {
       let size = values.fileSize ?? 0
       try write(try header(path: archivePath, type: .file, size: size, mode: 0o644, mtime: mtime))
@@ -155,6 +160,7 @@ public enum GitBackupTar {
       }
       try write(Data(count: padding(size)))
     }
+    return false
   }
 
   private static func splitName(_ path: String) -> (name: String, prefix: String)? {
@@ -392,23 +398,17 @@ public enum GitBackupTar {
       relative.append(part)
       let current = relative.joined(separator: "/")
       let url = destination.appendingPathComponent(current)
+      // The item's own type (lstat, no link followed). Reading it as a link and matching the "not a link"
+      // error does not carry: Linux Foundation shapes that error unlike Apple's.
       do {
-        _ = try fileManager.destinationOfSymbolicLink(atPath: url.path)
+        guard try VaultPathContainment.isWindowsLink(url) || fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType == .typeSymbolicLink else { continue }
       } catch {
-        // readlink on a normal file is EINVAL. A missing ancestor is absence (READ-2).
-        if VaultMissingFile.matches(error) || notASymlink(error) { continue }
+        // A missing ancestor is absence (READ-2).
+        if VaultMissingFile.matches(error) { continue }
         throw error
       }
       throw GitBackupTarError.symbolicLink(current)
     }
-  }
-
-  /// `destinationOfSymbolicLink` on a file or directory: Cocoa file-read-unknown over POSIX EINVAL.
-  private static func notASymlink(_ error: Error) -> Bool {
-    let ns = error as NSError
-    guard ns.domain == NSCocoaErrorDomain, ns.code == CocoaError.fileReadUnknown.rawValue,
-          let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError else { return false }
-    return underlying.domain == NSPOSIXErrorDomain && underlying.code == Int(EINVAL)
   }
 
   /// True when `path` exists. A missing path is absence (READ-2); any other stat error is thrown.

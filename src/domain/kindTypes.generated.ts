@@ -156,7 +156,7 @@ export interface RoutineRecord extends ObjectBase {
   runsOnDeviceId: string
   /** queue holds this routine's unattended writes until 08:00. allow pre-grants those runs to write. deny refuses every write. */
   writeApproval: 'queue' | 'allow' | 'deny'
-  /** run makes one catch-up run of the latest missed slot when the Mac wakes. skip records the missed slot and runs nothing. */
+  /** run makes one catch-up run of the latest missed slot when the device that runs it wakes. skip records the missed slot and runs nothing. */
   missedRun: 'run' | 'skip'
   /** The context scopes a run reads: dueToday, overdue, urgent, thisWeek, notesSinceLastRun, people, projects. */
   reads?: string[]

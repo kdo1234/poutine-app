@@ -41,7 +41,7 @@ function walkMarkdown(dir) {
     return entry.name.endsWith('.md') ? [full] : []
   })
 }
-const rel = (file) => file.slice(root.length + 1)
+const rel = (file) => file.slice(root.length + 1).replace(/\\/gu, '/')
 const rootDocs = ['AGENTS.md', 'README.md'].map((name) => join(root, name)).filter((file) => existsSync(file))
 const files = [...walkMarkdown(docsDir), ...rootDocs].filter((file) => !historyDoc.test(rel(file)))
 
@@ -97,7 +97,7 @@ for (const file of files) {
     for (const match of line.matchAll(/`([^`\n]+)`/g)) {
       let candidate = match[1].trim()
       if (/[\s*<>{}…|$]/.test(candidate) || candidate.includes('...')) continue
-      candidate = replaceTail(candidate.replace(/:\d+(-\d+)?$/, ''), /#/u)
+      candidate = replaceTail(candidate.replace(/:\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*$/u, ''), /#/u)
       const isRepoPath = topLevel.some((prefix) => candidate.startsWith(prefix)) || rootFiles.test(candidate)
       if (!isRepoPath) continue
       if (candidate.endsWith('/')) candidate = candidate.slice(0, -1)

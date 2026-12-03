@@ -16,7 +16,7 @@ import { splitLines } from '../../lib/splitLines.mjs'
  *   node scripts/dev/codemods/58-app-error-notice.mjs --supersedes save --match 'Unable to save' [--write] <file>...
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
+import { dirname, relative, sep } from 'node:path'
 
 const entryShape = '{ path: string; message: string }'
 const setterType = new RegExp(String.raw`\bsetVaultErrors(\??):\s*\(\w+:\s*(${entryShape.replace(/[{}]/gu, '\\$&')}\[\]|Array<${entryShape.replace(/[{}]/gu, '\\$&')}>|AppErrorEntry\[\])\)\s*=>\s*void`, 'gu')
@@ -116,7 +116,7 @@ export function toShowAppErrorType(source, file) {
     const names = `${existing[2].trim()}, ${existing[1] ? '' : 'type '}ShowAppError`
     text = text.replace(existing[0], `import ${existing[1] ?? ''}{ ${names} } from '${existing[3]}'`)
   } else {
-    let path = relative(dirname(file), errorModule)
+    let path = relative(dirname(file), errorModule).split(sep).join('/')
     if (!path.startsWith('.')) path = `./${path}`
     const imports = [...text.matchAll(/^import [^\n]*\n/gmu)].at(-1)
     const at = imports ? imports.index + imports[0].length : 0

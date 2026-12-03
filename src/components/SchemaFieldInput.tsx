@@ -13,6 +13,7 @@ import { DynamicPickerInput } from './DynamicPickerInput'
 import { OptionalDatePicker } from './OptionalDatePicker'
 import { RecurrencePicker } from './RecurrencePicker'
 import { TextareaInput } from './TextareaInput'
+import { TextLinkLayer } from './TextLinkLayer'
 import { blurInputOnEnter } from './inputKeyHandlers'
 import { asciiIdPart } from '../domain/ids'
 import { finishFieldUndoSession } from '../app/fieldUndoSession'
@@ -204,6 +205,7 @@ export function SchemaFieldInput({
           expanded={textareaExpanded}
           dictationButton={dictationButton}
           onToggleExpanded={onToggleTextareaExpanded}
+          overlay={<TextLinkLayer value={textValue} multiline />}
           onChange={onChange}
         />
         {previewNode}
@@ -273,6 +275,8 @@ export function SchemaFieldInput({
     )
   }
 
+  // A plain text field (not a reference picker or a date-time) shows its web addresses as links while it is not edited.
+  const plainText = field.ui.control === 'text' && !referenceOptions && !referenceSearch && !onReferencePick
   const textControl = (
     <DictatableControl className="schema-icon-control" referenceAction={referenceAction} dictationButton={dictationButton}>
       {controlIcon}
@@ -304,6 +308,7 @@ export function SchemaFieldInput({
           if (!onOptionSelect) onChange(next)
         }}
       />
+      {plainText ? <TextLinkLayer value={String(value)} /> : null}
     </DictatableControl>
   )
 

@@ -1,4 +1,5 @@
 import { lazyModule } from '../domain/lazyModule'
+import { sameVaultRoot } from '../domain/vaultEventRouting'
 import { serialByKey } from '../domain/keyedSerial'
 import type { DeadTaskLink } from '../domain/appNotices'
 import type { NoteRecord, ReportRecord, TaskRecord } from '../domain/types'
@@ -418,7 +419,7 @@ export async function rewriteNoteBody(vaultPath: string, noteId: string, rewrite
     for (const rewriter of rewriters) rewriter(rewrite)
     return true
   }
-  if (!deps || trimTrailingSlashes(deps.vaultPath) !== trimTrailingSlashes(vaultPath)) return false
+  if (!deps || !sameVaultRoot(deps.vaultPath, vaultPath)) return false
   return enqueue(key, async () => {
     const record = await deps.loadBody(kind, noteId)
     if (!record?.body) return false

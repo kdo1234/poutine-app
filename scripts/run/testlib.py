@@ -66,9 +66,22 @@ def make_run(root, repo, tools=True):
     return root
 
 
+def _launch(args):
+    """python3 and `/usr/bin/env -i script.py` are how a Mac hook starts these scripts. Windows has neither
+    program, so the interpreter running the tests starts the same script. `env -i` also clears the environment."""
+    argv = list(args)
+    if argv and os.path.basename(argv[0]).lower() in ('python3', 'python', 'python3.exe', 'python.exe'):
+        argv[0] = sys.executable
+        return argv, None
+    if len(argv) >= 3 and os.path.basename(argv[0]) == 'env' and argv[1] == '-i' and argv[2].endswith('.py'):
+        return [sys.executable, *argv[2:]], {}
+    return argv, None
+
+
 def run(args, env=None, clean=False, cwd=None):
     """run a command; clean starts from an empty environment (like a hook), env adds to it"""
-    base = {} if clean else dict(os.environ)
+    argv, forced = _launch(args)
+    base = dict(forced) if forced is not None else ({} if clean else dict(os.environ))
     base.pop('POUTINE_RUN_DIR', None) if clean else None
     base.update(env or {})
     # guard: a script under test never defaults to (or is pointed at) the real run dir
@@ -76,7 +89,7 @@ def run(args, env=None, clean=False, cwd=None):
         raise AssertionError(f'run({args[:2]}): no POUTINE_RUN_DIR, the script would use the real run dir {REAL_RUN_DIR}')
     if base.get('POUTINE_RUN_DIR') and os.path.realpath(base['POUTINE_RUN_DIR']) == os.path.realpath(REAL_RUN_DIR):
         raise AssertionError(f'run({args[:2]}): POUTINE_RUN_DIR is the real run dir')
-    return subprocess.run(args, capture_output=True, text=True, env=base, cwd=cwd)
+    return subprocess.run(argv, capture_output=True, text=True, env=base, cwd=cwd)
 
 
 def script(name): return os.path.join(HERE, name)

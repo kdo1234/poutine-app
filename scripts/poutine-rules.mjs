@@ -29,6 +29,16 @@ export function readYaml(filePath) {
   return yaml.load(fs.readFileSync(filePath, 'utf8'))
 }
 
+/** Capability files the iOS bundle embeds. Linux is composed in src/domain/poutineRules.ts and is not part of this bundle. */
+export function readPlatformCapabilities(root = rulesRoot) {
+  const dir = path.join(root, 'rules/capabilities')
+  const platforms = {}
+  for (const name of ['mac', 'windows', 'ipad', 'iphone']) {
+    platforms[name] = readYaml(path.join(dir, `${name}.yaml`))
+  }
+  return { platforms }
+}
+
 /** Descriptor kind ids, in generate() order. This file's only kind set. */
 function objectKindIds(kindsJson) {
   return Object.keys(kindsJson.kinds)
@@ -54,7 +64,7 @@ export function loadRulePackage() {
     objectActions: { ...readYaml(path.join(rulesRoot, 'rules/object-actions.yaml')), objects: Object.fromEntries(entries.map((e) => [e.kind, e.actions])) },
     objectPanels: { objectPanels: Object.fromEntries(entries.map((e) => [e.kind, e.panel])) },
     previewMetadata: { preview: Object.fromEntries(entries.filter((e) => e.preview.length).map((e) => [e.kind, { items: e.preview }])) },
-    platformCapabilities: readYaml(path.join(rulesRoot, 'rules/platform-capabilities.yaml')),
+    platformCapabilities: readPlatformCapabilities(rulesRoot),
     navigationRegistry: { ...navigationFile, objects: { chats: json.records.chat.navigation, ...Object.fromEntries(entries.map((e) => [e.pluralId, e.navigation])), ...navigationFile.objects } },
     quickCapture: { ...readYaml(path.join(rulesRoot, 'rules/quick-capture.yaml')), objectKinds: Object.fromEntries(Object.entries(json.kinds).filter(([, entry]) => entry.kindPolicy?.capture?.label).sort(([a], [b]) => (a < b ? -1 : 1)).map(([kind, { kindPolicy: { capture: { swiftConstants: _constants, ...capture } } }]) => [kind, capture])) },
     merge: { version: 1, files: vaultFilesFromSettingsTable() },

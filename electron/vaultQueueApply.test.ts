@@ -1,8 +1,10 @@
+import { createRequire } from 'node:module'
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { hostPlatform } from './platform/host.ts'
 import { applyVaultQueueOp, readVaultFileText, readVaultQueueFileBytes } from './vaultQueueApply'
 import { createVaultWriteQueue, type VaultQueueChange, VaultOpPartialError } from './vaultWriteQueue'
 import { useTempDirs } from '../src/test/tempDirs'
@@ -177,7 +179,9 @@ describe('a move that links its target but cannot unlink its source (R11)', () =
     mkdirSync(join(root, 'note'))
     writeFileSync(join(root, 'locked/a.md'), 'a')
     // Linking into note/ needs only note/ to be writable; unlinking from locked/ is refused.
+    // A mode bit does not stop the owner on Windows, so an open without delete-share does.
     chmodSync(join(root, 'locked'), 0o555)
+    const held = holdWithoutDeleteShare(join(root, 'locked/a.md'))
     const changes: VaultQueueChange[] = []
     try {
       await expect(applyVaultQueueOp(root, { type: 'move', from: 'locked/a.md', to: 'note/b.md' })).rejects.toBeInstanceOf(VaultOpPartialError)
@@ -187,6 +191,7 @@ describe('a move that links its target but cannot unlink its source (R11)', () =
         { type: 'move', from: 'locked/a.md', to: 'note/b.md' },
       ])).rejects.toThrow(/The job's writes to locked\/a\.md, note\/b\.md could not be undone/u)
     } finally {
+      held?.close()
       chmodSync(join(root, 'locked'), 0o755)
     }
     expect(readFileSync(join(root, 'locked/a.md'), 'utf8')).toBe('a')
@@ -195,6 +200,18 @@ describe('a move that links its target but cannot unlink its source (R11)', () =
     expect(changes.map((change) => `${change.path} ${change.event}`)).toEqual(['note/new.md unlink', 'locked/a.md change', 'note/b.md change'])
   })
 })
+
+/** An open of `path` that shares read and write but not delete. Windows then refuses the unlink; a hard link still lands. */
+function holdWithoutDeleteShare(path: string): { close: () => void } | null {
+  if (hostPlatform() !== 'win32') return null
+  const koffi = createRequire(import.meta.url)('koffi') as { load: (file: string) => { func: (signature: string) => (...args: unknown[]) => unknown } }
+  const kernel = koffi.load('kernel32.dll')
+  const createFile = kernel.func('void * __stdcall CreateFileW(str16 name, uint32_t access, uint32_t share, void *security, uint32_t disposition, uint32_t flags, void *template)')
+  const closeHandle = kernel.func('int __stdcall CloseHandle(void *handle)')
+  const handle = createFile(path, 0x80000000, 0x1 | 0x2, null, 3, 0x80, null)
+  if (!handle) throw new Error(`CreateFileW failed for ${path}`)
+  return { close: () => { closeHandle(handle) } }
+}
 
 function isLink(path: string) {
   try {

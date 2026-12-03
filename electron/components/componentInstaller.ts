@@ -310,19 +310,26 @@ export async function removeInsideRoot(root: string, target: string): Promise<vo
   removeTreeSync(target)
 }
 
+/** The staging folders this process made: installs of this run, never what an earlier run abandoned. */
+const ownStaging = new Set<string>()
+
 /** A fresh staging folder for `id` (and its `scratch` subfolders, when given) under `root`. */
 export function createStaging(root: string, id: string, ...scratch: string[]): string {
   assertIdAndVersion(id)
   const staging = join(root, `.staging-${id}-${randomBytes(4).toString('hex')}`)
+  ownStaging.add(staging)
   for (const folder of scratch.length ? scratch : ['']) mkdirSync(join(staging, folder), { recursive: true })
   return staging
 }
 
-/** Abandoned staging folders (a crash or a kill mid-install); run at launch. */
+/**
+ * Abandoned staging folders (a crash or a kill mid-install); run shortly after launch. An install
+ * the user starts before then is not abandoned: removing its folder failed it mid-download.
+ */
 export async function removeStaleStaging(root: string): Promise<void> {
   if (!existsSync(root)) return
   for (const entry of readdirSync(root)) {
-    if (entry.startsWith('.staging-')) await removeInsideRoot(root, join(root, entry))
+    if (entry.startsWith('.staging-') && !ownStaging.has(join(root, entry))) await removeInsideRoot(root, join(root, entry))
   }
 }
 

@@ -1,6 +1,6 @@
 import { useCaptureFlow } from './useCaptureFlow'
 import { capturedPageFile, captureThen } from '../app/captureFlow'
-import { safeExternalUrl } from '../domain/safeExternalUrl'
+import { openExternalUrl } from '../services/externalUrlOpener'
 import { Suspense, createContext, useCallback, useContext, useId, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type CSSProperties, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from 'react'
 import {
   MDXEditor,
@@ -2708,8 +2708,7 @@ export function MarkdownBodyEditor({
       return
     }
     // SEC-2: a note's link target is untrusted; only allowlisted schemes open.
-    const href = safeExternalUrl(action.href)
-    if (href) window.open(href, '_blank', 'noopener,noreferrer')
+    openExternalUrl(action.href)
   }
 
   /** Load image: downloads and caches the image this link stands in for (SEC-2); the link then becomes it. */

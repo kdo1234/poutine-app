@@ -40,17 +40,23 @@ func audioIsDeletedOnceTheOutcomeIsFinal(outcome: RecordedAudioOutcome) {
   try FileManager.default.createDirectory(at: retryDir, withIntermediateDirectories: true)
   let fresh = retryDir.appendingPathComponent("fresh.m4a")
   let stale = retryDir.appendingPathComponent("stale.m4a")
-  try Data([1]).write(to: fresh)
   try Data([1]).write(to: stale)
+  try Data([1]).write(to: fresh)
   let now = Date()
-  try FileManager.default.setAttributes([.creationDate: now.addingTimeInterval(-90_000)], ofItemAtPath: stale.path)
 
-  RecordedAudioRetention.sweep(temporaryDirectory: temp, now: now)
+  // The ages are handed in: Windows Foundation ignores a new creation date and Linux refuses one.
+  RecordedAudioRetention.sweep(temporaryDirectory: temp, now: now) { url in
+    now.addingTimeInterval(url.lastPathComponent == stale.lastPathComponent ? -90_000 : 0)
+  }
 
   #expect(!FileManager.default.fileExists(atPath: stray.path))
   #expect(!FileManager.default.fileExists(atPath: stale.path))
   #expect(FileManager.default.fileExists(atPath: fresh.path))
   #expect(FileManager.default.fileExists(atPath: unrelated.path))
+
+  // With no dates handed in, each file's own date is read: two days on, the other retry is old too.
+  RecordedAudioRetention.sweep(temporaryDirectory: temp, now: now.addingTimeInterval(172_800))
+  #expect(!FileManager.default.fileExists(atPath: fresh.path))
 }
 
 // Per-path audit (E2): the iOS and iPad dictation path records

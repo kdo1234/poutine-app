@@ -1,6 +1,5 @@
 import Foundation
 @testable import PoutineIndexEngine
-import PoutineJSHostJSC
 import Testing
 
 /// Routine report fields (unit 98): the device index reads a report's `model`, `durationMs` and `reads`
@@ -29,7 +28,7 @@ import Testing
     defer { TestFolders.remove(folder) }
     let root = folder.appendingPathComponent("vault_r")
     try TestFolders.write(["settings/settings.yaml": VaultFixture.settings("vault_r"), "report/report_a.md": Self.report], into: root)
-    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: JSCBundleRuntime.factory, rebuildChunkSize: 1))
+    let service = try DeviceIndexService(options: .init(folder: folder.appendingPathComponent("index"), runtime: testIndexRuntime, rebuildChunkSize: 1))
     _ = try await service.openVault(vaultId: "vault_r", root: root.path)
     let built = try await service.rebuild(vaultId: "vault_r", root: root.path, head: String(repeating: "a", count: 40))
     #expect(built.read == 1 && built.errors.isEmpty)

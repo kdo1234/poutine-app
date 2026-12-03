@@ -3,17 +3,18 @@ import { chmodSync, closeSync, existsSync, mkdirSync, openSync, rmSync, statSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { itUnlessMissing } from '../src/test/skipPolicy'
+import { itOnOs } from '../src/test/skipPolicy'
 import { hardenedGitEnv } from './gitCommand'
 import { recoverInterruptedGitInit, removeAbandonedGitLocks, type GitLockSweepOptions } from './gitIndexLockRecovery'
 import { scanOpenFiles } from './openFileHolders'
 import { useTempDirs } from '../src/test/tempDirs'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
 
 let root = ''
-const git = (...args: string[]) => spawnSync('/usr/bin/git', ['-c', 'user.name=T', '-c', 'user.email=t@l', ...args], { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) })
+const git = (...args: string[]) => spawnSync(gitBin, ['-c', 'user.name=T', '-c', 'user.email=t@l', ...args], { cwd: root, encoding: 'utf8', env: hardenedGitEnv(process.env) })
 
 beforeEach(() => {
   root = temp.make('poutine-index-lock-')
@@ -67,7 +68,7 @@ describe('ref and index locks a killed writer left, swept under the repo write l
     expect(git('log', '-1', '--format=%s').stdout.trim()).toBe('after recovery')
   })
 
-  itUnlessMissing(process.platform === 'win32' && 'needs POSIX directory permissions (not Windows)')('throws when an abandoned lock cannot be removed, after removing the others (R14)', async () => {
+  itOnOs(['darwin', 'linux'], 'needs POSIX directory permissions (not Windows)')('throws when an abandoned lock cannot be removed, after removing the others (R14)', async () => {
     mkdirSync(join(root, '.git', 'refs', 'heads'), { recursive: true })
     const stuck = oldLock('refs/heads/stuck.lock')
     const removable = oldLock('index.lock')
@@ -83,7 +84,7 @@ describe('ref and index locks a killed writer left, swept under the repo write l
 
   // SD4: an external git (a terminal's `git add` of large files, `gc`, `repack`) keeps its lock
   // open while it writes. Deleting it lets two writers write the index or a ref at once.
-  itUnlessMissing(process.platform === 'win32' && 'needs POSIX open-file locks (not Windows)')('keeps a lock a live process holds open past the grace, and removes it once that process lets go', async () => {
+  it('keeps a lock a live process holds open past the grace, and removes it once that process lets go', async () => {
     const lock = oldLock('index.lock')
     const fd = openSync(lock, 'r+')
     try {
@@ -101,7 +102,7 @@ describe('ref and index locks a killed writer left, swept under the repo write l
   // and renames it only at `commit`: past the grace, no process has it open, yet a live git
   // will still rename it. Sweeping it lets the next commit write its own lock and the waiting
   // git rename that over the branch (or fail its own update): a lost commit.
-  itUnlessMissing(process.platform !== 'darwin' && process.platform !== 'linux' && 'needs macOS or Linux').each([
+  itOnOs(['darwin', 'linux', 'win32'], 'needs macOS, Linux, or Windows').each([
     { name: 'from the vault (its working directory)', fromVault: true },
     { name: 'from elsewhere, naming the vault on its command line', fromVault: false },
   ])('keeps a ref lock a live git closed but has not renamed yet, $name', async ({ fromVault }) => {
@@ -115,7 +116,7 @@ describe('ref and index locks a killed writer left, swept under the repo write l
     expect(git('update-ref', `refs/heads/${branch}`, first).status).toBe(0)
 
     const args = fromVault ? ['update-ref', '--stdin'] : ['--git-dir', join(root, '.git'), 'update-ref', '--stdin']
-    const transaction = spawn('/usr/bin/git', args, { cwd: fromVault ? root : tmpdir(), stdio: ['pipe', 'pipe', 'pipe'], env: hardenedGitEnv(process.env) })
+    const transaction = spawn(gitBin, args, { cwd: fromVault ? root : tmpdir(), stdio: ['pipe', 'pipe', 'pipe'], env: hardenedGitEnv(process.env) })
     const replies: string[] = []
     transaction.stdout.on('data', (chunk: Buffer) => replies.push(chunk.toString('utf8')))
     const exited = new Promise<number | null>((resolve) => transaction.on('exit', resolve))

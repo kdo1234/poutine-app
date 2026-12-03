@@ -1,5 +1,6 @@
-import { mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, renameSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { slashPath } from '../domain/vaultPathIdentity'
 import { describe, expect, it } from 'vitest'
 import { codexCliExecutablePath } from '../../electron/codingAgentBinaries'
 import { changedInstalled, installedChangeMessage, installedPaths, stampInstalled } from './installedBinaryGuard'
@@ -20,13 +21,16 @@ function fakeInstall() {
   writeFileSync(tool, 'tool\n')
   symlinkSync(tool, join(bin, 'tool'))
   writeFileSync(pinned, 'real codex\n', { mode: 0o755 })
+  // An installed folder is old. Windows' file clock steps about every 16 ms, so a rename or a new entry right after
+  // these writes could otherwise leave a folder's time as it was.
+  for (const folder of [bin, dirname(pinned)]) utimesSync(folder, new Date(0), new Date(0))
   return { bin, tool, pinned, paths: installedPaths(bin, [() => pinned, () => { throw new Error('not installed') }]) }
 }
 
 describe('installedBinaryGuard', () => {
   it('stamps the real node_modules/.bin and the pinned Codex CLI', () => {
     const paths = installedPaths()
-    expect(paths.some((path) => path.endsWith('/node_modules/.bin'))).toBe(true)
+    expect(paths.some((path) => slashPath(path).endsWith('/node_modules/.bin'))).toBe(true)
     expect(paths).toContain(codexCliExecutablePath())
   })
 

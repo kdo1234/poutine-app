@@ -83,6 +83,7 @@ export function VirtualizedDockList<T>({ className, items, itemKey, estimateRowH
     gap,
     enabled: items.length > fallbackVirtualizedDockListInitialRows,
     unmeasured: { from: 'head', rows: fallbackVirtualizedDockListInitialRows },
+    holdEnd: Boolean(footer),
   })
   const shouldWindow = windowed && viewport.height > 0
   // The motion key is the rendered rows' keys, so a reorder animates only what is on screen.

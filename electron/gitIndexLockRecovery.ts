@@ -75,8 +75,8 @@ function isAbandoned(scan: OpenFileScan | null, lock: string, mtimeMs: number, r
  * - no process has it open (git keeps a lock open while it writes it), and no live git that
  *   started before the lock was written may be working in the repository (git closes a ref lock
  *   once written and renames it only when its transaction commits; another user's git counts), or
- * - this platform can't tell (win32), and the repo write lock was just reclaimed from a dead
- *   Poutine owner (`reclaimedDeadOwner`).
+ * - this platform can't tell (the scan answers null), and the repo write lock was just reclaimed
+ *   from a dead Poutine owner (`reclaimedDeadOwner`).
  * Any other lock is kept: the git that holds it finishes and removes it, and until then a
  * commit that needs it fails and the write queue retries it (SD3, `VaultCommitHealth`).
  */
@@ -99,7 +99,7 @@ export async function removeAbandonedGitLocks(root: string, options: GitLockSwee
   const scanWith = options.scan ?? scanOpenFiles
   let scan = await scanWith(locks, root)
   // One more default walk when the first answer is unknown. A caller-supplied scan is not retried:
-  // win32 passes null on purpose and the lock stays.
+  // a platform that cannot tell passes null and the lock stays.
   if (scan === null && options.scan === undefined) scan = await scanOpenFiles(locks, root)
   const failures: { lock: string; error: unknown }[] = []
   for (const { lock, mtimeMs } of aged) {

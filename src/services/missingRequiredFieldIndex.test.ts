@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { makeVault, writeVaultObject } from '../../electron/testFixtures/indexServiceFixtures'
+import { slashPath } from '../domain/vaultPathIdentity'
 import { createBlankObjectRecord } from '../domain/objectCreation'
 import { serializeWorkspaceObject } from '../domain/objectYaml'
 import { IndexWriter } from './deviceIndex/indexWriter'
@@ -49,7 +50,7 @@ describe('the device index and a file missing a required field', () => {
     writeFileSync(join(root, 'team', 'team_bad.md'), teamWithoutName('team_bad'))
     const result = writer.rebuild({ vaultId: 'vault_req', root, head: null })
     expect(result.errors).toHaveLength(1)
-    expect(result.errors[0]?.path).toBe(join(root, 'team', 'team_bad.md'))
+    expect(result.errors[0]?.path).toBe(slashPath(join(root, 'team', 'team_bad.md')))
     expect(result.errors[0]?.message).toContain('name')
     expect(names(writer)).toEqual([{ id: 'team_good', name: 'Good' }, { id: 'team_kept', name: 'Kept' }])
     writer.close()

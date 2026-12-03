@@ -419,7 +419,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 58px 0 0;
+  padding: var(--sidebar-top-inset, 58px) 0 0;
   border-inline-end: 1px solid var(--divider);
   background: var(--sidebar-bg);
   overflow: hidden;

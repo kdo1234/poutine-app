@@ -15,12 +15,14 @@ class FakeHelper extends EventEmitter {
   readonly stdout = new EventEmitter()
   readonly stderr = new EventEmitter()
   ended = false
+  /** Answers `prepareRecognition` at once (a helper whose Vision models are compiled); false leaves it to `respond`. */
+  prepares = true
   readonly stdin = {
     write: (chunk: string) => {
       for (const line of chunk.split('\n').filter(Boolean)) {
         const command = JSON.parse(line) as SpeechHelperCommandWire
         this.commands.push(command)
-        queueMicrotask(() => this.respond(command))
+        queueMicrotask(() => this.prepares && command.command === 'prepareRecognition' ? this.emitEvent({ kind: 'done', id: command.id }) : this.respond(command))
       }
       return true
     },
@@ -208,8 +210,86 @@ describe('SpeechHelperHost (E2)', () => {
     await expect(speech.recognizePage(new Uint8Array([2]))).resolves.toEqual({ engine: 'apple-vision', text: 'Plain', markdown: 'Plain', blocks: [] })
     await expect(speech.recognizePage(new Uint8Array([1]))).rejects.toThrow('could not be decoded')
     expect(spawn).toHaveBeenCalledTimes(1)
-    expect(helper.commands.map((command) => command.command)).toEqual(['recognizePage', 'recognizePage', 'recognizePage'])
-    expect(new Set(helper.commands.map((command) => command.id)).size).toBe(3)
+    expect(helper.commands.map((command) => command.command)).toEqual(['prepareRecognition', 'recognizePage', 'recognizePage', 'recognizePage'])
+    expect(new Set(helper.commands.map((command) => command.id)).size).toBe(4)
+  })
+
+  it('prepares text recognition once per helper process, under its own deadline, before the first page', async () => {
+    vi.useFakeTimers()
+    try {
+      const first = echoHelper()
+      const second = echoHelper()
+      for (const helper of [first, second]) {
+        helper.prepares = false
+        helper.respond = (command) => {
+          // macOS compiling Vision's models for a new helper binary: longer than a page's deadline.
+          if (command.command === 'prepareRecognition') setTimeout(() => helper.emitEvent({ kind: 'done', id: command.id }), 40_000)
+          if (command.command === 'recognizePage') helper.emitEvent({ kind: 'done', id: command.id, text: 'Page' })
+        }
+      }
+      const spawn = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second)
+      const speech = new SpeechHelperHost({ executablePath: () => '/helper', exists: () => true, spawn, requestTimeoutMs: 30_000, prepareTimeoutMs: 120_000 })
+      const pages = [speech.recognizePage(new Uint8Array([1])), speech.recognizePage(new Uint8Array([2]))]
+      await vi.advanceTimersByTimeAsync(40_000)
+      await expect(Promise.all(pages)).resolves.toMatchObject([{ text: 'Page' }, { text: 'Page' }])
+      await expect(speech.recognizePage(new Uint8Array([3]))).resolves.toMatchObject({ text: 'Page' })
+      expect(first.commands.map((command) => command.command)).toEqual(['prepareRecognition', 'recognizePage', 'recognizePage', 'recognizePage'])
+      first.emit('exit', 0, null)
+      const again = speech.recognizePage(new Uint8Array([4]))
+      await vi.advanceTimersByTimeAsync(40_000)
+      await expect(again).resolves.toMatchObject({ text: 'Page' })
+      expect(second.commands.map((command) => command.command)).toEqual(['prepareRecognition', 'recognizePage'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says when a preparation really runs and when it ends, and says nothing for a prepared helper or a failed one after it ends', async () => {
+    vi.useFakeTimers()
+    try {
+      const run = async (answerAfterMs: number, answer: SpeechHelperEventWire['kind']) => {
+        const helper = echoHelper()
+        helper.prepares = false
+        helper.respond = (command) => {
+          if (command.command === 'prepareRecognition') setTimeout(() => helper.emitEvent(answer === 'error' ? { kind: 'error', id: command.id, message: 'no model', fatal: true, code: 'unknown' } : { kind: 'done', id: command.id }), answerAfterMs)
+        }
+        const states: string[] = []
+        const speech = new SpeechHelperHost({ executablePath: () => '/helper', exists: () => true, spawn: () => helper, prepareTimeoutMs: 120_000, onPreparation: (state) => states.push(state) })
+        const prepared = speech.prepareRecognition().catch(() => 'failed')
+        await vi.advanceTimersByTimeAsync(answerAfterMs)
+        await prepared
+        return states
+      }
+      expect(await run(300, 'done')).toEqual([])
+      expect(await run(40_000, 'done')).toEqual(['start', 'end'])
+      expect(await run(40_000, 'error')).toEqual(['start', 'end'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a preparation that fails or times out leaves the page "unavailable" and is tried again by the next page', async () => {
+    vi.useFakeTimers()
+    try {
+      const helper = echoHelper()
+      helper.prepares = false
+      let preparations = 0
+      helper.respond = (command) => {
+        if (command.command === 'prepareRecognition' && ++preparations === 1) helper.emitEvent({ kind: 'error', id: command.id, message: 'Text recognition could not be prepared: no model.', fatal: true, code: 'unknown' })
+        if (command.command === 'prepareRecognition' && preparations === 3) helper.emitEvent({ kind: 'done', id: command.id })
+        if (command.command === 'recognizePage') helper.emitEvent({ kind: 'done', id: command.id, text: 'Page' })
+      }
+      const { host: speech } = host(helper, { prepareTimeoutMs: 1_000 })
+      const failed = await speech.recognizePage(new Uint8Array([1])).catch((error: unknown) => error)
+      expect(recognizerUnavailableReason(failed)).toBe('Text recognition could not be prepared: no model.')
+      const silent = speech.recognizePage(new Uint8Array([2])).catch((error: unknown) => error)
+      await vi.advanceTimersByTimeAsync(1_001)
+      expect(recognizerUnavailableReason(await silent)).toBe('The speech helper did not answer prepareRecognition within 1 s.')
+      await expect(speech.recognizePage(new Uint8Array([3]))).resolves.toMatchObject({ text: 'Page' })
+      expect(helper.commands.map((command) => command.command)).toEqual(['prepareRecognition', 'prepareRecognition', 'prepareRecognition', 'recognizePage'])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a helper that crashes while reading a page is "unavailable" (retry later); one that ran and rejected the image is not', async () => {

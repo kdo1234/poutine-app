@@ -202,14 +202,26 @@ describe('sync device name fallback without native device info', () => {
     expect(defaultSyncDeviceName()).toBe('iPad')
   })
 
-  it('names an iPhone "iPhone" and the desktop build "Mac"', async () => {
+  it('names an iPhone "iPhone" and a Mac desktop "Mac"', async () => {
     vi.stubGlobal('__PLATFORM__', 'mobile')
     const phone = await freshModules()
     phone.setDeviceClass('iphone')
     expect(phone.defaultSyncDeviceName()).toBe('iPhone')
 
     vi.stubGlobal('__PLATFORM__', 'desktop')
+    vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('MacIntel')
     const desktop = await freshModules()
     expect(desktop.defaultSyncDeviceName()).toBe('Mac')
+  })
+
+  it('names Windows and Linux desktops from the navigator string', async () => {
+    vi.stubGlobal('__PLATFORM__', 'desktop')
+    vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('Win32')
+    const windows = await freshModules()
+    expect(windows.defaultSyncDeviceName()).toBe('Windows')
+
+    vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('Linux x86_64')
+    const linux = await freshModules()
+    expect(linux.defaultSyncDeviceName()).toBe('Linux')
   })
 })

@@ -23,6 +23,8 @@ export interface QuickCheckAnswer {
 }
 
 export interface QuickCheckSheetProps {
+  /** The finished check is being written: both actions wait. */
+  saving?: boolean
   concept: PackConcept
   /** The pack, so `picture` cards can resolve `snapshot:` visuals. */
   pack?: LearnPack | null
@@ -51,7 +53,7 @@ interface CardState {
  * now" (and dismissing the sheet) navigates without creating anything —
  * the study stays in-progress.
  */
-export function QuickCheckSheet({ concept, pack, onFinish, onCancel, onSaveMistake }: QuickCheckSheetProps): ReactNode {
+export function QuickCheckSheet({ concept, pack, saving = false, onFinish, onCancel, onSaveMistake }: QuickCheckSheetProps): ReactNode {
   const quickCheckCards = useMemo(() => quickCheckCardsForConcept(concept), [concept])
 
   const [states, setStates] = useState<Record<string, CardState>>(() =>
@@ -120,8 +122,8 @@ export function QuickCheckSheet({ concept, pack, onFinish, onCancel, onSaveMista
       actions={
         <>
           <StreakChip />
-          <TextButton onClick={onCancel}>Not now</TextButton>
-          <TextButton disabled={!allAnswered} onClick={handleNextConcept}>Mark concept done</TextButton>
+          <TextButton disabled={saving} onClick={onCancel}>Not now</TextButton>
+          <TextButton disabled={!allAnswered || saving} onClick={handleNextConcept}>{saving ? 'Saving…' : 'Mark concept done'}</TextButton>
         </>
       }
     >

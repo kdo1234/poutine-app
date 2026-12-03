@@ -28,7 +28,7 @@ import { relativePathLeavesRoot } from './vaultRelativePath'
 // asserted by both platforms' tests, so a commit reads byte-identically whichever device wrote it.
 import commitMessageFormat from '../shared/commit-message-format.json' with { type: 'json' }
 import { asciiIdPart } from '../src/domain/ids'
-import type { GitCallOptions } from './commandRunner'
+import { defaultCommandTimeoutMs, type GitCallOptions } from './commandRunner'
 import { slashPath } from '../src/domain/vaultPathIdentity'
 import { boundedCache } from '../src/domain/boundedCache'
 import { nowDate } from '../src/domain/dateKeys'
@@ -80,7 +80,8 @@ export function committableRelativePath(root: string, path: string) {
   // SY4: one tracked-path policy. Every path shared/vault-git-exclusions.json does not exclude is
   // tracked, hidden files and every file type included (vaultGitExclusions.ts owns the rule).
   if (isVaultGitExcludedPath(relativePath)) return ''
-  return relativePath
+  // Git paths use '/', including on Windows where path.relative uses '\'.
+  return slashPath(relativePath)
 }
 
 export function gitHistoryRelativePath(root: string, path: string) {
@@ -338,6 +339,13 @@ export function workspaceGitCommitIdentityFromSettings(settings: Record<string, 
   }
 }
 
+/** The `<os>` field of a save commit's subject for the desktop this process runs on. */
+export function commitOsName(platform: NodeJS.Platform): string {
+  if (platform === 'win32') return 'windows'
+  if (platform === 'linux') return 'linux'
+  return 'macos'
+}
+
 export function poutineGitCommitMessage(osName: string, identity: Pick<WorkspaceGitCommitIdentity, 'deviceId' | 'deviceName'>, date: Date = nowDate()) {
   const deviceId = identity.deviceId.trim() || 'user'
   const deviceName = identity.deviceName.trim()
@@ -351,9 +359,33 @@ function sanitizeGitIdentityDeviceId(deviceId: string) {
   return asciiIdPart(deviceId, '_', '._%+-') || 'device'
 }
 
-/** The pathspec arguments and stdin of a git call over `paths` (PF4): never one argv entry per path, so 100k paths fit. */
+/** The time a staging or commit call gets for each of its files, when that is more than any git call gets. */
+export const gitMsPerBatchedPath = 250
+
+/**
+ * The pathspec arguments and stdin of a git call over `paths` (PF4): never one argv entry per path, so 100k paths fit.
+ * Its time limit grows with the paths: a vault's first commit writes an object per file, about 75 ms each on a
+ * Windows hard disk, so 10,000 files passed the 5-minute limit and the first save of the vault failed.
+ */
 export function gitPathspecCall(paths: readonly string[]) {
-  return { args: ['--pathspec-from-file=-', '--pathspec-file-nul'], options: { input: Buffer.from(paths.map((path) => `${path}\0`).join('')) } }
+  const timeoutMs = Math.max(defaultCommandTimeoutMs, paths.length * gitMsPerBatchedPath)
+  return { args: ['--pathspec-from-file=-', '--pathspec-file-nul'], options: { input: Buffer.from(paths.map((path) => `${path}\0`).join('')), timeoutMs } }
+}
+
+/**
+ * The paths of a refused batch that git can still act on, or null when it cannot say. `add`: on disk or
+ * in the index. `commit`: those, plus a removal an earlier attempt staged (gone from both).
+ */
+async function pathsGitKnows(run: RunGit, root: string, paths: readonly string[]): Promise<{ add: string[]; commit: string[] } | null> {
+  // Git's own answer: what is in the index, and the untracked files on disk.
+  const listed = await run(root, ['ls-files', '-z', '--cached', '--others'])
+  const removed = await run(root, ['diff', '--cached', '--no-renames', '--diff-filter=D', '--name-only', '-z'])
+  if (listed.code !== 0 || removed.code !== 0) return null
+  const present = new Set(listed.stdout.split('\0'))
+  const stagedRemovals = new Set(removed.stdout.split('\0'))
+  const add = paths.filter((path) => present.has(path))
+  const addable = new Set(add)
+  return { add, commit: paths.filter((path) => addable.has(path) || stagedRemovals.has(path)) }
 }
 
 /**
@@ -365,12 +397,28 @@ export async function stageAndCommitPaths(
   root: string,
   input: { paths: readonly string[]; stage: string[]; commitArgs: string[] },
 ): Promise<{ ok: true; committed: boolean } | { ok: false; step: 'stage' | 'commit'; stderr: string }> {
-  const pathspec = gitPathspecCall(input.paths)
-  const add = await run(root, [...input.stage, ...pathspec.args], pathspec.options)
-  if (add.code !== 0) return { ok: false, step: 'stage', stderr: add.stderr.trim() || add.stdout.trim() }
+  let paths = input.paths
+  const stage = (list: readonly string[]) => {
+    const spec = gitPathspecCall(list)
+    return run(root, [...input.stage, ...spec.args], spec.options)
+  }
+  let add = await stage(paths)
+  if (add.code !== 0) {
+    // Git stages nothing when one path matches nothing: a file deleted before its first commit. Left in,
+    // it would fail every retry of the batch, so no other file in it would ever be committed.
+    const known = await pathsGitKnows(run, root, paths)
+    if (!known || known.add.length === paths.length) return { ok: false, step: 'stage', stderr: add.stderr.trim() || add.stdout.trim() }
+    paths = known.commit
+    if (paths.length === 0) return { ok: true, committed: false }
+    if (known.add.length > 0) {
+      add = await stage(known.add)
+      if (add.code !== 0) return { ok: false, step: 'stage', stderr: add.stderr.trim() || add.stdout.trim() }
+    }
+  }
+  const pathspec = gitPathspecCall(paths)
   const staged = await run(root, ['diff', '--cached', '--no-renames', '--name-only', '-z'])
   if (staged.code !== 0) return { ok: false, step: 'stage', stderr: staged.stderr.trim() }
-  const wanted = new Set(input.paths)
+  const wanted = new Set(paths)
   if (!staged.stdout.split('\0').some((path) => wanted.has(path))) return { ok: true, committed: false }
   const commit = await run(root, [...input.commitArgs, ...pathspec.args], pathspec.options)
   if (commit.code !== 0) return { ok: false, step: 'commit', stderr: commit.stderr.trim() || commit.stdout.trim() }

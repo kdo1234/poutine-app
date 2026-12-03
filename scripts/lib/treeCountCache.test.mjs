@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -82,13 +82,11 @@ describe('openTreeCountCache', () => {
 
   it('never fails a run when the store cannot be written', () => {
     const root = tempRoot()
-    chmodSync(root, 0o500)
-    try {
-      expect(() => run(join(root, 'deep', 'counts.json'), repo())).not.toThrow()
-      expect(existsSync(join(root, 'deep'))).toBe(false)
-    } finally {
-      chmodSync(root, 0o700)
-    }
+    // A file where the store's parent should be: both platforms refuse that write. A mode bit does not.
+    const blocked = join(root, 'deep')
+    writeFileSync(blocked, 'not a directory')
+    expect(() => run(join(blocked, 'counts.json'), repo())).not.toThrow()
+    expect(statSync(blocked).isFile()).toBe(true)
   })
 })
 

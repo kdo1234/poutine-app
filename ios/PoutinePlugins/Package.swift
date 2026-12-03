@@ -32,7 +32,7 @@ let package = Package(
         .product(name: "PoutineKeychainApple", package: "PoutineSyncCore"),
         .product(name: "PoutinePairingQRApple", package: "PoutineSyncCore"),
         .product(name: "PoutineLoggingOSLog", package: "PoutineSyncCore"),
-        .product(name: "PoutineVaultPathApple", package: "PoutineSyncCore"),
+        .product(name: "PoutineVaultPathPosix", package: "PoutineSyncCore"),
         .product(name: "PoutineGitCore", package: "PoutineGitCore"),
         .product(name: "PoutineGitRestoreApple", package: "PoutineGitCore"),
         .product(name: "PoutineFileProtection", package: "PoutineFileProtection"),

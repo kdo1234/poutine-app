@@ -1,3 +1,4 @@
+import { onlyOnOs } from '../support/onOs'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -48,6 +49,7 @@ function seedWorkVault(root: string, today: string, yesterday: string) {
 }
 
 test('a vault mounted beside the main one runs its recurring tasks into its own folder, and its calendar shows today past 200 undated tasks', async () => {
+  onlyOnOs(test, ['darwin'], 'canRunRoutines is off on this system, so the scheduler for recurring tasks never starts')
   const root = mkdtempSync(join(tmpdir(), 'poutine-e2e-'))
   const now = new Date()
   const today = dayKey(now)

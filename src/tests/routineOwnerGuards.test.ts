@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { slashPath } from '../domain/vaultPathIdentity'
 import { describe, expect, it } from 'vitest'
 import ratchets from '../../config/principle-ratchets.json' with { type: 'json' }
 
@@ -169,7 +170,7 @@ function walk(dir: string, out: string[] = []): string[] {
 function repoFiles(roots: string[], extension: RegExp): { rel: string; text: string }[] {
   return roots.flatMap((root) => walk(join(repoRoot, root)))
     .filter((path) => extension.test(path) && !path.includes('.generated.'))
-    .map((path) => ({ rel: path.slice(repoRoot.length + 1), text: readFileSync(path, 'utf8') }))
+    .map((path) => ({ rel: slashPath(path.slice(repoRoot.length + 1)), text: readFileSync(path, 'utf8') }))
 }
 
 const jsFiles = () => repoFiles(['src', 'electron', 'shared'], /\.(?:[cm]?[jt]sx?)$/u)

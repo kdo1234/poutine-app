@@ -60,6 +60,16 @@ public enum SyncErrorDescription {
   }
 
   private static func describePosix(_ code: POSIXErrorCode) -> String {
+    // Windows POSIXErrorCode has no network errno cases (those are Winsock codes).
+    // The Apple switch is unchanged.
+    #if os(Windows)
+    switch code {
+    case .EPIPE:
+      return "The connection to the other device dropped mid-sync. Try syncing again."
+    default:
+      return "The network connection failed during sync. Try again."
+    }
+    #else
     switch code {
     case .ECANCELED:
       return "The sync was canceled — the connection closed before it finished. Try syncing again."
@@ -74,5 +84,6 @@ public enum SyncErrorDescription {
     default:
       return "The network connection failed during sync. Try again."
     }
+    #endif
   }
 }

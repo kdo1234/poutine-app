@@ -23,7 +23,7 @@ describe('routineRunDecision — on time and catch-up (K2, sweep 27 D1/D2)', () 
     expect(routineRunDecision(daily, iso(at(6, 5)), at(7, 5))).toEqual({ action: 'run', trigger: 'scheduled', occurrence: at(7, 5) })
   })
 
-  it('K2: "If the Mac was asleep: Skip" records the missed slot as skipped and still runs the next slot on time', () => {
+  it('K2: "If the device that runs it was asleep: Skip" records the missed slot as skipped and still runs the next slot on time', () => {
     const lastRun = iso(at(5, 5))
     const skipping = { ...daily, missedRun: 'skip' as const }
     expect(routineRunDecision(skipping, lastRun, at(6, 14))).toEqual({ action: 'skip', trigger: 'catch-up', occurrence: at(6, 5), reason: 'set to skip missed runs' })

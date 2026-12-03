@@ -68,6 +68,16 @@ describe('claude setup-token on a terminal (electron/claudeSetupToken.ts)', () =
   it('runs setup-token on the helper\'s pty stage with its home in scratch and every secret off argv', () => {
     const scratch = temp.make('poutine-claude-sign-in-')
     const proxy = 'http://user:proxy-password@proxy.example:8080'
+    if (process.platform !== 'darwin') {
+      expect(() => claudeSetupTokenLaunch({
+        helper: '/opt/PoutineSandboxHelper',
+        binary: '/opt/sdk/claude-darwin-arm64/claude',
+        scratch,
+        env: { LANG: 'en_CA.UTF-8' },
+        wallSeconds: 900,
+      })).toThrow(/not available on this device/u)
+      return
+    }
     const launch = claudeSetupTokenLaunch({
       helper: '/opt/PoutineSandboxHelper',
       binary: '/opt/sdk/claude-darwin-arm64/claude',

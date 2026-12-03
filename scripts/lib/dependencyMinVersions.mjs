@@ -25,7 +25,7 @@
  * allowlisted ones after `npm ci`.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { pushToMapList } from '../../src/domain/mapList.ts'
 
 const versionShape = /^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?$/u
@@ -106,7 +106,7 @@ export function packageResolvedFiles(root) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name)
       if (entry.isDirectory() && !resolvedSkipDirs.has(entry.name)) walk(path)
-      else if (entry.isFile() && entry.name === 'Package.resolved') found.push(relative(root, path))
+      else if (entry.isFile() && entry.name === 'Package.resolved') found.push(relative(root, path).split(sep).join('/'))
     }
   }
   for (const top of resolvedRoots) if (existsSync(join(root, top))) walk(join(root, top))

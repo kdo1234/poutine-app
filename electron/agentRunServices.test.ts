@@ -212,7 +212,7 @@ describe('revert through main reads this device\'s whole run log (FR85)', () => 
     const stored = readFileSync(join(root, agentRunLogRelativePath), 'utf8')
     expect(stored).not.toContain(apiKey)
     expect(stored).not.toContain('abc.def-ghi')
-    expect(statSync(join(root, agentRunLogRelativePath)).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(join(root, agentRunLogRelativePath)).mode & 0o777).toBe(0o600)
     const { services, revert } = revertIpc()
     const [entry] = await services.readRunLog(root)
     expect(entry).toMatchObject({

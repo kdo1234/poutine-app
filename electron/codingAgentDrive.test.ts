@@ -1,9 +1,10 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { getEventListeners } from 'node:events'
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, realpathSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 import { join } from 'node:path'
+import { hostPlatform } from './platform/host'
 import { describe, expect, it, vi } from 'vitest'
 import {
   COPILOT_TURN_TIMEOUT_MS,
@@ -31,6 +32,16 @@ const temp = useTempDirs('poutine-', { until: 'all' })
 
 const prompt = 'summarize my private notes'
 const nodeRequire = createRequire(import.meta.url)
+const win = hostPlatform() === 'win32'
+
+/** A hard link keeps its own path. A symlink would realpath back to node and match every node spawn. */
+function linkNode(executable: string): void {
+  try {
+    linkSync(process.execPath, executable)
+  } catch {
+    copyFileSync(process.execPath, executable)
+  }
+}
 
 /**
  * Scratch user homes (HOME, CODEX_HOME, COPILOT_HOME): each CLI's config
@@ -139,10 +150,40 @@ function codexTurn(dirs: ReturnType<typeof codexRunDirs>, signal: AbortSignal, l
 
 /** A stand-in Codex CLI in a temp dir; a test injects its path and never touches the pinned CLI in node_modules. */
 function codexStandIn(body: string): string {
-  const executable = join(temp.make('poutine-codex-stand-in-'), 'codex')
-  writeFileSync(executable, `#!${process.execPath}\n${body}\n`, { mode: 0o755 })
-  chmodSync(executable, 0o755)
+  const dir = temp.make('poutine-codex-stand-in-')
+  if (!win) {
+    const executable = join(dir, 'codex')
+    writeFileSync(executable, `#!${process.execPath}\n${body}\n`, { mode: 0o755 })
+    chmodSync(executable, 0o755)
+    return executable
+  }
+  writeFileSync(join(dir, 'codex.js'), `${body}\n`)
+  const executable = join(dir, 'codex.exe')
+  linkNode(executable)
   return executable
+}
+
+/** Windows CreateProcess runs the hard-linked node. The script beside it is the stand-in body. */
+function standInArgs(executable: string): string[] {
+  return win ? [join(executable, '..', 'codex.js')] : []
+}
+
+/** The Codex SDK spawns the stand-in with its own argv. On Windows those argv are not a node program. */
+function rewriteStandInArgs(executable: string): () => void {
+  if (!win) return () => undefined
+  const childProcess = nodeRequire('node:child_process') as typeof import('node:child_process')
+  const proto = childProcess.ChildProcess.prototype as unknown as {
+    spawn: (this: unknown, options: { file?: string; args?: string[] }) => unknown
+  }
+  const hooked = proto.spawn
+  const script = join(executable, '..', 'codex.js')
+  proto.spawn = function (this: unknown, options: { file?: string; args?: string[] }) {
+    if (options?.file === executable) options.args = [executable, script]
+    return hooked.call(this, options)
+  }
+  return () => {
+    if (proto.spawn !== hooked) proto.spawn = hooked
+  }
 }
 
 function standInPorts(Codex: unknown, codexPath: string): CodingAgentSdkPorts {
@@ -159,7 +200,7 @@ function codexSpawningStandIn(executable: string, ready: string, note: (pid: num
     startThread() {
       return {
         async runStreamed(_input: string, turn: { signal?: AbortSignal }) {
-          const child = spawn(executable, [], { detached: true, stdio: 'ignore' })
+          const child = spawn(executable, standInArgs(executable), { detached: true, stdio: 'ignore' })
           child.unref()
           note(child.pid ?? 0)
           await fileHolds(ready, 'alive\n')
@@ -475,7 +516,7 @@ describe('coding agent SDK drive', () => {
       expect(clientOptions.baseDirectory).toBeUndefined()
       expect(clientOptions.env).toEqual(dirs.env)
       expect(deleted).toEqual([])
-      expect(clientOptions.connection?.path).toMatch(/copilot-runtime$/u)
+      expect(clientOptions.connection?.path).toMatch(/copilot-runtime(?:\.exe)?$/u)
       expect(sessionConfig.disabledMcpServers).toEqual(['userhome', 'github-mcp-server', 'WorkIQ'])
       expectUserCopilotIntact(dirs)
     } finally {
@@ -750,8 +791,9 @@ describe('coding agent SDK drive', () => {
 
   it.each([['codex', undefined], ['copilot', 'coding-agent' as const]])('starts a %s child as the leader of its own process group, so a group kill reaches its grandchildren', async (_name, kind) => {
     const dir = temp.make('poutine-agent-group-')
-    const executable = join(dir, 'agent')
-    symlinkSync(process.execPath, executable)
+    const executable = join(dir, win ? 'agent.exe' : 'agent')
+    if (win) linkNode(executable)
+    else symlinkSync(process.execPath, executable)
     const set = createCodexProcessSet(executable, kind)
     const release = installCodexSpawnHook()
     const groupOf = (pid: number) => Number(execFileSync('/bin/ps', ['-o', 'pgid=', '-p', String(pid)], { encoding: 'utf8' }).trim())
@@ -761,8 +803,12 @@ describe('coding agent SDK drive', () => {
       pid = child.pid ?? 0
       child.unref()
       expect(set.pids.has(pid)).toBe(true)
-      expect(groupOf(pid)).toBe(pid)
-      expect(groupOf(pid)).not.toBe(groupOf(process.pid))
+      if (win) {
+        expect(processAlive(pid)).toBe(true)
+      } else {
+        expect(groupOf(pid)).toBe(pid)
+        expect(groupOf(pid)).not.toBe(groupOf(process.pid))
+      }
     } finally {
       release()
       forgetCodexProcessSet(set)
@@ -776,8 +822,9 @@ describe('coding agent SDK drive', () => {
     const proto = childProcess.ChildProcess.prototype as unknown as { spawn: unknown }
     const originalMethod = proto.spawn
     const dir = temp.make('poutine-codex-bin-')
-    const lookalike = join(dir, 'codex')
-    symlinkSync(process.execPath, lookalike)
+    const lookalike = join(dir, win ? 'codex.exe' : 'codex')
+    if (win) linkNode(lookalike)
+    else symlinkSync(process.execPath, lookalike)
     const script = ['-e', 'setTimeout(() => {}, 30000)']
     const started: Array<{ pid?: number }> = []
     const hang = (command: string) => {
@@ -810,7 +857,8 @@ describe('coding agent SDK drive', () => {
       releaseSecond()
       if (proto.spawn !== originalMethod) proto.spawn = originalMethod
       for (const child of started) killProcess(child.pid)
-      rmSync(dir, { recursive: true, force: true })
+      // Windows keeps a running program's file locked until the killed process is gone.
+      rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
     }
   })
 
@@ -820,6 +868,7 @@ describe('coding agent SDK drive', () => {
     const ready = join(home, 'ready')
     const executable = codexStandIn(codexTermTrap(ready))
     const release = installCodexSpawnHook()
+    const releaseArgs = rewriteStandInArgs(executable)
     const set = createCodexProcessSet(executable)
     let pid = 0
     try {
@@ -827,10 +876,11 @@ describe('coding agent SDK drive', () => {
       const client = new Codex({
         codexPathOverride: executable,
         env: {
-          PATH: '/usr/bin:/bin',
+          PATH: win ? (process.env.PATH ?? '') : '/usr/bin:/bin',
           HOME: home,
           CODEX_HOME: home,
           CODEX_SQLITE_HOME: home,
+          ...(win ? { SystemRoot: process.env.SystemRoot ?? 'C:\\Windows' } : {}),
         },
       })
       const thread = client.startThread({
@@ -850,10 +900,12 @@ describe('coding agent SDK drive', () => {
         expect(set.pids.size).toBe(1)
         pid = [...set.pids][0] ?? 0
         expect(processAlive(pid)).toBe(true)
-        process.kill(pid, 'SIGTERM')
-        // The stand-in notes the SIGTERM it ignores, so it is alive after the signal, not before it.
-        await fileHolds(ready, 'term')
-        expect(processAlive(pid)).toBe(true)
+        // Windows process.kill terminates. The stand-in cannot record a caught SIGTERM; taskkill is what ends it.
+        if (!win) {
+          process.kill(pid, 'SIGTERM')
+          await fileHolds(ready, 'term')
+          expect(processAlive(pid)).toBe(true)
+        }
         killCodexProcessSet(set)
         await until(() => !processAlive(pid))
         expect(processAlive(pid)).toBe(false)
@@ -861,6 +913,7 @@ describe('coding agent SDK drive', () => {
         await pending.catch(() => undefined)
       })
     } finally {
+      releaseArgs()
       release()
       killProcess(pid)
       rmSync(home, { recursive: true, force: true })
@@ -869,7 +922,7 @@ describe('coding agent SDK drive', () => {
   }, 15000)
 
   it('SIGKILLs a recorded process before quit exits', async () => {
-    const child = spawn('/bin/sleep', ['30'], { detached: true, stdio: 'ignore' })
+    const child = spawn(win ? process.execPath : '/bin/sleep', win ? ['-e', 'setTimeout(() => {}, 30000)'] : ['30'], { detached: true, stdio: 'ignore' })
     const set = createCodexProcessSet()
     noteCodexChild(set, child.pid ?? 0)
     try {

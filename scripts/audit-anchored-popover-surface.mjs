@@ -59,7 +59,8 @@ const failures = []
 let scanned = 0
 for (const root of roots) {
   for (const file of walk(root)) {
-    const normalized = relative(process.cwd(), file)
+    // relative() uses backslashes on Windows. The allowlist and ignore patterns are POSIX.
+    const normalized = relative(process.cwd(), file).replace(/\\/gu, '/')
     if (allowedFiles.has(normalized)) {
       scanned += 1
       continue

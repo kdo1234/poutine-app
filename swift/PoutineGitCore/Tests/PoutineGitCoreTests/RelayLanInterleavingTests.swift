@@ -117,13 +117,13 @@ import Testing
       guard key == RepoGitLock.key(for: path) else { return }
       sawLock.set(FileManager.default.fileExists(atPath: indexLock.path))
       blocked.fire()
-    })
+    }, lockScan: LanFaultInjectionSuite.thisRunsProcessScan)
     let sweep = Task { await sweeper.removeAbandonedWriterLocks(repoPath: path) }
     await blocked.wait()
     #expect(sawLock.get())
     release.signal()
     _ = await sweep.value
-    #expect(!FileManager.default.fileExists(atPath: indexLock.path))
+    #expect(FileManager.default.fileExists(atPath: indexLock.path) == !GitIndexLockRecovery.sweepsLocks)
   }
 
   /// Two driver actors on one path (the relay's repository and the LAN peer's) both

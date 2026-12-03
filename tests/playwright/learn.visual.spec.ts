@@ -14,9 +14,13 @@ const STABLE_SOFTMAX_SOLUTION = `def softmax(z):
     e = torch.exp(shifted)
     return e / e.sum(dim=-1, keepdim=True)`
 
+// The first page load builds the whole app in the dev server: measured at 25 s of a test's default 30 s.
+test.describe.configure({ timeout: 90_000 })
+
 async function openLearn(page: Page): Promise<void> {
   await page.getByRole('button', { name: /^Learn(?: \(\d+\))?$/i }).click()
-  await expect(page.locator('.learn-panel')).toBeVisible()
+  // Learn is loaded on first use and the dev server builds it then: measured at up to 5.4 s with two workers.
+  await expect(page.locator('.learn-panel')).toBeVisible({ timeout: 30_000 })
   // A fresh vault has no packs installed (docs/learn/pack-contract.md §6): install the bundled one.
   const install = page.locator('.learn-pack-library').getByRole('button', { name: 'Install' })
   if (await install.isVisible().catch(() => false)) {

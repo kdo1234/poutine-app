@@ -10,7 +10,8 @@
  * - The prompt is a field of the SDK call. It is not placed in argv.
  * - Each run gets its own loopback MCP server. Tool calls are answered by
  *   the owning window. Claude Code is wrapped in the macOS sandbox before
- *   the SDK spawn hook runs. Copilot and Codex are not.
+ *   the SDK spawn hook runs. On Linux, Claude Code is wrapped in bubblewrap.
+ *   Copilot and Codex are not.
  * - Every run gets exactly "MCP servers for Poutine runs" from app
  *   settings; a list that does not parse refuses the run (SEC-10). Poutine
  *   starts each added server and forwards it at its own endpoint of the
@@ -39,6 +40,8 @@ import { errorMessageOr } from '../src/domain/errors.ts'
 import type { AgentAbortResult, AgentCallAnswerResult, CodingAgentEvent } from '../src/platform/agentPlatformTypes'
 import { sendIpcEvent, type WithoutRequestId } from './ipcEvents'
 import { hostPlatform } from './platform/host'
+import { linuxClaudeSandbox } from './platform/linux/claudeSandbox'
+import { linuxBubblewrapReady } from './platform/linux/confine'
 
 const notPending: AgentCallAnswerResult = { ok: false, reason: 'not-pending' }
 
@@ -70,8 +73,10 @@ export type CodingAgentRunsDeps = {
   fetch: (url: string, init: RequestInit) => Promise<Response>
   /** The trusted vault root for `root` when the window `senderId` has it mounted, else null. */
   resolveRunRoot: (senderId: number, root: unknown) => Promise<string | null>
-  /** Claude Code only. Starts the localhost proxy and scratch dir. `wrap` is synchronous. */
+  /** Claude Code on the Mac. Starts the localhost proxy and scratch dir. `wrap` is synchronous. */
   openClaudeSandbox?: (env: Record<string, string>) => Promise<CodingAgentSandbox>
+  /** Claude Code on Linux. Absent asks whether `/usr/bin/bwrap` exists. */
+  bubblewrapExists?: () => boolean
   drive: CodingAgentDrive
   platform?: NodeJS.Platform
   /** "MCP servers for Poutine runs" from app settings. Absent means the default list. */
@@ -207,11 +212,15 @@ export function createCodingAgentRuns(deps: CodingAgentRunsDeps) {
     if (!requestId) throw new Error(`Invalid ${label} request.`)
     const prompt = typeof request?.prompt === 'string' ? request.prompt : ''
     if (!prompt.trim()) throw new Error(`The ${label} prompt is empty.`)
+    const host = codingAgentHostFromPlatform(deps.platform ?? hostPlatform())
+    const seatbeltRequired = provider === 'claude-code' && host === 'mac'
+    const bubblewrapRequired = provider === 'claude-code' && host === 'linux'
+    const bubblewrapReady = () => (deps.bubblewrapExists ?? linuxBubblewrapReady)()
     const readiness = codingAgentReadiness(provider, {
-      host: codingAgentHostFromPlatform(deps.platform ?? hostPlatform()),
+      host,
       installed: deps.agentInstalled?.(provider) ?? true,
       signedIn: (await deps.agentSignedIn?.(provider)) ?? null,
-      sandboxReady: provider !== 'claude-code' || Boolean(deps.openClaudeSandbox),
+      sandboxReady: seatbeltRequired ? Boolean(deps.openClaudeSandbox) : bubblewrapRequired ? bubblewrapReady() : true,
     })
     if (readiness.state !== 'ready') throw new Error(readiness.message)
     const windowClosed = () => new Error(`The window closed before ${label} started.`)
@@ -253,8 +262,10 @@ export function createCodingAgentRuns(deps: CodingAgentRunsDeps) {
     }
     try {
       env = await deps.env(provider)
-      if (provider === 'claude-code' && deps.openClaudeSandbox) {
+      if (seatbeltRequired && deps.openClaudeSandbox) {
         sandbox = await deps.openClaudeSandbox(env)
+      } else if (bubblewrapRequired) {
+        sandbox = linuxClaudeSandbox()
       }
     } catch (error) {
       releaseRun()
@@ -314,6 +325,7 @@ export function createCodingAgentRuns(deps: CodingAgentRunsDeps) {
       mcpToken: mcp.token,
       signal: controller.signal,
       onLine: (line) => sendEvent({ kind: 'line', line }),
+      host,
       ...(sandbox ? { claudeSandbox: sandbox } : {}),
       mcpServers: serverList.servers,
       includeBrowserHistory: deps.browserHistoryConsent?.() === true,

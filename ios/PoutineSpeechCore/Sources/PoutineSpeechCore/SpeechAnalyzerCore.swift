@@ -75,7 +75,7 @@ public func speechSystemDownloadMessage(surface: SpeechSystemDownloadSurface, re
   switch surface {
   case .mac:
     if recordingKept {
-      return "This model is downloaded by the system. Allow the download in Settings → On-device models first. The recording stays on this Mac so it can be retried."
+      return "This model is downloaded by the system. Allow the download in Settings → On-device models first. The recording stays on this device so it can be retried."
     }
     return "This model is downloaded by the system. Allow the download in Settings → On-device models first."
   case .phone:

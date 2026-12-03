@@ -17,19 +17,11 @@ import Testing
     try encoder.encode(record).write(to: url)
   }
 
-  private func deadPid() throws -> Int32 {
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/true")
-    try process.run()
-    process.waitUntilExit()
-    return process.processIdentifier
-  }
-
   @Test func freshLockOfDeadProcessIsRecoveredImmediately() async throws {
     let repo = FileManager.default.temporaryDirectory.appendingPathComponent("synclock-dead-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: repo) }
     var record = SyncLockRecord(deviceId: "killed-helper")
-    record.processId = try deadPid()
+    record.processId = try exitedProcessId()
     try writeLock(record, repo: repo)
     let manager = SyncLockManager(repoPath: repo)
     let result = try await manager.acquire(deviceId: "respawned")
@@ -43,9 +35,11 @@ import Testing
   @Test func freshLockOfLiveProcessStillBlocks() async throws {
     let repo = FileManager.default.temporaryDirectory.appendingPathComponent("synclock-live-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: repo) }
+    let owner = try startSleepingProcess()
+    defer { owner.terminate() }
     var record = SyncLockRecord(deviceId: "running-helper")
-    record.processId = 1 // launchd: always alive
-    record.processStart = SyncLockRecord.processStartSeconds(1)
+    record.processId = owner.processIdentifier
+    record.processStart = SyncLockRecord.processStartSeconds(owner.processIdentifier)
     try writeLock(record, repo: repo)
     let result = try await SyncLockManager(repoPath: repo).acquire(deviceId: "other")
     guard case .alreadyLocked = result else {

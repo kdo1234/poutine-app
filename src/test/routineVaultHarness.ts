@@ -1,3 +1,4 @@
+import { relativeVaultMutationPath } from '../../electron/vaultRelativePath'
 import { createVaultBackgroundPorts, type VaultBackgroundPorts } from '../app/vaultBackgroundPorts'
 import { loadRoutineRecurringChainHeads, routineRecurringOccurrenceTaken } from '../app/routineReadModel'
 import type { TaskRecord } from '../domain/types'
@@ -41,7 +42,7 @@ export function routineVaultHarness(vault: TestVault, options: { mounted?: () =>
     async reindex() {
       current = testReadModelReader((await vault.rebuildIndex({ writeIndex: () => false })).index)
     },
-    taskIds: () => vault.listFiles().map((file) => file.path.replace(`${vault.root}/`, '')).filter((path) => path.startsWith('task/')).map((path) => path.slice('task/'.length).replace(/\.toml$/u, '')).sort((left, right) => (String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0)),
+    taskIds: () => vault.listFiles().map((file) => relativeVaultMutationPath(vault.root, file.path)).filter((path) => path.startsWith('task/')).map((path) => path.slice('task/'.length).replace(/\.toml$/u, '')).sort((left, right) => (String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0)),
   }
 }
 

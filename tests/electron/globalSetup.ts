@@ -28,7 +28,7 @@ export default function globalSetup(config?: Pick<FullConfig, 'workers'>) {
   // Learn listening audio: fill public/learn-audio from the shared cache before the build copies
   // public/ into the app (never renders; listening.e2e.ts skips its audio test when nothing is cached).
   spawnSync(process.execPath, ['scripts/learn-audio-build.mjs', '--materialise'], { cwd: repoRoot, stdio: 'inherit' })
-  const result = spawnSync('npx', ['electron-vite', 'build'], { cwd: repoRoot, stdio: 'inherit' })
+  const result = spawnSync(process.execPath, ['node_modules/electron-vite/bin/electron-vite.js', 'build'], { cwd: repoRoot, stdio: 'inherit' })
   if (result.status !== 0) throw new Error(`electron-vite build failed with ${result.status}`)
   if (process.platform !== 'darwin') return
   const packagePath = join(repoRoot, 'mac/BluetoothSyncHelper')

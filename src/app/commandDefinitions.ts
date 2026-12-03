@@ -106,3 +106,9 @@ export const poutineCommandDefinitions: CommandDefinition[] = [
 export function commandLabel(id: PoutineAppCommandId): string {
   return poutineCommandDefinitions.find((definition) => definition.id === id)?.label ?? id
 }
+
+/** The menu-bar label. Reveal names Explorer on Windows and Finder everywhere else. */
+export function commandMenuLabel(id: PoutineAppCommandId, platform: NodeJS.Platform): string {
+  if (id === 'file.revealVault' && platform === 'win32') return 'Reveal Vault in Explorer'
+  return commandLabel(id)
+}

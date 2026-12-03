@@ -12,6 +12,7 @@ export type UIDensity = 'dense' | 'medium' | 'comfy'
 const densityByDeviceClass: Record<DeviceClass, UIDensity> = {
   mac: 'dense',
   windows: 'dense',
+  linux: 'dense',
   ipad: 'medium',
   iphone: 'comfy',
 }

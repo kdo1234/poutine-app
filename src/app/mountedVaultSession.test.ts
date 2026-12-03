@@ -4,7 +4,8 @@ import { vaultPathForObject } from '../domain/objectSchemas'
 import { vaultChangeEvent } from '../domain/vaultChangeEvents'
 import { createTestVault, seededTask, type TestVault } from '../test/testVaultFactory'
 import { installMultiVaultApi } from '../test/multiVaultTestApi'
-import { CopiedVaultError } from '../domain/vaultPathIdentity'
+import { CopiedVaultError, slashPath } from '../domain/vaultPathIdentity'
+import { canonicalVaultRoot, sameVaultRoot } from '../domain/vaultEventRouting'
 import { createMountedVaultSession, type MountedVaultSession } from './mountedVaultSession'
 import { VaultUnavailableError } from '../domain/vaultWatch'
 import { readModelSourcesFor, type MountedVaultRuntimesApi } from './mountedVaultRuntime'
@@ -42,7 +43,11 @@ function taskPath(id: string) {
 }
 
 function onlyTouched(log: Array<{ path: string }>, vault: TestVault) {
-  return log.every((entry) => entry.path === vault.root || entry.path.startsWith(`${vault.root}/`))
+  const root = canonicalVaultRoot(vault.root)
+  return log.every((entry) => {
+    const path = canonicalVaultRoot(entry.path)
+    return path === root || path.startsWith(`${root}/`)
+  })
 }
 
 let session: MountedVaultSession | null = null
@@ -63,7 +68,7 @@ describe('mounted vault session: two mounted vaults', () => {
     const beta = await session.mount(b.root)
     expect([...session.getSnapshot().runtimes.keys()]).toEqual(['vault_alpha', 'vault_beta'])
     expect(session.getSnapshot().primaryVaultId).toBe('vault_alpha')
-    expect(api.watchCalls).toEqual([a.root, b.root])
+    expect(api.watchCalls).toEqual([canonicalVaultRoot(a.root), canonicalVaultRoot(b.root)])
 
     // A session search is one query over both vaults in the device index, each row tagged with its vault.
     expect((await searchMountedVaults(session.getSnapshot(), 'launch')).map((row) => [row.vaultId, row.id]).sort()).toEqual([
@@ -103,7 +108,7 @@ describe('mounted vault session: two mounted vaults', () => {
     // Unmounting B leaves A mounted and intact.
     await session.unmount('vault_beta')
     expect([...session.getSnapshot().runtimes.keys()]).toEqual(['vault_alpha'])
-    expect(api.unwatchCalls).toEqual([b.root])
+    expect(api.unwatchCalls).toEqual([canonicalVaultRoot(b.root)])
     expect(await searchIds('vault_alpha', 'alpha')).toContain('task_alpha001')
   })
 
@@ -137,7 +142,7 @@ describe('mounted vault session: two mounted vaults', () => {
     await expect(session.mount(copy.root)).rejects.toThrow(/already mounted from another folder/u)
     await expect(session.mount(copy.root)).rejects.toBeInstanceOf(CopiedVaultError)
     await session.mount(copy.root).catch((error: unknown) => {
-      expect(error).toMatchObject({ path: copy.root, originalPath: a.root, vaultId: 'vault_alpha' })
+      expect(error).toMatchObject({ path: canonicalVaultRoot(copy.root), originalPath: canonicalVaultRoot(a.root), vaultId: 'vault_alpha' })
     })
     expect([...session.getSnapshot().runtimes.keys()]).toEqual(['vault_alpha'])
   })
@@ -146,7 +151,7 @@ describe('mounted vault session: two mounted vaults', () => {
     const a = await seededVault('vault_alpha', 'Alpha', [{ id: 'task_alpha001', name: 'Alpha plan' }])
     const copy = await seededVault('vault_alpha', 'Alpha copy', [{ id: 'task_copy0001', name: 'Copy plan' }])
     installMultiVaultApi([a, copy])
-    const originalFolderFor = vi.fn(async (vaultId: string, path: string) => (vaultId === 'vault_alpha' && path !== a.root ? a.root : null))
+    const originalFolderFor = vi.fn(async (vaultId: string, path: string) => (vaultId === 'vault_alpha' && !sameVaultRoot(path, a.root) ? a.root : null))
     session = createMountedVaultSession({ originalFolderFor })
 
     await expect(session.mount(copy.root)).rejects.toMatchObject({ name: 'CopiedVaultError', originalPath: a.root })
@@ -177,7 +182,7 @@ describe('mounted vault session: two mounted vaults', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(session.getSnapshot().primaryVaultId).toBe('vault_beta')
-    expect(api.unwatchCalls).not.toContain(b.root)
+    expect(api.unwatchCalls.some((call) => sameVaultRoot(call, b.root))).toBe(false)
     expect(syncRegistry.unregister).not.toHaveBeenCalled()
   })
 
@@ -189,14 +194,15 @@ describe('mounted vault session: two mounted vaults', () => {
     const readFile = at(poutine, 'readFile')
     // Like CapacitorPlatformApi: a path under a root that is neither primary nor mounted is refused.
     poutine.readFile = vi.fn(async (path: unknown) => {
-      if (String(path).startsWith(`${b.root}/`) && !api.watchCalls.includes(b.root)) throw new Error(`Path "${String(path)}" is outside vault root`)
+      const text = slashPath(String(path))
+      if (text.startsWith(`${canonicalVaultRoot(b.root)}/`) && !api.watchCalls.some((call) => sameVaultRoot(call, b.root))) throw new Error(`Path "${String(path)}" is outside vault root`)
       return readFile(path)
     })
     session = createMountedVaultSession()
 
     const beta = await session.mount(b.root)
     expect(beta.vaultId).toBe('vault_beta')
-    expect(api.watchCalls.filter((root) => root === b.root)).toHaveLength(1)
+    expect(api.watchCalls.filter((root) => sameVaultRoot(root, b.root))).toHaveLength(1)
     expect(b.readFile('settings/settings.yaml')).toContain('vaultId: vault_beta')
 
     // A refused copy gives the folder back.
@@ -204,8 +210,8 @@ describe('mounted vault session: two mounted vaults', () => {
     const copyApi = installMultiVaultApi([a, b, copy])
     session = createMountedVaultSession({ originalFolderFor: async () => b.root })
     await expect(session.mount(copy.root)).rejects.toBeInstanceOf(CopiedVaultError)
-    expect(copyApi.watchCalls).toEqual([copy.root])
-    expect(copyApi.unwatchCalls).toEqual([copy.root])
+    expect(copyApi.watchCalls).toEqual([canonicalVaultRoot(copy.root)])
+    expect(copyApi.unwatchCalls).toEqual([canonicalVaultRoot(copy.root)])
 
     // A folder that is gone is refused before anything reads it, and is not re-created (SE2).
     installMultiVaultApi([a, b])
@@ -255,11 +261,11 @@ describe('mounted vault session: two mounted vaults', () => {
       expect(api.lanSyncListenerCount()).toBe(baselineSyncListeners)
     }
 
-    expect(api.watchCalls.filter((root) => root === b.root)).toHaveLength(10)
-    expect(api.unwatchCalls.filter((root) => root === b.root)).toHaveLength(10)
+    expect(api.watchCalls.filter((root) => sameVaultRoot(root, b.root))).toHaveLength(10)
+    expect(api.unwatchCalls.filter((root) => sameVaultRoot(root, b.root))).toHaveLength(10)
     // Each mount gets its own sync context and gives it back on unmount.
-    expect(syncRegistry.register.mock.calls.filter(([vault]) => vault.path === b.root)).toHaveLength(10)
-    expect(syncRegistry.unregister.mock.calls.filter(([vault]) => vault.path === b.root)).toHaveLength(10)
+    expect(syncRegistry.register.mock.calls.filter(([vault]) => sameVaultRoot(vault.path, b.root))).toHaveLength(10)
+    expect(syncRegistry.unregister.mock.calls.filter(([vault]) => sameVaultRoot(vault.path, b.root))).toHaveLength(10)
     expect(await searchIds('vault_alpha', 'alpha')).toEqual(['task_alpha001'])
   })
 })

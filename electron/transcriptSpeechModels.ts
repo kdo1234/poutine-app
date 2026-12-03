@@ -52,8 +52,8 @@ export function commandsOrSetup(backend: TranscriptBackend, commands: Transcript
     command: '',
     args: [],
     errorMessage: row
-      ? `${row.name} is not set up on this Mac. ${row.setup}`
-      : `${backend} is not set up on this Mac.`,
+      ? `${row.name} is not set up on this device. ${row.setup}`
+      : `${backend} is not set up on this device.`,
   }]
 }
 
@@ -73,7 +73,7 @@ function refusal(modelId: string): string {
   const estimate = entry ? catalogMemoryEstimate(entry) : null
   const ram = estimate ? formatModelBytes(estimate.totalBytes) : 'its weights'
   const label = entry?.label ?? modelId
-  return `${label} needs more memory than this Mac can spare (about ${ram} RAM).`
+  return `${label} needs more memory than this device can spare (about ${ram} RAM).`
 }
 
 function artifactAllowed(modelId: string, memory: DeviceMemory): boolean {

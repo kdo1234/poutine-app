@@ -5,6 +5,7 @@ import { RemoteSyncSettings } from './RemoteSyncSettings'
 import { awaitRemoteSyncStatus, sendRemoteSyncCommand } from '../app/remoteSyncAdapter'
 import { useSyncConflictVaults } from '../app/syncConflictVaults'
 import { VaultJoinPrompt } from './VaultJoinPrompt'
+import { platformCapabilities } from '../app/platformPolicy'
 
 export type LanSyncPanelProps = {
   vaultPath: string
@@ -22,10 +23,12 @@ export function LanSyncPanel({ vaultPath, openRawFilePanel, openEditableRawFileP
   const lan = useLanSync({ vaultPath })
   // The Conflict Inbox lists every vault this window mounted, each from its own inbox.
   const conflictVaults = useSyncConflictVaults(vaultPath)
+  const showLanPairing = platformCapabilities().lanSync
   return (
     <div className="lan-sync-panel">
-      <VaultJoinPrompt prompt={lan.lanVaultJoinPrompt} onJoin={lan.joinLanVault} onKeepSeparate={lan.keepLanVaultSeparate} />
+      {showLanPairing ? <VaultJoinPrompt prompt={lan.lanVaultJoinPrompt} onJoin={lan.joinLanVault} onKeepSeparate={lan.keepLanVaultSeparate} /> : null}
       <SyncPanel
+        showLanPairing={showLanPairing}
         meta={lanSyncPanelMeta}
         syncEvents={lan.lanSyncEvents}
         persistedLastSeen={lan.persistedLastSeen}

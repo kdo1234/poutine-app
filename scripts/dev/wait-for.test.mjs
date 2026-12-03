@@ -4,19 +4,22 @@ import { appendFileSync, chmodSync, rmSync, writeFileSync } from 'node:fs'
 
 import { join, resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
+import { hostPlatform } from '../../electron/platform/host.ts'
 import { useTempDirs } from '../../src/test/tempDirs.ts'
 
 const temp = useTempDirs('poutine-', { until: 'all' })
 
-const script = resolve(import.meta.dirname, 'wait-for.sh')
+const win = hostPlatform() === 'win32'
+const script = resolve(import.meta.dirname, win ? 'wait_for.py' : 'wait-for.sh')
+const waiter = win ? ['python', '-u', script] : [bashBin, script]
 const dir = temp.make('wait-for-')
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
-const run = (...args) => spawnSync(bashBin, [script, ...args, '--step', '1'], { encoding: 'utf8' })
+const run = (...args) => spawnSync(waiter[0], [...waiter.slice(1), ...args, '--step', '1'], { encoding: 'utf8' })
 
 // Async, so this process can reap a child it started (a zombie still answers kill -0).
 const runAsync = (...args) => new Promise((done) => {
-  const p = spawn(bashBin, [script, ...args, '--step', '1'])
+  const p = spawn(waiter[0], [...waiter.slice(1), ...args, '--step', '1'])
   let stdout = ''
   p.stdout.on('data', (d) => { stdout += d })
   p.on('close', (status) => done({ status, stdout }))
@@ -73,7 +76,7 @@ describe.concurrent('wait-for.sh', () => {
     const file = join(dir, `pidlog-${Math.random().toString(36).slice(2)}.txt`)
     writeFileSync(file, '')
     const child = spawn(shBin, ['-c', 'read x'], { stdio: ['pipe', 'ignore', 'ignore'] })
-    const p = spawn(bashBin, [script, '--pid', String(child.pid), '--file', file, '--show', 'custom', '--max', '30', '--step', '1', '--every', '1'])
+    const p = spawn(waiter[0], [...waiter.slice(1), '--pid', String(child.pid), '--file', file, '--show', 'custom', '--max', '30', '--step', '1', '--every', '1'])
     let stdout = ''
     let next = 0
     const done = new Promise((resolveDone) => p.on('close', (status) => resolveDone({ status, stdout })))
@@ -121,7 +124,7 @@ describe.concurrent('wait-for.sh', () => {
     writeFileSync(file, 'PASS old-line\n')
     setTimeout(() => appendFileSync(file, 'PASS tsc 1s\nrc=0\n'), 400)
     const r = await new Promise((done) => {
-      const p = spawn(bashBin, [script, '--line', 'rc=0', '--file', file, '--max', '20', '--step', '1'], { env: { ...process.env, PATH: `${shim}:${process.env.PATH}` } })
+      const p = spawn(waiter[0], [...waiter.slice(1), '--line', 'rc=0', '--file', file, '--max', '20', '--step', '1'], { env: { ...process.env, PATH: `${shim}:${process.env.PATH}` } })
       let stdout = ''
       p.stdout.on('data', (d) => { stdout += d })
       p.on('close', (status) => done({ status, stdout }))

@@ -178,7 +178,7 @@ export async function loadFullVaultForReindex(root: string, currentUserId?: stri
       try {
         return await readObjectFile(root, file.path, readFile)
       } catch (error) {
-        errors.push({ path: file.path, message: errorMessageOr(error, 'Unable to read vault file.') })
+        errors.push({ path: slashPath(file.path), message: errorMessageOr(error, 'Unable to read vault file.') })
         return null
       }
     }),

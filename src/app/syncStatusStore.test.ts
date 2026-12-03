@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { vaultIdForPath } from '../domain/vaultPathIdentity'
 import { applySyncStatusEvent, resetSyncStatusStoreForTests, syncStatusSummary, useMountedVaultSyncStatus, useVaultSyncStatus } from './syncStatusStore'
+import { clearVaultWatchReady, markVaultWatchReady } from './vaultWatchReady'
 
 // The vault key each folder's settings.yaml stamps (a folder not listed is unstamped: its path-derived key).
 const vaultKeys = vi.hoisted(() => ({ byRoot: {} as Record<string, string> }))
@@ -72,6 +73,7 @@ describe('syncStatusSummary', () => {
 describe('useVaultSyncStatus (persisted per vault)', () => {
   afterEach(() => {
     resetSyncStatusStoreForTests()
+    for (const path of ['/vault', '/containers/NEW/Documents/PoutineVault', '/containers/A/Documents/PoutineVault', '/vaults/personal', '/vaults/work']) clearVaultWatchReady(path)
     Reflect.deleteProperty(window, 'poutine')
     vaultKeys.byRoot = {}
   })
@@ -87,6 +89,7 @@ describe('useVaultSyncStatus (persisted per vault)', () => {
         onLanSyncEvent: vi.fn((callback: (event: Record<string, unknown>) => void) => { emit = callback; return () => undefined }),
       },
     })
+    markVaultWatchReady('/vault')
     const { result } = renderHook(() => useVaultSyncStatus('/vault'))
     await waitFor(() => expect(result.current.remote?.lastSuccessAt).toBe(t0))
     await act(async () => { emit?.({ kind: 'remote_sync_status', status: 'error', message: 'Authentication failed.' }) })
@@ -115,6 +118,7 @@ describe('useVaultSyncStatus (persisted per vault)', () => {
   it('keeps the status of a moved vault folder under the vault key and stores nothing under a path', async () => {
     vaultKeys.byRoot = { '/containers/NEW/Documents/PoutineVault': 'vault_one' }
     const app = windowWithStoredStatus({ vault_one: { remote: { lastSuccessAt: t0 } } })
+    markVaultWatchReady('/containers/NEW/Documents/PoutineVault')
     const { result } = renderHook(() => useVaultSyncStatus('/containers/NEW/Documents/PoutineVault'))
     await waitFor(() => expect(result.current.remote?.lastSuccessAt).toBe(t0))
     await act(async () => { app.emit({ kind: 'sync_complete', status: 'complete', device: { id: 'd1', name: 'iPad' } }) })
@@ -127,6 +131,7 @@ describe('useVaultSyncStatus (persisted per vault)', () => {
   it('moves the status to the key the folder carries at the next event (a first-open stamp), leaving none under the old key', async () => {
     const root = '/containers/A/Documents/PoutineVault'
     const app = windowWithStoredStatus({})
+    markVaultWatchReady(root)
     renderHook(() => useVaultSyncStatus(root))
     await act(async () => { app.emit({ kind: 'remote_sync_status', status: 'complete' }) })
     await waitFor(() => expect(app.writes()).toHaveLength(1))
@@ -138,6 +143,7 @@ describe('useVaultSyncStatus (persisted per vault)', () => {
   it('moves the status to the key the vault adopted through LAN sync, leaving none under the old key', async () => {
     vaultKeys.byRoot = { '/vault': 'vault_mine' }
     const app = windowWithStoredStatus({ vault_mine: { lan: { lastSuccessAt: t0, peer: 'iPad' } } })
+    markVaultWatchReady('/vault')
     const first = renderHook(() => useVaultSyncStatus('/vault'))
     await waitFor(() => expect(first.result.current.lan?.peer).toBe('iPad'))
     first.unmount()
@@ -156,6 +162,8 @@ describe('useVaultSyncStatus (persisted per vault)', () => {
         onLanSyncEvent: vi.fn((callback: (event: Record<string, unknown>) => void) => { emit = callback; return () => undefined }),
       },
     })
+    markVaultWatchReady('/vaults/personal')
+    markVaultWatchReady('/vaults/work')
     const open = renderHook(() => useVaultSyncStatus('/vaults/personal'))
     const mounted = renderHook(() => useMountedVaultSyncStatus('/vaults/work'))
     await act(async () => { emit?.({ kind: 'sync_complete', status: 'complete', repoPath: '/vaults/work/', device: { id: 'd1', name: 'iPad' } }) })

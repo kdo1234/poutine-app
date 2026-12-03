@@ -15,6 +15,10 @@
  * (electron/components/pythonComponents.ts).
  */
 import { createHash } from 'node:crypto'
+import { featureOwner } from '../platform/owner'
+import { windowsPythonArchiveExtract } from '../platform/win32/pythonExtract'
+import { linuxPythonArchiveExtract } from '../platform/linux/pythonExtract'
+import { hostPlatform } from '../platform/host'
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import type { ComponentInstallProgress } from '../../src/domain/componentInstallState'
@@ -56,6 +60,21 @@ export type InstalledPythonRuntime = {
   pythonVersion: string
 }
 
+export type PythonArchiveExtract = { command: string; args: string[]; python?: string } | null
+
+/** The Mac archive layout. A Windows extract names its own binary instead. */
+const macPythonBinary = join('python', 'bin', 'python3')
+
+/** Mac extract is /usr/bin/tar. */
+function macPythonArchiveExtract(archive: string, dest: string): PythonArchiveExtract {
+  return { command: '/usr/bin/tar', args: ['-xzf', archive, '-C', dest] }
+}
+
+export function pythonArchiveExtract(platform: NodeJS.Platform, archive: string, dest: string): PythonArchiveExtract {
+  const extract = featureOwner(platform, { darwin: macPythonArchiveExtract, win32: windowsPythonArchiveExtract, linux: linuxPythonArchiveExtract })
+  return extract ? extract(archive, dest) : null
+}
+
 export function pythonRuntimeArch(arch: string = process.arch): PythonRuntimeArch | null {
   return arch === 'arm64' || arch === 'x64' ? arch : null
 }
@@ -84,8 +103,9 @@ export function pythonRuntimeDownloadBytes(lock: PythonRuntimeLock, arch: Python
 }
 
 function runtimePaths(dir: string) {
+  const pythonRelative = pythonArchiveExtract(hostPlatform(), '', '')?.python ?? macPythonBinary
   const pythonDir = join(dir, 'python')
-  return { pythonDir, python: join(pythonDir, 'bin', 'python3') }
+  return { pythonDir, python: join(dir, pythonRelative) }
 }
 
 /** The installed version's lock id when its python binary is present (any version, current or not). */
@@ -182,9 +202,11 @@ export async function installPythonRuntime(options: InstallPythonRuntimeOptions)
     }
 
     progress.phase('extract')
-    await runInstallTool('/usr/bin/tar', ['-xzf', files[0] ?? '', '-C', staging], { env, ...(signal ? { signal } : {}) })
+    const extract = pythonArchiveExtract(hostPlatform(), files[0] ?? '', staging)
+    if (!extract) throw new ComponentError('install', 'Python runtime extract is not available on this system.')
+    await runInstallTool(extract.command, extract.args, { env, ...(signal ? { signal } : {}) })
     const paths = runtimePaths(staging)
-    if (!existsSync(paths.python)) throw new ComponentError('install', 'The Python archive did not contain python/bin/python3.')
+    if (!existsSync(paths.python)) throw new ComponentError('install', `The Python archive did not contain ${extract.python ?? macPythonBinary}.`)
 
     progress.phase('install')
     if (files.length > 1) {

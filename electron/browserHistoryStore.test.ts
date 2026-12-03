@@ -1,4 +1,5 @@
 import { readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 
 
 import { describe, expect, it, vi } from 'vitest'
@@ -160,6 +161,6 @@ describe('searchBrowserHistoryEntries', () => {
 
 describe('browserHistoryFilePath', () => {
   it('joins the app-support directory with the history file name', () => {
-    expect(browserHistoryFilePath('/user-data')).toBe('/user-data/poutine-browser-history.sqlite3')
+    expect(browserHistoryFilePath('/user-data')).toBe(join('/user-data', 'poutine-browser-history.sqlite3'))
   })
 })

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import { playwrightConfigs, playwrightListProblems } from './playwrightList.mjs'
+import { playwrightConfigs, playwrightListEnv, playwrightListProblems } from './playwrightList.mjs'
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const fixtures = join(repoRoot, 'scripts', 'lib', 'fixtures', 'playwright-list-ok')
@@ -12,7 +12,13 @@ const cli = join(repoRoot, 'node_modules', '@playwright', 'test', 'cli.js')
 
 describe('playwright list check', () => {
   it('finds every Playwright config at the repo root', () => {
-    expect(playwrightConfigs(repoRoot)).toEqual(['playwright.config.ts', 'playwright.electron.config.ts', 'playwright.mobile.config.ts', 'playwright.ux-audit.config.ts'])
+    expect(playwrightConfigs(repoRoot)).toEqual(['playwright.config.ts', 'playwright.electron.config.ts', 'playwright.journeys.config.ts', 'playwright.mobile.config.ts', 'playwright.ux-audit.config.ts'])
+  })
+
+  it('gives each config its own transform cache, so side-by-side listings never read a half-written file', () => {
+    const dirs = playwrightConfigs(repoRoot).map((config) => playwrightListEnv(config, '/logs').PWTEST_CACHE_DIR)
+    expect(new Set(dirs).size).toBe(dirs.length)
+    expect(dirs.every((dir) => dir.startsWith('/logs/'))).toBe(true)
   })
 
   it('names a config that fails to list or lists no test, and passes one that lists tests', async () => {

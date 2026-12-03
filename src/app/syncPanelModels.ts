@@ -366,7 +366,7 @@ export const conflictNeedsResyncLabel = 'Sync again to rebuild'
 /** What the resolve dialog says a conflict is and how to settle it. */
 export function conflictGroupExplanation(group: GroupedConflict) {
   if (group.copyPath !== undefined) {
-    return `A copy of this file is at ${group.copyPath} (another device or Finder made it). Keep this device's file, or use the copy's text; the copy is removed either way.`
+    return `A copy of this file is at ${group.copyPath} (another device or a file manager made it). Keep this device's file, or use the copy's text; the copy is removed either way.`
   }
   if (group.droppedFields) {
     return `Fields Poutine doesn't use were removed from ${group.objectPath} when it was saved. Restore writes them back into the file; Discard keeps the file as saved.`

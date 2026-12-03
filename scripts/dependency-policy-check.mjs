@@ -52,7 +52,7 @@ export function packageJsonFiles(root) {
         walk(path)
         continue
       }
-      if (name === 'package.json' && info.isFile()) found.push(path)
+      if (name === 'package.json' && info.isFile()) found.push(path.replace(/\\/gu, '/'))
     }
   }
   walk(root)

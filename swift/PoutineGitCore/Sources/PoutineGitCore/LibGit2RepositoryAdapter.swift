@@ -377,6 +377,10 @@ public actor LibGit2VaultRepository: GitVaultRepository, SyncBundleProvider {
   /// The platform written into "save:" commits: the Mac LAN helper also uses this repository.
   #if os(iOS)
   public static let localOSName = "ios"
+  #elseif os(Windows)
+  public static let localOSName = "windows"
+  #elseif os(Linux)
+  public static let localOSName = "linux"
   #else
   public static let localOSName = "macos"
   #endif

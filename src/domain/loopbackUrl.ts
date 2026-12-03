@@ -25,6 +25,9 @@ export const loopbackHostName = 'localhost'
 /** This device's names as a `NO_PROXY` list spells them: a child's loopback traffic never goes out through a proxy. */
 export const loopbackNoProxyHosts: readonly string[] = [loopbackHostName, '127.0.0.1', '::1']
 
+/** IPv4 loopback. Windows binds the agent bridge here so it is not reachable from the LAN. */
+export const loopbackIpv4: string = loopbackNoProxyHosts[1] ?? loopbackHostName
+
 const ipv4LoopbackPattern = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u
 
 /** Loopback = this device: localhost, *.localhost, 127.0.0.0/8, ::1 (and IPv4-mapped 127/8). Lenient; not for trust decisions. */

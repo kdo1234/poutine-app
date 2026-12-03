@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { hasUnsettledRestore, vaultMayAutoCommit } from './gitRepoBackupStore'
+import { hostPlatform } from './platform/host'
 import { poutineElectronLogger } from './logger'
 import { setupGit, gitRepoBackupFixtures } from '../src/test/gitRepoBackupFixture'
 import { gitRepoRestoreFixtures } from '../src/test/gitRepoRestoreFixture'
@@ -103,6 +104,19 @@ describe('restore keeps device files and removes a decrypted unpack', () => {
 
   it('PF4: settling hashes the worktree over stdin, and a path with a newline or CR or a leading quote is hashed alone', async () => {
     const { root } = await committedVault()
+    // NTFS rejects newline, CR and quote in a file name, so those names cannot reach git on Windows.
+    if (hostPlatform() === 'win32') {
+      for (const name of ['line\nbreak.md', 'ends-in-cr\r', '"quoted".md']) await expect(writeFile(join(root, name), 'x'), name).rejects.toThrow()
+      await writeFile(join(root, 'plain.md'), 'plain.md vault\n')
+      setupGit(root, ['add', '-A'])
+      setupGit(root, ['commit', '-q', '-m', 'plain'])
+      await writeFile(join(root, '.git.restore-checkout'), 'b.md')
+      await writeFile(join(root, 'plain.md'), 'mine\n')
+      await expect(realStore(root).recoverInterruptedRestore(root)).resolves.toEqual({ folder: leftoversFolderOf(root), count: 1 })
+      await expect(readFile(join(root, 'plain.md'), 'utf8')).resolves.toBe('plain.md vault\n')
+      await expect(readFile(join(leftoversFolderOf(root), 'plain.md'), 'utf8')).resolves.toBe('mine\n')
+      return
+    }
     const awkward = ['line\nbreak.md', 'ends-in-cr\r', '"quoted".md', 'plain.md']
     for (const name of awkward) await writeFile(join(root, name), `${name} vault\n`)
     setupGit(root, ['add', '-A'])

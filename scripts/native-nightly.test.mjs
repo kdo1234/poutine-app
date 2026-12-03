@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { auditFindings, findTextInContainers, nightlyPlan, nightlySuites, parseNightlyArgs, pickPad, pickPair, renderMarkdown, stamp, suiteCounts, totals, waitForLoad } from './native-nightly.mjs'
 import { useTempDirs } from '../src/test/tempDirs.ts'
@@ -20,7 +20,7 @@ describe('native-nightly', () => {
   it('parses flags into a dated output folder and rejects unknown suites', () => {
     const options = parseNightlyArgs(['--no-build', '--only', 'a11y-audit, watch-ui'], {}, new Date(2026, 8, 29, 9, 5))
     expect(options).toMatchObject({ build: false, only: ['a11y-audit', 'watch-ui'], phoneName: 'iPhone 18 Pro Max', dryRun: false })
-    expect(options.outDir).toMatch(/test-results\/native-nightly\/2026-09-29_0905$/u)
+    expect(options.outDir.split(sep).join('/')).toMatch(/test-results\/native-nightly\/2026-09-29_0905$/u)
     expect(stamp(new Date(2026, 0, 2, 3, 4))).toBe('2026-01-02_0304')
     expect(() => parseNightlyArgs(['--only', 'nope'])).toThrow(/Unknown suite id/u)
   })

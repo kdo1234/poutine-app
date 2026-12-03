@@ -11,7 +11,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync,
 
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { itUnlessMissing } from '../src/test/skipPolicy'
+import { itUnlessMissing, itOnOs } from '../src/test/skipPolicy'
 import { chaosTestTimeout, forEachChaosSeed } from '../src/test/chaosTesting'
 import { chaosCompleteVersion as completeVersion, chaosVersionText } from './chaos/chaosFiles'
 import { removeStaleVaultTempFiles, vaultTempDirRelativePath, writeVaultFileDurably } from './vaultDurableWrite'
@@ -106,12 +106,12 @@ describe('file-system faults while saving (chaos)', () => {
     const target = join(root, 'note/a.md')
     writeFileSync(target, 'old\n')
     chmodSync(target, 0o444)
-    await expect(writeVaultFileDurably(target, 'new\n', { vaultRoot: root })).rejects.toMatchObject({ code: 'EACCES' })
+    await expect(writeVaultFileDurably(target, 'new\n', { vaultRoot: root })).rejects.toMatchObject({ code: expect.stringMatching(/^(EACCES|EPERM)$/u) })
     expect(readFileSync(target, 'utf8')).toBe('old\n')
     chmodSync(target, 0o640)
     await writeVaultFileDurably(target, 'new\n', { vaultRoot: root })
     expect(readFileSync(target, 'utf8')).toBe('new\n')
-    expect(statSync(target).mode & 0o777).toBe(0o640)
+    if (process.platform !== 'win32') expect(statSync(target).mode & 0o777).toBe(0o640)
   })
 
   it('a vault turned read-only mid-session refuses the save, keeps the file, and saves once writable again', async () => {
@@ -155,8 +155,25 @@ describe('file-system faults while saving (chaos)', () => {
     expect(readFileSync(real, 'utf8')).toBe('real\n')
   })
 
+  // Linux mounts a 4 MB tmpfs in a private user and mount namespace, which needs no administrator.
+  const userNamespaces = process.platform === 'linux' && spawnSync('/usr/bin/unshare', ['-rm', '/usr/bin/true']).status === 0
+  const itWithUserNamespaces = process.platform === 'linux' ? itUnlessMissing(!userNamespaces && 'needs unprivileged user namespaces (unshare -rm)') : itOnOs(['linux'], 'a tmpfs in a user namespace')
+  itWithUserNamespaces('a full disk (4 MB tmpfs) or a read-only volume refuses the save without emptying the file, and it saves once the fault clears', () => {
+    const mount = temp.make('poutine-chaos-tmpfs-')
+    const jiti = join(repoRoot, 'node_modules/jiti/lib/jiti-cli.mjs')
+    const child = spawnSync('/usr/bin/unshare', ['-rm', process.execPath, jiti, join(repoRoot, 'electron/testFixtures/vaultDiskFaultsChild.ts'), mount], { cwd: repoRoot, encoding: 'utf8', timeout: 50_000 })
+    expect(child.status, child.stderr).toBe(0)
+    expect(JSON.parse(child.stdout.trim().split('\n').at(-1) ?? '{}')).toEqual({
+      full: { refused: 'ENOSPC', version: 1, temps: [] },
+      freed: { version: 2 },
+      readOnly: { refused: 'EROFS', version: 2 },
+      writable: { version: 3, temps: [] },
+    })
+  }, 60_000)
+
   const hdiutil = process.platform === 'darwin' && spawnSync('/usr/bin/which', ['hdiutil']).status === 0
-  itUnlessMissing(!hdiutil && 'needs hdiutil (macOS)')('a full disk (4 MB APFS image) or a read-only volume refuses the save without emptying the file, and it saves once the fault clears', async () => {
+  const itWithHdiutil = process.platform === 'darwin' ? itUnlessMissing(!hdiutil && 'needs hdiutil') : itOnOs(['darwin'], 'needs hdiutil (macOS)')
+  itWithHdiutil('a full disk (4 MB APFS image) or a read-only volume refuses the save without emptying the file, and it saves once the fault clears', async () => {
     const base = temp.make('poutine-chaos-disk-')
     const image = join(base, 'full.dmg')
     const mount = join(base, 'mnt')

@@ -64,7 +64,8 @@ describe('merge proof', () => {
   it('--check-commit reads the real commit', () => {
     const repo = mkdtempSync(join(tmpdir(), 'merge-proof-'))
     try {
-      const git = (...args: string[]) => execFileSync('/usr/bin/git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, encoding: 'utf8' })
+      const gitBin = process.platform === 'win32' ? 'git' : '/usr/bin/git'
+      const git = (...args: string[]) => execFileSync(gitBin, ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, encoding: 'utf8' })
       git('init', '-q')
       git('commit', '-q', '--allow-empty', '-m', 'base')
       writeFileSync(join(repo, 'x'), '1')

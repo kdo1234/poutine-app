@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createBlankObjectRecord } from '../../domain/objectCreation'
 import type { TeamRecord } from '../../domain/types'
@@ -2627,7 +2627,7 @@ describe('index SQL is written against SqlConnection and scoped to vaults (READ-
 
   it('has no sql.js anywhere: every index runs on a native SQLite (READ-6)', () => {
     // node:sqlite in the desktop's service and the tests, the system SQLite under the iOS owner.
-    const code = [...sourceFilesUnder('src'), ...sourceFilesUnder('electron'), ...(readdirSync('scripts', { recursive: true }) as string[]).filter((path) => /\.m?[jt]s$/u.test(path)).map((path) => `scripts/${path}`), ...sourceFilesUnder('tests'),
+    const code = [...sourceFilesUnder('src'), ...sourceFilesUnder('electron'), ...(readdirSync('scripts', { recursive: true }) as string[]).filter((path) => /\.m?[jt]s$/u.test(path)).map((path) => `scripts/${path.split(sep).join('/')}`), ...sourceFilesUnder('tests'),
       'vite.config.ts', 'vite.mobile.config.ts', 'electron.vite.config.ts', 'vitest.config.ts']
       .filter((path) => existsSync(path) && path !== 'src/services/readModel/noBroadScanGuards.test.ts')
       .filter((path) => /from ['"]sql\.js['"]|import\(['"]sql\.js['"]\)|sql-wasm|sqlJsConnection|sqlJsRuntime/u.test(readFileSync(path, 'utf8')))

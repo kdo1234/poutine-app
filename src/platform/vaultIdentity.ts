@@ -3,6 +3,7 @@ import type { TaskEvalNavTab as TaskEvalViewerTab } from '../domain/taskEvalNavT
 import type { UtilityPanelType } from '../domain/workspacePanelChrome'
 import { isObjectKind } from '../domain/objectKindConfig'
 import { objectPanelIdKey, objectPanelObjectId } from './objectPanelIdentity'
+import { sameVaultRoot } from '../domain/vaultEventRouting'
 import { vaultIdForPath, vaultNameFromPath } from '../domain/vaultPathIdentity'
 import { isRecord, isFiniteNumber, isStringArray } from '../domain/unknownText'
 import { registerSettingParser } from '../domain/settings/settingRegistries'
@@ -263,19 +264,29 @@ export function vaultRecordsFromRequest(records: unknown): Record<string, VaultR
  * The registry with `record` as the one record of its folder (J1-1). A vault's record is keyed
  * by the id the window reads it under: the path-derived id until settings.yaml carries a
  * stamped `vaultId`, then that id. A record of the same folder under another id is the same
- * vault before it was stamped: it goes, and nothing is rewritten from it. A record already
- * under `record.id` is kept as it is, so a copy can never take over another folder's record.
+ * vault before it was stamped: it goes, and nothing is rewritten from it. `C:\Vault` and
+ * `C:/Vault` are that same folder (PORT-1). A record already under `record.id` for a different
+ * folder is kept as it is, so a copy can never take over another folder's record. When that id
+ * already names this folder and no other id of the folder is dropped, the registry object is
+ * unchanged.
  */
 export function registryWithVaultRecord(vaults: Record<string, VaultRecord>, record: VaultRecord): Record<string, VaultRecord> {
-  if (vaults[record.id]) return vaults
   const path = record.path.trim()
+  const existing = vaults[record.id]
+  if (existing && !sameVaultRoot(existing.path, path)) return vaults
   const next: Record<string, VaultRecord> = {}
   let replaced: VaultRecord | undefined
-  for (const [id, existing] of Object.entries(vaults)) {
-    if (existing.path.trim() === path) replaced = existing
-    else next[id] = existing
+  let dropped = false
+  for (const [id, entry] of Object.entries(vaults)) {
+    if (sameVaultRoot(entry.path, path)) {
+      if (id !== record.id) dropped = true
+      if (!replaced || id === record.id) replaced = entry
+      continue
+    }
+    next[id] = entry
   }
-  next[record.id] = { ...replaced, ...record, path }
+  if (existing && !dropped) return vaults
+  next[record.id] = existing ? existing : { ...replaced, ...record, path }
   return next
 }
 

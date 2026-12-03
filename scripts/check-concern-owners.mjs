@@ -107,7 +107,8 @@ const directSpawn = /(?<![.\w])spawn\s*\(|\bspawn as \w+/g
 // MB-4: a long-lived model server started through the supervisor must pass idleTimeoutMs,
 // including a spawn written in the supervisor owner (scanOwners on that check).
 const modelServerSpawn = /(?<![.\w])(?:spawnSupervised|spawn)\s*\(/g
-const supervisedSpawnOwners = new Set(['electron/processSupervisor.ts', 'electron/commandRunner.ts'])
+// electron/taskkillTree.ts is the one Windows tree kill: a lean file plain node loads (scripts/lib/runWithTimeout.mjs), so it cannot go through the supervisor.
+const supervisedSpawnOwners = new Set(['electron/processSupervisor.ts', 'electron/commandRunner.ts', 'electron/taskkillTree.ts'])
 
 function matchingParen(text, openIndex) {
   let depth = 0
@@ -779,13 +780,15 @@ export const concernChecks = [
     id: 'child-process',
     // IN6: the process supervisor starts the long-lived children (supervised-spawn-owner below).
     // electron/platform/cloneFiles.ts is the one macOS file-clone call, a lean file plain node loads (the audio build).
-    owners: new Set(['electron/processSupervisor.ts', 'electron/platform/cloneFiles.ts']),
+    owners: new Set(['electron/processSupervisor.ts', 'electron/platform/cloneFiles.ts', 'electron/taskkillTree.ts', 'sandbox/poutine_sandbox_agent/linux_supervisor.py']),
     paths: (rel) => !isScriptPath(rel) && !rel.startsWith('src/test/'),
     count: (text) => countMatches(text, childProcess),
   },
   {
     id: 'child-process-script',
     // The one process-start concern counted inside scripts/ (scriptHitCounts); a script ends a child through scripts/lib/runWithTimeout.mjs.
+    // scripts/heavy_run.py is the Windows queue runner: heavy-run.sh's Python twin, with its own job-object kill.
+    owners: new Set(['scripts/heavy_run.py']),
     countsScripts: true,
     paths: isScriptPath,
     count: (text) => countMatches(text, childProcess),
@@ -827,7 +830,7 @@ export const concernChecks = [
   },
   {
     id: 'supervised-spawn-owner',
-    owners: new Set(['electron/processSupervisor.ts', 'electron/commandRunner.ts']),
+    owners: supervisedSpawnOwners,
     // The idle rule also applies inside the owner: a model-server spawn there still passes idleTimeoutMs.
     scanOwners: true,
     paths: (rel) => rel.startsWith('electron/') && !rel.includes('/testFixtures/'),
@@ -836,7 +839,8 @@ export const concernChecks = [
   {
     id: 'process-signal',
     // IN6: the supervisor kills the process group a crashed run left behind.
-    owners: new Set(['electron/processSupervisor.ts']),
+    // The Python sidecar cannot call the TypeScript owner: its Linux run supervision owns signals there.
+    owners: new Set(['electron/processSupervisor.ts', 'sandbox/poutine_sandbox_agent/linux_supervisor.py']),
     paths: notDevToolOrTestSupport,
     count: (text) => countMatches(text, processSignal),
   },
@@ -855,7 +859,7 @@ export const concernChecks = [
     // The writer itself: hits here are the owner, not a second copy.
     owners: new Set([
       'electron/atomicWrite.ts',
-      'swift/PoutineSyncCore/Sources/PoutineVaultPathApple/DarwinVaultPathFiles.swift',
+      'swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift',
     ]),
     paths: notDevTool,
     count: (text) => (modeOrTemp.test(text) ? countMatches(text, atomicWrite) : 0),
@@ -874,6 +878,10 @@ export const concernChecks = [
   },
   {
     id: 'symlink-probe',
+    // The platform vault-path files publish the no-follow calls, the same split as atomic-write.
+    owners: new Set([
+      'swift/PoutineSyncCore/Sources/PoutineVaultPathPosix/PosixVaultPathFiles.swift',
+    ]),
     paths: notDevTool,
     count: (text) => countMatches(text, symlinkProbe),
   },
@@ -1060,6 +1068,8 @@ export const concernChecks = [
   },
   {
     id: 'limits-literal',
+    // The owner of size limits names the unit the others import.
+    owners: new Set(['src/domain/limits.ts']),
     count: (text) => countMatches(text, limitsLiteral),
   },
   {

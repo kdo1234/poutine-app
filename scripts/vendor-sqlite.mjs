@@ -20,6 +20,7 @@ import { splitLines } from './lib/splitLines.mjs'
  * be bound by the system libsqlite3 that Apple's frameworks load into the same process.
  */
 import { execFileSync } from 'node:child_process'
+import { unzipBin } from './lib/systemBins.mjs'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { writeIfChanged } from './lib/writeIfChanged.mjs'
@@ -122,7 +123,7 @@ function writeOutput(file, data) {
 
 /** stdout of a command-line tool (`unzip`, `nm`). */
 function tool(command, args) {
-  return execFileSync(command, args, { maxBuffer: 64 * 1024 * 1024 })
+  return execFileSync(command === 'unzip' ? unzipBin : command, args, { maxBuffer: 64 * 1024 * 1024 })
 }
 
 export function vendoredSqliteProblems() {

@@ -1,5 +1,4 @@
-import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { join } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -79,7 +78,7 @@ describe('a sync during an agent run (A2)', () => {
     recorder.begin({ runId: 'agentrun_hold01', vaultRoot: root, trigger: 'chat', agentName: 'Poutine Agent', prompt: 'x' })
     await recorder.claim('agentrun_hold01', ['task/task_a.toml'])
     writeFileSync(join(root, 'seed.md'), 'seed\n')
-    spawnSync('/bin/mkdir', ['-p', join(root, 'task')])
+    mkdirSync(join(root, 'task'), { recursive: true })
     writeFileSync(join(root, 'task/task_a.toml'), 'name = "first write"\n')
     expect(helperSync()).toBe('deferred')
     await recorder.claim('agentrun_hold01', ['task/task_b.toml'])

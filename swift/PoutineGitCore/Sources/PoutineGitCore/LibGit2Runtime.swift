@@ -3,6 +3,9 @@ import Clibgit2
 import Foundation
 import PoutineFileProtection
 import Synchronization
+#if os(Windows)
+import WinSDK
+#endif
 
 /// Process-wide libgit2 setup, done once by every entry point into libgit2.
 ///
@@ -38,7 +41,14 @@ enum LibGit2Runtime {
   static let allowanceDirectory = FileManager.default.temporaryDirectory
     .appendingPathComponent("poutine-libgit2-allowances", isDirectory: true)
   static let allowanceFolder = allowanceDirectory
-    .appendingPathComponent("\(allowancePrefix)\(getpid())-\(UUID().uuidString)", isDirectory: true)
+    .appendingPathComponent("\(allowancePrefix)\(allowanceProcessId)-\(UUID().uuidString)", isDirectory: true)
+  private static var allowanceProcessId: Int32 {
+    #if os(Windows)
+    ProcessInfo.processInfo.processIdentifier
+    #else
+    getpid()
+    #endif
+  }
   /// The paths the allowance file lists; held while the file is rewritten.
   private static let allowedPaths = Mutex<Set<String>>([])
 
@@ -88,11 +98,16 @@ enum LibGit2Runtime {
   /// tree when `path` is its `.git`) in the allowance file, rewritten atomically when it grows.
   static func allowOwnership(of path: URL) throws {
     // realpath, as libgit2 resolves it (URL.resolvingSymlinksInPath drops /private on macOS).
+    #if os(Windows)
+    let resolvedPaths = [path.resolvingSymlinksInPath()]
+    #else
     let resolved = realpath(path.path, nil).map { pointer -> URL in
       defer { free(pointer) }
       return URL(fileURLWithPath: String(cString: pointer))
     }
-    var candidates = [path.standardizedFileURL] + (resolved.map { [$0] } ?? [])
+    let resolvedPaths = resolved.map { [$0] } ?? []
+    #endif
+    var candidates = [path.standardizedFileURL] + resolvedPaths
     if path.lastPathComponent == ".git" { candidates += candidates.map { $0.deletingLastPathComponent() } }
     let paths = Set(candidates.map { $0.path.count > 1 && $0.path.hasSuffix("/") ? String($0.path.dropLast()) : $0.path })
       .filter { !$0.isEmpty && !$0.contains("\n") && !$0.contains("\0") }
@@ -124,8 +139,13 @@ enum LibGit2Runtime {
   static func removeAllowanceFolders(ofEndedProcessesIn directory: URL) {
     guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return } // best-effort: a folder that cannot be listed has nothing to sweep
     for name in names where name.hasPrefix(allowancePrefix) {
+      #if os(Windows)
+      guard let pid = Int32(name.dropFirst(allowancePrefix.count).prefix { $0 != "-" }),
+            pid != allowanceProcessId, !windowsProcessStillRuns(pid) else { continue }
+      #else
       guard let pid = pid_t(name.dropFirst(allowancePrefix.count).prefix { $0 != "-" }), pid != getpid(),
             kill(pid, 0) != 0, errno == ESRCH else { continue }
+      #endif
       try? FileManager.default.removeItem(at: directory.appendingPathComponent(name)) // best-effort: an allowance folder the next sweep removes
     }
   }
@@ -139,10 +159,30 @@ enum LibGit2Runtime {
   static func configSearchPath(level: git_config_level_t) -> String? {
     initialize()
     var buffer = [CChar](repeating: 0, count: 4096)
-    guard poutine_git_config_search_path(level.rawValue, &buffer, UInt(buffer.count)) == 0 else { return nil }
+    // Windows unsigned long is 32-bit. Apple unsigned long matches UInt.
+    #if os(Windows)
+    let size = UInt32(buffer.count)
+    #else
+    let size = UInt(buffer.count)
+    #endif
+    guard poutine_git_config_search_path(level.rawValue, &buffer, size) == 0 else { return nil }
     return String(nulTerminated: buffer)
   }
 }
+
+#if os(Windows)
+/// kill(pid, 0) for the allowance sweep: false when the process is gone.
+private func windowsProcessStillRuns(_ pid: Int32) -> Bool {
+  guard pid > 0 else { return false }
+  guard let handle = OpenProcess(DWORD(PROCESS_QUERY_LIMITED_INFORMATION), false, DWORD(UInt32(bitPattern: pid))) else {
+    return GetLastError() == DWORD(ERROR_ACCESS_DENIED)
+  }
+  defer { _ = CloseHandle(handle) }
+  var code: DWORD = 0
+  guard GetExitCodeProcess(handle, &code) else { return true }
+  return code == DWORD(STILL_ACTIVE)
+}
+#endif
 
 extension String {
   /// Text of a C char buffer up to its first NUL, decoded as UTF-8.

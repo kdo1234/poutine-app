@@ -141,6 +141,8 @@ describe('index service under load (real worker threads, MessagePort)', () => {
     expect(runaway.dispatcher.stats.readsTimedOut).toBe(1)
     client.close()
     await runaway.shutdown()
-    removeFolder(runawayFolder)
+    // The reader that overran its budget is stopped with Worker.terminate while it is still inside
+    // sqlite. Windows keeps that file locked until the call returns; give the query time to end.
+    removeFolder(runawayFolder, 400)
   })
 })

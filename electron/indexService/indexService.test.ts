@@ -490,6 +490,10 @@ describe('reads, readiness and the app-local stores', () => {
     await request({ type: 'rebuild', vaultId, root, head: null })
     await expect(listIds(port, 'task', vaultId)).resolves.toEqual(['task_built'])
     expect(port.received.filter((message) => message.type === 'changed')).toEqual([{ type: 'changed', vaultId, indexVersion: 1, changed: [{ kind: '*' }], source: 'rebuild' }])
+    // A second rebuild that changes no row still refetches: a failed read must not stay failed.
+    port.received.length = 0
+    await request({ type: 'rebuild', vaultId, root, head: null })
+    expect(port.received.filter((message) => message.type === 'changed')).toEqual([{ type: 'changed', vaultId, indexVersion: 1, changed: [{ kind: '*' }], source: 'rebuild' }])
     await service.shutdown()
   })
 

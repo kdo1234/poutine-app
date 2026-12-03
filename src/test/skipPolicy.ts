@@ -4,7 +4,10 @@
  * `ci-no-silent-skip` fails on a raw `describe.skip`, `it.skipIf`, `ctx.skip()` or the like
  * anywhere else.
  *
- * Two kinds of skip:
+ * Three kinds of skip:
+ * - an OS-SCOPED test (it covers behaviour that exists on some operating systems only): `describeOnOs` /
+ *   `itOnOs` name those systems. Elsewhere it is skipped, under CI too: nothing is missing. These calls
+ *   are the record of which tests belong to which OS; any test without one belongs to all three.
  * - a REQUIRED test whose requirement this machine lacks (a tool, a built helper, a runtime):
  *   locally a visible skip that prints its reason; under CI (`CI` set, as `npm run ci` and
  *   the GitHub workflow do) the reason is a failure, so CI never passes without running it.
@@ -12,6 +15,7 @@
  *   set, printing how to opt in. It is never part of CI.
  */
 import { describe, it } from 'vitest'
+import { hostPlatform } from '../../electron/platform/host.ts'
 
 /** A reason the test cannot run here, or nothing when it can. */
 export type MissingRequirement = string | false | null | undefined
@@ -24,6 +28,22 @@ export function runningInCi(env: NodeJS.ProcessEnv = process.env): boolean {
 /** True when the full tip gate runs (`POUTINE_GATE_FULL=1`), which has to run every security test. */
 function runningFullGate(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.POUTINE_GATE_FULL === '1'
+}
+
+export type TestOs = 'darwin' | 'linux' | 'win32'
+
+/** `describe` on the named systems; a skip that never fails elsewhere. */
+export function describeOnOs(systems: readonly TestOs[], why: string): typeof describe.skip {
+  if ((systems as readonly string[]).includes(hostPlatform())) return describe
+  console.warn(`[not on ${hostPlatform()}] ${why}`)
+  return describe.skip
+}
+
+/** `it` on the named systems; a skip that never fails elsewhere. */
+export function itOnOs(systems: readonly TestOs[], why: string): typeof it.skip {
+  if ((systems as readonly string[]).includes(hostPlatform())) return it
+  console.warn(`[not on ${hostPlatform()}] ${why}`)
+  return it.skip
 }
 
 /**

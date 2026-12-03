@@ -42,9 +42,9 @@ describe('personDraftModel', () => {
       objectId: 'person_alex_example',
       fieldErrors: {},
     })
-    expect(personDraftFieldErrors({ ...model, fieldErrors: { firstName: 'First name is required.' } }, {
+    expect(personDraftFieldErrors({ ...model, fieldErrors: { firstName: 'First name must not be empty.' } }, {
       shouldShowObjectFieldError: (_objectKey, fieldKey) => fieldKey === 'firstName',
-    })).toEqual({ firstName: 'First name is required.', lastName: '', favorite: '' })
+    })).toEqual({ firstName: 'First name must not be empty.', lastName: '', favorite: '' })
   })
 
   it('uses SQL summary data as the persisted person panel fallback before full-object hydration', () => {

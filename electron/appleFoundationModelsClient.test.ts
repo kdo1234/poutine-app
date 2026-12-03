@@ -36,10 +36,17 @@ function setup(respond: (helper: FakeHelper, command: SpeechHelperCommandWire) =
   helper.respond = (command) => respond(helper, command)
   const spawn = vi.fn(() => helper as unknown as SpeechHelperChild)
   const speech = new SpeechHelperHost({ executablePath: () => '/helper/PoutineSpeechHelper', exists: () => true, spawn, ...overrides })
-  return { helper, spawn, speech, client: new AppleFoundationModelsClient(speech) }
+  return { helper, spawn, speech, client: new AppleFoundationModelsClient(speech, 'darwin') }
 }
 
 describe('AppleFoundationModelsClient (E3, macOS)', () => {
+  it('does not start the speech helper off Darwin', async () => {
+    const { spawn, speech } = setup(() => undefined)
+    const client = new AppleFoundationModelsClient(speech, 'win32')
+    await expect(client.availability()).resolves.toEqual({ available: false, reason: 'deviceNotEligible' })
+    expect(spawn).not.toHaveBeenCalled()
+  })
+
   it('reports the system model available through the shared speech helper', async () => {
     const { client, helper } = setup((fake, command) => {
       if (command.command === 'llmAvailability') fake.emitEvent({ kind: 'availability', id: command.id, state: 'ready', managedBySystem: true, engine: 'apple-fm' })

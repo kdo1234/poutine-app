@@ -7,12 +7,13 @@ import { poutineCommandDefinitions } from '../app/commandDefinitions'
 import { iosHardwareKeyCommands } from '../platform/iosKeyCommands'
 import { tabNumberCommandIds } from '../app/workspaceTabGroups'
 import { repoRoot } from './sourceFileScanner'
+import { swiftWithoutComments } from './swiftSourceText'
 
 // The iOS app target has no SwiftPM test target, so this guard reads the
 // generated hardware-key table (HardwareKeyCommands.generated.swift, from the shortcuts registry) and requires it to be the desktop commands.
-const bridgeViewController = readFileSync(join(repoRoot, 'ios/App/App/App/PoutineBridgeViewController.swift'), 'utf8')
+const bridgeViewController = swiftWithoutComments(readFileSync(join(repoRoot, 'ios/App/App/App/PoutineBridgeViewController.swift'), 'utf8'))
 const nativeBridge = readFileSync(join(repoRoot, 'src/platform/iosNativeBridge.ts'), 'utf8')
-const appDelegate = readFileSync(join(repoRoot, 'ios/App/App/App/AppDelegate.swift'), 'utf8')
+const appDelegate = swiftWithoutComments(readFileSync(join(repoRoot, 'ios/App/App/App/AppDelegate.swift'), 'utf8'))
 const generatedKeys = readFileSync(join(repoRoot, 'ios/App/App/App/HardwareKeyCommands.generated.swift'), 'utf8')
 
 function swiftFlags(text: string) {
@@ -46,7 +47,8 @@ describe('iOS hardware key commands match the desktop command ids', () => {
   it('builds the menu bar in the app delegate with each key command carrying its command id', () => {
     expect(appDelegate).toMatch(/override func buildMenu[\s\S]*?builder\.system == \.main[\s\S]*?HardwareKeyMainMenu\.build\(with: builder\)/)
     // The web view is never asked for the main menu: a build there shows nothing.
-    const webViewBuildMenu = /final class PoutineWebView[\s\S]*?override func buildMenu[\s\S]*$/.exec(bridgeViewController)?.[0] ?? ''
+    const webViewBuildMenu = /class PoutineWebView\b[\s\S]*?override func buildMenu[\s\S]*$/.exec(bridgeViewController)?.[0] ?? ''
+    expect(webViewBuildMenu, 'PoutineWebView.buildMenu was not found, so the next check would test nothing').not.toBe('')
     expect(webViewBuildMenu).not.toContain('.main')
     // One action serves all commands, so without a property list UIKit rejects them as duplicates.
     expect(bridgeViewController).toMatch(/UIKeyCommand\(title: title, action: #selector\(PoutineWebView\.dispatchHardwareKeyCommand\(_:\)\)[^\n]*propertyList: commandId\)/)

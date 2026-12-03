@@ -46,6 +46,9 @@ describe('Poutine object workflows 4', () => {
     let chunkIndex = 0
     api.transcribeAudio.mockImplementation(async () => {
       chunkIndex += 1
+      // Two chunks are the whole recording. The test's recorder rotates every few milliseconds: answering every later
+      // chunk too kept the app re-rendering, and on a Windows computer the test took 40 s instead of 13.
+      if (chunkIndex > 2) return new Promise<never>(() => undefined)
       return { text: chunkIndex === 1 ? 'first chunk' : 'first chunk second chunk', accepted: true }
     })
     installMediaRecorder()

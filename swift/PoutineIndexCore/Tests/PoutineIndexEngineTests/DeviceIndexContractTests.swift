@@ -1,6 +1,5 @@
 import Foundation
 @testable import PoutineIndexEngine
-import PoutineJSHostJSC
 import Testing
 
 /// The device index's shared contract (shared/contracts/device-index/cases.json), run here
@@ -85,9 +84,9 @@ enum ContractRunner {
     try TestFolders.write(testCase.files, into: URL(fileURLWithPath: copy))
     let indexFolder = folder.appendingPathComponent("index")
     try FileManager.default.createDirectory(at: indexFolder, withIntermediateDirectories: true)
-    let writer = IndexEngineContext(role: .writer(rebuildChunkSize: 5), name: "contract writer", runtime: JSCBundleRuntime.factory)
+    let writer = IndexEngineContext(role: .writer(rebuildChunkSize: 5), name: "contract writer", runtime: testIndexRuntime)
     let indexFile = indexFolder.appendingPathComponent("index-v\(try writer.schemaVersion().get()).sqlite").path
-    let reader = IndexEngineContext(role: .reader, name: "contract reader", runtime: JSCBundleRuntime.factory)
+    let reader = IndexEngineContext(role: .reader, name: "contract reader", runtime: testIndexRuntime)
     var jobId = 1
     func unwrap(_ result: Result<String, IndexEngineContext.Failure>) throws -> Any {
       let text = try result.get()
@@ -163,7 +162,12 @@ enum JSONValue {
   }
 
   static func equal(_ left: Any, _ right: Any) -> Bool {
-    (left as AnyObject).isEqual(right as AnyObject)
+    #if canImport(Darwin)
+    return (left as AnyObject).isEqual(right as AnyObject)
+    #else
+    // Foundation off Apple compares parsed JSON through NSObject.
+    return (left as? NSObject) == (right as? NSObject) || NSDictionary(dictionary: ["v": left]).isEqual(NSDictionary(dictionary: ["v": right]))
+    #endif
   }
 
   /// A new kind counted at 0 matches a recorded case that does not name that key. A non-zero count that differs still fails.
@@ -180,7 +184,11 @@ enum JSONValue {
 
   private static func isNumericZero(_ value: Any) -> Bool {
     guard let number = value as? NSNumber else { return false }
+    #if canImport(Darwin)
     if CFGetTypeID(number) == CFBooleanGetTypeID() { return false }
+    #else
+    if ["c", "B"].contains(String(cString: number.objCType)) { return false }
+    #endif
     return number.doubleValue == 0
   }
 }

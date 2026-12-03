@@ -8,13 +8,13 @@ import { splitLines } from '../lib/splitLines.mjs'
 //     named excluded files), so the export's configs name no file it does not have;
 //   - a docs index line `- [title](path): ...` whose path was excluded leaves docs/README.md.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, posix, relative, resolve, sep } from 'node:path'
 import { replaceTail } from '../lib/textTails.mjs'
 
 /** An index list with the entries that link into an excluded path removed. `from` is the index file's folder, repo-relative. */
 export function dropIndexLines(text, excludes, from = 'docs') {
   const gone = (target) => {
-    const path = resolve('/r', from, replaceTail(target, /#/u)).slice(3)
+    const path = posix.resolve('/r', from, replaceTail(target, /#/u)).slice(3)
     return excludes.some((x) => path === x || path.startsWith(`${x}/`))
   }
   return splitLines(text
@@ -50,7 +50,8 @@ export function pruneExport(root, excludes) {
     const after = fn(before)
     if (after === before) return
     writeFileSync(path, after)
-    if (!changed.includes(relative(root, path))) changed.push(relative(root, path))
+    const rel = relative(root, path).split(sep).join('/')
+    if (!changed.includes(rel)) changed.push(rel)
   }
   const configDir = join(root, 'config')
   if (existsSync(configDir)) {

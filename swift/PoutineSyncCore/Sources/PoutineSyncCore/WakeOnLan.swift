@@ -1,4 +1,7 @@
 import Foundation
+#if os(Windows)
+import WinSDK
+#endif
 
 /// Wake-on-LAN (L2): an iPhone wakes a sleeping Ethernet Mac with a magic packet.
 public enum WakeOnLan {
@@ -60,13 +63,44 @@ public struct WakeOnLanUDPSender: Sendable {
   }
 
   public func send(_ packet: Data) throws {
+    #if os(Windows)
+    guard winsockReady == 0 else { throw WakeOnLanError.socket(winsockReady) }
+    let fd = socket(AF_INET, SOCK_DGRAM, Int32(IPPROTO_UDP.rawValue))
+    guard fd != INVALID_SOCKET else { throw WakeOnLanError.socket(WSAGetLastError()) }
+    defer { _ = closesocket(fd) }
+    var enable: Int32 = 1
+    _ = setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &enable, Int32(MemoryLayout<Int32>.size))
+    var address = sockaddr_in()
+    address.sin_family = ADDRESS_FAMILY(AF_INET)
+    guard host.withCString({ inet_pton(AF_INET, $0, &address.sin_addr) }) == 1 else {
+      throw WakeOnLanError.badHost(host)
+    }
+    for port in ports {
+      address.sin_port = port.bigEndian
+      let sent = packet.withUnsafeBytes { buffer in
+        withUnsafePointer(to: &address) {
+          $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+            sendto(fd, buffer.baseAddress, Int32(buffer.count), 0, $0, Int32(MemoryLayout<sockaddr_in>.size))
+          }
+        }
+      }
+      guard sent == Int32(packet.count) else { throw WakeOnLanError.send(WSAGetLastError()) }
+    }
+    #else
+    #if os(Linux)
+    // Glibc: the socket type is an enum, the protocol is Int, and sockaddr_in has no sin_len.
+    let fd = socket(AF_INET, Int32(SOCK_DGRAM.rawValue), Int32(IPPROTO_UDP))
+    #else
     let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+    #endif
     guard fd >= 0 else { throw WakeOnLanError.socket(errno) }
     defer { close(fd) }
     var enable: Int32 = 1
     setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &enable, socklen_t(MemoryLayout<Int32>.size))
     var address = sockaddr_in()
+    #if !os(Linux)
     address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+    #endif
     address.sin_family = sa_family_t(AF_INET)
     guard inet_pton(AF_INET, host, &address.sin_addr) == 1 else { throw WakeOnLanError.badHost(host) }
     for port in ports {
@@ -80,6 +114,7 @@ public struct WakeOnLanUDPSender: Sendable {
       }
       guard sent == packet.count else { throw WakeOnLanError.send(errno) }
     }
+    #endif
   }
 }
 
@@ -154,3 +189,10 @@ public struct WakeOnLanWaker {
     return .timedOut
   }
 }
+
+#if os(Windows)
+private let winsockReady: Int32 = {
+  var data = WSADATA()
+  return WSAStartup(WORD(0x0202), &data)
+}()
+#endif

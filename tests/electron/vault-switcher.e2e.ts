@@ -19,7 +19,7 @@ test('window title names the open vault and the sidebar vault row switches vault
     await expect(menu).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: vaultName, exact: true })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Open another vault…' })).toBeVisible()
-    await expect(menu.getByRole('menuitem', { name: 'Reveal in Finder' })).toBeVisible()
+    await expect(menu.getByRole('menuitem', { name: process.platform === 'win32' ? 'Reveal in Explorer' : 'Reveal in Finder' })).toBeVisible()
     await app.page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
   } finally {

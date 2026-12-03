@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createDockDropGatherer, dockDropCommands } from './dockFileDrop'
+import { windowsFileIntake } from './platform/win32/fileIntake'
 
 describe('files dropped on the Dock icon', () => {
   const dirs: string[] = []
@@ -19,6 +20,17 @@ describe('files dropped on the Dock icon', () => {
     expect(commands.map((command) => command.id)).toEqual(['quickEntry.open', 'share.failed'])
     expect(commands[0]).toMatchObject({ source: 'dock', files: [{ name: 'a.txt' }] })
     expect(commands[1]).toMatchObject({ text: expect.stringContaining('missing.txt could not be read') })
+  })
+
+  it('treats a Windows icon drop as a source', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'win-icon-drop-'))
+    dirs.push(dir)
+    const file = join(dir, 'note.txt')
+    await writeFile(file, 'from the icon')
+    const delivered: string[][] = []
+    windowsFileIntake.secondLaunch(['Poutine.exe', file], (paths) => delivered.push(paths))
+    const commands = await dockDropCommands(delivered[0] ?? [])
+    expect(commands[0]).toMatchObject({ id: 'quickEntry.open', source: 'dock', files: [{ name: 'note.txt' }] })
   })
 
   it('sends nothing when no file is dropped', async () => {

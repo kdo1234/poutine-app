@@ -19,7 +19,7 @@ describe('vaultWriteErrorText (chaos: file-system faults reach the user as clear
     [viaIpc('ENOSPC', "ENOSPC: no space left on device, open '/v/.poutine/tmp/1-a.md.poutine-tmp'"), /disk is full.*not changed.*\(ENOSPC\)$/su],
     [viaIpc('EDQUOT', 'EDQUOT: disk quota exceeded, write'), /disk is full.*\(EDQUOT\)$/su],
     [viaIpc('EROFS', "EROFS: read-only file system, open '/v/note/a.md'"), /read-only right now.*not changed.*\(EROFS\)$/su],
-    [viaIpc('EACCES', "EACCES: permission denied, access '/v/note/a.md'"), /not allowed to write.*Get Info.*\(EACCES\)$/su],
+    [viaIpc('EACCES', "EACCES: permission denied, access '/v/note/a.md'"), /not allowed to write.*Get Info on a Mac.*\(EACCES\)$/su],
     [viaIpc('EPERM', 'EPERM: operation not permitted, rename'), /not allowed to write.*\(EPERM\)$/su],
     [viaIpc('ENOTDIR', "ENOTDIR: not a directory, mkdir '/v/task/x'"), /folder this change goes into.*\(ENOTDIR\)$/su],
     [viaIpc('EIO', 'EIO: i/o error, write'), /disk reported an error.*\(EIO\)$/su],

@@ -194,7 +194,8 @@ function normalizeContractValue(value: unknown, root: string, copy: string): unk
 }
 
 function rooted(value: unknown, root: string, copy: string): unknown {
-  return JSON.parse(JSON.stringify(value).split('$ROOT').join(root).split('$COPY').join(copy)) as unknown
+  const jsonText = (path: string) => JSON.stringify(path).slice(1, -1)
+  return JSON.parse(JSON.stringify(value).split('$ROOT').join(jsonText(root)).split('$COPY').join(jsonText(copy))) as unknown
 }
 
 /** Runs one case on node:sqlite; the answers of its `writer` and `read` steps in order. */
@@ -231,6 +232,8 @@ function runCase(testCase: ContractCase, folder: string): unknown[] {
       answers.push(normalizeContractValue(outcome.ok ? { ok: true, value: unpackIndexValue(outcome.value) } : outcome, root, copy))
     }
   }
+  writer({ jobId: jobId++, command: { type: 'close' } })
+  reader({ type: 'close', jobId })
   return answers
 }
 

@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { hardenedGitEnv } from './gitCommand'
 import { gitTime, gitTimeIso } from '../src/domain/gitAndOsTime'
-import { committableRelativePath, isChatKeptLocal, keepChatsLocal, parseVaultGitHistory } from './workspaceGit'
+import { committableRelativePath, gitMsPerBatchedPath, gitPathspecCall, isChatKeptLocal, keepChatsLocal, parseVaultGitHistory, stageAndCommitPaths } from './workspaceGit'
+import { defaultCommandTimeoutMs } from './commandRunner'
 import { useTempDirs } from '../src/test/tempDirs'
+import { gitBin } from '../scripts/lib/gitBin.mjs'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-ws-git-', { until: 'all' })
@@ -13,7 +15,7 @@ const temp = useTempDirs('poutine-ws-git-', { until: 'all' })
 function repoWithChat() {
   const root = temp.make('vault')
   const env = hardenedGitEnv(process.env)
-  const git = (...args: string[]) => spawnSync('/usr/bin/git', args, { cwd: root, env, encoding: 'utf8' })
+  const git = (...args: string[]) => spawnSync(gitBin, args, { cwd: root, env, encoding: 'utf8' })
   expect(git('init', '-q').status).toBe(0)
   mkdirSync(join(root, 'chat'), { recursive: true })
   writeFileSync(join(root, 'chat/chat_a.json'), '{}\n')
@@ -71,5 +73,58 @@ describe('vault git history log', () => {
         { status: 'A', path: 'docs/a.md' },
       ],
     }])
+  })
+})
+
+describe('gitPathspecCall', () => {
+  it('gives a call over many files time for each of them, and never less than any git call', () => {
+    const many = Array.from({ length: 10_000 }, (_, index) => `note/${index}.md`)
+    expect(gitPathspecCall(['note/a.md']).options.timeoutMs).toBe(defaultCommandTimeoutMs)
+    expect(gitPathspecCall(many).options.timeoutMs).toBe(many.length * gitMsPerBatchedPath)
+    expect(many.length * gitMsPerBatchedPath).toBeGreaterThan(defaultCommandTimeoutMs)
+  })
+})
+
+describe('stageAndCommitPaths with a path git cannot match', () => {
+  function repo() {
+    const root = temp.make('vault')
+    const env = hardenedGitEnv(process.env)
+    const git = (...args: string[]) => spawnSync(gitBin, args, { cwd: root, env, encoding: 'utf8' })
+    const run = async (cwd: string, args: string[], options?: { input?: Buffer | string }) => {
+      const result = spawnSync(gitBin, args, { cwd, env, encoding: 'utf8', input: options?.input })
+      return { code: result.status ?? 1, stdout: result.stdout, stderr: result.stderr }
+    }
+    expect(git('init', '-q').status).toBe(0)
+    const commit = (paths: string[]) => stageAndCommitPaths(run, root, { paths, stage: ['add'], commitArgs: ['-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'save'] })
+    const committed = () => git('log', '-1', '--name-status', '--format=').stdout.trim().split(/\r?\n/u)
+    return { root, git, commit, committed }
+  }
+
+  it('commits the rest of a batch that names a file deleted before its first commit', async () => {
+    const { root, commit, committed } = repo()
+    writeFileSync(join(root, 'kept.md'), 'kept\n')
+
+    expect(await commit(['deleted-before-commit.md', 'kept.md'])).toEqual({ ok: true, committed: true })
+    expect(committed()).toEqual(['A\tkept.md'])
+    expect(await commit(['deleted-before-commit.md'])).toEqual({ ok: true, committed: false })
+  })
+
+  it('still commits a removal that is already staged', async () => {
+    const { root, git, commit, committed } = repo()
+    writeFileSync(join(root, 'old.md'), 'old\n')
+    expect(await commit(['old.md'])).toEqual({ ok: true, committed: true })
+    expect(git('rm', '-q', 'old.md').status).toBe(0)
+
+    expect(await commit(['old.md', 'never.md'])).toEqual({ ok: true, committed: true })
+    expect(committed()).toEqual(['D\told.md'])
+  })
+})
+
+describe('commitOsName', () => {
+  it('names the desktop a save commit came from', async () => {
+    const { commitOsName } = await import('./workspaceGit')
+    expect(commitOsName('darwin')).toBe('macos')
+    expect(commitOsName('win32')).toBe('windows')
+    expect(commitOsName('linux')).toBe('linux')
   })
 })

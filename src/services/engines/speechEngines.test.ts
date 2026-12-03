@@ -3,7 +3,7 @@ import type { PlatformApi } from '../../platform/platformApiTypes'
 import type { SpeechStreamEvent } from './engineTypes'
 import { clearEngineRegistryForTests, speechEngine } from './engineRegistry'
 import { speechSystemDownloadMessage } from '../../domain/speechModelDownload'
-import { appleSpeechAnalyzerEngine, registerPlatformSpeechEngines, speechEnginesForPlatform } from './speechEngines'
+import { appleSpeechAnalyzerEngine, registerPlatformSpeechEngines, speechEnginesForPlatform, whisperCppSpeechEngine } from './speechEngines'
 
 function fakeApi() {
   const listeners: {
@@ -87,6 +87,18 @@ describe('apple-speechanalyzer engine (E2)', () => {
       { type: 'error', message: 'Microphone access is off for Poutine.', fatal: true, code: 'permission-microphone' },
       { type: 'end' },
     ])
+  })
+
+  it('offers whisper.cpp on Linux from the installed whisper-cli and does not stream through SpeechHelperHost', async () => {
+    const executable = '/home/user/.local/bin/whisper-cli'
+    const engine = whisperCppSpeechEngine(executable)
+    expect(speechEnginesForPlatform(null, { device: 'linux' })).toEqual([])
+    expect(speechEnginesForPlatform(null, { device: 'linux', whisperExecutable: executable }).map((item) => item.id)).toEqual(['whisper-cpp'])
+    expect(engine.executable).toBe(executable)
+    await expect(engine.availability()).resolves.toEqual({ state: 'ready' })
+    await expect(engine.prepare({})).resolves.toBeUndefined()
+    await expect(engine.startStream({ onEvent() {} })).rejects.toThrow(/SpeechHelperHost/)
+    await expect(whisperCppSpeechEngine(null).availability()).resolves.toMatchObject({ state: 'unavailable' })
   })
 
   it('is offered only where the platform exposes the native speech engine', () => {

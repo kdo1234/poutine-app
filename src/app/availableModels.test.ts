@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { modelSelectKey } from '../services/ai'
+import { setDeviceClass } from './deviceClass'
 import { computeAvailableModels } from './availableModels'
 import type { ModelConfig } from '../domain/types'
 
@@ -104,5 +105,32 @@ describe('computeAvailableModels with remote (paired Mac) Ollama', () => {
       remoteOllamaModels: [remoteMacModel],
     })
     expect(models).not.toContainEqual(remoteMacModel)
+  })
+})
+
+describe('computeAvailableModels on Windows', () => {
+  afterEach(() => {
+    setDeviceClass('mac')
+  })
+
+  it('hides MLX and Apple Foundation Models where those capabilities are off', () => {
+    setDeviceClass('windows')
+    vi.stubGlobal('__PLATFORM__', 'desktop')
+    const models = computeAvailableModels({
+      selectedModel: { provider: 'apple-fm', model: 'apple-fm' },
+      configuredOllamaModels: [{ provider: 'ollama', model: 'gemma4:12b' }],
+      configuredRemoteModels: [
+        { provider: 'apple-fm', model: 'apple-fm' },
+        { provider: 'anthropic', model: 'claude-sonnet-4-6' },
+        { provider: 'claude-code', model: 'claude-code' },
+      ],
+      mlxModels: [{ id: mlxSelected.model }],
+      ollamaInventory: null,
+    })
+    expect(models.some((model) => model.provider === 'mlx')).toBe(false)
+    expect(models.some((model) => model.provider === 'apple-fm')).toBe(false)
+    expect(models).toContainEqual({ provider: 'ollama', model: 'gemma4:12b' })
+    expect(models).toContainEqual({ provider: 'anthropic', model: 'claude-sonnet-4-6' })
+    expect(models).toContainEqual({ provider: 'claude-code', model: 'claude-code' })
   })
 })

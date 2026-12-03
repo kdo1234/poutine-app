@@ -8,12 +8,13 @@ import type { ModelConfig, ProviderKind } from './types'
  *
  * `platforms` is where the product offers the harness (the Mac app and, for
  * some, iOS). `desktopHosts` is which desktop OS may spawn a coding agent.
- * Codex's sandbox is its own, so Windows may run Codex; Claude Code and
- * Copilot stay on Mac until a Windows sandbox exists. That is not a claim
- * the app ships a Windows build. iOS is never a desktop host.
+ * Windows may run Claude Code, Copilot, and Codex without an OS sandbox.
+ * Mac still runs Claude Code inside Seatbelt. Linux runs the same three;
+ * Claude Code's OS confine there is bubblewrap, checked by the Linux host,
+ * while this registry sandbox stays `seatbelt`. iOS is never a desktop host.
  */
 type HarnessDispatch = 'local-runtime' | 'direct-provider' | 'coding-agent' | 'sandbox-agent'
-export type DesktopHost = 'mac' | 'windows'
+export type DesktopHost = 'mac' | 'windows' | 'linux'
 export type HarnessSandbox = 'seatbelt' | 'codex-native' | 'none'
 
 export type HarnessDescriptor = {
@@ -89,10 +90,10 @@ export const harnessRegistry: Readonly<Record<ProviderKind, HarnessDescriptor>> 
   openaiCompatible: { label: 'OpenAI-compatible', locality: 'remote', platforms: everywhere, persisted: true, chatOnly: false, dispatch: 'direct-provider', capabilities: textOnly },
   azure: { label: 'Azure OpenAI', locality: 'remote', platforms: everywhere, persisted: true, chatOnly: false, dispatch: 'direct-provider', capabilities: nativeImages },
   // Coding agents: the main process drives the official SDKs with the vault as cwd.
-  'claude-code': codingAgent({ label: 'Claude Code', shortLabel: 'Claude', staticModel: 'claude-code', desktopHosts: ['mac'], sandbox: 'seatbelt' }),
-  copilot: codingAgent({ label: 'GitHub Copilot', shortLabel: 'Copilot', staticModel: 'copilot', desktopHosts: ['mac'], sandbox: 'none' }),
-  // Windows may run only Codex. Claude Code and Copilot stay off until a Windows sandbox exists.
-  codex: codingAgent({ label: 'OpenAI Codex', shortLabel: 'Codex', staticModel: 'codex', desktopHosts: ['mac', 'windows'], sandbox: 'codex-native' }),
+  'claude-code': codingAgent({ label: 'Claude Code', shortLabel: 'Claude', staticModel: 'claude-code', desktopHosts: ['mac', 'windows', 'linux'], sandbox: 'seatbelt' }),
+  copilot: codingAgent({ label: 'GitHub Copilot', shortLabel: 'Copilot', staticModel: 'copilot', desktopHosts: ['mac', 'windows', 'linux'], sandbox: 'none' }),
+  // Codex keeps its own sandbox on every desktop host.
+  codex: codingAgent({ label: 'OpenAI Codex', shortLabel: 'Codex', staticModel: 'codex', desktopHosts: ['mac', 'windows', 'linux'], sandbox: 'codex-native' }),
   // The system model Apple ships with Apple Intelligence: no download, one model, available only where the OS reports it.
   'apple-fm': { label: 'Apple Foundation Models', locality: 'local', platforms: everywhere, persisted: true, chatOnly: false, staticModel: 'apple-fm', dispatch: 'local-runtime', capabilities: textOnly },
   // The sandboxed Python agent: the main process spawns the uv-managed sidecar with a bridge-only workspace surface.

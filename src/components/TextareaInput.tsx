@@ -10,6 +10,8 @@ type TextareaInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onC
   value: string
   dictationButton?: ReactNode
   copyButton?: ReactNode
+  /** Drawn over the textarea inside its frame, such as the `TextLinkLayer` of a plain text field. */
+  overlay?: ReactNode
   expanded?: boolean
   expandable?: boolean
   invalid?: boolean
@@ -26,6 +28,7 @@ export const TextareaInput = forwardRef<HTMLTextAreaElement, TextareaInputProps>
   value,
   dictationButton,
   copyButton,
+  overlay,
   expanded = false,
   expandable = false,
   invalid: invalidProp = false,
@@ -55,6 +58,7 @@ export const TextareaInput = forwardRef<HTMLTextAreaElement, TextareaInputProps>
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
+      {overlay}
       {canExpand ? (
         <ActionIconButton className="textarea-expand-button" label={expanded ? 'Collapse text area' : 'Expand text area'} onClick={onToggleExpanded}>
           {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}

@@ -45,14 +45,38 @@ function QuickAddTray({ label, onDismiss, children }: { label: string; onDismiss
         role="dialog"
         aria-label={label}
         onPointerDown={(event) => {
-          // Keep the field's focus (and the keyboard): a prevented touch sends no click, so the
-          // row under the finger is chosen here.
+          // Keep the field's focus (and the keyboard): the row under the finger is chosen here, on
+          // the press, and the click that ends the press must not reach what the closed tray uncovers.
           event.preventDefault()
-          if (event.target instanceof Element) event.target.closest<HTMLElement>('[role="option"]')?.click()
+          const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null
+          if (!option) return
+          option.click()
+          swallowPressClick(event.currentTarget.ownerDocument)
         }}
       >
         {children}
       </div>
     </AppShellLayer>
   )
+}
+
+/**
+ * Swallows the click that ends the current press. A prevented pointerdown keeps the focus, but
+ * Pointer Events still send the press's click (WebKit 27 does), and it lands on whatever is under
+ * the finger once the tray has closed: a tap on a project opened the task row beneath it. A
+ * keyboard click (detail 0) passes, and the next press disarms it when no click came.
+ */
+function swallowPressClick(doc: Document): void {
+  const disarm = () => {
+    doc.removeEventListener('click', onClick, true)
+    doc.removeEventListener('pointerdown', disarm, true)
+  }
+  const onClick = (event: MouseEvent) => {
+    if (event.detail === 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    disarm()
+  }
+  doc.addEventListener('click', onClick, true)
+  doc.addEventListener('pointerdown', disarm, true)
 }

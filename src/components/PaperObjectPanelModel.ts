@@ -64,9 +64,8 @@ export function paperRowObjectViewSummary(row: PaperInkRow, rowIndex: number, de
 }
 
 export function paperInkViewOnlyText(deviceClass: DeviceClass) {
-  return isPhoneDeviceClass(deviceClass)
-    ? 'Drawings are view only on iPhone.'
-    : 'Drawings are view only on Mac. Pan or zoom the drawing to inspect it.'
+  if (isPhoneDeviceClass(deviceClass)) return 'Drawings are view only on iPhone.'
+  return 'Drawings are view only on this device. Pan or zoom the drawing to inspect it.'
 }
 
 /** Whether the paper's native ink sidecar exists: `unknown` while the read is pending. */

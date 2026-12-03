@@ -18,7 +18,7 @@ async function typeAndQuit(app: Awaited<ReturnType<typeof launchPoutine>>, name:
   // Typed and not yet saved: the shutdown's renderer flush is what writes it.
   await page.getByRole('region', { name: `New ${kind}` }).getByRole('textbox', { name: 'Name' }).fill(name)
   const sentAt = Date.now()
-  process.kill(app.pid, 'SIGTERM')
+  await app.requestQuit()
   await duringQuit?.()
   await expect.poll(() => isProcessAlive(app.pid), { message: 'the app is still running after a quit', timeout: withinMs, intervals: [100] }).toBe(false)
   return Date.now() - sentAt

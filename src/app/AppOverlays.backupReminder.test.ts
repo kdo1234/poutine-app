@@ -10,6 +10,7 @@ import {
   gitBackupReminderBody,
   gitBackupSnoozePatch,
   isGitBackupSnoozedUntilActive,
+  nextGitBackupPrompt,
   normalizeGitBackupSnoozedUntil,
   shouldSuppressGitBackupReminder,
 } from './gitBackupReminderPolicy'
@@ -43,6 +44,42 @@ describe('git repo backup reminder cadence', () => {
     // Unknown creation time is not treated as "new".
     expect(shouldSuppressGitBackupReminder({ now, vaultCreatedAt: undefined, onboardingActive: false })).toBe(false)
     expect(shouldSuppressGitBackupReminder({ now, vaultCreatedAt: 'not a date', onboardingActive: false })).toBe(false)
+  })
+
+  it('clears a shown prompt when a young createdAt arrives, including a check already in flight', () => {
+    const now = Date.parse('2026-11-17T12:00:00.000Z')
+    const createdAt = '2026-11-17T11:11:30.126Z'
+    const status = { ok: true as const, needsBackup: true, latestCommit: '880c531' }
+    const young = () => shouldSuppressGitBackupReminder({ now, vaultCreatedAt: createdAt, onboardingActive: false })
+    expect(young()).toBe(true)
+    expect(shouldSuppressGitBackupReminder({ now, vaultCreatedAt: undefined, onboardingActive: false })).toBe(false)
+
+    // The check started with a current user and no createdAt, so the initial commit looked like unbacked work.
+    let shown: typeof status | null = nextGitBackupPrompt({
+      suppressed: false,
+      shown: null,
+      decision: { kind: 'prompt', status },
+    })
+    expect(shown).toEqual(status)
+    // createdAt then arrives. The later run must clear the prompt it would otherwise leave up.
+    shown = nextGitBackupPrompt({ suppressed: young(), shown, decision: 'pending' })
+    expect(shown).toBeNull()
+
+    // The same race the other way: the status call resolves only after the young createdAt is known.
+    shown = nextGitBackupPrompt({
+      suppressed: young(),
+      shown: null,
+      decision: { kind: 'prompt', status },
+    })
+    expect(shown).toBeNull()
+
+    // A missing or unparseable createdAt is still not a new vault.
+    expect(shouldSuppressGitBackupReminder({ now, vaultCreatedAt: 'not a date', onboardingActive: false })).toBe(false)
+    expect(nextGitBackupPrompt({
+      suppressed: false,
+      shown: null,
+      decision: { kind: 'prompt', status },
+    })).toEqual(status)
   })
 
   it('words the prompt with the same window the status check uses', () => {

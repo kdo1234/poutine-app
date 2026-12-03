@@ -68,7 +68,7 @@ def index_rows(transcript_dirs, repo, overrides=None, merge_brief=''):
             real = os.path.realpath(path)
             meta_path = re.sub(r'\.(jsonl|output)$', '.meta.json', real)
             try:
-                with open(meta_path) as f: meta = json.load(f) or {}
+                with open(meta_path, encoding='utf-8') as f: meta = json.load(f) or {}
             except (OSError, ValueError): meta, meta_path = {}, None
             prompt = prompt_text(log.first)
             units = units_from_description(meta.get('description', ''), prompt) or ([overrides[aid]] if aid in overrides else ['-'])

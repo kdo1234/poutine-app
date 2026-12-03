@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { generatedSidebarItems } from '../domain/poutineRules'
-import { poutineCommandDefinitions } from './commandDefinitions'
+import { commandMenuLabel, poutineCommandDefinitions } from './commandDefinitions'
 import { appCommandForKeyboardEvent, appCommandKeys } from './keyboardMatch'
 import type { PoutineAppCommandId } from '../platform/appCommandTypes'
 
@@ -18,6 +18,9 @@ describe('command definitions', () => {
     expect(poutineCommandDefinitions.find((command) => command.id === 'file.backupVault')?.accelerator).toBeUndefined()
     expect(poutineCommandDefinitions.find((command) => command.id === 'object.history')?.label).toBe('History')
     expect(poutineCommandDefinitions.find((command) => command.id === 'sync.reindex')?.label).toBe('Rebuild Index')
+    expect(commandMenuLabel('file.revealVault', 'darwin')).toBe('Reveal Vault in Finder')
+    expect(commandMenuLabel('file.revealVault', 'win32')).toBe('Reveal Vault in Explorer')
+    expect(commandMenuLabel('file.backupVault', 'win32')).toBe('Back Up Vault…')
   })
 
   // The approved map (KF13, addendum 5): each chord as a Mac keyboard really sends it (key and code

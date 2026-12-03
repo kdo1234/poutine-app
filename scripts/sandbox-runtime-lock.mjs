@@ -26,7 +26,8 @@ import { splitLines } from './lib/splitLines.mjs'
 // pip-from-the-network, Homebrew or a shell PATH.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -44,6 +45,32 @@ const pythonComponents = {
     arches: ['arm64', 'x64'],
     verifyImports: ['pydantic_ai', 'numpy', 'pandas', 'matplotlib', 'dateutil'],
   },
+  'python-runtime-linux': {
+    requirements: 'sandbox/runtime-requirements.in',
+    lock: 'electron/platform/linux/cpython-aarch64.lock.json',
+    arches: ['arm64', 'x64'],
+    linux: true,
+    // Linux installs the versions the Mac lock names, so both run the same code.
+    sameVersionsAs: 'sandbox/runtime-lock.json',
+    verifyImports: ['pydantic_ai', 'numpy', 'pandas', 'matplotlib', 'dateutil'],
+  },
+  // Windows keeps one lock per arch (electron/platform/win32/components.ts selects it).
+  'python-runtime-windows': {
+    requirements: 'sandbox/runtime-requirements.in',
+    lock: 'electron/platform/win32/cpython-x64.lock.json',
+    arches: ['x64'],
+    windows: true,
+    sameVersionsAs: 'sandbox/runtime-lock.json',
+    verifyImports: ['pydantic_ai', 'numpy', 'pandas', 'matplotlib', 'dateutil'],
+  },
+  'python-runtime-windows-arm64': {
+    requirements: 'sandbox/runtime-requirements.in',
+    lock: 'electron/platform/win32/cpython-arm64.lock.json',
+    arches: ['arm64'],
+    windows: true,
+    sameVersionsAs: 'sandbox/runtime-lock.json',
+    verifyImports: ['pydantic_ai', 'numpy', 'pandas', 'matplotlib', 'dateutil'],
+  },
   'mlx-lm': { requirements: 'components/locks/mlx-lm.requirements.in', lock: 'components/locks/mlx-lm.lock.json', arches: ['arm64'], macos: '14.0', verifyImports: ['mlx_lm', 'mlx_lm.server'] },
   'mlx-whisper': { requirements: 'components/locks/mlx-whisper.requirements.in', lock: 'components/locks/mlx-whisper.lock.json', arches: ['arm64'], macos: '14.0', verifyImports: ['mlx_whisper'] },
   'mlx-audio': { requirements: 'components/locks/mlx-audio.requirements.in', lock: 'components/locks/mlx-audio.lock.json', arches: ['arm64'], macos: '14.0', verifyImports: ['mlx_audio.stt'] },
@@ -57,6 +84,18 @@ const catalogPath = join(root, 'src/config/onDeviceModelCatalog.json')
 const arches = {
   arm64: { uvPlatform: 'aarch64-apple-darwin', pbs: 'aarch64-apple-darwin', wheelArch: 'arm64' },
   x64: { uvPlatform: 'x86_64-apple-darwin', pbs: 'x86_64-apple-darwin', wheelArch: 'x86_64' },
+}
+
+// The Linux Python agent: the same pinned requirements, glibc wheels (manylinux up to `glibc`).
+const linuxArches = {
+  arm64: { uvPlatform: 'aarch64-manylinux_2_28', pbs: 'aarch64-unknown-linux-gnu', wheelArch: 'aarch64' },
+  x64: { uvPlatform: 'x86_64-manylinux_2_28', pbs: 'x86_64-unknown-linux-gnu', wheelArch: 'x86_64' },
+}
+const glibc = [2, 35]
+
+const windowsArches = {
+  arm64: { uvPlatform: 'aarch64-pc-windows-msvc', pbs: 'aarch64-pc-windows-msvc', wheelArch: 'win_arm64' },
+  x64: { uvPlatform: 'x86_64-pc-windows-msvc', pbs: 'x86_64-pc-windows-msvc', wheelArch: 'win_amd64' },
 }
 
 const huggingFace = 'https://huggingface.co'
@@ -93,9 +132,18 @@ async function fetchJson(url, headers = JSON_HEADERS) {
 // ---------------------------------------------------------------------------
 // Python components
 
-function resolveFor(requirementsPath, pythonMinor, uvPlatform, macos) {
+/** A constraints file naming every version of `lockPath`, or nothing. */
+function constraintArgs(lockPath, folder) {
+  if (!lockPath) return []
+  const file = join(folder, 'constraints.txt')
+  writeFileSync(file, `${readJson(join(root, lockPath)).packages.map((entry) => `${entry.name}==${entry.version}`).join('\n')}\n`)
+  return ['--constraint', file]
+}
+
+function resolveFor(requirementsPath, pythonMinor, uvPlatform, macos, constraints = []) {
   const output = execFileSync('uv', [
     'pip', 'compile', requirementsPath,
+    ...constraints,
     '--python-version', pythonMinor,
     '--python-platform', uvPlatform,
     '--only-binary', ':all:',
@@ -109,7 +157,17 @@ function resolveFor(requirementsPath, pythonMinor, uvPlatform, macos) {
 }
 
 /** Scores a wheel filename for one arch; -1 = unusable. Higher is better. */
-function wheelScore(filename, wheelArch, cpTag, maxMacos = 26) {
+function linuxPlatformScore(platTags, wheelArch) {
+  let score = -1
+  for (const plat of platTags) {
+    if (plat === 'any') score = Math.max(score, 1)
+    const match = /^manylinux_(\d+)_(\d+)_(\w+)$/u.exec(plat)
+    if (match && match[3] === wheelArch && (Number(match[1]) < glibc[0] || (Number(match[1]) === glibc[0] && Number(match[2]) <= glibc[1]))) score = Math.max(score, 3)
+  }
+  return score
+}
+
+function wheelScore(filename, wheelArch, cpTag, maxMacos = 26, system = 'macos') {
   const parts = filename.replace(/\.whl$/, '').split('-')
   if (parts.length < 5) return -1
   const [pyTags, abiTags, platTags] = parts.slice(-3).map((tag) => tag.split('.'))
@@ -118,6 +176,14 @@ function wheelScore(filename, wheelArch, cpTag, maxMacos = 26) {
   if (!pyOk) return -1
   const abiScore = abiTags.includes(cpTag) ? 3 : abiTags.includes('abi3') ? 2 : abiTags.includes('none') ? 1 : -1
   if (abiScore < 0) return -1
+  if (system === 'linux') {
+    const score = linuxPlatformScore(platTags, wheelArch)
+    return score < 0 ? -1 : abiScore * 10 + score
+  }
+  if (system === 'windows') {
+    const score = platTags.includes(wheelArch) ? 3 : platTags.includes('any') ? 1 : -1
+    return score < 0 ? -1 : abiScore * 10 + score
+  }
   let platScore = -1
   for (const plat of platTags) {
     if (plat === 'any') platScore = Math.max(platScore, 1)
@@ -130,23 +196,23 @@ function wheelScore(filename, wheelArch, cpTag, maxMacos = 26) {
   return abiScore * 10 + platScore
 }
 
-async function wheelFor(name, version, wheelArch, cpTag, maxMacos) {
+async function wheelFor(name, version, wheelArch, cpTag, maxMacos, system) {
   const json = await fetchJson(`https://pypi.org/pypi/${name}/${version}/json`)
   const candidates = (json.urls ?? [])
     .filter((file) => file.packagetype === 'bdist_wheel')
-    .map((file) => ({ file, score: wheelScore(file.filename, wheelArch, cpTag, maxMacos) }))
+    .map((file) => ({ file, score: wheelScore(file.filename, wheelArch, cpTag, maxMacos, system) }))
     .filter((entry) => entry.score >= 0)
     .sort((left, right) => right.score - left.score)
   const best = candidates[0]?.file
-  if (!best) throw new Error(`No ${cpTag} macOS ${wheelArch} wheel for ${name}==${version}`)
+  if (!best) throw new Error(`No ${cpTag} ${system} ${wheelArch} wheel for ${name}==${version}`)
   return { filename: best.filename, url: best.url, sha256: best.digests.sha256, size: best.size }
 }
 
-async function pythonArtifacts(pythonVersion, pythonRelease, archNames) {
+async function pythonArtifacts(pythonVersion, pythonRelease, archNames, table) {
   const release = await fetchJson(`https://api.github.com/repos/astral-sh/python-build-standalone/releases/tags/${pythonRelease}`)
   const result = {}
   for (const arch of archNames) {
-    const name = `cpython-${pythonVersion}+${pythonRelease}-${arches[arch].pbs}-install_only_stripped.tar.gz`
+    const name = `cpython-${pythonVersion}+${pythonRelease}-${table[arch].pbs}-install_only_stripped.tar.gz`
     const asset = release.assets.find((candidate) => candidate.name === name)
     if (!asset?.digest?.startsWith('sha256:')) throw new Error(`Release ${pythonRelease} has no sha256 for ${name}`)
     result[arch] = { filename: name, url: asset.browser_download_url, sha256: asset.digest.slice('sha256:'.length), size: asset.size }
@@ -164,9 +230,13 @@ async function writePythonLock(id) {
   const pythonMinor = pythonVersion.split('.').slice(0, 2).join('.')
   const cpTag = `cp${pythonMinor.replace('.', '')}`
 
+  const system = component.windows ? 'windows' : component.linux ? 'linux' : 'macos'
+  const table = { windows: windowsArches, linux: linuxArches, macos: arches }[system]
+  const folder = mkdtempSync(join(tmpdir(), 'poutine-lock-'))
+  const constraints = constraintArgs(component.sameVersionsAs, folder)
   const resolved = new Map()
   for (const arch of component.arches) {
-    for (const pin of resolveFor(join(root, component.requirements), pythonMinor, arches[arch].uvPlatform, component.macos)) {
+    for (const pin of resolveFor(join(root, component.requirements), pythonMinor, table[arch].uvPlatform, component.macos, constraints)) {
       const key = `${pin.name}==${pin.version}`
       const entry = resolved.get(key) ?? { ...pin, arches: new Set() }
       entry.arches.add(arch)
@@ -176,12 +246,15 @@ async function writePythonLock(id) {
   const packages = []
   for (const entry of [...resolved.values()].sort((left, right) => left.name.localeCompare(right.name))) {
     const artifacts = {}
-    for (const arch of entry.arches) artifacts[arch] = await wheelFor(entry.name, entry.version, arches[arch].wheelArch, cpTag, component.macos ? Number(component.macos.split('.')[0]) : undefined)
+    for (const arch of entry.arches) artifacts[arch] = await wheelFor(entry.name, entry.version, table[arch].wheelArch, cpTag, component.macos ? Number(component.macos.split('.')[0]) : undefined, system)
     packages.push({ name: entry.name, version: entry.version, artifacts })
   }
   writeJson(lockPath, {
     $comment: `Generated by scripts/sandbox-runtime-lock.mjs from ${component.requirements}. The app installs exactly this set, verifying every sha256.`,
-    python: { version: pythonVersion, release: pythonRelease, artifacts: await pythonArtifacts(pythonVersion, pythonRelease, component.arches) },
+    // An unchanged CPython keeps its recorded artifacts (the release lookup is only for a new one).
+    python: previous?.python?.version === pythonVersion && previous.python.release === pythonRelease
+      ? previous.python
+      : { version: pythonVersion, release: pythonRelease, artifacts: await pythonArtifacts(pythonVersion, pythonRelease, component.arches, table) },
     packages,
     // Imported after install to prove the set works (import names, not dist names).
     verifyImports: previous?.verifyImports ?? component.verifyImports,

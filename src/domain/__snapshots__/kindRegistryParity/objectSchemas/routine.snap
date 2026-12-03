@@ -207,7 +207,7 @@
       default: 'run',
       enumValues: [ 'run', 'skip' ],
       key: 'missedRun',
-      label: 'If the Mac was asleep',
+      label: 'If the device that runs it was asleep',
       required: true,
       type: 'enum',
       ui: {

@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './electronTest'
 import { hardenedGitEnv } from '../../electron/gitCommand'
 import { launchPoutine, removeTempRoot, type PoutineApp } from './electronHarness'
+import { gitBin } from '../../scripts/lib/gitBin.mjs'
 
 // Mac share and Quick Entry through the real app (docs/technical-guide.md "Mac Quick Entry And
 // Share"). The app's temporary profile reads the share folder the test names
@@ -51,7 +52,7 @@ function quickEntry(page: Page) {
  * that met it failed and left its files staged.
  */
 function gitStatus(vault: string) {
-  const status = spawnSync('/usr/bin/git', ['--no-optional-locks', 'status', '--porcelain'], { cwd: vault, encoding: 'utf8', env: hardenedGitEnv(process.env) })
+  const status = spawnSync(gitBin, ['--no-optional-locks', 'status', '--porcelain'], { cwd: vault, encoding: 'utf8', env: hardenedGitEnv(process.env) })
   return status.status === 0 ? status.stdout.trim() : null
 }
 
@@ -82,7 +83,8 @@ test.describe('Mac share and Quick Entry', () => {
 
     await expect(entry.text).toHaveValue('First shared thing\n\nhttps://example.com/one')
     await expect(entry.dialog.getByText('1 more waiting')).toBeVisible()
-    await entry.text.press('ControlOrMeta+ArrowDown')
+    // To the end of the text: Ctrl+Down moves one paragraph on Linux and Windows.
+    await entry.text.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End')
     await entry.text.pressSequentially(' edited')
     await entry.save.click()
 

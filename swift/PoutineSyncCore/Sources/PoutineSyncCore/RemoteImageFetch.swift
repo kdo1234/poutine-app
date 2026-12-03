@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 // A note's remote image is downloaded once, when it is inserted (SEC-2), by
 // native code outside the web view; the web view re-encodes the bytes and
@@ -103,7 +106,12 @@ public final class RemoteImageFetch: Sendable {
       var data = Data()
       let status: Int
       do {
+        // FoundationNetworking (Windows) has no URLSession.bytes. The Mac stream is unchanged.
+        #if canImport(FoundationNetworking)
+        let (downloaded, response) = try await session.data(for: request)
+        #else
         let (bytes, response) = try await session.bytes(for: request)
+        #endif
         let http = response as? HTTPURLResponse
         status = http?.statusCode ?? 0
         if (300 ..< 400).contains(status) {
@@ -115,10 +123,15 @@ public final class RemoteImageFetch: Sendable {
         }
         guard (200 ..< 300).contains(status) else { return .failure("http-error", status: status) }
         if response.expectedContentLength > Int64(Self.maxBytes) { return .failure("too-large", status: status) }
+        #if canImport(FoundationNetworking)
+        if downloaded.count > Self.maxBytes { return .failure("too-large", status: status) }
+        data = downloaded
+        #else
         for try await byte in bytes {
           data.append(byte)
           if data.count > Self.maxBytes { return .failure("too-large", status: status) }
         }
+        #endif
       } catch let error as URLError where error.code == .timedOut {
         return .failure("timeout")
       } catch {

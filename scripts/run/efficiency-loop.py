@@ -70,7 +70,7 @@ PAUSED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.di
 
 def paused_ids():
     """ids the owner paused (plan/paused.txt: one id per line, then a tab and the reason; # comments; a '*' line holds every not-started unit)"""
-    try: lines = open(PAUSED).read().splitlines()
+    try: lines = open(PAUSED, encoding='utf-8').read().splitlines()
     except OSError: return set()
     return {l.split('\t')[0].strip() for l in lines if l.strip() and not l.startswith('#')}
 
@@ -80,7 +80,7 @@ DROPPED = os.path.join(os.path.dirname(PAUSED), '..', 'state', 'dropped.tsv')
 
 def new_drops():
     """units a merge dropped that have no fix unit yet (state/dropped.tsv rows in state "new")"""
-    try: lines = open(DROPPED).read().splitlines()
+    try: lines = open(DROPPED, encoding='utf-8').read().splitlines()
     except OSError: return []
     rows = [l.split('\t') for l in lines if l.strip() and not l.startswith('#')]
     return [r[0] for r in rows if len(r) >= 6 and r[5].strip() == 'new']
@@ -88,7 +88,7 @@ def new_drops():
 
 def dropped_ids():
     """ids the owner dropped (plan/units-dropped.txt: one id per line; # comments): never proposed, even on a stale page"""
-    try: lines = open(os.path.join(os.path.dirname(PAUSED), 'units-dropped.txt')).read().splitlines()
+    try: lines = open(os.path.join(os.path.dirname(PAUSED), 'units-dropped.txt'), encoding='utf-8').read().splitlines()
     except OSError: return set()
     return {l.strip() for l in lines if l.strip() and not l.startswith('#')}
 

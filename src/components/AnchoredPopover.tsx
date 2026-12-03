@@ -154,11 +154,13 @@ export const AnchoredPopover = forwardRef<HTMLDivElement, AnchoredPopoverProps>(
       setPosition(null)
       return
     }
+    // The layout size, not the painted one: the entry motion scales the popover while it is first
+    // measured, and a transform fires no later resize. A box without layout (tests) reads its rect.
     const rect = element.getBoundingClientRect()
     const next = anchoredPopoverPosition({
       anchorRect: resolvedAnchorRect,
-      popoverWidth: rect.width || element.offsetWidth,
-      popoverHeight: rect.height || element.offsetHeight,
+      popoverWidth: element.offsetWidth || rect.width,
+      popoverHeight: element.offsetHeight || rect.height,
       viewportWidth: window.innerWidth,
       viewportHeight: visibleViewportHeight(),
       margin,

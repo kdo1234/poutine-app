@@ -52,7 +52,7 @@ export function runMcpToolQuestion(agent: string, request: { server: string; too
 export function runMcpSignInQuestion(server: string, host: string): NativeQuestion {
   return {
     message: `Sign in to ${server} at ${host}?`,
-    detail: `Poutine opens ${host} in your browser. The sign-in it gets is kept on this Mac and sent only to ${server}'s address.`,
+    detail: `Poutine opens ${host} in your browser. The sign-in it gets is kept on this device and sent only to ${server}'s address.`,
     confirmLabel: 'Open the sign-in page',
   }
 }

@@ -1,7 +1,7 @@
 import { inboxImportLines, type InboxImportFile, type InboxImportKind } from './inboxImport'
 import { extractReadableFromHtml } from './readableHtml'
 
-export type QuickEntrySource = 'manual' | 'mac-selection' | 'mac-clipboard' | 'share' | 'dock' | 'smart-add'
+export type QuickEntrySource = 'manual' | 'mac-selection' | 'mac-clipboard' | 'windows-clipboard' | 'linux-clipboard' | 'share' | 'dock' | 'smart-add'
 
 export type QuickEntryInput = {
   text?: string

@@ -38,7 +38,13 @@ public enum VaultRuntimeFolder {
     var current = root
     for component in target.pathComponents.dropFirst(root.pathComponents.count) {
       current.appendPathComponent(component, isDirectory: true)
-      if mkdir(current.path, 0o755) == 0 { continue }
+      // Windows CRT mkdir takes a path only. The POSIX mode stays on other platforms.
+      #if os(Windows)
+      let created = mkdir(current.path)
+      #else
+      let created = mkdir(current.path, 0o755)
+      #endif
+      if created == 0 { continue }
       let error = errno
       if error == EEXIST { continue }
       // The vault folder (or a folder above this one) went away between the steps.

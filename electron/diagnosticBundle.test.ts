@@ -6,6 +6,7 @@ import {
   diagnosticComponentStates,
   windowComponentReport,
   diagnosticNativeLogNames,
+  nativeCrashReportNote,
   rendererTailText,
   type DiagnosticBundleInput,
 } from './diagnosticBundle'
@@ -99,7 +100,11 @@ describe('diagnosticBundleText (OB4)', () => {
     expect(components.map((row) => ({ id: row.id, status: row.status }))).toEqual([{ id: 'mlx-lm', status: 'installed' }])
     expect(components[0]?.version).toContain('[path:')
     expect(components[0]?.version).not.toMatch(/sample|Private/)
-    expect(bundle.nativeCrashReports).toContain('Poutine does not collect them')
+    expect(bundle.nativeCrashReports).toBe(nativeCrashReportNote())
+    expect(nativeCrashReportNote('win32')).toBe('This app does not collect crash reports.')
+    expect(nativeCrashReportNote('linux')).toBe('This app does not collect crash reports.')
+    expect(nativeCrashReportNote('win32')).not.toContain('~/Library')
+    expect(nativeCrashReportNote('darwin')).toContain('~/Library/Logs/DiagnosticReports')
   })
 
   it('keeps only the length of a last-action file that does not parse', () => {

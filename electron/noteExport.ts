@@ -1,6 +1,9 @@
 import { join } from 'node:path'
 import { noteExportFileName, type MacNoteExportKind } from '../src/domain/noteExportFile'
 import { writeFileAtomic } from './atomicWrite'
+import { featureOwner } from './platform/owner'
+import { windowsNoteExportAllowed } from './platform/win32/noteExport'
+import { linuxNoteExportAllowed } from './platform/linux/noteExport'
 
 /** A note body above this is refused. A plain-text note can be several megabytes; this stays above that. */
 export const noteExportMaxChars = 20_000_000
@@ -72,15 +75,22 @@ async function pickedExportPath(host: NoteExportHost, options: NoteExportSaveDia
   return picked.filePath
 }
 
+/** Darwin keeps share. Windows and Linux keep print, PDF and Markdown. Anywhere else is refused. */
+function noteExportActionAllowed(platform: string, action: string): boolean {
+  if (platform === 'darwin') return true
+  const allowed = featureOwner(platform as NodeJS.Platform, { win32: windowsNoteExportAllowed, linux: linuxNoteExportAllowed })
+  return allowed ? allowed(action) : false
+}
+
 /**
- * Mac note export (NF13). Share uses the system share menu. Print and PDF print
- * the sender's page (the renderer has marked the rendered note). The markdown
- * file and the PDF are written only to the path the save dialog returns.
+ * Note export (NF13). On the Mac, share uses the system share menu. Print, PDF and
+ * Markdown use Electron's print and save dialogs on the Mac and on Windows. The
+ * share action stays off on Windows. The file is written only to the dialog path.
  */
 export async function runNoteExport(payload: unknown, host: NoteExportHost): Promise<NoteExportResult> {
-  if (host.platform !== 'darwin') throw new Error(noteExportFailedText)
   const request = noteExportRequest(payload)
   if (!request) throw new Error(noteExportFailedText)
+  if (!noteExportActionAllowed(host.platform, request.action)) throw new Error(noteExportFailedText)
   if (request.action === 'share') {
     host.share([request.text])
     return { ok: true }

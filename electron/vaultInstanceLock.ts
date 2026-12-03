@@ -16,6 +16,7 @@ import { join } from 'node:path'
 import { processStartIdentifiesPid, processStartSeconds } from './processStartTime'
 import { mayRetry, type BackoffPolicy } from '../src/domain/backoff'
 import { repoWriteLockHeartbeatMs, repoWriteLockStaleHeartbeatMs } from './repoWriteLock'
+import { canonicalVaultRoot } from '../src/domain/vaultEventRouting'
 
 /** A claim gate left by a claimer that died is removed and the claim tried again, twice at most, at once. */
 const claimRetry: BackoffPolicy = { retries: 2, baseMs: 0 }
@@ -110,7 +111,9 @@ function defaultScheduleHeartbeat(beat: () => void, intervalMs: number): () => v
 }
 
 export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
-  const owned = new Set<string>()
+  /** Owned vaults by folder, each with the spelling it was claimed as: Windows spells one folder two ways (PORT-1). */
+  const owned = new Map<string, string>()
+  const keyOf = (root: string) => canonicalVaultRoot(root) || root
   const identifies = deps.startIdentifiesPid ?? processStartIdentifiesPid()
   const scheduleHeartbeat = deps.scheduleHeartbeat ?? defaultScheduleHeartbeat
   const stopHeartbeat = new Map<string, () => void>()
@@ -137,25 +140,25 @@ export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
   }
 
   function startHeartbeat(root: string) {
-    if (identifies || stopHeartbeat.has(root)) return
+    if (identifies || stopHeartbeat.has(keyOf(root))) return
     const path = vaultInstanceLockPath(root)
     const stop = scheduleHeartbeat(() => {
-      if (!owned.has(root)) return
+      if (!owned.has(keyOf(root))) return
       try { touchPathMtimeSync(path, deps.now()) } catch {
         // best-effort: a heartbeat on a lock that was released or whose path is gone is skipped
       }
     }, repoWriteLockHeartbeatMs)
-    stopHeartbeat.set(root, stop)
+    stopHeartbeat.set(keyOf(root), stop)
   }
 
   function clearHeartbeat(root: string) {
-    stopHeartbeat.get(root)?.()
-    stopHeartbeat.delete(root)
+    stopHeartbeat.get(keyOf(root))?.()
+    stopHeartbeat.delete(keyOf(root))
   }
 
   /** This process published the owner file and has not released it. */
   function owns(root: string) {
-    return owned.has(root)
+    return owned.has(keyOf(root))
   }
 
   /**
@@ -180,7 +183,7 @@ export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
       const winner = readVaultInstanceLock(root)
       if (heldByAnother(winner, ownerPath, repoWriteLockStaleHeartbeatMs)) return { ok: false, ownerPid: winner.pid }
       if (winner?.pid === deps.pid) {
-        owned.add(root)
+        owned.set(keyOf(root), root)
         startHeartbeat(root)
         return { ok: true }
       }
@@ -207,7 +210,7 @@ export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
       writeFileAtomicSync(vaultInstanceLockPath(root), JSON.stringify(record), { mode: 0o644 })
       const published = readVaultInstanceLock(root)
       if (published?.pid !== deps.pid) return { ok: false, ownerPid: published?.pid ?? 0 }
-      owned.add(root)
+      owned.set(keyOf(root), root)
       startHeartbeat(root)
       return { ok: true }
     } catch {
@@ -224,7 +227,7 @@ export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
   }
 
   function release(root: string) {
-    if (!owned.has(root)) return
+    if (!owned.has(keyOf(root))) return
     clearHeartbeat(root)
     const existing = readVaultInstanceLock(root)
     if (existing && existing.pid === deps.pid) {
@@ -235,11 +238,11 @@ export function createVaultInstanceLocks(deps: VaultInstanceLockDeps) {
         // best-effort: releasing the claim gate this process owns
       }
     }
-    owned.delete(root)
+    owned.delete(keyOf(root))
   }
 
   function releaseAll() {
-    for (const root of [...owned]) release(root)
+    for (const root of [...owned.values()]) release(root)
   }
 
   return { claim, owns, release, releaseAll }

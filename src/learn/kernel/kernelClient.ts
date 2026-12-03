@@ -12,7 +12,7 @@
  *   can tell the learner to re-run cells.
  */
 
-import { isMobileBuild } from '../../app/deviceClass'
+import { getDeviceClass, isMobileBuild, type DeviceClass } from '../../app/deviceClass'
 import { recordRuntimeDiagnostic } from '../../services/runtimeDiagnostics'
 import kernelWorkerUrl from './kernel.worker.ts?worker&url'
 import type { VizSpec } from '../viz/spec'
@@ -540,7 +540,7 @@ let kernelWorkerBootstrapUrl: string | null = null
  * so the kernel keeps `script-src` (no eval, no remote module import) and
  * `connect-src`. A Mac does not start this worker: Learn uses the sandbox helper.
  */
-/** macOS preload bridge: the kernel process is the sandbox helper, not a renderer worker. */
+/** Desktop preload bridge: the kernel process is CPython run by main, not a renderer worker. */
 export interface LearnKernelBridge {
   start: () => Promise<{ ok: true }>
   send: (message: unknown) => void
@@ -587,7 +587,10 @@ export function createSandboxKernelWorker(bridge: LearnKernelBridge): WorkerLike
   }
 }
 
-export const desktopLearnRuntimeMissingMessage = 'Learn on this Mac runs in the sandbox helper. Install the Python runtime in Settings → Sandboxed Agents.'
+export function desktopLearnRuntimeMissingMessage(device: DeviceClass = getDeviceClass()): string {
+  if (device === 'mac') return 'Learn on this Mac runs in the sandbox helper. Install the Python runtime in Settings → Sandboxed Agents.'
+  return 'Install the Python runtime in Settings → Components.'
+}
 
 /** Desktop Electron has no Pyodide fallback. A missing helper reports the Settings install. */
 function unavailableDesktopKernelWorker(): WorkerLike {
@@ -602,7 +605,7 @@ function unavailableDesktopKernelWorker(): WorkerLike {
     get: () => onerror,
     set: (value: WorkerLike['onerror']) => { onerror = value },
   })
-  queueMicrotask(() => onerror?.({ message: desktopLearnRuntimeMissingMessage } as ErrorEvent))
+  queueMicrotask(() => onerror?.({ message: desktopLearnRuntimeMissingMessage() } as ErrorEvent))
   return worker
 }
 

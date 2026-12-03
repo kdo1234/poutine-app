@@ -1483,7 +1483,7 @@
       },
       {
         "key": "missedRun",
-        "label": "If the Mac was asleep",
+        "label": "If the device that runs it was asleep",
         "type": "enum",
         "control": "select",
         "order": 71,

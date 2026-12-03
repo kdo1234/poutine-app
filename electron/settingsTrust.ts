@@ -15,14 +15,14 @@
  * base URL still does not enter `connect-src` until main records it in
  * `approvedConnectOrigins` after the user allows it.
  */
-import { resolve } from 'node:path'
 import { compareCodePoints } from '../src/domain/compareCodePoints'
+import { resolveComparableRoot } from './vaultRelativePath'
 
 type VaultRecordLike = { path?: unknown }
 
 function recordPath(record: unknown): string {
   const path = record && typeof record === 'object' ? (record as VaultRecordLike).path : undefined
-  return typeof path === 'string' && path.trim() ? resolve(path) : ''
+  return typeof path === 'string' && path.trim() ? resolveComparableRoot(path) : ''
 }
 
 function registryPaths(vaults: unknown): Set<string> {
@@ -57,7 +57,7 @@ export function untrustedSettingsPatchReason(patch: Record<string, unknown>, con
   if (Object.prototype.hasOwnProperty.call(patch, 'customBackupFolderPath')) {
     const next = typeof patch.customBackupFolderPath === 'string' ? patch.customBackupFolderPath.trim() : ''
     const current = typeof context.current.customBackupFolderPath === 'string' ? context.current.customBackupFolderPath.trim() : ''
-    if ((next ? resolve(next) : '') !== (current ? resolve(current) : '')) return 'The backup folder can only be changed with the backup folder chooser.'
+    if ((next ? resolveComparableRoot(next) : '') !== (current ? resolveComparableRoot(current) : '')) return 'The backup folder can only be changed with the backup folder chooser.'
   }
   // The sync device id is minted by main at boot and never changes (STORE-3, SEC-1).
   if (Object.prototype.hasOwnProperty.call(patch, 'bluetoothDeviceIdentity')) {

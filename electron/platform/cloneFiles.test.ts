@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { itOnOs } from '../../src/test/skipPolicy'
 import { useTempDirs } from '../../src/test/tempDirs'
 import { cloneFilesWithCp } from './cloneFiles'
 import * as host from './host'
@@ -10,7 +11,7 @@ const temp = useTempDirs('poutine-', { until: 'all' })
 
 // A successful clone needs an APFS volume; src/learn/listening/audioCache.test.ts clones for real there.
 describe('cloneFilesWithCp', () => {
-  it('names the failure when a source cannot be cloned', () => {
+  itOnOs(['darwin'], 'cp -c is the macOS clone')('names the failure when a source cannot be cloned', () => {
     const dest = join(temp.make('clone-files-'), 'out')
     mkdirSync(dest)
     expect(cloneFilesWithCp([join(dest, 'missing.txt')], dest)).toContain('missing.txt')

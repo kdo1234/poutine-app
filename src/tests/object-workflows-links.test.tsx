@@ -327,9 +327,9 @@ describe('Poutine object workflows 2', () => {
 
     const transcriptGroup = await openNewTranscriptPanel(user)
     const dateInput = within(transcriptGroup).getByLabelText(/^date$/i, { selector: 'input' })
-    expect(within(transcriptGroup).queryByText('Date is required.')).not.toBeInTheDocument()
+    expect(within(transcriptGroup).queryByText('Date must not be empty.')).not.toBeInTheDocument()
     await user.clear(dateInput)
-    expect(within(transcriptGroup).queryByText('Date is required.')).not.toBeInTheDocument()
+    expect(within(transcriptGroup).queryByText('Date must not be empty.')).not.toBeInTheDocument()
   })
   it('keeps separate drafts for two same-name people open in two panels', async () => {
     const user = userEvent.setup()

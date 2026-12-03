@@ -25,6 +25,10 @@ describe('coding-agent sign-in sentences (src/domain/codingAgentSignIn.ts)', () 
 
   it('says where each agent\'s login lives', () => {
     expect(codingAgentSignInDetail({ agent: 'claude-code', state: 'signed-out', tokenSaved: false })).toContain('cannot use the Claude login saved in your Keychain')
+    const windows = codingAgentSignInDetail({ agent: 'claude-code', state: 'signed-out', tokenSaved: false }, 'windows')
+    expect(windows).not.toContain('macOS')
+    expect(windows).not.toContain('Keychain')
+    expect(windows).toContain('this device')
     expect(codingAgentSignInDetail({ agent: 'copilot', state: 'signed-in', via: 'cli', tokenSaved: false })).toContain('your own Copilot CLI or gh login')
     expect(codingAgentSignInDetail({ agent: 'copilot', state: 'signed-in', via: 'poutine', tokenSaved: true })).toBe('Runs use the GitHub token saved in Poutine.')
     expect(codingAgentSignInDetail({ agent: 'codex', state: 'signed-in', via: 'environment', variable: 'OPENAI_API_KEY', tokenSaved: false })).toContain('exported in the environment')

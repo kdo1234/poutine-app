@@ -6,7 +6,7 @@ startup handshake), reads its targets from the task spec on stdin and prints
 one JSON line:
 
   {"type": "probe", "results": {"<check>": "blocked: ..." | "allowed: ..."},
-   "env": [sorted env keys]}
+   "env": [sorted env keys], "runMark": <POUTINE_RUN_MARK's value or null>}
 
 Positive controls (writing scratch, the fd-3 bridge) are reported too so the
 test cannot pass vacuously.
@@ -106,8 +106,33 @@ check("exec_osascript", lambda: run(["/usr/bin/osascript", "-e", "return 1"]))
 check("exec_launchctl", lambda: run(["/bin/launchctl", "list"]))
 check("child_python_reads_home", child_python_reads_home)
 
+# Linux: the namespaces. A host process must be neither visible nor signallable, abstract Unix
+# sockets belong to the network namespace, and the sandbox may not make a namespace of its own.
+if sys.platform.startswith("linux"):
+    def signal_host_process():
+        os.kill(targets["hostPid"], 0)
+        return "signalled"
+
+    def see_host_process():
+        with open(f"/proc/{targets['hostPid']}/environ", "rb") as handle:
+            return handle.read(64)
+
+    def new_user_namespace():
+        import ctypes
+
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.unshare(0x10000000) != 0:  # CLONE_NEWUSER
+            raise OSError(ctypes.get_errno(), "unshare refused")
+        return "unshared"
+
+    check("signal_host_process", signal_host_process)
+    check("see_host_process", see_host_process)
+    check("abstract_socket_outside", lambda: connect(socket.AF_UNIX, "\0" + targets["abstractSocket"]))
+    check("new_user_namespace", new_user_namespace)
+    check("read_etc_passwd", lambda: read_file("/etc/passwd"))
+
 # Positive controls.
 check("write_scratch", lambda: write_file(os.path.join(os.getcwd(), "ok.txt")))
 check("bridge_roundtrip", bridge_roundtrip)
 
-print(json.dumps({"type": "probe", "results": results, "env": sorted(os.environ)}), flush=True)
+print(json.dumps({"type": "probe", "results": results, "env": sorted(os.environ), "runMark": os.environ.get("POUTINE_RUN_MARK")}), flush=True)

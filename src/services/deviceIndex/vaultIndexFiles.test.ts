@@ -16,6 +16,7 @@ import type { VaultFileSource } from './platform'
 import { loadVaultIndexData, loadVaultIndexPaths } from './vaultIndexFiles'
 import { useTempDirs } from '../../test/tempDirs'
 import { yamlNoteRefusal } from '../../domain/tomlReader'
+import { slashPath } from '../../domain/vaultPathIdentity'
 
 // eslint-disable-next-line react-hooks/rules-of-hooks -- useTempDirs registers vitest cleanup; it is not a React hook
 const temp = useTempDirs('poutine-', { until: 'all' })
@@ -24,7 +25,10 @@ const temp = useTempDirs('poutine-', { until: 'all' })
 // never read, and a file whose real path (symlinks resolved) leaves the vault root is refused.
 
 const folders: string[] = []
+const writers: IndexWriter[] = []
 afterEach(() => {
+  // Windows cannot remove a directory while SQLite still has the index file open.
+  for (const writer of writers.splice(0)) writer.close()
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
@@ -89,6 +93,7 @@ describe('copies of object files are never indexed as the original (SD2)', () =>
     const { base, root } = setup()
     writeVaultObject(root, taskRecordFixture({ id: 'task_a', name: 'Mine (this device)' }))
     const writer = IndexWriter.open(nodeDeviceIndexPlatform, join(base, indexFileName(workspaceIndexSchemaVersion)))
+    writers.push(writer)
     writer.openVault(vaultId, root)
     writer.rebuild({ vaultId, root, head: null })
     return { root, writer }
@@ -157,7 +162,7 @@ describe('copies of object files are never indexed as the original (SD2)', () =>
     writeCopy(root, 'task_a 2.toml', 'Theirs (other device)')
     writeFileSync(join(root, 'task', 'task_b.toml'), serializeWorkspaceObject('task', taskRecordFixture({ id: 'task_a', name: 'Renamed elsewhere' }), { preserveUnknownFrom: null }))
     const result = writer.rebuild({ vaultId, root, head: null })
-    expect(result.errors.map((error) => error.path)).toEqual([join(root, 'task', 'task_b.toml')])
+    expect(result.errors.map((error) => error.path)).toEqual([slashPath(join(root, 'task', 'task_b.toml'))])
     expect(taskRows(writer).map((row) => row.name)).toEqual(['Mine (this device)'])
     expectRowsMatchTheirFiles(writer, root)
   })

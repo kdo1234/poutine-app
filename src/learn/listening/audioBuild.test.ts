@@ -297,7 +297,9 @@ describe('runLearnAudioBuild (fake renderer)', () => {
     expect(first).toHaveLength(4)
     expect(fs.readdirSync(audioDir)).toHaveLength(4)
     expect(cachedAudio()).toEqual(fs.readdirSync(audioDir).sort())
-    expect(report.materialised).toMatchObject({ cloned: 4, linked: 0, copied: 0, kept: 0, missing: [] })
+    // Cloned where the volume can, else hard-linked (audioCache.test.ts covers which).
+    expect(report.materialised).toMatchObject({ kept: 0, missing: [] })
+    expect(report.materialised.cloned + report.materialised.linked + report.materialised.copied).toBe(4)
     const text = fs.readFileSync(manifestPath, 'utf8')
     expect(learnAudioManifestIssues(spoken, text)).toEqual([])
     expect((JSON.parse(text) as LearnAudioManifest).units['section:softmax:how']).toEqual({
@@ -486,7 +488,7 @@ describe('runLearnAudioBuild (fake renderer)', () => {
     })
     expect(started).toBe(false)
     expect(report.rendered).toBe(0)
-    expect(report.materialised.cloned).toBe(4)
+    expect(report.materialised.cloned + report.materialised.linked + report.materialised.copied).toBe(4)
     expect(fs.readFileSync(otherManifest, 'utf8')).toBe(fs.readFileSync(manifestPath, 'utf8'))
     expect(fs.readdirSync(otherAudio).sort()).toEqual(fs.readdirSync(audioDir).sort())
   })

@@ -16,6 +16,7 @@ import { recordRatchet } from '../test/ratchetRecord'
 
 const sourceReadingTestAllowlist: Record<string, string> = {
   // Architecture and policy guards (the point of the test is a rule over the source).
+  'scripts/linux/setup.test.mjs': 'setup script policy guard: its Node pin is package.json\'s, every pinned download has a SHA-256, and no line runs a command as root',
   'src/tests/rendererNodeImports.test.ts': 'APP-3 policy guard: no node: import is reachable from the renderer entry through static value imports (the dev app failed to build when the page helpers reached the Node-only text extractor)',
   'scripts/dev/codemods/59-flat-to-keyed.test.mjs': 'reads the .ts files the codemod rewrote in its own temp project, to check the rewrite (CFG-E0)',
   'src/tests/vaultRelativeReadGuard.test.ts': 'SEC-1 policy guard: no electron module reads a joined vault path through readVaultTextOrNull or readFileNoFollow, which follow symlinks',
@@ -33,6 +34,7 @@ const sourceReadingTestAllowlist: Record<string, string> = {
   'src/tests/routineOwnerGuards.test.ts': 'R22b/Z12 policy: slot keys stay UTC, cron stars stay prefixes, intervals stay owned, runsOnDeviceId has one writer',
   'src/tests/keychain-test-isolation-guard.test.ts': 'Keychain policy: no Swift test reaches SecItem or the real Keychain, and only the backend calls SecItem',
   'electron/devOnlyEnv.test.ts': 'SEC-1 policy: main refuses Chromium remote-debugging switches right after the env policy, before anything else runs',
+  'src/tests/appSettingsSingleWriterGuard.test.ts': 'APP-5/STORE-9 policy guard: no Swift source both names app-settings.json and writes files',
   'src/tests/swift-apple-framework-guard.test.ts': 'SYNC-5 policy: Apple-framework imports per shared Swift package target (measured zero outside adapters)',
   'src/tests/object-id-canonicalization-guards.test.ts': 'KIND-2/APP-2 id and draft-key guards',
   'src/tests/noDraftAliases.test.ts': 'APP-2/KIND-3 guard: a draft is named after its field; no draft call uses the removed aliases project, task, participant, owner or suggestion',
@@ -51,6 +53,13 @@ const sourceReadingTestAllowlist: Record<string, string> = {
   'src/tests/portabilityGuards.test.ts': 'PORT-1 guard: no native module, `/` paths in index and queue payloads, index files never replaced, macOS-only tools platform-guarded',
   'src/app/electronMainWiring.test.ts': 'electron/main.ts wiring guard (main registers IPC at import and is not importable in tests)',
   'src/test/setup.test.ts': 'test-harness configuration guard (vitest.config.ts)',
+  'scripts/ci.test.mjs': 'CI policy: npm ci stays ignore-scripts, and deps-rebuild is the one step that rebuilds native modules with --ignore-scripts=false (SC7)',
+  'scripts/native-contracts.test.mjs': 'native contract policy: every Swift CAPBridgedPlugin has a contract and matches it, and no Swift source repeats a shared limit',
+  'src/platform/nativePluginContracts.test.ts': 'native contract policy: every registerPlugin call in src uses the generated contract interface',
+  'src/learn/listening/spokenScript.test.ts': 'bundle boundary guard: no app module imports the build-time spoken-script modules (the one source-reading case in the file)',
+  'src/components/settingsValidationCopy.test.ts': 'SG1 wording policy: one wording for a Settings failure across the Settings sources',
+  'src/tests/listRowOwnerGuard.test.ts': 'UI-2 guard: every list row is built and drawn through the one owner',
+  'src/tests/sectionLineOwnerGuard.test.ts': 'UI-2 guard: the section divider line is drawn once, by the section stack (CSS and TS)',
   // CSS ownership and layout policies (styles have no query API).
   'src/components/DocsPanel.test.tsx': 'CSS ownership policy (editors-docs.css)',
   'src/components/ObjectHistoryPanel.test.tsx': 'CSS ownership policy (object-history-transcript.css)',
@@ -163,7 +172,7 @@ const sourceExtensions = 'tsx?|jsx?|mjs|cjs|css|html|swift|plist|entitlements|mm
 /** Every directory that holds source. */
 const sourceDirectories = 'src|electron|ios|mac|swift|android|scripts|tests|sandbox|python|browser-extension'
 /** Data a test may read without reading source: fixtures, logs, events, JSON, test output. */
-const dataExtensions = 'json|jsonl|ndjson|log|txt|md|toml|ya?ml|csv|xml|svg|png|webp|bin|patch|diff'
+const dataExtensions = 'json|jsonl|ndjson|log|txt|md|toml|ya?ml|csv|xml|svg|png|webp|bin|patch|diff|zip'
 const sourceFileArgument = new RegExp(`\\.(?:${sourceExtensions})['"\`]`, 'u')
 const dataFileArgument = new RegExp(`\\.(?:${dataExtensions})['"\`]`, 'u')
 /** A path literal to a source file in a source directory; a test file (`x.test.ts`) is not production source. */
@@ -175,6 +184,24 @@ const sourceTreeWalker = new RegExp(
   `\\breadScannedFiles\\b|\\bsourceFilesUnder\\b|\\bcssFiles\\(|readdirSync\\(\\s*(?:__dirname|stylesDir|srcRoot|['"\`](?:${sourceDirectories})\\b)`,
   'u',
 )
+/** A call that lists a directory. */
+const directoryListing = /\b(?:readdirSync|readdir|opendirSync|opendir|globSync)\s*\(/u
+/** Keeping files by a source extension: `name.endsWith('.swift')`, `/\.swift$/`, `/\.(?:ts|tsx)$/`. */
+const sourceExtensionFilter = new RegExp(
+  `\\.endsWith\\(\\s*['"\`]\\.(?:${sourceExtensions})['"\`]|\\\\\\.(?:\\((?:\\?:)?(?:\\w+\\??\\|)*)?(?:${sourceExtensions})(?:\\??\\|\\w+)*\\??\\)?\\$/`,
+  'u',
+)
+/**
+ * A walk root: a quoted path under a source directory (`'ios/PoutinePlugins/Sources'`, not
+ * `tests/fixtures`), or a source directory as an element of an array literal (`['swift', 'mac']`).
+ * A bare word elsewhere (`join(root, 'python')`) is usually a temp or fixture tree.
+ */
+const sourceRootLiteral = new RegExp(
+  `(['"\`])(?:\\.{1,2}/)*(?:${sourceDirectories})/(?!fixtures\\b)(?:[\\w-]+/?)*\\1|\\[\\s*(?:['"\`][^'"\`\\n]*['"\`]\\s*,\\s*)*(['"\`])(?:${sourceDirectories})\\2\\s*[,\\]]`,
+  'u',
+)
+/** The shared reader in src/tests/sourceFileScanner.ts: it returns each file's text, so the test needs no read call. */
+const scannedSourceReader = /\breadScannedFiles\s*\(/u
 /** A Vite `?raw` import of a source file: the module's text, not its behaviour. */
 const rawSourceImport = new RegExp(`\\bfrom\\s+['"\`][^'"\`]*\\.(?:${sourceExtensions})\\?raw['"\`]`, 'u')
 /** The stylesheet reader in src/styles/testCssImports.ts. */
@@ -221,7 +248,7 @@ function readCallArguments(source: string): string[] {
 function withoutNonReads(source: string): string {
   let text = source.replace(/\bfrom\s+(['"`])[^'"`]*\1/gu, 'from MODULE').replace(/\bimport\s*\(\s*(['"`])[^'"`]*\1\s*\)/gu, 'import(MODULE)')
   text = blankCalls(text, '(?<![.\\w])(?:spawn|spawnSync|execFile|execFileSync|fork|exec|execSync)', 'RUN')
-  text = blankCalls(text, '\\b(?:writeFileSync|writeFile|mkdirSync|mkdir|appendFileSync)', 'WRITE')
+  text = blankCalls(text, '\\b(?:writeFileSync|writeFile|mkdirSync|mkdir|appendFileSync|symlinkSync|linkSync)', 'WRITE')
   text = blankCalls(text, '\\.(?:toContain|toMatch|toBe|toEqual|toStrictEqual)', '.EXPECT')
   return text.replace(/(['"`])[^'"`\n]*\1\s*:/gu, 'KEY:')
 }
@@ -229,15 +256,21 @@ function withoutNonReads(source: string): string {
 /**
  * Heuristic: the test reads a repo source file and matches its text. A read counts when its
  * argument names a source file, or names no data file while the test names a source path or
- * walks a source tree; a `?raw` import of a source file and the stylesheet reader count too.
+ * walks a source tree; a `?raw` import of a source file, the stylesheet reader and the shared
+ * source scanner count too. A walk is also seen when it is indirect (a helper that recurses
+ * over a list of roots and collects the text into a Map, matched somewhere else): the test
+ * lists directories and either keeps files by a source extension or names a source directory.
  * Reading a fixture, log, events file, temp file, JSON data or test output does not.
  */
 export function readsSourceText(text: string): boolean {
   if (!textMatch.test(text)) return false
   if (rawSourceImport.test(text) || cssSourceReader.test(text)) return true
   const source = withoutNonReads(text)
+  if (scannedSourceReader.test(source)) return true
+  const indirectWalk = directoryListing.test(source)
+    && (sourceExtensionFilter.test(source) || sourceRootLiteral.test(source))
   return readCallArguments(source).some((call) => sourceFileArgument.test(call)
-    || (!dataFileArgument.test(call) && (sourceFileLiteral.test(source) || sourceTreeWalker.test(source))))
+    || (!dataFileArgument.test(call) && (indirectWalk || sourceFileLiteral.test(source) || sourceTreeWalker.test(source))))
 }
 
 describe('TEST-1 source-reading tests are policy guards only', () => {
@@ -255,6 +288,9 @@ describe('TEST-1 source-reading tests are policy guards only', () => {
     // A source read that is never matched (bundled, parsed, compared whole) is not text matching.
     expect(readsSourceText("const text = readFileSync('src/app/foo.ts', 'utf8')")).toBe(false)
     expect(readsSourceText(reads("readFileSync(join(root, 'task/task_a.toml'), 'utf8')"))).toBe(false)
+    expect(readsSourceText(reads('readFileSync(join(dist, `${folder}.zip`))'))).toBe(false)
+    // A path the test links into its own tree is not a read of that source file.
+    expect(readsSourceText("symlinkSync(script, join(repo, 'scripts/dev/node-pin.sh'))\nconst bytes = readFileSync(zip)\nexpect(bytes).toContain('pk')")).toBe(false)
     expect(readsSourceText(reads("readFileSync(join(repoRoot, 'src/learn/pack/x.generated.json'), 'utf8')"))).toBe(false)
     expect(readsSourceText("const mention = 'src/app/foo.ts'\nexpect(mention).toContain('src')")).toBe(false)
     expect(readsSourceText("import rules from '../../shared/rules/task-list.yaml?raw'\nexpect(rules).toContain('x')")).toBe(false)
@@ -284,6 +320,37 @@ describe('TEST-1 source-reading tests are policy guards only', () => {
     expect(readsSourceText("const all = readdirSync('mac').map((f) => readFileSync(f, 'utf8'))\nexpect(all).toContain('x')")).toBe(true)
     // A script's test file is not production source.
     expect(readsSourceText(reads("readFileSync(path, 'utf8'); const file = 'scripts/lib/x.test.mjs'"))).toBe(false)
+  })
+
+  it('recognises an indirect read: a helper walks a list of roots into a Map that another helper matches', () => {
+    // Planted: appSettingsSingleWriterGuard.test.ts as it was when this guard missed it. No read
+    // names a file, readdirSync gets a variable, and the only match is .test() on the Map's values.
+    const roots = "const swiftRoots = ['ios/PoutinePlugins/Sources', 'swift', 'mac']"
+    const walk = (keep: string) => [
+      'function swiftSources(): Map<string, string> {',
+      '  const walk = (directory: string) => {',
+      '    for (const entry of readdirSync(join(repoRoot, directory))) {',
+      '      const path = join(directory, entry)',
+      '      if (statSync(join(repoRoot, path)).isDirectory()) walk(path)',
+      `      else ${keep}out.set(path, readFileSync(join(repoRoot, path), 'utf8'))`,
+      '    }',
+      '  }',
+      '  for (const root of swiftRoots) walk(root)',
+      '}',
+      'const writers = (files: ReadonlyMap<string, string>) => [...files].filter(([, text]) => fileWrite.test(text))',
+      'expect(writers(swiftSources())).toEqual([])',
+    ].join('\n')
+    expect(readsSourceText(`${roots}\n${walk("if (entry.endsWith('.swift')) ")}`)).toBe(true)
+    // Either sign of a source walk is enough: the list of roots, or the extension filter.
+    expect(readsSourceText(`${roots}\n${walk('')}`)).toBe(true)
+    expect(readsSourceText(`const swiftRoots = process.argv\n${walk("if (entry.endsWith('.swift')) ")}`)).toBe(true)
+    expect(readsSourceText(`const swiftRoots = process.argv\n${walk('if (/\\.(?:ts|tsx)$/u.test(entry)) ')}`)).toBe(true)
+    expect(readsSourceText(`const swiftRoots = ['swift', 'mac']\n${walk('')}`)).toBe(true)
+    // The shared scanner returns the text itself, so there is no read call to see.
+    expect(readsSourceText("const files = await readScannedFiles(roots, { sourceExtensions })\nexpect(files.filter((file) => banned.test(file.text))).toEqual([])")).toBe(true)
+    // The same walk over a temp or fixture tree is not a source read.
+    expect(readsSourceText(`const swiftRoots = [join(temp, 'python'), join(temp, 'tests', 'fixtures')]\n${walk('')}`)).toBe(false)
+    expect(readsSourceText(`const swiftRoots = ['tests/fixtures/demo-vault', 'python/tool/.venv']\n${walk("if (entry.endsWith('.json')) ")}`)).toBe(false)
   })
 
   it('ignores imports and scripts it runs rather than reads', () => {

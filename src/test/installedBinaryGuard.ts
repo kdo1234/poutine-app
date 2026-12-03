@@ -26,7 +26,7 @@ function stampOf(path: string): string {
 
 function filesIn(dir: string): string[] {
   try {
-    return readdirSync(dir).map((name) => `${dir}/${name}`)
+    return readdirSync(dir).map((name) => join(dir, name))
   } catch {
     return []
   }

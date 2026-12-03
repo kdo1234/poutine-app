@@ -30,10 +30,13 @@ describe('electron/main.ts wiring guards', () => {
   })
 
   it('reopens the saved session whenever a window opens with none open: Dock, tray, second launch, an app command (SM10)', () => {
-    for (const site of ["label: 'Open Poutine'", "app.on('activate'", "app.on('second-instance'", 'pendingAppCommands.push(', "'windows.open': async"]) {
+    const tray = readFileSync(resolve(root, 'electron/platform/darwin/tray.ts'), 'utf8')
+    expect(tray).toContain("label: 'Open Poutine'")
+    expect(electronMainSource).toContain('else void openSavedWindowSession()')
+    for (const site of ["app.on('activate'", "app.on('second-instance'", 'pendingAppCommands.push(', "'windows.open': async"]) {
       const start = electronMainSource.indexOf(site)
       expect(start, site).toBeGreaterThan(-1)
-      expect(electronMainSource.slice(start, start + 300), site).toContain('openSavedWindowSession()')
+      expect(electronMainSource.slice(start, start + 450), site).toContain('openSavedWindowSession()')
     }
     // Only File ▸ New Window, and a first launch with nothing saved, open a blank window.
     expect(electronMainSource.match(/void createWindow\(\)/g)).toHaveLength(2)

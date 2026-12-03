@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import PoutineJSHost
 
 // People directory lookups on iOS (PHASES-1-9-PLAN.md H2). The web view hands

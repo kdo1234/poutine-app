@@ -3,6 +3,7 @@ import { objectSchemas } from '../domain/objectSchemas'
 import { parseTomlDocument, splitTomlFrontmatter } from '../domain/objectYaml'
 import type { ObjectKind } from '../domain/types'
 import { scalarText } from '../domain/scalarText'
+import { slashPath } from '../domain/vaultPathIdentity'
 import { trimTrailingSlashes } from '../domain/trailingTrim'
 
 /**
@@ -21,8 +22,8 @@ function withoutPrivatePrefix(path: string) {
 /** The kind of an object file `<root>/<kindDir>/<id>.toml|.md`, else null. */
 export function objectFileKindForPath(root: string, path: string): ObjectKind | null {
   if (!root) return null
-  const prefix = `${withoutPrivatePrefix(trimTrailingSlashes(root))}/`
-  const normalized = withoutPrivatePrefix(path)
+  const prefix = `${withoutPrivatePrefix(trimTrailingSlashes(slashPath(root)))}/`
+  const normalized = withoutPrivatePrefix(slashPath(path))
   const relative = normalized.startsWith(prefix) ? normalized.slice(prefix.length) : normalized.replace(/^\/+/u, '')
   const parts = relative.split('/')
   const [directory, fileName] = parts

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { createIndexServiceHost, type IndexServiceHost } from '../../electron/indexServiceHost'
 import { inProcessUtilityProcess } from '../../electron/testFixtures/indexServiceFixtures'
 import { vaultKeyForRoot } from '../../electron/vaultIdentityOnDisk'
+import { canonicalVaultRoot } from '../domain/vaultEventRouting'
 import type { ServicePort } from '../../electron/indexService/indexService'
 import type { IndexServiceCommand } from '../services/deviceIndex/protocol'
 import type { PlatformApi } from '../platform/platformApiTypes'
@@ -77,10 +78,10 @@ export function createTestDeviceIndex(): TestDeviceIndex {
   const vaults: RegisteredVault[] = []
   const sent: IndexServiceCommand[] = []
   const built = new Set<string>()
+  const sameIndexRoot = (left: string, right: string) => canonicalVaultRoot(left) === canonicalVaultRoot(right)
   const realRoot = (root: string) => {
-    const trimmed = root.replace(/\/+$/u, '')
-    const vault = vaults.find((entry) => entry.displayRoot === trimmed || entry.realRoot === trimmed)
-    return vault?.realRoot ?? trimmed
+    const vault = vaults.find((entry) => sameIndexRoot(entry.displayRoot, root) || sameIndexRoot(entry.realRoot, root))
+    return vault?.realRoot ?? root
   }
   const host = createIndexServiceHost({
     fork: () => inProcessUtilityProcess(sent),
@@ -89,7 +90,7 @@ export function createTestDeviceIndex(): TestDeviceIndex {
     // The test vaults have no git history to diff: a vault the index records no commit for is rebuilt.
     changesSince: async () => ({ head: null, changes: null, pending: [] }),
     commitChanges: async () => ({ changes: null, pending: [] }),
-    isVaultRoot: (root) => vaults.some((entry) => entry.realRoot === root),
+    isVaultRoot: (root) => vaults.some((entry) => sameIndexRoot(entry.realRoot, root)),
     log: () => undefined,
   })
   let nextPort = 1

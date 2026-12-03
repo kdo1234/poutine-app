@@ -40,3 +40,6 @@ export const maxVaultObjectBytes: number = limits.maxVaultObjectBytes
 export function diagnosticStack(stack: string | null | undefined): string | undefined {
   return stack?.slice(0, diagnosticStackMaxChars) ?? undefined
 }
+
+/** Bytes in one MiB, for limits written in MiB. */
+export const bytesPerMebibyte = 1024 * 1024

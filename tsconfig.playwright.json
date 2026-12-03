@@ -24,10 +24,12 @@
   "include": [
     "playwright.config.ts",
     "playwright.electron.config.ts",
+    "playwright.journeys.config.ts",
     "playwright.mobile.config.ts",
     "playwright.ux-audit.config.ts",
     "tests/playwright/**/*.ts",
     "tests/electron/**/*.ts",
+    "tests/journeys/**/*.ts",
     "tests/support/**/*.ts",
     "tests/perf/**/*.ts",
     "src/vite-env.d.ts",

@@ -50,7 +50,7 @@ describe('Poutine object workflows 3', () => {
     let rightGroup = await findLatestWorkspaceGroup()
     const nameInput = await within(rightGroup).findByLabelText(/^name$/i, { selector: 'input' })
     expect(nameInput).toHaveValue('')
-    expect(within(rightGroup).queryByText('Name is required.')).not.toBeInTheDocument()
+    expect(within(rightGroup).queryByText('Name must not be empty.')).not.toBeInTheDocument()
     // The slug action button is always present, but disabled with no slug value until a name is entered.
     const newProjectSlug = await findPanelAction(user, rightGroup, /^copy id$/i)
     expect(newProjectSlug).toBeDisabled()
@@ -615,7 +615,7 @@ describe('Poutine object workflows 3', () => {
 
     // An open project is focused where it is (plan addendum 4, default 1), so read the group holding it.
     rightGroup = (await screen.findByRole('region', { name: /^Telemetry$/i })).closest('[data-workspace-group]') as HTMLElement
-    const projectTasks = within(rightGroup).getByLabelText('Tasks')
+    const projectTasks = await within(rightGroup).findByLabelText('Tasks')
     expect(within(projectTasks).getByRole('heading', { name: /^tasks$/i })).toBeInTheDocument()
     const taskFilter = within(projectTasks).getByLabelText('Filter tasks')
     expect(taskFilter).toHaveAttribute('placeholder', 'Search')

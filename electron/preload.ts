@@ -85,14 +85,8 @@ const api = {
   // D4: the OS locale settings for the app locale (src/domain/appLocale.ts), read once at window creation.
   systemLocale: sendSyncIpc('app:system-locale'),
   systemMemoryBytes: (): number | null => {
-    try {
-      // getSystemMemoryInfo() reports KiB and is available in sandboxed preloads.
-      const totalKiB = process.getSystemMemoryInfo().total
-      return Number.isFinite(totalKiB) && totalKiB > 0 ? totalKiB * 1024 : null
-    } catch {
-      // best-effort: a memory reading that throws is unknown
-      return null
-    }
+    const bytes = sendSyncIpc('app:system-memory')
+    return Number.isFinite(bytes) && bytes > 0 ? bytes : null
   },
   chooseVault: (options?: { initialPath?: string }) => invokeIpc('vault:choose', options),
   // Desktop: the chooser only picks a folder (and trusts it); mounting it is the renderer's call.
@@ -734,9 +728,18 @@ const api = {
     }
     return onIpcEvent('lan-sync:event', listener)
   },
-  // macOS only (SEC-3): the Learn kernel is CPython in the no-network sandbox helper.
-  // iOS keeps the in-renderer worker. Desktop Electron does not fall back to Pyodide.
-  // This bridge is how the Mac client finds the helper.
+  // The Learn kernel on every desktop (SEC-3): CPython run by main, inside the no-network sandbox helper
+  // on macOS. Desktop Electron has no in-renderer Pyodide fallback, so without this bridge Learn cannot
+  // run code. iOS keeps the in-renderer worker.
+  learnKernel: {
+    start: () => invokeIpc('learn-kernel:start'),
+    send: (message: unknown) => { sendIpc('learn-kernel:send', message) },
+    stop: () => invokeIpc('learn-kernel:stop'),
+    onMessage: (callback: (message: unknown) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, value: unknown) => callback(value)
+      return onIpcEvent('learn-kernel:message', listener)
+    },
+  },
   ...(hostPlatform() === 'darwin' ? {
     /** SM15: set the current object drag's file. Sync so startDrag runs inside dragstart. */
     dragObjectFile: (request: { root: string; kind: string; id: string }) => {
@@ -745,15 +748,6 @@ const api = {
     /** NF13: Share, Print, Save as PDF or Export as Markdown. The path is chosen in main. */
     exportNote: (request: { action: 'share' | 'print' | 'pdf' | 'markdown'; text: string; fileName: string }) =>
       invokeIpc('note:export', request),
-    learnKernel: {
-      start: () => invokeIpc('learn-kernel:start'),
-      send: (message: unknown) => { sendIpc('learn-kernel:send', message) },
-      stop: () => invokeIpc('learn-kernel:stop'),
-      onMessage: (callback: (message: unknown) => void) => {
-        const listener = (_event: Electron.IpcRendererEvent, value: unknown) => callback(value)
-        return onIpcEvent('learn-kernel:message', listener)
-      },
-    },
   } : {}),
 }
 

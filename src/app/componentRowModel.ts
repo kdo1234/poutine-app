@@ -75,7 +75,10 @@ const presentStates: ReadonlySet<ComponentRow['state']['state']> = new Set(['ins
  */
 export function paneComponentStatuses(status: ComponentsPaneStatus, renderer: ComponentStatusReport): ComponentStatus[] {
   const present = new Set(status.rows.filter((row) => presentStates.has(row.state.state)).map((row) => row.id))
-  return withRowInstallState(componentStatuses({ ...status.running, ...renderer }, status.checkedAt), (rowId) => present.has(rowId))
+  // A device with no MLX row (Windows, Linux) has no MLX chat server to report, so the status row is not listed.
+  const offersMlx = status.rows.some((row) => row.id === 'mlx-lm')
+  const listed = componentStatuses({ ...status.running, ...renderer }, status.checkedAt).filter((entry) => entry.id !== 'mlx' || offersMlx)
+  return withRowInstallState(listed, (rowId) => present.has(rowId))
 }
 
 /** Rows "Install selected" can take: Install or Update offered and not already queued. */

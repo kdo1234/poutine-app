@@ -32,6 +32,12 @@ describe('permissions:openSettings', () => {
     expect(openExternal).not.toHaveBeenCalled()
   })
 
+  it('on Linux opens no settings page and never an Apple URL', async () => {
+    const { open, openExternal } = register('linux')
+    for (const kind of permissionKinds) expect(await open(kind)).toEqual({ ok: false, reason: 'no-settings-page' })
+    expect(openExternal).not.toHaveBeenCalled()
+  })
+
   it('rejects an unknown kind and a failed open', async () => {
     const { open, openExternal } = register('darwin')
     await expect(open('contacts')).rejects.toThrow('Unknown permission kind: contacts.')
