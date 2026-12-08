@@ -23,6 +23,7 @@ import { homedir } from 'node:os'
 import { dirname, join, matchesGlob } from 'node:path'
 import { infrastructureExitCode } from './lib/infraFailure.mjs'
 import { offlineCause } from './lib/networkProbe.mjs'
+import { hostPlatform } from '../electron/platform/host.ts'
 
 /**
  * Semgrep's own per-rule, per-file timeout. Measured (FLAKE-AH, 18 cores): src/app/AppShellInner.tsx, the
@@ -94,7 +95,7 @@ function slashPaths(value) {
 }
 
 /** Every problem in `semgrepReport` (Semgrep's JSON output) under `policy`, as one line each; empty when it passes. */
-export function semgrepProblems(semgrepReport, policy, { stale = true } = {}) {
+export function semgrepProblems(semgrepReport, policy, { stale = true, platform = hostPlatform() } = {}) {
   const report = slashPaths(semgrepReport)
   const problems = []
   const used = new Set()
@@ -106,7 +107,8 @@ export function semgrepProblems(semgrepReport, policy, { stale = true } = {}) {
   policy.suppressions.forEach((entry, index) => {
     if (!entry.reason?.trim()) problems.push(`policy: the suppression of ${entry.rule} has no reason.`)
     if (entry.linePattern && linePattern(entry) === undefined) problems.push(`policy: the suppression of ${entry.rule} has an invalid linePattern.`)
-    if (stale && !used.has(index)) {
+    // `matchesOn` names the systems whose Semgrep reports the finding; elsewhere an unused entry is expected.
+    if (stale && !used.has(index) && (entry.matchesOn?.includes(platform) ?? true)) {
       const where = entry.linePattern ? `${entry.paths.join(', ')} (linePattern ${entry.linePattern})` : entry.paths.join(', ')
       problems.push(`stale: the suppression of ${entry.rule} in ${where} matches no finding; remove it.`)
     }
@@ -127,7 +129,7 @@ export function semgrepProblems(semgrepReport, policy, { stale = true } = {}) {
   }
   for (const [index, entry] of (policy.toleratedErrors ?? []).entries()) {
     if (!entry.paths?.length) problems.push(`policy: the toleration of ${entry.type} names no paths.`)
-    if (stale && !toleratedUsed.has(index)) problems.push(`stale: the toleration of ${entry.type} in ${(entry.paths ?? []).join(', ')} matches no scan error; remove it.`)
+    if (stale && !toleratedUsed.has(index) && (entry.matchesOn?.includes(platform) ?? true)) problems.push(`stale: the toleration of ${entry.type} in ${(entry.paths ?? []).join(', ')} matches no scan error; remove it.`)
   }
   return problems
 }

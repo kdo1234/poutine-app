@@ -82,5 +82,5 @@ export function fixtureVitestPiece(dir, config, files, { summarize, rerunTail = 
  * groupTracker) holds, outlived the test; each such group is killed.
  */
 export async function expectNoLeftoverGroups(groups = null, what = 'a fixture process') {
-  expect([...await stopLeftoverGroups(), ...(groups?.leftovers() ?? [])], `${what} outlived its test`).toEqual([])
+  expect([...await stopLeftoverGroups(8_000), ...(groups?.leftovers() ?? [])], `${what} outlived its test`).toEqual([])
 }

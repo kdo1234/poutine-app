@@ -92,7 +92,7 @@ node_dir=$tools/node-$NODE_VERSION
 if [ ! -d "$node_dir" ]; then
   say "Node $NODE_VERSION"
   file=node-v$NODE_VERSION-linux-x64.tar.xz
-  fetch "$file" $NODE_SHA256 "https://nodejs.org/dist/v$NODE_VERSION/$file"
+  fetch "$file" $NODE_SHA256 "${POUTINE_NODE_DIST:-https://nodejs.org/dist}/v$NODE_VERSION/$file"
   stage; tar -xJf "$downloads/$file" -C "$staging" --strip-components=1; publish "$node_dir"
 fi
 
@@ -108,7 +108,7 @@ swiftlint_dir=$tools/swiftlint-$SWIFTLINT_VERSION
 if [ ! -d "$swiftlint_dir" ]; then
   say "SwiftLint $SWIFTLINT_VERSION"
   fetch swiftlint-$SWIFTLINT_VERSION.zip $SWIFTLINT_SHA256 \
-    "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/swiftlint_linux_amd64.zip"
+    "${POUTINE_GITHUB_BASE:-https://github.com}/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/swiftlint_linux_amd64.zip"
   fetch "$(basename $LIBXML2_DEB)" $LIBXML2_SHA256 "${UBUNTU_MIRRORS[@]/%//$LIBXML2_DEB}"
   fetch "$(basename $LIBICU_DEB)" $LIBICU_SHA256 "${UBUNTU_MIRRORS[@]/%//$LIBICU_DEB}"
   stage
@@ -126,7 +126,7 @@ uv_dir=$tools/uv-$UV_VERSION
 if [ ! -d "$uv_dir" ]; then
   say "uv $UV_VERSION"
   file=uv-x86_64-unknown-linux-gnu.tar.gz
-  fetch "uv-$UV_VERSION.tar.gz" $UV_SHA256 "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/$file"
+  fetch "uv-$UV_VERSION.tar.gz" $UV_SHA256 "${POUTINE_GITHUB_BASE:-https://github.com}/astral-sh/uv/releases/download/$UV_VERSION/$file"
   stage; tar -xzf "$downloads/uv-$UV_VERSION.tar.gz" -C "$staging" --strip-components=1; publish "$uv_dir"
 fi
 

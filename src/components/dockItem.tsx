@@ -52,6 +52,13 @@ export function listRowItem(input: ListRowInput, overrides: DockListItemOverride
     ...overrides,
   }
   if (item.metaItems?.length) delete item.meta
+  // A list row of an object is a saved object: the list reads it from the vault. A row that sets no
+  // context-menu state used to read as unsaved wherever the task, note or project was not also loaded
+  // in memory, which disabled Delete, Pin and Archive ("Save before deleting.") in right-click and
+  // multi-select. A chat row (and any row that says otherwise) keeps its own state.
+  if (item.kind && item.kind !== 'chat' && item.contextMenuState?.saved === undefined) {
+    item.contextMenuState = { ...item.contextMenuState, saved: true }
+  }
   return item
 }
 

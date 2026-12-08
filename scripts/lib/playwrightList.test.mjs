@@ -18,7 +18,7 @@ describe('playwright list check', () => {
   it('gives each config its own transform cache, so side-by-side listings never read a half-written file', () => {
     const dirs = playwrightConfigs(repoRoot).map((config) => playwrightListEnv(config, '/logs').PWTEST_CACHE_DIR)
     expect(new Set(dirs).size).toBe(dirs.length)
-    expect(dirs.every((dir) => dir.startsWith('/logs/'))).toBe(true)
+    expect(dirs.every((dir) => dir.startsWith(join('/logs', '/')))).toBe(true)
   })
 
   it('names a config that fails to list or lists no test, and passes one that lists tests', async () => {

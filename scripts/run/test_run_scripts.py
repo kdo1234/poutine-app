@@ -295,9 +295,11 @@ class RunScriptsTest(unittest.TestCase):
         self.assertEqual(self.installs, [R.tools])                       # package-lock.json changed
         self.assertNotIn('push', out)
 
-    def test_land_asks_only_the_systems_state_land_platforms_names(self):
+    def test_land_asks_the_landing_system_or_the_systems_state_land_platforms_names(self):
         land = load_script('land.py'); self.init_run_repo()
-        self.assertIsNone(land.land_platforms(self.R))                    # no ruling: every system
+        for host in ('darwin', 'linux', 'win32'):                         # no ruling: only the system that lands
+            with mock.patch.object(land.sys, 'platform', host): self.assertEqual(land.land_platforms(self.R), [host])
+        with mock.patch.object(land.sys, 'platform', 'freebsd'): self.assertIsNone(land.land_platforms(self.R))
         write(self.R.p('state', 'land-platforms'), 'darwin\n')
         self.assertEqual(land.land_platforms(self.R), ['darwin'])
         calls = []

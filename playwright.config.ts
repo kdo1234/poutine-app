@@ -11,7 +11,7 @@ export default defineConfig(withSocketGuard({
   // Capped: parallel browsers hold WindowServer surfaces (tests/support/worktreePort.ts).
   workers: browserWorkers(),
   // Stops the run before WindowServer runs out of window surfaces (tests/support/surfaceGuard.ts).
-  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/playwrightChromiumGlobalSetup.mjs', './scripts/lib/runTempRootGlobalSetup.mjs'],
+  globalSetup: ['./tests/support/surfaceGuardSetup.ts', './scripts/lib/playwrightChromiumGlobalSetup.mjs', './scripts/lib/runTempRootGlobalSetup.mjs', './scripts/lib/playwrightWarmupGlobalSetup.mjs'],
   // A hang fails the run instead of stalling it.
   globalTimeout: 20 * 60_000,
   expect: {

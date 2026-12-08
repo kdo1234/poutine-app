@@ -82,6 +82,7 @@ Designs and decisions, some only partly built or deferred. Each opens with its s
 
 ## Guides
 
+- [Artifactory cache](artifactory.md): one URL points every build download at a JFrog Artifactory cache.
 - [Creating kinds](creating-kinds.md): adding an object kind with `npm run kind:new`.
 - [Adding settings](adding-settings.md): a setting is a TOML value, generated into one table, and read through one reader.
 - [Debugging playbook](debugging-playbook.md): how to debug hangs and failures in this app.

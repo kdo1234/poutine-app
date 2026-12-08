@@ -138,8 +138,8 @@ test('seeded object detail panels keep editors and tab tooltips usable', async (
   })
   const tab = page.getByRole('tab', { name: /^Tasks$/i }).first()
   await tab.hover()
-  const tooltip = await tab.getAttribute('data-tooltip')
-  expect(tooltip?.length ?? 0).toBeGreaterThan(0)
+  // The tooltip is set once the app has measured the label, which can be after the hover returns.
+  await expect(tab).toHaveAttribute('data-tooltip', /\S/)
 })
 
 test('multi-object reference input uses bounded natural width and a borderless add icon', async ({ page }) => {

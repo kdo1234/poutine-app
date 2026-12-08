@@ -17,6 +17,8 @@ Then, in this folder:
    npm run setup
    ```
 
+   Behind a JFrog Artifactory cache? Set one URL and every download (npm, Electron, uv, Node, Pyodide) uses it: see [docs/artifactory.md](docs/artifactory.md).
+
 2. Run the app (it builds what it needs and opens the window):
 
    ```bash

@@ -2,6 +2,35 @@
   "$comment": "Semgrep p/default triage (scripts/semgrep-check.mjs, docs/security-scanning.md). A finding fails unless an entry names its rule and a glob its path matches. linePattern, when set, must also match the finding's source window, so a file name is not an allowlist. An entry that matches nothing fails as stale. Scan errors fail unless their type is tolerated here.",
   "suppressions": [
     {
+      "rule": "javascript.lang.security.detect-child-process.detect-child-process",
+      "paths": [
+        "scripts/**",
+        "tests/**",
+        "**/*.test.ts",
+        "**/*.test.mjs"
+      ],
+      "matchesOn": ["win32"],
+      "reason": "Repo tooling and tests run commands they build themselves, never from user input."
+    },
+    {
+      "rule": "javascript.lang.security.detect-child-process.detect-child-process",
+      "paths": [
+        "electron/processSupervisor.ts"
+      ],
+      "linePattern": "nodeSpawn(Sync)?\\(file,",
+      "matchesOn": ["win32"],
+      "reason": "The one process owner: a program path plus an argv array, started without a shell."
+    },
+    {
+      "rule": "javascript.lang.security.detect-child-process.detect-child-process",
+      "paths": [
+        "electron/commandRunner.ts"
+      ],
+      "linePattern": "spawn\\(command, argv",
+      "matchesOn": ["win32"],
+      "reason": "The command runner passes an argv array to the program, never a shell string."
+    },
+    {
       "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
       "paths": ["scripts/**", "tests/**", "src/test/**", "src/tests/**", "**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs"],
       "reason": "Repo tooling and tests build patterns from repo files and fixtures, never from user input."
@@ -138,16 +167,19 @@
     {
       "type": "PartialParsing",
       "paths": ["scripts/dev/wait-for.sh"],
+      "matchesOn": ["win32"],
       "reason": "Semgrep's bash grammar cannot parse the main loop and skips lines 15-58, most of the script: a dev wait tool, never shipped (gitleaks still scans it)."
     },
     {
       "type": "PartialParsing",
       "paths": ["scripts/heavy-run.sh"],
+      "matchesOn": ["win32"],
       "reason": "Semgrep's bash grammar cannot parse the script body and skips lines 20-141, most of it: the dev heavy-command slot runner, never shipped (gitleaks still scans it)."
     },
     {
       "type": "PartialParsing",
       "paths": ["ios/PoutinePlugins/Sources/PoutinePlugins/PoutineHomeArrival.swift"],
+      "matchesOn": ["win32"],
       "reason": "Semgrep's Swift grammar skips lines 138-139 (`continuation.finish()` before a `catch`); the rest of the file is scanned."
     },
     {

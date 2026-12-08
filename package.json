@@ -65,6 +65,7 @@
     "ci": "node scripts/ci.mjs",
     "setup": "npm ci && npm run deps:rebuild",
     "deps:rebuild": "node scripts/deps-rebuild.mjs",
+    "artifactory:env": "node scripts/artifactory-env.mjs",
     "test:sandbox:py": "uv run --project sandbox pytest sandbox/tests -q",
     "generated:check": "node scripts/check-generated-artifacts.mjs",
     "generated:fix": "node scripts/regenerate-stale.mjs",

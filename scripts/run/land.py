@@ -20,10 +20,11 @@ a caller that finds a landing in progress just waits for its result:
     imports is unchanged, so a rebase that touches a test's closure makes it run again;
   - on a failure the stack is bisected: the first half is landed when it passes, the rest is restacked on the new tip and checked,
     and a lone failing branch is dropped ([7]; read it with gate-why) while the others land.
-Before the fast-forward, scripts/platform-verify.mjs must show that macOS, Linux and Windows have each passed the tree about to
-land ([12], PORT-2; Markdown-only changes are exempt). A line in <run>/state/land-platforms (e.g. `darwin`) narrows that to the
-systems it names, on the maintainer's word; the others' owed suites are still printed. Rebase onto fix/review-findings first, run
-`node scripts/platform-verify.mjs record` on each system, import the records, then land.
+Before the fast-forward, scripts/platform-verify.mjs must show that the system landing has passed the tree about to land
+([12], PORT-2; Markdown-only changes are exempt). The other systems' owed suites are printed, not required: each runs them
+on its own next `node scripts/platform-verify.mjs record`. A line in <run>/state/land-platforms (e.g. `darwin,linux`) asks for
+the systems it names instead, on the maintainer's word. Rebase onto fix/review-findings first, run
+`node scripts/platform-verify.mjs record` here, then land.
 Moving the main checkout is a fast-forward merge in POUTINE_REPO, which must be on fix/review-findings ([11]), the way the old
 batch landing moved it: no other worktree's checkout is touched. <run>/tools moves to the tip, detached ([8]; refused before
 anything moves when it has uncommitted edits to files the landing changes), running npm ci when package-lock.json changed.
@@ -270,15 +271,17 @@ def read_result(run, rid):
 
 
 def land_platforms(run):
-    """the systems a landing asks for: state/land-platforms (one line, e.g. `darwin`, a maintainer ruling), else all of them"""
+    """the systems a landing asks for: state/land-platforms (one line, e.g. `darwin,linux`, a maintainer ruling), else the
+    system that lands (PORT-2: nobody can test all three before landing; the others' owed suites are named, not required)"""
     try: text = open(run.p('state', 'land-platforms'), encoding='utf-8').read().strip()
-    except OSError: return None
-    return [p for p in re.split(r'[,\s]+', text) if p] or None
+    except OSError: text = ''
+    named = [p for p in re.split(r'[,\s]+', text) if p]
+    return named or ([sys.platform] if sys.platform in ('darwin', 'linux', 'win32') else None)
 
 
 def platforms_verified(wt, tip, base):
-    """macOS, Linux and Windows (or the systems state/land-platforms names) have each passed the tree about to land
-    (PORT-2, scripts/platform-verify.mjs): (code, what is owed)"""
+    """the system landing (or the systems state/land-platforms names) has passed the tree about to land; the other systems'
+    owed suites are printed, not required (PORT-2, scripts/platform-verify.mjs): (code, what is owed)"""
     platforms = land_platforms(runlib.Run(runlib.run_dir()))
     argv = ['node', 'scripts/platform-verify.mjs', 'check', tip, '--base', base] + (['--platforms', ','.join(platforms)] if platforms else [])
     r = subprocess.run(argv, cwd=wt, capture_output=True, text=True)

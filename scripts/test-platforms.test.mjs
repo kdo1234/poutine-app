@@ -1,3 +1,4 @@
+import { splitLines } from './lib/splitLines.mjs'
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { buildProblems, buildsFirst, commandEnv, hostCommand, loadManifest, manifestProblems, packagePlatformProblems, repositoryProblems, statusOn, suiteCommands, swiftListProblems, untrackedOsConditions } from './test-platforms.mjs'
@@ -75,10 +76,12 @@ describe('test platform tracking (config/test-platforms.json)', () => {
     const commands = suiteCommands(suite, 'linux')
     // The files a command would run: the same arguments, given to `vitest list`.
     const listed = ([, vitest, , ...args]) => execFileSync(process.execPath, [vitest, 'list', '--filesOnly', ...args.filter((arg) => !/^--(shard|maxWorkers)=/u.test(arg))], { encoding: 'utf8' })
-    const [inShards, byItself] = [listed(commands[0]), listed(commands.at(-1))]
-    for (const file of suite.apart) {
+    const inShards = listed(commands[0])
+    // The runner ends with one command per file that runs apart, in the manifest's order.
+    const byThemselves = commands.slice(-suite.apart.length)
+    for (const [index, file] of suite.apart.entries()) {
       expect(inShards, file).not.toContain(file)
-      expect(byItself, file).toContain(file)
+      expect(listed(byThemselves[index]), file).toContain(file)
     }
     expect(inShards).toContain('scripts/test-platforms.test.mjs')
   }, 30_000)
@@ -113,7 +116,7 @@ describe('a suite whose tests launch the built app builds it first', () => {
 
   it('builds the app before any Vitest command, also on a run that names the suite alone', () => {
     const out = execFileSync(process.execPath, ['scripts/test-platforms.mjs', 'run', '--suite', 'vitest', '--dry-run', '--platform', 'linux'], { encoding: 'utf8' })
-    const steps = out.split('\n').filter((line) => line.startsWith('== vitest: '))
+    const steps = splitLines(out).filter((line) => line.startsWith('== vitest: '))
     expect(steps[0]).toBe('== vitest: build: node node_modules/electron-vite/bin/electron-vite.js build')
     expect(steps.slice(1).every((line) => line.includes('vitest.mjs run'))).toBe(true)
   })

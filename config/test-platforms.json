@@ -15,7 +15,7 @@
     },
     {
       "id": "vitest", "title": "Vitest", "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs", "**/*.test.js", "**/*.spec.test.ts"], "notFiles": ["**/*.live.test.ts", "tests/perf/**"],
-      "build": [["node", "node_modules/electron-vite/bin/electron-vite.js", "build"]], "shards": 8, "shardWorkers": 2, "apartWorkers": 1, "apart": ["src/tests/principleRatchets.test.ts"], "commands": [["node", "node_modules/vitest/vitest.mjs", "run"]], "swiftToolchain": true, "needs": ["swift", "swiftlint", "uv"],
+      "build": [["node", "node_modules/electron-vite/bin/electron-vite.js", "build"]], "shards": 8, "shardWorkers": 2, "apartWorkers": 1, "apart": ["src/tests/principleRatchets.test.ts", "scripts/knip-clean.test.mjs"], "commands": [["node", "node_modules/vitest/vitest.mjs", "run"]], "swiftToolchain": true, "needs": ["swift", "swiftlint", "uv"],
       "darwin": "run", "linux": "run", "win32": "run"
     },
     {

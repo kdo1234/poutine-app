@@ -25,7 +25,9 @@ const HASHES_PATH = path.join(__dirname, "learn-vendor-pyodide.sha256.json");
 
 // Pinned Pyodide version. Update deliberately, with a new pin file, then re-run.
 export const PYODIDE_VERSION = "314.0.7";
-export const BASE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full`;
+// POUTINE_PYODIDE_CDN replaces https://cdn.jsdelivr.net (an Artifactory cache; docs/artifactory.md). The pinned hashes still apply.
+const CDN = (process.env.POUTINE_PYODIDE_CDN || "https://cdn.jsdelivr.net").replace(/\/+$/, "");
+export const BASE_URL = `${CDN}/pyodide/v${PYODIDE_VERSION}/full`;
 
 // Bound for one core-file fetch. A stalled CDN must fail dev and mobile builds.
 export const FETCH_TIMEOUT_MS = 60_000;

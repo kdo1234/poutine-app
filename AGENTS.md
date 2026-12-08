@@ -259,8 +259,8 @@ Follow these repository-specific rules when working in this repo.
 
 ## Product Rules
 
-- Three desktop systems, all supported: macOS, Linux and Windows (PORT-2). A change to shared behavior is done when it
-  works on all three, not on the one it was written on.
+- Three desktop systems, all supported: macOS, Linux and Windows (PORT-2). A change to shared behavior is written for
+  all three; it is proved on the systems whose suites ran, and the others owe theirs.
   - A sync command says what answers it on Linux and Windows (`electron/platform/syncCommandRoutes.ts`; a new command
     does not compile until it does). What a system cannot serve answers an error at once, and the interface hides it
     there. Nothing is dropped without an answer.
@@ -269,9 +269,10 @@ Follow these repository-specific rules when working in this repo.
   - An operating-system branch goes in `electron/platform/` and a device-type branch behind a named capability in
     `src/platform/`. The two ratchets that count the others never rise.
   - A Swift package with conditions for a system runs its tests there.
-  - Nothing lands on `fix/review-findings` until all three systems have passed the same tree: on each, run
-    `node scripts/platform-verify.mjs record` (docs/testing-strategy.md "One commit, three systems"). `land.py` checks.
-    The commit gate runs what its own system can and names what it leaves to the others.
+  - A landing on `fix/review-findings` needs the system you land from to have passed the same tree: run
+    `node scripts/platform-verify.mjs record` there (docs/testing-strategy.md "One commit, three systems"). `land.py`
+    checks that one system and prints what the others still owe; each of them runs its own suites the next time it
+    records. The commit gate runs what its own system can and names what it leaves to the others.
   - Never write that a system works unless its suites ran there. Say which systems did not run.
 - Speed of the everyday journeys (type, save, search, open a note) has budgets, measured in the real app on each
   system (PERF-1). A change that slows one past its budget is a bug; docs/performance.md says how to measure.

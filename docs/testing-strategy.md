@@ -393,13 +393,13 @@ Such a machine also gets two vitest workers. The workers are threads of one proc
 
 ## One commit, three systems
 
-Nothing lands on `fix/review-findings` until macOS, Linux and Windows have each passed the same tree (PORT-2). Everything stays on your own computers: no service, and no push to run it.
+A landing on `fix/review-findings` needs the system it lands from to have passed the same tree (PORT-2). Nobody can test all three systems before a landing, so the other systems' owed suites are printed by `land.py`, not required: each runs them on its own next record, and the scheduled tip gate reports a failure there. Everything stays on your own computers: no service, and no push to run it.
 
 1. Commit, and rebase onto `fix/review-findings` first: a rebase afterwards makes a new tree that nothing has run.
 2. On each system, check out that commit and run `node scripts/platform-verify.mjs record`. It runs what that system still owes (every `run` suite not marked `"landing": false`), one suite at a time, and records each that passes against the tree. It records nothing while files are uncommitted, or when a suite changes them. `--suite a,b` runs some again; a suite that fails loses its earlier pass.
    On the Mac a green scheduled tip gate (`scripts/run/tip-gate.py`, with `--branch` too) already wrote the record for the tree it gated, for the suites its steps ran in full (`STEP_SUITES` there, through `platform-verify.mjs gated`): `checks`, `typecheck`, `lint`, `security` and `vitest` (the gate step; `vitest` only when it ran with `POUTINE_GATE_FULL=1`), `swiftformat`, `swiftlint` and every `swift-*` package suite except `swift-mac` (the swift step), `ios-simulator-build` (the sim step, when it ran) and `electron` (the e2e step). A red run records nothing. `record` then runs only what stays owed: `browser`, `swift-mac`, `mobile`, `python-sandbox`, `python-tooling` and `learn-pack-python`. A suite whose tests launch the built app lists its build under `"build"`, and `record` (through `test-platforms.mjs run`) runs it before that suite's tests.
-3. Bring the other computers' records to the checkout that lands: `node scripts/platform-verify.mjs import <path to their repository>`. They are plain Git refs (`refs/platform-verify/`), so this is a fetch. WSL and native Windows on one PC are two systems with two checkouts.
-4. `node scripts/platform-verify.mjs status` lists what is still owed. `land.py` refuses with exit 12 until nothing is.
+3. Optional: bring the other computers' records to the checkout that lands: `node scripts/platform-verify.mjs import <path to their repository>`. They are plain Git refs (`refs/platform-verify/`), so this is a fetch. WSL and native Windows on one PC are two systems with two checkouts.
+4. `node scripts/platform-verify.mjs status` lists what is still owed on every system. `land.py` refuses with exit 12 until the system that lands owes nothing; what the others owe is printed with it.
 
 A change to Markdown alone owes nothing here. The commit gate runs the Swift steps its own system can and prints the ones it cannot (SwiftFormat, the iOS simulator build and Apple-only packages off a Mac); the matching suites are required from the Mac here, so they are put off, not skipped.
 

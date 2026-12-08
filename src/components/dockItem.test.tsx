@@ -141,6 +141,18 @@ describe('listRowItem (the one list-row owner, R15e)', () => {
     expect(listRowItem({ id: 'a', title: 'A', meta: 'text', metaItems: [], open }).meta).toBe('text')
   })
 
+  it('marks an object row saved, so right-click and multi-select Delete, Pin and Archive are not disabled for a task that is not loaded', () => {
+    const open = vi.fn()
+    for (const kind of ['task', 'note', 'project', 'person', 'paper'] as const) {
+      expect(listRowItem({ kind, id: `${kind}_a`, title: 'A', open }).contextMenuState).toEqual({ saved: true })
+    }
+    // The state a caller gives is kept: pinned and archived survive, and an explicit unsaved or a chat stays as it is.
+    expect(listRowItem({ kind: 'task', id: 't', title: 'T', open }, { contextMenuState: { pinned: true } }).contextMenuState).toEqual({ pinned: true, saved: true })
+    expect(listRowItem({ kind: 'task', id: 't', title: 'T', open }, { contextMenuState: { saved: false } }).contextMenuState).toEqual({ saved: false })
+    expect(listRowItem({ kind: 'chat', id: 'c', title: 'C', open }).contextMenuState).toBeUndefined()
+    expect(listRowItem({ id: 'x', title: 'X', open }).contextMenuState).toBeUndefined()
+  })
+
   it('leaves the open-with-mode menu off a row that opens one way only', () => {
     expect(listRowItem({ id: 'a', title: 'A', open: vi.fn(), openWithMode: false }).onOpenWithMode).toBeUndefined()
   })

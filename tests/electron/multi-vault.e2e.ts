@@ -178,20 +178,23 @@ test('merged task list loads more past 250 rows, filters by vault and asks where
       const seen = new Set<string>()
       const region = first.closest('[role="region"]') ?? document
       const collect = () => region.querySelectorAll('.dock-row').forEach((row) => seen.add(row.textContent ?? ''))
-      for (const scroller of scrollers) scroller.scrollTop = 0
-      await new Promise((resolve) => setTimeout(resolve, 150))
-      for (let step = 0; step < 400; step += 1) {
-        collect()
-        let moved = false
-        for (const scroller of scrollers) {
-          const before = scroller.scrollTop
-          scroller.scrollTop = before + Math.max(200, scroller.clientHeight / 2)
-          if (scroller.scrollTop !== before) moved = true
+      // A loaded machine can draw a step's rows after the 60 ms wait, so sweep again for the ones missed.
+      for (let sweep = 0; sweep < 4 && seen.size < 305; sweep += 1) {
+        for (const scroller of scrollers) scroller.scrollTop = 0
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        for (let step = 0; step < 400; step += 1) {
+          collect()
+          let moved = false
+          for (const scroller of scrollers) {
+            const before = scroller.scrollTop
+            scroller.scrollTop = before + Math.max(200, scroller.clientHeight / 2)
+            if (scroller.scrollTop !== before) moved = true
+          }
+          await new Promise((resolve) => setTimeout(resolve, 60 * (sweep + 1)))
+          if (!moved) break
         }
-        await new Promise((resolve) => setTimeout(resolve, 60))
-        if (!moved) break
+        collect()
       }
-      collect()
       return [...seen]
     })
     expect(shownRows).toHaveLength(305)

@@ -75,6 +75,19 @@ describe('Semgrep triage (security:sast:check)', () => {
     ])
   })
 
+  it('reports an unused matchesOn suppression as stale only on the systems it names', () => {
+    const only = { suppressions: [{ ...policy.suppressions[0], matchesOn: ['win32'] }] }
+    expect(semgrepProblems({ results: [] }, only, { platform: 'darwin' })).toEqual([])
+    expect(semgrepProblems({ results: [] }, only, { platform: 'win32' })).toEqual([expect.stringContaining('stale: the suppression of')])
+    expect(semgrepProblems({ results: [finding('scripts/a.mjs')] }, only, { platform: 'darwin' })).toEqual([])
+  })
+
+  it('reports an unused matchesOn toleration as stale only on the systems it names', () => {
+    const only = { suppressions: [], toleratedErrors: [{ type: 'PartialParsing', paths: ['src/c.ts'], reason: 'r', matchesOn: ['win32'] }] }
+    expect(semgrepProblems({ results: [] }, only, { platform: 'darwin' })).toEqual([])
+    expect(semgrepProblems({ results: [] }, only, { platform: 'win32' })).toEqual([expect.stringContaining('stale: the toleration of')])
+  })
+
   it('a commit gate scan of some files reports no stale suppression, but still an uncovered finding', () => {
     const report = { results: [finding('scripts/a.mjs'), finding('src/app/x.ts')] }
     expect(semgrepProblems(report, policy, { stale: false })).toEqual([`finding: src/app/x.ts:3 ${regexpRule}: RegExp() called with a variable`])
